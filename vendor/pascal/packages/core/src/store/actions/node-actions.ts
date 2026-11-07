@@ -36,6 +36,7 @@ import {
   resolveMergedWallEndpoints,
   type WallAttachmentUpdate,
 } from '../../systems/wall/wall-merge'
+import { getAdjacentWallIds } from '../../systems/wall/wall-mitering'
 import {
   activeSceneCommitNodeIds,
   addActiveSceneCommitNodeIds,
@@ -1780,14 +1781,34 @@ const deleteNodesActionImpl = (
   // Only items deleted → siblings are unaffected (no joins/openings/elevation);
   // dirtying every sibling of a level rebuilt ~129 nodes per item delete.
   const onlyItems = [...deletedIds].every((id) => nodesBefore[id]?.type === 'item')
+  const slabGone = [...deletedIds].some((id) => nodesBefore[id]?.type === 'slab')
   parentsToMarkDirty.forEach((parentId) => {
     get().markDirty(parentId)
     if (onlyItems) return
     const parent = get().nodes[parentId]
-    if (parent && 'children' in parent && Array.isArray(parent.children)) {
+    if (!(parent && 'children' in parent && Array.isArray(parent.children))) return
+    if (parent.type === 'level' && !slabGone) {
+      // Without a slab change only walls joined to a deleted wall re-miter;
+      // rebuilding every wall of the level made one delete cost ~8 heavy frames.
+      // Non-wall siblings (zones, ceilings, slabs) are few and may derive from walls.
+      const deletedWallIds = new Set<string>()
+      const walls: WallNode[] = []
+      for (const node of Object.values(nodesBefore)) {
+        if (node?.type !== 'wall' || node.parentId !== parentId) continue
+        walls.push(node as WallNode)
+        if (deletedIds.has(node.id as AnyNodeId)) deletedWallIds.add(node.id)
+      }
+      const adjacent = getAdjacentWallIds(walls, deletedWallIds)
       for (const childId of parent.children) {
+        const child = get().nodes[childId as AnyNodeId]
+        if (!child || child.type === 'item') continue
+        if (child.type === 'wall' && !adjacent.has(child.id)) continue
         get().markDirty(childId as AnyNodeId)
       }
+      return
+    }
+    for (const childId of parent.children) {
+      get().markDirty(childId as AnyNodeId)
     }
   })
   nodesToMarkDirty.forEach((id) => {

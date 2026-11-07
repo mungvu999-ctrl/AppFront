@@ -47,4 +47,20 @@ describe('deleteNodes dirty marking', () => {
     useScene.getState().deleteNodes([wall.id as AnyNodeId])
     expect(useScene.getState().dirtyNodes.has(other.id as AnyNodeId)).toBe(true)
   })
+
+  test('wall delete leaves walls that do not touch it alone', () => {
+    const { level, wall, other } = setup()
+    const far = WallNode.parse({ parentId: level.id, start: [10, 10], end: [12, 10] })
+    useScene.setState((s) => ({
+      nodes: {
+        ...s.nodes,
+        [far.id]: far,
+        [level.id]: { ...s.nodes[level.id as AnyNodeId], children: [...level.children, far.id] },
+      } as Record<AnyNodeId, AnyNode>,
+    }))
+    useScene.getState().deleteNodes([wall.id as AnyNodeId])
+    const dirty = useScene.getState().dirtyNodes
+    expect(dirty.has(other.id as AnyNodeId)).toBe(true)
+    expect(dirty.has(far.id as AnyNodeId)).toBe(false)
+  })
 })

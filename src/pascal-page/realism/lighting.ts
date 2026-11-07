@@ -33,7 +33,7 @@ export const HDRI_SCALE = 1;
  * vốn vô hình (BackSide), đổ bóng thì cả nhà tối. Chủ đề tối và mức Thấp giữ như cũ.
  */
 export function ceilingCastsShadow(o: { appearance: string; tier: string; cameraY: number; ceilingY: number }): boolean {
-  return o.appearance !== 'dark' && o.tier !== 'low' && o.cameraY < o.ceilingY;
+  return o.appearance !== 'dark' && o.tier !== 'low' && o.cameraY < o.ceilingY - 0.1; // 10 cm margin: camera at ceiling height toggled sun patches each frame
 }
 
 const luma = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;

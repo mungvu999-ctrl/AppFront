@@ -152,6 +152,7 @@ export function useAutoSave({
   // Stable subscription to scene changes
   useEffect(() => {
     let lastNodesSnapshot = JSON.stringify(useScene.getState().nodes)
+    let lastNodesRef = useScene.getState().nodes
     const storedNodeCount = createStoredNodeCountTracker(
       Object.keys(useScene.getState().nodes).length,
     )
@@ -222,6 +223,7 @@ export function useAutoSave({
     const unsubscribe = useScene.subscribe((state) => {
       if (isLoadingSceneRef.current) {
         lastNodesSnapshot = JSON.stringify(state.nodes)
+        lastNodesRef = state.nodes
         storedNodeCount.trackLoadedGraph(Object.keys(state.nodes).length)
         lastCollectionsRef = state.collections
         lastMaterialsRef = state.materials
@@ -232,6 +234,7 @@ export function useAutoSave({
       if (isVersionPreviewModeRef.current) {
         setSaveStatus('paused')
         lastNodesSnapshot = JSON.stringify(state.nodes)
+        lastNodesRef = state.nodes
         lastCollectionsRef = state.collections
         lastMaterialsRef = state.materials
         lastInstalledPluginsRef = state.installedPlugins
@@ -244,7 +247,11 @@ export function useAutoSave({
       const pluginsEdited =
         state.installedPlugins !== lastInstalledPluginsRef && state.hasExplicitPluginInstallState
       lastInstalledPluginsRef = state.installedPlugins
-      const currentNodesSnapshot = JSON.stringify(state.nodes)
+      // Dirty-mark and other non-scene updates keep every node reference; skip
+      // the full-scene stringify for them (it ran on every store change).
+      const nodesSame = sameNodeRefs(state.nodes, lastNodesRef)
+      lastNodesRef = state.nodes
+      const currentNodesSnapshot = nodesSame ? lastNodesSnapshot : JSON.stringify(state.nodes)
       const changed =
         currentNodesSnapshot !== lastNodesSnapshot ||
         state.collections !== lastCollectionsRef ||
@@ -401,4 +408,12 @@ export function useAutoSave({
   }, [])
 
   return { beginSceneLoad, completeSceneLoad, saveNow }
+}
+
+/** True when both maps hold the very same node objects (nodes are replaced, never edited in place). */
+export function sameNodeRefs(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  if (a === b) return true
+  const keys = Object.keys(a)
+  if (keys.length !== Object.keys(b).length) return false
+  return keys.every((id) => a[id] === b[id])
 }

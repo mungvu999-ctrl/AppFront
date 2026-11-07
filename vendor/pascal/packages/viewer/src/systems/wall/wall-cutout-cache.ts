@@ -76,9 +76,8 @@ type CachedWall = {
   hiddenVariant: Variant
 }
 
-// About 0.06 degrees: retain the previous side at edge-on poses without
-// introducing a perceptible delay when an orbit crosses a wall's plane.
-export const WALL_FACING_HYSTERESIS = 0.001
+// ~3°: 0.001 (~0.06°) flipped near edge-on walls every frame; each flip rebuilt the merged wall mesh.
+export const WALL_FACING_HYSTERESIS = 0.05
 
 export function wallHiddenFromFacing(
   node: Pick<WallNode, 'frontSide' | 'backSide'>,
