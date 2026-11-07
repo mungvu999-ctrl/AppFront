@@ -72,6 +72,7 @@ import { SCENE_STYLE_MATERIALS, sceneStyleOf, type SceneStyle } from './sceneSty
 import { dressingOf, hostTopMm } from './sceneDressingRules';
 import { furnishEmptyRooms } from './sceneFurnish';
 import { furnishingUsageOf, isPlausibleStair, lShapedRunArms, orphanWallIds, weldWallEnds } from './structureFixes';
+import { hiddenWallIds, joinWallEnds, startShiftMm } from './wallJoins';
 import { contextRolesOf, isThinHob, isThinSink, modelFolderOf, roleOf } from './sceneVariety';
 import type {
   AppFrontOrigin,
@@ -1146,12 +1147,20 @@ export const toPascalScene = (
   const wallCountOfLevel = new Map<string, number>();
   /* V6 — đầu tường gần nhau dồn một điểm để vendor nối góc (tường cong dò thành chuỗi đoạn). Chỉ
      node mang toạ độ dồn; `builtWalls` (cửa, bày đồ) giữ tường gốc. */
-  const weldedWallOf = weldWallEnds(
-    graph.walls.filter(
-      (w) =>
-        levelNodeIdOf.has(w.levelId) &&
-        isUsable(w.centreline.start.x, w.centreline.start.y, w.centreline.end.x, w.centreline.end.y, w.thicknessMm, w.heightMm),
-    ),
+  const usableWalls = graph.walls.filter(
+    (w) =>
+      levelNodeIdOf.has(w.levelId) &&
+      isUsable(w.centreline.start.x, w.centreline.start.y, w.centreline.end.x, w.centreline.end.y, w.thicknessMm, w.heightMm),
+  );
+  const firstWeld = weldWallEnds(usableWalls);
+  /* Khối sạch: đầu hụt/thò nối vào tim tường cắt ngang, khe thẳng hàng ngắn nối liền (`wallJoins`).
+     Cùng đường với V6: node mang trục đã nối, lượt về trả trục gốc khi người dùng chưa dời. */
+  const joined = joinWallEnds(usableWalls.map((w) => firstWeld.get(w.id) ?? w));
+  const weldedWallOf = new Map<string, Wall>([...firstWeld, ...joined]);
+  /* Mẩu lủng lẳng và tường trùng: node giữ nhưng ẩn, như tường trôi. */
+  const cleanupHidden = hiddenWallIds(
+    usableWalls.map((w) => weldedWallOf.get(w.id) ?? w),
+    new Set(graph.openings.map((o) => o.wallId)),
   );
 
   /* Tường trôi ngoài nhà: node vẫn có (thiếu = lượt lưu đọc thành xoá) nhưng ẩn, và không vào
@@ -1203,7 +1212,7 @@ export const toPascalScene = (
             },
           };
 
-    if (orphanWalls.has(wall.id)) {
+    if (orphanWalls.has(wall.id) || cleanupHidden.has(wall.id)) {
       nodes[node.id] = { ...node, visible: false };
       wallNodeIdOf.set(wall.id, node.id);
       adopt(levelNodeId, node.id);
@@ -1239,7 +1248,15 @@ export const toPascalScene = (
     }
 
     const wall = builtWallOf.get(opening.wallId);
-    const node = openingNodeOf(opening, wallNodeId, swingDirectionOf(opening, wall, graph.rooms));
+    /* Ô mở đo từ đầu `start`; đầu ấy đã dời khi nối thì trừ lại để ô mở đứng yên. */
+    const moved = weldedWallOf.get(opening.wallId);
+    const original = graph.walls.find((w) => w.id === opening.wallId);
+    const shiftMm = moved === undefined || original === undefined ? 0 : startShiftMm(original.centreline, moved.centreline);
+    const node = openingNodeOf(
+      shiftMm === 0 ? opening : { ...opening, offsetMm: millimetres(opening.offsetMm - shiftMm) },
+      wallNodeId,
+      swingDirectionOf(opening, wall, graph.rooms),
+    );
 
     builtOpenings.push(opening);
     nodes[node.id] = node;

@@ -72,6 +72,7 @@ import { appFrontIdOf, BUILDING_NODE_ID, toPascalId } from './ids';
 import { LIBRARY_MATERIAL_IDS } from './libraryMaterialIds';
 import { worldBoxOf } from './orientDetected';
 import { roofOf } from './roofs';
+import { startShiftMm } from './wallJoins';
 import {
   CEILING_DEFAULT,
   dressNodeIdOf,
@@ -748,6 +749,21 @@ const boxAtCentre = ({ min, max }: BoundingBox, centre: Point): BoundingBox => {
   return { min: { x: centre.x - halfX, y: centre.y - halfY }, max: { x: centre.x + halfX, y: centre.y + halfY } };
 };
 
+/**
+ * Đầu `start` của node đã dời bao nhiêu so với trục gốc (V6 + nối khối sạch), mm — chỉ khi người
+ * dùng chưa dời đầu ấy (lượt về trả trục gốc). Ô mở đo từ `start`: lượt đi đã trừ, lượt về cộng lại.
+ */
+const openingShiftMmOf = (wall: PascalWallNode): number => {
+  const fields = fieldsOf(wall);
+  const from = readPlanPoint(fields, 'weldedFrom', 'start');
+  const fromEnd = readPlanPoint(fields, 'weldedFrom', 'end');
+  const to = readPlanPoint(fields, 'weldedTo', 'start');
+  if (from === null || fromEnd === null || to === null) return 0;
+  const start = unweldedEndOf(wall, 'start');
+  if (start.x !== from.x || start.y !== from.y) return 0;
+  return startShiftMm({ start: from, end: fromEnd } as Wall['centreline'], { start: to, end: fromEnd } as Wall['centreline']);
+};
+
 const collectWallChildren = (
   scene: PascalScene,
   wallNode: PascalWallNode,
@@ -755,6 +771,7 @@ const collectWallChildren = (
   openingIds: OpeningId[],
   collector: Collector,
 ): void => {
+  const shiftMm = openingShiftMmOf(wallNode);
   for (const child of childrenOf(scene, wallNode)) {
     if (child.type !== 'door' && child.type !== 'window') {
       collector.skip(
@@ -782,7 +799,7 @@ const collectWallChildren = (
       wallId,
       kind: child.type,
       // Pascal đọc tâm ở cả hai trục; AppFront lưu mép trái và mép dưới.
-      offsetMm: roundMeasurement(millimetres(millimetresOf(child.position[0]) - widthMm / 2)),
+      offsetMm: roundMeasurement(millimetres(millimetresOf(child.position[0]) - widthMm / 2 + shiftMm)),
       widthMm,
       heightMm,
       sillHeightMm: roundMeasurement(millimetres(millimetresOf(child.position[1]) - heightMm / 2)),
