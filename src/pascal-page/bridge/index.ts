@@ -14,9 +14,11 @@ import { denormalizeSpatial } from '@/domain/spatial/normalize';
 import type { SpatialGraph } from '@/domain/spatial/types';
 import { useFloorLayerAutosave } from '@/hooks/useAutosave';
 import { useSession } from '@/hooks/useSession';
+import { guardBeforeUnload } from '@/lib/autosave/beforeUnload';
 import { can } from '@/lib/auth/permissions';
 import { getSessionSnapshot } from '@/lib/auth/state';
 import { readWireError } from '@/lib/errors/wireError';
+import type { ApiClient } from '@/api/client';
 import type { DesignAddition, DesignConcept, DesignConceptState, DesignStyleId } from '@/api/schemas/designConcept';
 import { CATALOG_MODELS, isServerModel } from '@/lib/pascal/furnitureCatalog';
 import { CONCEPT_FALLBACK_NOTICE, readConcept, sceneConceptOf } from '@/lib/pascal/sceneConcept';
@@ -24,6 +26,8 @@ import { LIBRARY_FALLBACK_NOTICE, libraryReadFailed, type LibrarySource } from '
 import { readSceneStyle, type SceneStyle, type SceneStyleId } from '@/lib/pascal/sceneStyles';
 import { toPascalId } from '@/lib/pascal/ids';
 import { createRepairSession, sessionRepairs } from '@/lib/pascal/sceneRepair';
+import { beginSpan, endSpan, timeSpan } from '@pascal-app/viewer';
+
 import { standardSceneOf } from '@/lib/pascal/sceneStandard';
 import type { PascalNode, PascalNodeId, PascalScene } from '@/lib/pascal/types';
 import { ROUTES } from '@/routes/paths';
@@ -53,9 +57,9 @@ export { CONCEPT_FALLBACK_NOTICE, furnishModeOf } from '@/lib/pascal/sceneConcep
 /** Câu khi lượt gửi N16 hỏng mà không có dải khối nào nêu lý do. */
 export const BRIDGE_SAVE_FAILED = 'Lưu thất bại. Kiểm tra mạng rồi sửa tiếp để thử lại.';
 
-/** Câu báo một lần mỗi phiên cho phần sửa máy chủ chưa nhận (`unsavedPascalEdits`). */
+/** Câu báo MỖI lần cho phần sửa máy chủ chưa nhận (`unsavedEditsOf`): phần ấy vừa được đặt về như cũ. */
 export const unsavedNoticeOf = (labels: readonly string[]): string =>
-  `Chưa lưu được: ${labels.join(', ')} — sẽ có ở bản sau.`;
+  `Chưa lưu được: ${labels.join(', ')} — đã đặt về như cũ.`;
 
 /** Câu ném cho editor khi tầng bị khối (409/422/403) — lý do đầy đủ + "Tải lại tầng" ở thẻ trang. */
 export const BRIDGE_SAVE_BLOCKED = 'Tầng này chưa lưu được lên máy chủ. Xem thẻ ở góc trên để tải lại tầng.';
@@ -221,6 +225,7 @@ const messageOf = (error: unknown): string => {
 };
 
 async function loadProject(projectId: string, signal?: AbortSignal): Promise<{
+  readonly client: ApiClient;
   readonly projectName: string;
   readonly style: SceneStyle;
   readonly additions: readonly DesignAddition[];
@@ -317,6 +322,7 @@ async function loadProject(projectId: string, signal?: AbortSignal): Promise<{
 
   sceneTrace.source('concept', concept.source);
   return {
+    client,
     projectName: project.name,
     style,
     additions: concept.additions,
@@ -331,6 +337,7 @@ let nextNoticeId = 1;
 
 interface LoadState {
   readonly status: PascalBridge['status'];
+  readonly client?: ApiClient;
   readonly error?: string;
   readonly projectName?: string;
   readonly style?: SceneStyle;
@@ -381,9 +388,9 @@ export function usePascalProjectBridge(
     setLoad({ status: 'loading' });
     const scene = new AbortController();
     loadProject(projectId, scene.signal).then(
-      ({ projectName, style, additions, furnish, concept }) => {
+      ({ client, projectName, style, additions, furnish, concept }) => {
         if (cancelled) return;
-        setLoad({ status: 'ready', projectName, style, additions, furnish });
+        setLoad({ status: 'ready', client, projectName, style, additions, furnish });
         if (concept.startsWith('fallback:')) push('info', CONCEPT_FALLBACK_NOTICE);
       },
       (error: unknown) => {
@@ -410,22 +417,26 @@ export function usePascalProjectBridge(
 
   /* Bộ tự lưu tầng dùng chung (A7): mỗi `commit` của `usePascalEdits` đổi kho, saver gửi N16.
      Trạng thái thật của nó (đang lưu / đã lưu / bị khối) lên thẻ trang — "đã lưu" của Pascal chỉ
-     là lượt vào kho, không phải lượt PUT (v3 BE.md major 1). */
-  const { autosave, isFloorBlocked, label: savedLabel, reloadFloor, saveBlock } = useFloorLayerAutosave({ projectId });
+     là lượt vào kho, không phải lượt PUT (v3 BE.md major 1). Trao sẵn client: saver mà tự `import()` ở lượt lưu đầu
+     thì lượt xả lúc rời trang phải đợi qua một task, trang có thể đã mất trước khi `fetch` keepalive kịp chạy. */
+  const { autosave, isFloorBlocked, label: savedLabel, reloadFloor, saveBlock } = useFloorLayerAutosave({
+    projectId,
+    ...(load.client === undefined ? {} : { apiClient: load.client }),
+  });
   const engineState = useSyncExternalStore(autosave.subscribe, autosave.getState, autosave.getState);
 
-  /* Phần sửa chưa lưu được: mỗi nhãn báo một lần mỗi phiên. */
-  const noticed = useRef(new Set<string>());
   const noticedMessages = useRef(new Set<string>());
+  /* Phần sửa chưa lưu được: đặt về như cũ ngay và báo mỗi lần — người dùng không được thấy thứ mở lại sẽ mất.
+     Không dựng lại từ kho như `revertToStore`: `nodeChangesTo` chỉ so khoá cảnh đích có, mà cảnh từ kho
+     không có `slots` của cửa nên màu cửa sẽ ở lại trên màn. */
   const onUnsaved = useCallback(
-    (labels: readonly string[]) => {
-      const fresh = labels.filter((item) => !noticed.current.has(item));
-
-      if (fresh.length === 0) return;
-      fresh.forEach((item) => noticed.current.add(item));
-      push('info', unsavedNoticeOf(fresh));
+    (labels: readonly string[], restoredNodes: Readonly<Record<string, unknown>>) => {
+      if (labels.length === 0) return;
+      push('info', unsavedNoticeOf(labels));
+      const current = editorScene?.();
+      if (current !== undefined) applyScene?.({ ...current, nodes: { ...current.nodes, ...restoredNodes } });
     },
-    [push],
+    [applyScene, editorScene, push],
   );
   // Lời báo của lượt sửa (vd. vách mới cần tách phòng — W3d): mỗi câu một lần mỗi phiên.
   const onNotice = useCallback(
@@ -469,7 +480,7 @@ export function usePascalProjectBridge(
     },
     [showAlert],
   );
-  const { onSceneCommit, validateCommit, confirmMassDelete, takeSuggestionAccepted, rebaseOnRebuilt } = usePascalEdits({
+  const { onSceneCommit, validateCommit, hasPendingEdit, confirmMassDelete, takeSuggestionAccepted, rebaseOnRebuilt } = usePascalEdits({
     spatial,
     loadedScene,
     readOnly,
@@ -479,6 +490,19 @@ export function usePascalProjectBridge(
     onNotice,
     ...(session.user?.id === undefined ? {} : { actorId: session.user.id }),
   });
+
+  /* Rời trang trong lúc editor còn đợi debounce (1 s, `use-auto-save.ts`): kho chưa biết gì nên bộ canh của
+     `useFloorLayerAutosave` không thấy lượt sửa này. Editor xả lượt ấy bằng PUT keepalive khi rời trang, nhưng
+     thân quá 64 KiB thì trình duyệt huỷ, nên hộp hỏi rời trang phải bật trước, bất kể cỡ thân.
+     `[]`: đăng ký trước khi editor gắn, nên chạy trước lượt xả (lượt xả đổi mốc so sánh). */
+  const pendingEdit = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    pendingEdit.current = () => {
+      const scene = editorScene?.();
+      return scene !== undefined && hasPendingEdit(scene as PascalScene);
+    };
+  });
+  useEffect(() => guardBeforeUnload({ hasUnsavedChanges: () => pendingEdit.current(), sendBeacon: () => undefined }), []);
 
   /* Đọc kho lúc gọi chứ không theo render: sau mỗi lượt sửa kho đổi, và một `onLoad`
      đổi danh tính sẽ khiến trang nạp lại cảnh đè lên việc đang làm. */
@@ -503,23 +527,27 @@ export function usePascalProjectBridge(
     }),
     [style, additions, furnish],
   );
-  const sceneFromStore = useCallback((reason = 'build'): PascalScene | null => {
-    const stored = storedGraph();
+  const sceneFromStore = useCallback((reason = 'build'): PascalScene | null => timeSpan('scene:derive', () => {
+    const stored = timeSpan('scene:storedGraph', storedGraph);
     if (stored === null) return null;
 
     /* Sửa cảnh cho đồ AI chưa xác nhận: chỉ trên đồ thị trao cho cảnh, kho giữ bản gốc nên tự lưu ghi đúng dữ liệu
        gốc; lượt sửa sau chỉ ghi node người dùng đụng (chênh với mốc = cảnh editor sau lượt dựng gần nhất). */
-    const { graph, repairs } = sceneRepairStore.get().enabled ? sessionRepairs(repairSession.current, stored) : { graph: stored, repairs: [] };
+    const { graph, repairs } = sceneRepairStore.get().enabled
+      ? timeSpan('scene:sessionRepairs', () => sessionRepairs(repairSession.current, stored))
+      : { graph: stored, repairs: [] };
     // Hợp đồng lớp cảnh dẫn xuất v1 (`sceneLayer.ts`): mọi đường vào dùng `standardSceneOf`; sửa cảnh ghi lên node (`fields.repair`).
     // Đồ AI bổ sung (AID-01) và chế độ tự bày dự phòng đi cùng phong cách: chốt một lần mỗi lượt
     // mở trang, mọi lượt dựng dùng chung, không thì "sửa ma".
     const options = sceneOptions();
     const raw = !sceneRepairStore.get().enabled;
-    const { scene, layer } = standardSceneOf(graph, {
-      ...options,
-      raw,
-      repairs: new Map(repairs.map((r) => [r.furnitureId, r])),
-    });
+    const { scene, layer } = timeSpan('scene:standard', () =>
+      standardSceneOf(graph, {
+        ...options,
+        raw,
+        repairs: new Map(repairs.map((r) => [r.furnitureId, r])),
+      }),
+    );
     sceneRepairStore.set({ repairs, session: repairSession.current, layer });
     const built = markNotBuilt(scene, missingFloors.current);
     if (sceneTrace.enabled) {
@@ -538,15 +566,15 @@ export function usePascalProjectBridge(
     }
 
     return built;
-  }, [sceneOptions, storedGraph]);
+  }), [sceneOptions, storedGraph]);
 
   /** Sửa cảnh của kho hiện tại khác danh sách lượt dựng gần nhất đã áp → cảnh editor phải dựng lại. */
-  const repairsStale = useCallback((): boolean => {
+  const repairsStale = useCallback((): boolean => timeSpan('save:repairsStale', () => {
     const stored = storedGraph();
     if (stored === null) return false;
     const next = sceneRepairStore.get().enabled ? sessionRepairs(repairSession.current, stored).repairs : [];
     return JSON.stringify(next) !== JSON.stringify(sceneRepairStore.get().repairs);
-  }, [storedGraph]);
+  }), [storedGraph]);
 
   /** Node của món đã đụng ở dữ liệu trước khi đụng (đích hoàn tác về một vị trí đã sửa cảnh); dựng lười, chỉ khi cần. */
   const touchedTargetOf = useCallback(
@@ -598,18 +626,20 @@ export function usePascalProjectBridge(
   /* `applyScene` đổi đúng phần chênh (main.tsx), không dựng lại cả mô hình. */
   const revertToStore = useCallback(() => {
     const restored = sceneFromStore('revert');
-    if (restored !== null) applyScene?.(restored);
+    if (restored !== null) timeSpan('scene:applyScene', () => applyScene?.(restored));
   }, [applyScene, sceneFromStore]);
 
   /* Dựng lại cảnh từ kho (không bước hoàn tác) rồi lấy cảnh editor SAU khi dựng (đã điền mặc định) làm mốc — cả mốc
      lượt sửa kế (`rebaseOnRebuilt`) lẫn mốc nạp (đồ sinh rời so với nó, `editedLooseNodeIds`): bản dựng không phải sửa. */
-  const rebuildFromStore = useCallback(() => {
+  const rebuildFromStore = useCallback(() => timeSpan('save:rebuildFromStore', () => {
     revertToStore();
-    const rebuilt = editorScene?.();
+    const rebuilt = timeSpan('scene:editorScene', () => editorScene?.());
     if (rebuilt === undefined) return;
-    rebaseOnRebuilt(rebuilt as PascalScene);
-    rebaseLoaded(rebuilt);
-  }, [editorScene, rebaseLoaded, rebaseOnRebuilt, revertToStore]);
+    timeSpan('scene:rebase', () => {
+      rebaseOnRebuilt(rebuilt as PascalScene);
+      rebaseLoaded(rebuilt);
+    });
+  }), [editorScene, rebaseLoaded, rebaseOnRebuilt, revertToStore]);
 
   /* "Hiện dữ liệu gốc" (chip lỗi đặt đồ) bật/tắt sửa cảnh: dựng lại từ kho, như lượt nhận gợi ý — đổi hiển thị không
      phải lượt sửa, không được ghi vị trí nào về máy chủ. */
@@ -632,6 +662,7 @@ export function usePascalProjectBridge(
       rejection.current = null;
       massDeleteRef.current = null;
       pendingScene.current = scene;
+      const saveSpan = beginSpan('save:onSave');
       // Chạy cổng trước (phán quyết nhớ theo cảnh, `onSceneCommit` dùng lại): xoá nhiều → `onMassDelete` mở hộp hỏi.
       validateCommit(scene);
       const pending = onSceneCommit(scene).then(async (ok) => {
@@ -660,7 +691,11 @@ export function usePascalProjectBridge(
         if (autosave.getState() === 'failed') throw new Error(BRIDGE_SAVE_FAILED);
       });
       lastSave = pending;
-      await pending;
+      try {
+        await pending;
+      } finally {
+        endSpan(saveSpan);
+      }
     },
     [autosave, isFloorBlocked, onSceneCommit, readOnly, rebuildFromStore, repairsStale, revertToStore, takeSuggestionAccepted, touchedTargetOf, validateCommit],
   );
