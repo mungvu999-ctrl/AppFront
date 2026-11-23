@@ -20,6 +20,7 @@ import {
   BRIDGE_EMPTY_ERROR,
   BRIDGE_LOAD_ERROR,
   BRIDGE_SAVE_BLOCKED,
+  BRIDGE_OFFLINE,
   BRIDGE_SAVE_FAILED,
   BRIDGE_SESSION_ERROR,
   CONCEPT_FALLBACK_NOTICE,
@@ -659,7 +660,12 @@ describe('usePascalProjectBridge', () => {
     saver.state = 'failed';
     await expect(result.current.onSave({ nodes: {}, rootNodeIds: [] })).rejects.toThrow(BRIDGE_SAVE_FAILED);
 
+    // K-04: ngoại tuyến ≠ đã lưu; hết ngoại tuyến thì resolve lại.
+    saver.state = 'offline';
+    await expect(result.current.onSave({ nodes: {}, rootNodeIds: [] })).rejects.toThrow(BRIDGE_OFFLINE);
     saver.state = 'saved';
+    await expect(result.current.onSave({ nodes: {}, rootNodeIds: [] })).resolves.toBeUndefined();
+
     saver.blocked = 'Bản vẽ đã đổi ở nơi khác.';
     /* eslint-disable-next-line local/no-direct-set -- tầng L-1 đang chờ lưu */
     useStore.setState({ unsavedFloorIds: ['L-1'] });
@@ -938,6 +944,18 @@ describe('undrawnFloorNames (U52)', () => {
     ];
     expect(undrawnFloorNames(floors, new Set(['a']))).toEqual(['Tầng 3', 'Tầng 2']);
     expect(undrawnFloorNames(floors, new Set(['a', 'b', 'c']))).toEqual([]);
+  });
+});
+
+describe('undrawnFloorNames (NO-482)', () => {
+  it('bỏ dòng mặt cắt: dự án 3 tầng + 1 mặt cắt chỉ có 3 tầng', () => {
+    const floors = [
+      { id: 'a', name: 'Tầng 1', order: 0 },
+      { id: 'b', name: 'Tầng 2', order: 1 },
+      { id: 'c', name: 'Tầng 3', order: 2 },
+      { id: 's', isSection: true, name: 'Mặt cắt A-A', order: 3 },
+    ];
+    expect(undrawnFloorNames(floors, new Set())).toEqual(['Tầng 3', 'Tầng 2', 'Tầng 1']);
   });
 });
 
