@@ -28,7 +28,6 @@ import {
   K_POSES_FREE,
   layoutIssuesOf,
   MAX_SHIFT_M,
-  searchPlacement,
   type Block,
   type Candidate,
   type LayoutIssue,
@@ -39,6 +38,7 @@ import {
   type SearchResult,
   type Tried,
 } from './layoutSearch';
+import { memoSearchPlacement } from './layoutMemo';
 import { qualityOf as defaultQualityOf, type ModelQuality, type PartMaterial, type QualityPart } from './libraryQuality';
 import { overlapAreaMm2, rectsOverlap, tuckedSeat, type Rect } from './placement';
 import { SCENE_STYLE_MATERIALS, type SceneStyle } from './sceneStyles';
@@ -1627,7 +1627,7 @@ export const roomSetOf = (
         const first = cands[0];
         if (first === undefined) return undefined;
         const piece: Piece = { id: m.id, role, dims: first.dims, box: boxRectOf(b), wallBack: WALL_BACK_ROLES.has(role), movable: true };
-        const res = searchPlacement(lay.room, piece, cands.map(({ modelId, dims, cost }) => ({ modelId, dims, ...(cost === undefined ? {} : { cost }) })), blocks, {
+        const res = memoSearchPlacement(lay.room, piece, cands.map(({ modelId, dims, cost }) => ({ modelId, dims, ...(cost === undefined ? {} : { cost }) })), blocks, {
           members: pieces,
           budget: { models: cands.length, ...(piece.wallBack ? {} : { poses: K_POSES_FREE }) },
           far,
@@ -1803,7 +1803,7 @@ export const roomSetOf = (
         return { id: x.id, role: x.role, dims: [xb.w, x.heightM ?? 0.5, xb.d], box: boxRectOf(xb), wallBack: WALL_BACK_ROLES.has(x.role), movable: movableOf(x) };
       });
       const piece: Piece = { id: t.id, role: t.role, dims, box: boxRectOf(t.box), wallBack: WALL_BACK_ROLES.has(t.role), movable: true };
-      const res = searchPlacement(lay.room, piece, [{ modelId: f, dims }], blocksOf(t), { members: pieces });
+      const res = memoSearchPlacement(lay.room, piece, [{ modelId: f, dims }], blocksOf(t), { members: pieces });
       lay.run.ms += performance.now() - t0;
       if (!('pose' in res)) continue;
       const i = placed.findIndex((z) => z.id === t.id);
