@@ -571,13 +571,71 @@ function overlapsAnotherRoof(roofNode: RoofNode, nodes: Record<string, AnyNode>)
   })
 }
 
+type FlatRoofUnionSolids = {
+  shingles: THREE.BufferGeometry
+  deck: THREE.BufferGeometry
+  plate: THREE.BufferGeometry
+}
+
+/**
+ * Carves the accessory cuts of `segment` (skylight, dormer…) out of the flat-union solids, which are
+ * in roof-local space. `subtractAccessoryCuts` works in the segment's own frame, so the solids go
+ * there and back. The solids passed in are consumed. One subtraction per cut from a closed solid:
+ * not the union of coplanar slabs that stalls the CSG path.
+ */
+function carveFlatRoofUnionSolids(
+  solids: FlatRoofUnionSolids,
+  segment: RoofSegmentNode,
+  nodes: Record<string, AnyNode>,
+): FlatRoofUnionSolids {
+  const toRoof = composeSegmentTransform(segment)
+  const toSegment = toRoof.clone().invert()
+  const brush = (geometry: THREE.BufferGeometry) => {
+    geometry.applyMatrix4(toSegment)
+    const made = new Brush(geometry, dummyMats)
+    prepareBrushForCSG(made)
+    return made
+  }
+  const wallBrush = brush(solids.plate)
+  const brushes: RoofSegmentBrushSet = {
+    shinSlab: brush(solids.shingles),
+    deckSlab: brush(solids.deck),
+    wallBrush,
+    innerBrush: wallBrush, // not read by `subtractAccessoryCuts`
+    rakeBoards: null,
+  }
+  subtractAccessoryCuts(brushes, segment, nodes)
+
+  const matToIndex = new Map<THREE.Material, number>([
+    [dummyMats[0], 0],
+    [dummyMats[1], 1],
+    [dummyMats[2], 2],
+    [dummyMats[3], 3],
+  ])
+  const carved = (made: Brush) => {
+    const geometry = csgGeometry(made)
+    const materials = csgMaterials(made)
+    for (const group of geometry.groups) {
+      group.materialIndex = mapRoofGroupMaterialIndex(group.materialIndex, materials, matToIndex)
+    }
+    geometry.applyMatrix4(toRoof)
+    return geometry
+  }
+  return {
+    shingles: carved(brushes.shinSlab),
+    deck: carved(brushes.deckSlab),
+    plate: carved(brushes.wallBrush),
+  }
+}
+
 /**
  * Merged geometry of a roof whose segments are ALL plain flat slabs seated on the wall plate, built
  * without CSG (see `flat-roof-union.ts`). Null when the roof needs the CSG path: a shape
- * `flatRoofLayers` turns down, trim, accessory cuts, segments that differ in wall shell or fascia,
- * or another roof on the level to clip against.
+ * `flatRoofLayers` turns down, trim, segments that differ in wall shell or fascia, or another roof
+ * on the level to clip against.
  * Layers are the ones `getRoofSegmentBrushes` gives a flat segment: 5 cm wall plate (a ring around
- * the outline), deck, shingles, and the fascia boards as one band around the outline.
+ * the outline), deck, shingles, and the fascia boards as one band around the outline. Accessory
+ * cuts are carved out of the finished solids.
  * shortcut: layers keep their touching faces (shingle on deck, deck on plate) where CSG removed
  * them — unseen under opaque materials; build one solid per footprint if a roof turns transparent.
  */
@@ -599,7 +657,6 @@ function buildFlatRoofUnionGeometry(
       (child) =>
         shouldIncludeRoofSegmentWallShell(child, roofNode) !== withWalls ||
         wearsFascia(child, roofNode) !== withFascia ||
-        cutsRoofSegment(child, nodes) ||
         hasSegmentTrim(child),
     ) ||
     overlapsAnotherRoof(roofNode, nodes)
@@ -621,31 +678,44 @@ function buildFlatRoofUnionGeometry(
       ),
       materialRule,
     )
-  const parts = withSegmentUvMatrix(
+  const built = withSegmentUvMatrix(
     composeSegmentWorldMatrix(roofNode.position, roofNode.rotation ?? 0, [0, 0, 0], 0),
-    () => [
-      prism(layers.slabs, deckTop, shingleTop, (normal) =>
+    () => ({
+      shingles: prism(layers.slabs, deckTop, shingleTop, (normal) =>
         normal.y > SHINGLE_SURFACE_EPSILON ? 3 : 1,
       ),
-      prism(layers.slabs, deckBase, deckTop, (normal) =>
+      deck: prism(layers.slabs, deckBase, deckTop, (normal) =>
         normal.y < -SHINGLE_SURFACE_EPSILON ? 0 : 1,
       ),
-      ...(withWalls ? [prism(layers.walls, base, deckBase, () => 0, layers.rooms)] : []),
-      ...(withFascia
-        ? [
-            prism(
-              layers.boardFronts,
-              deckTop - FASCIA_BOARD.height,
-              deckTop,
-              () => FASCIA_MATERIAL_INDEX,
-              layers.boardBacks,
-            ),
-          ]
-        : []),
-    ],
+      plate: prism(layers.walls, base, deckBase, () => 0, layers.rooms),
+      fascia: withFascia
+        ? prism(
+            layers.boardFronts,
+            deckTop - FASCIA_BOARD.height,
+            deckTop,
+            () => FASCIA_MATERIAL_INDEX,
+            layers.boardBacks,
+          )
+        : null,
+    }),
   )
-  const merged = mergeGeometriesPreservingGroups(parts)
-  for (const part of parts) part.dispose()
+  let solids: FlatRoofUnionSolids = built
+  for (const child of children) {
+    if (cutsRoofSegment(child, nodes)) solids = carveFlatRoofUnionSolids(solids, child, nodes)
+  }
+
+  const parts = [
+    solids.shingles,
+    solids.deck,
+    ...(withWalls ? [solids.plate] : []),
+    ...(built.fascia ? [built.fascia] : []),
+  ]
+  // A carved solid comes back from CSG without an index; `mergeGeometries` wants its parts alike.
+  const alike = parts.some((part) => !part.index)
+    ? parts.map((part) => (part.index ? part.toNonIndexed() : part))
+    : parts
+  const merged = mergeGeometriesPreservingGroups(alike)
+  for (const part of new Set([...parts, ...alike, solids.plate])) part.dispose()
   return merged
 }
 

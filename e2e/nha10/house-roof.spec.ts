@@ -226,8 +226,13 @@ test.describe('Trang 3D: mái do máy dựng', () => {
   // NO-624 (thiết kế AppBack §2.C Câu 2): BE chỉ được phát mái bằng chữ L/T/U khi bộ dựng hình thật dựng đúng các
   // tấm `flat` chồng nhau. Ca ba tấm từng làm trang treo: cộng CSG các tấm đồng phẳng không kết thúc. Đầu dò chỉ đếm
   // node, không nhìn được hình: bài này bắt việc treo và lỗi ném ra; vùng chồng có sạch không là ở hai ảnh đính kèm.
-  for (const name of ['hai_tam', 'ba_tam'])
-    test(`mái bằng nhiều tấm (${name}) dựng xong, trang không treo`, async ({
+  // NO-633: một cửa trời (phụ kiện khoét mái) từng đẩy cả mái về đường cộng CSG; đặt nó lên mái ba tấm làm trang treo.
+  for (const { name, skylight } of [
+    { name: 'hai_tam', skylight: false },
+    { name: 'ba_tam', skylight: false },
+    { name: 'ba_tam', skylight: true },
+  ])
+    test(`mái bằng nhiều tấm (${name}) ${skylight ? 'nhận thêm cửa trời' : 'dựng xong'}, trang không treo`, async ({
       browser,
     }, testInfo) => {
       const flat = realFlat.find((entry) => entry.name === name)!;
@@ -286,6 +291,37 @@ test.describe('Trang 3D: mái do máy dựng', () => {
           await page.waitForTimeout(2_000); // hình mái dựng xong; máy quay trượt sang góc nhìn mới
           await page.screenshot({ path: shot });
           await testInfo.attach(`${name}-${view}`, { path: shot, contentType: 'image/png' });
+        }
+        if (skylight) {
+          // Đang nhìn từ trên: tâm mái nằm trên tấm lớn nhất. Tấm con không có lưới riêng khi mái dựng gộp,
+          // nên hỏi vị trí của chính node mái.
+          const at = await page.evaluate(
+            (id) => (window as unknown as ProbeWindow).__pascalProbe!.screenOf(id),
+            flat.nodes.find((node) => node.type === 'roof')!.id,
+          );
+          const shot = testInfo.outputPath(`${name}-cua-troi.png`);
+
+          expect(at, 'đầu dò không cho vị trí của tấm mái trên màn hình').not.toBeNull();
+          await page.getByRole('button', { name: 'Add Skylight' }).click();
+          await page.mouse.move(at!.x - 20, at!.y - 10);
+          await page.mouse.move(at!.x, at!.y, { steps: 8 });
+          await page.mouse.click(at!.x, at!.y);
+          // Trang treo thì lệnh hỏi không trả lời: có trần cho từng lượt hỏi.
+          await expect
+            .poll(
+              () =>
+                Promise.race([
+                  page.evaluate(
+                    () => (window as unknown as ProbeWindow).__pascalProbe!.counts()['skylight'] ?? 0,
+                  ),
+                  new Promise<number>((resolve) => setTimeout(() => resolve(-1), 10_000)),
+                ]),
+              { timeout: 30_000, message: 'chờ cửa trời xuất hiện trên mái' },
+            )
+            .toBe(1);
+          await page.waitForTimeout(2_000); // lỗ khoét được dựng ở khung hình kế tiếp
+          await page.screenshot({ path: shot });
+          await testInfo.attach(`${name}-cua-troi`, { path: shot, contentType: 'image/png' });
         }
         // Trang treo thì lệnh hỏi không bao giờ trả lời: hỏi lại sau khi mái đã hiện, có trần để hỏng nhanh.
         const alive = await Promise.race([
