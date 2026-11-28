@@ -107,3 +107,98 @@ export function rectUnionPrismFaces(
   }
   return faces
 }
+
+/** What `flatRoofLayers` reads of a roof segment (a `RoofSegmentNode` fits). */
+export type FlatSlab = {
+  roofType: string
+  position: readonly [number, number, number]
+  rotation?: number
+  width: number
+  depth: number
+  wallHeight: number
+  wallThickness: number
+  deckThickness: number
+  shingleThickness: number
+  overhang: number
+}
+
+/** Plan rectangles (roof-local metres) and heights of the layers of a multi-slab flat roof. */
+export type FlatRoofLayers = {
+  /** The wall plate is `walls` less `rooms`, from `base` to `deckBase`. */
+  walls: PlanRect[]
+  rooms: PlanRect[]
+  /** Deck (`deckBase` to `deckTop`) and shingles (`deckTop` to `shingleTop`). */
+  slabs: PlanRect[]
+  /** The fascia band is `boardFronts` less `boardBacks`, hanging from `deckTop`. */
+  boardBacks: PlanRect[]
+  boardFronts: PlanRect[]
+  base: number
+  deckBase: number
+  deckTop: number
+  shingleTop: number
+}
+
+const QUARTER_TURN = Math.PI / 2
+/** Height of the wall plate under a flat deck, as `getRoofSegmentBrushes` builds it at wallHeight 0. */
+const WALL_PLATE = 0.05
+const sameLength = (a: number, b: number) => Math.abs(a - b) <= SNAP
+
+/**
+ * Layers of a roof whose segments are ALL plain flat slabs seated on the wall plate, or null when
+ * the shape needs the CSG path: fewer than two segments, another form, a raised wall, an angle off
+ * the quarter turns, or segments that differ in level, thickness or overhang.
+ * `board` is the fascia board: how far its back sits inside the deck edge, and how thick it is.
+ */
+export function flatRoofLayers(
+  segments: readonly FlatSlab[],
+  board: { embed: number; thickness: number },
+): FlatRoofLayers | null {
+  const first = segments[0]
+  if (!first || segments.length < 2) return null
+  const { wallThickness, deckThickness, shingleThickness, overhang } = first
+  if (!(deckThickness > WALL_PLATE && shingleThickness > 0)) return null
+  const base = first.position[1]
+  const deckExt = wallThickness / 2 + overhang
+  const layers: FlatRoofLayers = {
+    walls: [],
+    rooms: [],
+    slabs: [],
+    boardBacks: [],
+    boardFronts: [],
+    base,
+    deckBase: base + WALL_PLATE,
+    deckTop: base + deckThickness,
+    shingleTop: base + deckThickness + shingleThickness,
+  }
+
+  for (const segment of segments) {
+    const turns = (segment.rotation ?? 0) / QUARTER_TURN
+    if (
+      segment.roofType !== 'flat' ||
+      !sameLength(segment.wallHeight, 0) ||
+      Math.abs(turns - Math.round(turns)) > SNAP ||
+      !sameLength(segment.position[1], base) ||
+      !sameLength(segment.wallThickness, wallThickness) ||
+      !sameLength(segment.deckThickness, deckThickness) ||
+      !sameLength(segment.shingleThickness, shingleThickness) ||
+      !sameLength(segment.overhang, overhang)
+    ) {
+      return null
+    }
+    const sideways = Math.abs(Math.round(turns)) % 2 === 1
+    const halfX = (sideways ? segment.depth : segment.width) / 2
+    const halfZ = (sideways ? segment.width : segment.depth) / 2
+    const grown = (by: number): PlanRect => ({
+      minX: segment.position[0] - halfX - by,
+      maxX: segment.position[0] + halfX + by,
+      minZ: segment.position[2] - halfZ - by,
+      maxZ: segment.position[2] + halfZ + by,
+    })
+    layers.walls.push(grown(wallThickness / 2))
+    layers.rooms.push(grown(-wallThickness / 2))
+    layers.slabs.push(grown(deckExt))
+    layers.boardBacks.push(grown(deckExt - board.embed))
+    layers.boardFronts.push(grown(deckExt - board.embed + board.thickness))
+  }
+  return layers
+}

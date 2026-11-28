@@ -95,7 +95,7 @@ const PASCAL_PROJECT_ID = 'P-FIXTURE0001';
 const READY_TIMEOUT_MS = 150_000;
 const SAVE_TIMEOUT_MS = 30_000;
 // Cộng CSG hai tấm thật chiếm luồng chính hàng chục giây; dựng không CSG thì lượt dài nhất là nạp trang.
-const MAX_FREEZE_MS = 10_000;
+const MAX_FREEZE_MS = 5_000;
 const NEEDS_REVIEW = 'Mái do máy dựng — cần duyệt';
 const APPROVED = 'Bạn đã duyệt';
 
