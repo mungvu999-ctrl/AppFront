@@ -386,7 +386,7 @@ export async function sha256Hex(bytes: Uint8Array): Promise<string> {
     return hasher.digestHex();
   }
 
-  return bytesToHex(new Uint8Array(await subtle.digest('SHA-256', bytes)));
+  return bytesToHex(new Uint8Array(await subtle.digest('SHA-256', bytes as unknown as BufferSource))); // TS ≥ 5.7 (Pascal): không phải SharedArrayBuffer
 }
 
 /**

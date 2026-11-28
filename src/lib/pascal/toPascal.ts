@@ -45,7 +45,7 @@ import { applyBuildx } from '@/pascal-page/realism/buildx';
 import { EXTERIOR_SKIRTING, isDetailsEnabled } from '@/pascal-page/realism/details';
 
 import { designAdditionsOf } from './designStyles';
-import { applyFloorTransforms, floorDisplayTransformsOf } from './floorAlignment';
+import { applyFloorTransforms, floorDisplayTransformsOf, type StackShift } from './floorAlignment';
 import {
   CATALOG_MODELS,
   VARIANT_MODEL,
@@ -1325,6 +1325,7 @@ export const toPascalScene = (
     additions = [],
     repairs,
     relayout = true,
+    stackShifts,
   }: {
     readonly style?: SceneStyle;
     /** Đồ tự bày (bày phòng trống + bày biện) — mặc định tắt: cảnh chỉ có đồ của bản vẽ (C1). */
@@ -1339,6 +1340,7 @@ export const toPascalScene = (
      * dữ liệu của món, tức là máy sửa dữ liệu sau lưng người dùng.
      */
     readonly relayout?: boolean;
+    readonly stackShifts?: ReadonlyMap<string, StackShift>; // NHA-11b: độ dời chồng tầng tin được, chỉ hiển thị
   } = {},
 ): PascalSceneResult & { readonly layer: SceneLayerSummary } => {
   const nodes: Record<PascalNodeId, PascalNode> = {};
@@ -2255,9 +2257,7 @@ export const toPascalScene = (
     [...SCENE_MATERIALS, ...SCENE_STYLE_MATERIALS].map((material) => [material.id, material]),
   );
   /* Báo cáo 2.8.2: tầng căn được theo lưới trục chung thì xoay + dời khi HIỂN THỊ; lượt về gỡ ra. */
-  applyFloorTransforms(nodes, floorDisplayTransformsOf(graph), (levelId) =>
-    toPascalId('level', levelId),
-  );
+  applyFloorTransforms(nodes, floorDisplayTransformsOf(graph, stackShifts), (levelId) => toPascalId('level', levelId));
   /* M5 làn 3c — thử nghiệm `?buildx=trim|win` (mặc định không đổi gì). */
   applyBuildx(nodes);
 

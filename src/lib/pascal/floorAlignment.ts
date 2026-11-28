@@ -1,13 +1,48 @@
+import type { DrawingSetView } from '@/api/schemas/drawingSet';
+import type { SetBuilding } from '@/api/schemas/setBuilding';
 import {
   ALIGNMENT_WARNING_THRESHOLD_MM,
+  IDENTITY_TRANSFORM,
   MIN_MATCHED_AXES,
   alignFloors,
+  applyFloorTransform,
   wallBoundsOf,
   type FloorTransform,
 } from '@/domain/axes/alignFloors';
 import { detectAxes } from '@/domain/axes/detect';
 import type { SpatialGraph } from '@/domain/spatial/types';
 import { millimetres } from '@/domain/units/types';
+
+/** Độ dời chồng tầng tin được của máy chủ (NHA-11b): toạ độ tầng trên + `shiftMm` = toạ độ tầng `lowerId`. */
+export interface StackShift {
+  readonly lowerId: string;
+  readonly shiftMm: { readonly x: number; readonly y: number };
+}
+
+/**
+ * `stacking` của bộ (khoá = mã hình tầng trên) → độ dời theo id tầng trên. Chỉ cặp `trusted` có `shiftMm` (X-06 →
+ * người dùng tự căn) và cả hai hình có đích tầng (`floor`/`newFloor`); hình mặt cắt hay hình đã rời bộ bị bỏ.
+ */
+export const stackShiftsOf = (
+  views: readonly Pick<DrawingSetView, 'id' | 'target'>[],
+  stacking: SetBuilding['stacking'],
+): Map<string, StackShift> => {
+  const floorOf = new Map(views.flatMap((view) => (view.target !== undefined && 'floorId' in view.target ? [[view.id, view.target.floorId]] : [])));
+  const shifts = new Map<string, StackShift>();
+
+  for (const [upperRef, stack] of Object.entries(stacking ?? {})) {
+    const upperId = floorOf.get(upperRef);
+    const lowerId = floorOf.get(stack.lowerRef);
+    if (stack.trusted && stack.shiftMm !== undefined && upperId !== undefined && lowerId !== undefined) {
+      shifts.set(upperId, { lowerId, shiftMm: stack.shiftMm });
+    }
+  }
+
+  return shifts;
+};
+
+const isIdentity = ({ rotationDeg, translationMm }: FloorTransform): boolean =>
+  rotationDeg === 0 && translationMm.x === 0 && translationMm.y === 0;
 
 /**
  * Phép biến đổi hiển thị mỗi tầng (báo cáo 2.8.2): chỉ tầng căn được — đủ trục
@@ -16,7 +51,11 @@ import { millimetres } from '@/domain/units/types';
  * tầng không căn được thì vắng mặt, nghĩa là giữ nguyên toạ độ đã lưu.
  * Không đụng dữ liệu: kết quả chỉ để dựng cảnh 3D.
  */
-export const floorDisplayTransformsOf = (graph: SpatialGraph): ReadonlyMap<string, FloorTransform> => {
+export const floorDisplayTransformsOf = (
+  graph: SpatialGraph,
+  /** NHA-11b — độ dời chồng tầng tin được theo id tầng trên: thay phép tự đoán của tầng đó (xem `withStackShifts`). */
+  stackShifts: ReadonlyMap<string, StackShift> = new Map(),
+): ReadonlyMap<string, FloorTransform> => {
   const finite = (...values: number[]): boolean => values.every(Number.isFinite);
   const levels = graph.levels.filter((level) => finite(level.elevationMm, level.heightMm));
   const report = alignFloors(
@@ -51,17 +90,40 @@ export const floorDisplayTransformsOf = (graph: SpatialGraph): ReadonlyMap<strin
   const transforms = new Map<string, FloorTransform>();
 
   for (const floor of report.floors) {
-    const { rotationDeg, translationMm } = floor.transform;
-    const isIdentity = rotationDeg === 0 && translationMm.x === 0 && translationMm.y === 0;
-
     if (
       !floor.isBase &&
-      !isIdentity &&
+      !isIdentity(floor.transform) &&
       (floor.method === 'bbox' ||
         (floor.matchedAxisCount >= MIN_MATCHED_AXES && floor.maxResidualMm <= ALIGNMENT_WARNING_THRESHOLD_MM))
     ) {
       transforms.set(floor.levelId, floor.transform);
     }
+  }
+
+  return withStackShifts(transforms, levels, stackShifts);
+};
+
+/**
+ * Tầng có độ dời chồng tầng tin được: phép căn = phép căn (cuối) của tầng dưới, sau khi dời `shiftMm` — đi từ dưới
+ * lên nên tầng 3 nối theo tầng 2 đã căn. Kết quả là phép đồng nhất thì tầng giữ nguyên toạ độ (bỏ cả phép tự đoán).
+ * Tầng dưới không có trong đồ thị thì bỏ độ dời. Chỉ hiển thị: không ghi gì vào dữ liệu tầng, nên chỉnh sửa của
+ * người dùng không bị đè; người dùng sửa tầng thì máy chủ chồng lại trên tài liệu mới (NHA-11a).
+ */
+const withStackShifts = (
+  transforms: Map<string, FloorTransform>,
+  levels: SpatialGraph['levels'],
+  stackShifts: ReadonlyMap<string, StackShift>,
+): Map<string, FloorTransform> => {
+  const known = new Set<string>(levels.map((level) => level.id));
+
+  for (const level of [...levels].sort((a, b) => a.order - b.order)) {
+    const stack = stackShifts.get(level.id);
+    if (stack === undefined || !known.has(stack.lowerId)) continue;
+    const lower = transforms.get(stack.lowerId) ?? IDENTITY_TRANSFORM;
+    const shift = { x: millimetres(stack.shiftMm.x), y: millimetres(stack.shiftMm.y) };
+    const transform: FloorTransform = { ...lower, translationMm: applyFloorTransform(shift, lower) };
+    if (isIdentity(transform)) transforms.delete(level.id);
+    else transforms.set(level.id, transform);
   }
 
   return transforms;

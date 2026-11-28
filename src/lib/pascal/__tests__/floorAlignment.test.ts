@@ -6,7 +6,7 @@ import type { PointMm } from '@/domain/units/compare';
 
 import { createSampleBuilding, sampleLevelId, sampleWallId } from '@/domain/spatial/__fixtures__/sampleBuilding';
 
-import { floorDisplayTransformsOf } from '../floorAlignment';
+import { floorDisplayTransformsOf, stackShiftsOf } from '../floorAlignment';
 import { toPascalId } from '../ids';
 import { toPascalScene } from '../toPascal';
 import { toSpatialGraph } from '../toSpatial';
@@ -30,6 +30,16 @@ const gridWalls = (levelId: string, place: (p: P) => P) => {
     kind: 'loadBearing',
     openingIds: [],
     reviewed: false,
+  }));
+};
+
+/** Bốn bức tường đơn lẻ (mỗi trục chỉ một tường nên không thành trục) quanh hộp (x0, y0)–(x1, y1). */
+const boxWalls = (levelId: string, x0: number, y0: number, x1: number, y1: number) => {
+  const corners: P[] = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
+  return corners.map((start, i) => ({
+    ...gridWalls(levelId, (p) => p)[0]!,
+    id: `${levelId}-B${String(i)}`,
+    centreline: { start, end: corners[(i + 1) % 4]! },
   }));
 };
 
@@ -65,16 +75,6 @@ describe('floorDisplayTransformsOf', () => {
 
     expect(floorDisplayTransformsOf(graph).size).toBe(0);
   });
-
-  /** Bốn bức tường đơn lẻ (mỗi trục chỉ một tường nên không thành trục) quanh hộp (x0, y0)–(x1, y1). */
-  const boxWalls = (levelId: string, x0: number, y0: number, x1: number, y1: number) => {
-    const corners: P[] = [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }];
-    return corners.map((start, i) => ({
-      ...gridWalls(levelId, (p) => p)[0]!,
-      id: `${levelId}-B${String(i)}`,
-      centreline: { start, end: corners[(i + 1) % 4]! },
-    }));
-  };
 
   it('tầng có tường nhưng không có trục, nằm lệch hẳn, thì dời theo tâm khung bao tường', () => {
     const graph = {
@@ -144,3 +144,55 @@ describe('toPascalScene + toSpatialGraph với tầng căn', () => {
     expect(wall.centreline.end).toEqual(original.centreline.end);
   });
 });
+
+describe('NHA-11b — độ dời chồng tầng của máy chủ làm căn ban đầu', () => {
+  const view = (id: string, floorId?: string) => ({
+    id,
+    ...(floorId === undefined ? {} : { target: { mode: 'floor' as const, floorId } }),
+  });
+  const VIEWS = [view('v1', 'L1'), view('v2', 'L2'), { id: 'v3', target: { mode: 'newFloor' as const, floorId: 'L3', name: 'Tầng 3' } }];
+  const sure = (lowerRef: string, x: number, y: number) =>
+    ({ lowerRef, shiftMm: { x, y }, confidence: 0.8, trusted: true, hits: [], unchecked: ['X-04', 'X-05'] });
+
+  it('stackShiftsOf: chỉ cặp `trusted` có độ dời và cả hai hình có đích tầng; khoá là id tầng trên', () => {
+    const stacking = {
+      v2: sure('v1', 0, 350),
+      v3: { lowerRef: 'v2', confidence: 0.4, trusted: false, hits: ['X-06'], unchecked: [] },
+      v4: sure('v3', 10, 10), // hình không còn trong bộ
+      v5: sure('v9', 10, 10),
+    };
+    const views = [...VIEWS, { id: 'v5', target: { mode: 'section' as const, name: 'A-A' } }];
+
+    expect([...stackShiftsOf(views, stacking)]).toEqual([['L2', { lowerId: 'L1', shiftMm: { x: 0, y: 350 } }]]);
+    expect(stackShiftsOf(VIEWS, undefined).size).toBe(0);
+    expect(stackShiftsOf([view('v1'), view('v2', 'L2')], { v2: sure('v1', 5, 5) }).size).toBe(0);
+    expect(stackShiftsOf(VIEWS, { v2: { ...sure('v1', 5, 5), shiftMm: undefined } }).size).toBe(0);
+  });
+
+  it('độ dời tin được thay cho phép đoán theo khung bao; độ dời 0 thì tầng giữ nguyên', () => {
+    const graph = {
+      levels: [level('L1', 0), level('L2', 1)],
+      walls: [...gridWalls('L1', (p) => p), ...boxWalls('L2', 5000, -3000, 9000, 1000)],
+    } as unknown as SpatialGraph;
+    const shift = (x: number, y: number) => new Map([['L2', { lowerId: 'L1', shiftMm: { x, y } }]]);
+
+    expect(floorDisplayTransformsOf(graph, shift(120, -40)).get('L2')).toMatchObject({ rotationDeg: 0, translationMm: { x: 120, y: -40 } });
+    expect(floorDisplayTransformsOf(graph, shift(0, 0)).has('L2')).toBe(false);
+    // Tầng dưới không có trong đồ thị (đã xoá): bỏ độ dời, giữ phép đoán cũ.
+    const orphan = new Map([['L2', { lowerId: 'L0', shiftMm: { x: 1, y: 1 } }]]);
+    expect(floorDisplayTransformsOf(graph, orphan).get('L2')).toMatchObject({ translationMm: { x: -2500, y: 4500 } });
+  });
+
+  it('nối theo phép căn của tầng dưới: tầng 3 chồng lên tầng 2 đã xoay 90° + dời', () => {
+    const stored = (q: P): P => ({ x: q.y - 2000, y: -(q.x - 1000) });
+    const graph = {
+      levels: [level('L3', 2), level('L1', 0), level('L2', 1)],
+      walls: [...gridWalls('L1', (p) => p), ...gridWalls('L2', stored)],
+    } as unknown as SpatialGraph;
+    const lower = floorDisplayTransformsOf(graph).get('L2')!;
+    const t = floorDisplayTransformsOf(graph, new Map([['L3', { lowerId: 'L2', shiftMm: { x: 0, y: 350 } }]])).get('L3');
+
+    expect(t).toMatchObject({ rotationDeg: 90, translationMm: applyFloorTransform({ x: 0, y: 350 } as PointMm, lower) });
+  });
+});
+

@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { ReplaceViewsSchema } from '../drawingSet';
 import { BuildingDecisionsSchema, SetBuildingSchema } from '../setBuilding';
 
-const measured = (value: number | string, source = 'plan', viewIds: string[] = []) => ({ value, confidence: 0.8, source, viewIds });
+const measured = (value: number | string, source = 'plan', viewIds: string[] = []) => ({
+  value,
+  confidence: 0.8,
+  source,
+  viewIds,
+});
 
 const PROPOSAL = {
   unitSystem: measured('metric'),
@@ -23,7 +28,13 @@ const PROPOSAL = {
       questions: [{ code: 'HEIGHT_ASSUMED' }],
     },
   ],
-  levels: [{ levelRef: 'dwv_1', elevationMm: measured(0, 'plan', ['dwv_1']), heightMm: measured(3300, 'default', ['dwv_1']) }],
+  levels: [
+    {
+      levelRef: 'dwv_1',
+      elevationMm: measured(0, 'plan', ['dwv_1']),
+      heightMm: measured(3300, 'default', ['dwv_1']),
+    },
+  ],
   roofs: [
     {
       levelRef: 'dwv_1',
@@ -35,9 +46,21 @@ const PROPOSAL = {
     },
   ],
   conflicts: [
-    { key: 'elevationMm:dwv_1', field: 'elevationMm', candidates: [measured(3300, 'section'), measured(3900, 'plan', ['dwv_1'])] },
+    {
+      key: 'elevationMm:dwv_1',
+      field: 'elevationMm',
+      candidates: [measured(3300, 'section'), measured(3900, 'plan', ['dwv_1'])],
+    },
   ],
-  violations: [{ key: 'M-18|dwv_9|convention', code: 'M-18', level: 'warning', floorRefs: ['dwv_9'], values: ['convention'] }],
+  violations: [
+    {
+      key: 'M-18|dwv_9|convention',
+      code: 'M-18',
+      level: 'warning',
+      floorRefs: ['dwv_9'],
+      values: ['convention'],
+    },
+  ],
 };
 const DECISIONS = {
   levels: [{ levelRef: 'dwv_1', heightMm: 3000 }],
@@ -45,7 +68,14 @@ const DECISIONS = {
   picks: { 'elevationMm:dwv_1': 'plan' },
   seen: ['M-18|dwv_9|convention'],
 };
-const EDIT = { id: 'dwv_1', fileId: 'dwf_1', pageIndex: 0, crop: { xRatio: 0, yRatio: 0, widthRatio: 1, heightRatio: 1 }, excluded: false, kind: 'plan' };
+const EDIT = {
+  id: 'dwv_1',
+  fileId: 'dwf_1',
+  pageIndex: 0,
+  crop: { xRatio: 0, yRatio: 0, widthRatio: 1, heightRatio: 1 },
+  excluded: false,
+  kind: 'plan',
+};
 
 describe('SetBuildingSchema — route đọc đề xuất ngôi nhà', () => {
   it('nhận phản hồi đầy đủ, công tắc tắt, và bộ chưa có đề xuất', () => {
@@ -61,15 +91,76 @@ describe('SetBuildingSchema — route đọc đề xuất ngôi nhà', () => {
       { enabled: true, proposal: PROPOSAL, extra: 1 },
       { enabled: true, proposal: null },
       { enabled: true, proposal: { ...PROPOSAL, unitSystem: measured('metric', 'guess') } },
-      { enabled: true, proposal: { ...PROPOSAL, violations: [{ code: 'M-18', level: 'warning', floorRefs: [], values: [] }] } },
-      { enabled: true, proposal: { ...PROPOSAL, conflicts: [{ key: 'k', field: 'elevationMm', candidates: [measured(1)] }] } },
-      { enabled: true, proposal: { ...PROPOSAL, roofs: [{ ...PROPOSAL.roofs[0], material: null }] } },
+      {
+        enabled: true,
+        proposal: {
+          ...PROPOSAL,
+          violations: [{ code: 'M-18', level: 'warning', floorRefs: [], values: [] }],
+        },
+      },
+      {
+        enabled: true,
+        proposal: {
+          ...PROPOSAL,
+          conflicts: [{ key: 'k', field: 'elevationMm', candidates: [measured(1)] }],
+        },
+      },
+      {
+        enabled: true,
+        proposal: { ...PROPOSAL, roofs: [{ ...PROPOSAL.roofs[0], material: null }] },
+      },
       { enabled: true, proposal: { ...PROPOSAL, levels: [{ levelRef: 'dwv_1', surprise: true }] } },
-      { enabled: true, proposal: { ...PROPOSAL, violations: [{ ...PROPOSAL.violations[0], key: 'k'.repeat(257) }] } },
-      { enabled: true, proposal: { ...PROPOSAL, violations: [{ ...PROPOSAL.violations[0], values: [''] }] } },
+      {
+        enabled: true,
+        proposal: {
+          ...PROPOSAL,
+          violations: [{ ...PROPOSAL.violations[0], key: 'k'.repeat(257) }],
+        },
+      },
+      {
+        enabled: true,
+        proposal: { ...PROPOSAL, violations: [{ ...PROPOSAL.violations[0], values: [''] }] },
+      },
     ];
 
     for (const wire of bad) expect(SetBuildingSchema.safeParse(wire).success).toBe(false);
+  });
+
+  it('NHA-11b: nhận `stacking` tuỳ chọn — cặp tin được có độ dời, cặp X-06 vắng `shiftMm`', () => {
+    const stacking = {
+      dwv_2: {
+        lowerRef: 'dwv_1',
+        shiftMm: { x: 0, y: 350 },
+        confidence: 0.79,
+        trusted: true,
+        hits: ['X-01'],
+        unchecked: ['X-04', 'X-05'],
+      },
+      dwv_3: {
+        lowerRef: 'dwv_2',
+        confidence: 0,
+        trusted: false,
+        hits: ['X-06'],
+        unchecked: ['X-01', 'X-02', 'X-03', 'X-04', 'X-05'],
+      },
+    };
+    const full = { enabled: true, proposal: PROPOSAL, stacking };
+
+    expect(SetBuildingSchema.parse(full)).toEqual(full);
+    const entry = stacking.dwv_2;
+    const bad = [
+      { ...entry, shiftMm: null },
+      { ...entry, shiftMm: { x: 0.5, y: 0 } },
+      { ...entry, shiftMm: { x: 0, y: 0, z: 0 } },
+      { ...entry, basis: 'mask' },
+      { ...entry, trusted: undefined },
+      { ...entry, hits: ['M-18'] },
+      { ...entry, confidence: 1.5 },
+    ];
+    for (const one of bad)
+      expect(SetBuildingSchema.safeParse({ enabled: true, stacking: { dwv_2: one } }).success).toBe(
+        false,
+      );
   });
 
   it('tầng trong đề xuất giải lỏng như bảng N52: mã lạ không làm hỏng cả phản hồi', () => {
@@ -84,10 +175,24 @@ describe('SetBuildingSchema — route đọc đề xuất ngôi nhà', () => {
 describe('BuildingDecisionsSchema — thân `building` của N59', () => {
   it('nhận quyết định hợp lệ và bản rỗng', () => {
     expect(BuildingDecisionsSchema.parse(DECISIONS)).toEqual(DECISIONS);
-    expect(BuildingDecisionsSchema.safeParse({ levels: [], roofs: [], picks: {}, seen: [] }).success).toBe(true);
+    expect(
+      BuildingDecisionsSchema.safeParse({ levels: [], roofs: [], picks: {}, seen: [] }).success,
+    ).toBe(true);
     const edges = {
-      levels: [{ levelRef: 'a', elevationMm: -30_000, heightMm: 2_000 }, { levelRef: 'b', elevationMm: 300_000, heightMm: 10_000 }],
-      roofs: [{ levelRef: 'a', skip: true, pitchDeg: 84.9, quarterTurns: 3, overhangMm: 5_000, parapetMm: 0 }],
+      levels: [
+        { levelRef: 'a', elevationMm: -30_000, heightMm: 2_000 },
+        { levelRef: 'b', elevationMm: 300_000, heightMm: 10_000 },
+      ],
+      roofs: [
+        {
+          levelRef: 'a',
+          skip: true,
+          pitchDeg: 84.9,
+          quarterTurns: 3,
+          overhangMm: 5_000,
+          parapetMm: 0,
+        },
+      ],
       picks: {},
       seen: ['k'.repeat(256)],
     };
@@ -105,15 +210,31 @@ describe('BuildingDecisionsSchema — thân `building` của N59', () => {
     ['null ở trường tuỳ chọn', { levels: [{ levelRef: 'v', heightMm: null }] }],
     ['khoá lạ', { unknown: 1 }],
     ['mái thiếu `skip`', { roofs: [{ levelRef: 'v' }] }],
-    ['quá 60 quyết định tầng', { levels: Array.from({ length: 61 }, (_, index) => ({ levelRef: `v${String(index)}` })) }],
-    ['quá 500 cảnh báo đã xem', { seen: Array.from({ length: 501 }, (_, index) => `k${String(index)}`) }],
+    [
+      'quá 60 quyết định tầng',
+      { levels: Array.from({ length: 61 }, (_, index) => ({ levelRef: `v${String(index)}` })) },
+    ],
+    [
+      'quá 500 cảnh báo đã xem',
+      { seen: Array.from({ length: 501 }, (_, index) => `k${String(index)}`) },
+    ],
     ['khoá đã xem dài quá 256 ký tự', { seen: ['k'.repeat(257)] }],
     ['khoá mâu thuẫn dài quá 96 ký tự', { picks: { ['k'.repeat(97)]: 'plan' } }],
-    ['quá 120 lựa chọn nguồn', { picks: Object.fromEntries(Array.from({ length: 121 }, (_, index) => [`k${String(index)}`, 'plan'])) }],
+    [
+      'quá 120 lựa chọn nguồn',
+      {
+        picks: Object.fromEntries(
+          Array.from({ length: 121 }, (_, index) => [`k${String(index)}`, 'plan']),
+        ),
+      },
+    ],
     ['`levelRef` dài quá 64 ký tự', { levels: [{ levelRef: 'v'.repeat(65) }] }],
     ['khoá mang ký tự điều khiển', { seen: ['T-07|a\u0000b'] }],
   ])('từ chối %s', (_name, patch) => {
-    expect(BuildingDecisionsSchema.safeParse({ levels: [], roofs: [], picks: {}, seen: [], ...patch }).success).toBe(false);
+    expect(
+      BuildingDecisionsSchema.safeParse({ levels: [], roofs: [], picks: {}, seen: [], ...patch })
+        .success,
+    ).toBe(false);
   });
 });
 

@@ -155,12 +155,39 @@ export const BuildingDecisionsSchema = z
   .strict();
 export type BuildingDecisions = z.infer<typeof BuildingDecisionsSchema>;
 
-/** `proposal` vắng khi công tắc tắt hoặc bộ chưa đọc xong; `decisions` vắng khi chưa ai gửi quyết định. */
+/* -------------------------------------------------------------------------- */
+/* Kết quả chồng tầng (NHA-11b): khoá là `levelRef` (mã hình) của tầng trên.    */
+/* -------------------------------------------------------------------------- */
+
+const stackRuleCode = z.string().regex(/^X-\d{2}$/u);
+
+/**
+ * Tầng trên chồng lên tầng dưới `lowerRef`: toạ độ tầng trên + `shiftMm` = toạ độ tầng dưới. `shiftMm` vắng khi
+ * máy không trả lời. Chỉ cặp `trusted` (có độ dời, không vi phạm X-06) mới được áp làm căn ban đầu; còn lại người
+ * dùng tự căn (thiết kế §3 nhóm X).
+ */
+export const FloorStackSchema = z
+  .object({
+    lowerRef: idSchema,
+    shiftMm: z.object({ x: z.number().int(), y: z.number().int() }).strict().optional(),
+    confidence: unit,
+    trusted: z.boolean(),
+    hits: z.array(stackRuleCode),
+    unchecked: z.array(stackRuleCode),
+  })
+  .strict();
+export type FloorStack = z.infer<typeof FloorStackSchema>;
+
+/**
+ * `proposal` vắng khi công tắc tắt hoặc bộ chưa đọc xong; `decisions` vắng khi chưa ai gửi quyết định; `stacking`
+ * vắng khi bộ chưa được chồng tầng (chỉ bộ đã xác nhận mới có).
+ */
 export const SetBuildingSchema = z
   .object({
     enabled: z.boolean(),
     proposal: BuildingProposalSchema.optional(),
     decisions: BuildingDecisionsSchema.optional(),
+    stacking: z.record(idSchema, FloorStackSchema).optional(),
   })
   .strict();
 export type SetBuilding = z.infer<typeof SetBuildingSchema>;
