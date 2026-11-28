@@ -117,19 +117,20 @@ const segmentNodeId = roofCase.nodes.find((node) => node.type === 'roof-segment'
 const roofId = roofNodeId.replace(/^roof_/u, '');
 
 /** F1-ext + một mái như tác vụ ráp nhà của BE ghi: nguồn AI, chưa duyệt. */
-const graphDoc = ((): WireGraphDocument => {
+const graphWith = (nodes: readonly { id: string; type: string }[]): WireGraphDocument => {
   const doc = fixtureF1({ ext: true }).doc as unknown as WireGraphDocument;
   const roof = {
-    id: roofId,
+    id: nodes.find((node) => node.type === 'roof')!.id.replace(/^roof_/u, ''),
     levelId: doc.graph.levels[0]!.id,
-    nodes: roofCase.nodes,
+    nodes,
     confidence: 0.6,
     source: 'ai',
     reviewed: false,
   };
 
   return { ...doc, graph: { ...doc.graph, roofs: [roof] } };
-})();
+};
+const graphDoc = graphWith(roofCase.nodes);
 
 const waitRoofBuilt = (page: Page) =>
   page.waitForFunction(
@@ -215,6 +216,60 @@ test.describe('Trang 3D: mái do máy dựng', () => {
       await page.close();
     }
   });
+
+  // Điều kiện của thiết kế AppBack (§2.C Câu 2, NO-624): BE chỉ được phát mái bằng chữ L/T/U khi bộ dựng hình thật
+  // dựng đúng các tấm `flat` chồng nhau. Đầu dò chỉ đếm node trong cảnh, không nhìn được hình: bài này bắt lỗi ném
+  // ra lúc dựng, còn vùng chồng có sạch hay không là ở hai ảnh chụp đính kèm, để người duyệt nhìn.
+  for (const name of ['l_flat', 'u_flat'])
+    test(`mái bằng nhiều tấm (${name}) dựng thành một mái chọn được`, async ({
+      browser,
+    }, testInfo) => {
+      const flat = golden.find((entry) => entry.name === name)!;
+      const segments = flat.nodes.filter((node) => node.type === 'roof-segment').length;
+      const page = await browser.newPage({ viewport: VIEWPORT });
+      const pageErrors: string[] = [];
+
+      page.on('pageerror', (error) => pageErrors.push(error.message));
+      // "Tường: cắt" (mặc định lúc mở) cắt bỏ mọi thứ trên cao, kể cả mái: chụp ở kiểu tường đầy đủ.
+      await page.addInitScript(() =>
+        window.localStorage.setItem('appfront.pascal.wallMode.v1', 'up'),
+      );
+      await installFakeApi(page, { projectId: PASCAL_PROJECT_ID, graphDoc: graphWith(flat.nodes) });
+
+      try {
+        await page.goto(`/editor3d.html?project=${PASCAL_PROJECT_ID}&probe=1`);
+        await page.waitForFunction(
+          (expected) => {
+            const probe = (window as unknown as ProbeWindow).__pascalProbe;
+
+            return (
+              probe?.ready() === true &&
+              (probe.counts()['roof'] ?? 0) === 1 &&
+              (probe.counts()['roof-segment'] ?? 0) === expected
+            );
+          },
+          segments,
+          { timeout: READY_TIMEOUT_MS },
+        );
+        await page.evaluate(
+          (id) => (window as unknown as ProbeWindow).__pascalProbe!.select(id),
+          flat.nodes.find((node) => node.type === 'roof')!.id,
+        );
+        await expect(page.getByRole('status').filter({ hasText: NEEDS_REVIEW })).toBeVisible();
+
+        for (const view of ['3d', 'tu-tren']) {
+          const shot = testInfo.outputPath(`${name}-${view}.png`);
+
+          if (view === 'tu-tren') await page.getByRole('button', { name: 'Nhìn từ trên' }).click();
+          await page.waitForTimeout(2_000); // hình mái dựng xong; máy quay trượt sang góc nhìn mới
+          await page.screenshot({ path: shot });
+          await testInfo.attach(`${name}-${view}`, { path: shot, contentType: 'image/png' });
+        }
+        expect(pageErrors, 'trang 3D ném lỗi khi dựng mái bằng nhiều tấm').toEqual([]);
+      } finally {
+        await page.close();
+      }
+    });
 
   test('người xem thấy nhãn cần duyệt nhưng không có nút "Duyệt mái"', async ({
     browser,
