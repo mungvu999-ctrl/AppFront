@@ -20,25 +20,30 @@ export interface StackShift {
 }
 
 /**
- * `stacking` của bộ (khoá = mã hình tầng trên) → độ dời theo id tầng trên. Chỉ cặp `trusted` có `shiftMm` (X-06 →
- * người dùng tự căn) và cả hai hình có đích tầng (`floor`/`newFloor`); hình mặt cắt hay hình đã rời bộ bị bỏ.
+ * `stacking` của bộ (khoá = mã hình tầng trên) → mọi tầng trên bộ này PHỦ, theo id tầng: độ dời khi cặp `trusted`
+ * (X-06 hay mục cũ → `null`, người dùng tự căn). Mục có `shiftMm` mà không `trusted` vẫn là `null`: chỉ `trusted`
+ * quyết định. `null` vẫn phải giữ để bộ cũ hơn không lấp tầng mà bộ mới hơn đã phủ (`readStackShifts`). Hình không có
+ * đích tầng (mặt cắt, hình đã rời bộ) bị bỏ. Độ dời làm tròn mm.
  */
 export const stackShiftsOf = (
   views: readonly Pick<DrawingSetView, 'id' | 'target'>[],
   stacking: SetBuilding['stacking'],
-): Map<string, StackShift> => {
+): Map<string, StackShift | null> => {
   const floorOf = new Map(views.flatMap((view) => (view.target !== undefined && 'floorId' in view.target ? [[view.id, view.target.floorId]] : [])));
-  const shifts = new Map<string, StackShift>();
+  const covered = new Map<string, StackShift | null>();
 
   for (const [upperRef, stack] of Object.entries(stacking ?? {})) {
     const upperId = floorOf.get(upperRef);
+    if (upperId === undefined) continue;
     const lowerId = floorOf.get(stack.lowerRef);
-    if (stack.trusted && stack.shiftMm !== undefined && upperId !== undefined && lowerId !== undefined) {
-      shifts.set(upperId, { lowerId, shiftMm: stack.shiftMm });
-    }
+    const shift = stack.trusted ? stack.shiftMm : undefined;
+    covered.set(
+      upperId,
+      shift === undefined || lowerId === undefined ? null : { lowerId, shiftMm: { x: Math.round(shift.x), y: Math.round(shift.y) } },
+    );
   }
 
-  return shifts;
+  return covered;
 };
 
 const isIdentity = ({ rotationDeg, translationMm }: FloorTransform): boolean =>
@@ -104,29 +109,42 @@ export const floorDisplayTransformsOf = (
 };
 
 /**
- * Tầng có độ dời chồng tầng tin được: phép căn = phép căn (cuối) của tầng dưới, sau khi dời `shiftMm` — đi từ dưới
- * lên nên tầng 3 nối theo tầng 2 đã căn. Kết quả là phép đồng nhất thì tầng giữ nguyên toạ độ (bỏ cả phép tự đoán).
- * Tầng dưới không có trong đồ thị thì bỏ độ dời. Chỉ hiển thị: không ghi gì vào dữ liệu tầng, nên chỉnh sửa của
- * người dùng không bị đè; người dùng sửa tầng thì máy chủ chồng lại trên tài liệu mới (NHA-11a).
+ * Tầng có độ dời chồng tầng tin được: phép căn = phép căn CUỐI của tầng dưới, sau khi dời `shiftMm`. Giải theo phụ
+ * thuộc tầng dưới (đệ quy có nhớ), không theo `order`/cốt: tầng 3 nối theo tầng 2 dù danh sách tầng xếp thế nào.
+ * Khoảng hở (tầng 3 tin được trên tầng 2, tầng 2 không tin): tầng 2 giữ phép tự đoán (hay nguyên vị trí), tầng 3 nối
+ * theo đúng chỗ tầng 2 đang hiện — độ dời đo trên toạ độ bản vẽ tầng 2. Kết quả là phép đồng nhất thì tầng giữ nguyên
+ * toạ độ (bỏ cả phép tự đoán). Tầng dưới không có trong đồ thị thì bỏ độ dời; vòng (không thể có từ máy chủ) cắt ở
+ * tầng gặp lại. Chỉ hiển thị: không ghi gì vào dữ liệu tầng, nên chỉnh sửa của người dùng không bị đè.
  */
 const withStackShifts = (
-  transforms: Map<string, FloorTransform>,
+  transforms: ReadonlyMap<string, FloorTransform>,
   levels: SpatialGraph['levels'],
   stackShifts: ReadonlyMap<string, StackShift>,
 ): Map<string, FloorTransform> => {
   const known = new Set<string>(levels.map((level) => level.id));
-
-  for (const level of [...levels].sort((a, b) => a.order - b.order)) {
-    const stack = stackShifts.get(level.id);
-    if (stack === undefined || !known.has(stack.lowerId)) continue;
-    const lower = transforms.get(stack.lowerId) ?? IDENTITY_TRANSFORM;
+  const resolved = new Map<string, FloorTransform | undefined>();
+  const visiting = new Set<string>();
+  const finalOf = (levelId: string): FloorTransform | undefined => {
+    if (resolved.has(levelId)) return resolved.get(levelId);
+    const stack = stackShifts.get(levelId);
+    if (stack === undefined || !known.has(stack.lowerId) || visiting.has(levelId)) return transforms.get(levelId);
+    visiting.add(levelId);
+    const lower = finalOf(stack.lowerId) ?? IDENTITY_TRANSFORM;
+    visiting.delete(levelId);
     const shift = { x: millimetres(stack.shiftMm.x), y: millimetres(stack.shiftMm.y) };
     const transform: FloorTransform = { ...lower, translationMm: applyFloorTransform(shift, lower) };
-    if (isIdentity(transform)) transforms.delete(level.id);
-    else transforms.set(level.id, transform);
+    const result = isIdentity(transform) ? undefined : transform;
+    resolved.set(levelId, result);
+    return result;
+  };
+  const out = new Map<string, FloorTransform>();
+
+  for (const level of levels) {
+    const transform = finalOf(level.id);
+    if (transform !== undefined) out.set(level.id, transform);
   }
 
-  return transforms;
+  return out;
 };
 
 /* -------------------------------------------------------------------------- */

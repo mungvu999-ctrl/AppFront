@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+
+import { reportError } from '@/lib/errors';
 
 import { ReplaceViewsSchema } from '../drawingSet';
 import { BuildingDecisionsSchema, SetBuildingSchema } from '../setBuilding';
+
+vi.mock('@/lib/errors', async (importOriginal) => ({ ...(await importOriginal<object>()), reportError: vi.fn() }));
 
 const measured = (value: number | string, source = 'plan', viewIds: string[] = []) => ({
   value,
@@ -68,6 +72,10 @@ const DECISIONS = {
   picks: { 'elevationMm:dwv_1': 'plan' },
   seen: ['M-18|dwv_9|convention'],
 };
+const STACKING = {
+  dwv_2: { lowerRef: 'dwv_1', shiftMm: { x: 0, y: 350 }, confidence: 0.79, trusted: true, hits: ['X-01'], unchecked: ['X-04', 'X-05'] },
+  dwv_3: { lowerRef: 'dwv_2', confidence: 0, trusted: false, hits: ['X-06'], unchecked: ['X-01', 'X-02', 'X-03', 'X-04', 'X-05'] },
+};
 const EDIT = {
   id: 'dwv_1',
   fileId: 'dwf_1',
@@ -126,41 +134,36 @@ describe('SetBuildingSchema — route đọc đề xuất ngôi nhà', () => {
     for (const wire of bad) expect(SetBuildingSchema.safeParse(wire).success).toBe(false);
   });
 
-  it('NHA-11b: nhận `stacking` tuỳ chọn — cặp tin được có độ dời, cặp X-06 vắng `shiftMm`', () => {
-    const stacking = {
-      dwv_2: {
-        lowerRef: 'dwv_1',
-        shiftMm: { x: 0, y: 350 },
-        confidence: 0.79,
-        trusted: true,
-        hits: ['X-01'],
-        unchecked: ['X-04', 'X-05'],
-      },
-      dwv_3: {
-        lowerRef: 'dwv_2',
-        confidence: 0,
-        trusted: false,
-        hits: ['X-06'],
-        unchecked: ['X-01', 'X-02', 'X-03', 'X-04', 'X-05'],
-      },
-    };
-    const full = { enabled: true, proposal: PROPOSAL, stacking };
+  it('NHA-11b: nhận `stacking` tuỳ chọn — cặp tin được có độ dời, cặp X-06 vắng `shiftMm`; vắng `stacking` vẫn giải', () => {
+    const full = { enabled: true, proposal: PROPOSAL, stacking: STACKING };
 
     expect(SetBuildingSchema.parse(full)).toEqual(full);
-    const entry = stacking.dwv_2;
+    expect(SetBuildingSchema.parse({ enabled: true, proposal: PROPOSAL })).toEqual({ enabled: true, proposal: PROPOSAL });
+    const fractional = { ...STACKING.dwv_2, shiftMm: { x: 0.5, y: -12.25 } };
+    expect(SetBuildingSchema.parse({ enabled: true, stacking: { dwv_2: fractional } }).stacking?.dwv_2).toEqual(fractional);
+  });
+
+  it('NHA-11b: mục `stacking` lệch hợp đồng bị bỏ kèm báo lỗi, mục lành và phần còn lại vẫn giải', () => {
+    const entry = STACKING.dwv_2;
     const bad = [
       { ...entry, shiftMm: null },
-      { ...entry, shiftMm: { x: 0.5, y: 0 } },
+      { ...entry, shiftMm: { x: Number.POSITIVE_INFINITY, y: 0 } },
       { ...entry, shiftMm: { x: 0, y: 0, z: 0 } },
       { ...entry, basis: 'mask' },
       { ...entry, trusted: undefined },
       { ...entry, hits: ['M-18'] },
       { ...entry, confidence: 1.5 },
     ];
-    for (const one of bad)
-      expect(SetBuildingSchema.safeParse({ enabled: true, stacking: { dwv_2: one } }).success).toBe(
-        false,
-      );
+    for (const one of bad) {
+      vi.mocked(reportError).mockClear();
+      const parsed = SetBuildingSchema.parse({ enabled: true, proposal: PROPOSAL, stacking: { dwv_2: one, dwv_3: STACKING.dwv_3 } });
+
+      expect(parsed.stacking).toEqual({ dwv_3: STACKING.dwv_3 });
+      expect(parsed.proposal).toEqual(PROPOSAL);
+      expect(reportError).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(reportError).mock.calls[0]?.[1]).toEqual({ source: 'setBuilding.stacking', levelRef: 'dwv_2' });
+    }
+    expect(SetBuildingSchema.safeParse({ enabled: true, stacking: 'x' }).success).toBe(false);
   });
 
   it('tầng trong đề xuất giải lỏng như bảng N52: mã lạ không làm hỏng cả phản hồi', () => {

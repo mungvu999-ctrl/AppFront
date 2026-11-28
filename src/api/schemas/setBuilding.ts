@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { reportError } from '@/lib/errors';
+
 import { HOUSE_ELEVATION_RANGE_MM, HOUSE_HEIGHT_RANGE_MM, HouseFloorProposalSchema } from './houseProposal';
 
 /**
@@ -163,13 +165,13 @@ const stackRuleCode = z.string().regex(/^X-\d{2}$/u);
 
 /**
  * Tầng trên chồng lên tầng dưới `lowerRef`: toạ độ tầng trên + `shiftMm` = toạ độ tầng dưới. `shiftMm` vắng khi
- * máy không trả lời. Chỉ cặp `trusted` (có độ dời, không vi phạm X-06) mới được áp làm căn ban đầu; còn lại người
- * dùng tự căn (thiết kế §3 nhóm X).
+ * máy không trả lời; số thực hữu hạn được nhận (làm tròn mm lúc dùng). Chỉ cặp `trusted` (có độ dời, không vi phạm
+ * X-06, còn khớp tầng hiện tại) mới được áp làm căn ban đầu; còn lại người dùng tự căn (thiết kế §3 nhóm X).
  */
 export const FloorStackSchema = z
   .object({
     lowerRef: idSchema,
-    shiftMm: z.object({ x: z.number().int(), y: z.number().int() }).strict().optional(),
+    shiftMm: z.object({ x: z.number().finite(), y: z.number().finite() }).strict().optional(),
     confidence: unit,
     trusted: z.boolean(),
     hits: z.array(stackRuleCode),
@@ -177,6 +179,20 @@ export const FloorStackSchema = z
   })
   .strict();
 export type FloorStack = z.infer<typeof FloorStackSchema>;
+
+/**
+ * `stacking` giải TỪNG mục: mục lệch hợp đồng bị bỏ kèm một báo lỗi (`reportError`), mục lành giữ — màn duyệt đọc
+ * cùng phản hồi này, một kết quả dẫn xuất hỏng không được làm hỏng cả `readBuilding`.
+ */
+const StackingSchema = z.record(idSchema, z.unknown()).transform((raw) => {
+  const kept: Record<string, FloorStack> = {};
+  for (const [levelRef, value] of Object.entries(raw)) {
+    const parsed = FloorStackSchema.safeParse(value);
+    if (parsed.success) kept[levelRef] = parsed.data;
+    else reportError(parsed.error, { source: 'setBuilding.stacking', levelRef });
+  }
+  return kept;
+});
 
 /**
  * `proposal` vắng khi công tắc tắt hoặc bộ chưa đọc xong; `decisions` vắng khi chưa ai gửi quyết định; `stacking`
@@ -187,7 +203,7 @@ export const SetBuildingSchema = z
     enabled: z.boolean(),
     proposal: BuildingProposalSchema.optional(),
     decisions: BuildingDecisionsSchema.optional(),
-    stacking: z.record(idSchema, FloorStackSchema).optional(),
+    stacking: StackingSchema.optional(),
   })
   .strict();
 export type SetBuilding = z.infer<typeof SetBuildingSchema>;

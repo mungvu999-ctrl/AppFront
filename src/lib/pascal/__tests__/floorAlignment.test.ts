@@ -154,19 +154,22 @@ describe('NHA-11b — độ dời chồng tầng của máy chủ làm căn ban 
   const sure = (lowerRef: string, x: number, y: number) =>
     ({ lowerRef, shiftMm: { x, y }, confidence: 0.8, trusted: true, hits: [], unchecked: ['X-04', 'X-05'] });
 
-  it('stackShiftsOf: chỉ cặp `trusted` có độ dời và cả hai hình có đích tầng; khoá là id tầng trên', () => {
+  it('stackShiftsOf: mọi tầng trên được phủ — độ dời chỉ khi `trusted` (làm tròn mm), không tin thì `null`', () => {
     const stacking = {
-      v2: sure('v1', 0, 350),
-      v3: { lowerRef: 'v2', confidence: 0.4, trusted: false, hits: ['X-06'], unchecked: [] },
+      v2: sure('v1', 0.4, 349.6),
+      v3: { lowerRef: 'v2', shiftMm: { x: 70, y: 70 }, confidence: 0.4, trusted: false, hits: ['X-06'], unchecked: [] },
       v4: sure('v3', 10, 10), // hình không còn trong bộ
-      v5: sure('v9', 10, 10),
+      v5: sure('v9', 10, 10), // hình mặt cắt
     };
     const views = [...VIEWS, { id: 'v5', target: { mode: 'section' as const, name: 'A-A' } }];
 
-    expect([...stackShiftsOf(views, stacking)]).toEqual([['L2', { lowerId: 'L1', shiftMm: { x: 0, y: 350 } }]]);
+    expect([...stackShiftsOf(views, stacking)]).toEqual([
+      ['L2', { lowerId: 'L1', shiftMm: { x: 0, y: 350 } }],
+      ['L3', null], // có `shiftMm` mà không `trusted`: vẫn không áp
+    ]);
     expect(stackShiftsOf(VIEWS, undefined).size).toBe(0);
-    expect(stackShiftsOf([view('v1'), view('v2', 'L2')], { v2: sure('v1', 5, 5) }).size).toBe(0);
-    expect(stackShiftsOf(VIEWS, { v2: { ...sure('v1', 5, 5), shiftMm: undefined } }).size).toBe(0);
+    expect([...stackShiftsOf([view('v1'), view('v2', 'L2')], { v2: sure('v1', 5, 5) })]).toEqual([['L2', null]]);
+    expect([...stackShiftsOf(VIEWS, { v2: { ...sure('v1', 5, 5), shiftMm: undefined } })]).toEqual([['L2', null]]);
   });
 
   it('độ dời tin được thay cho phép đoán theo khung bao; độ dời 0 thì tầng giữ nguyên', () => {
@@ -194,5 +197,48 @@ describe('NHA-11b — độ dời chồng tầng của máy chủ làm căn ban 
 
     expect(t).toMatchObject({ rotationDeg: 90, translationMm: applyFloorTransform({ x: 0, y: 350 } as PointMm, lower) });
   });
-});
 
+  const shiftOf = (lowerId: string, x: number, y: number) => ({ lowerId, shiftMm: { x, y } });
+
+  it('tầng không có mục (hay cặp không tin, đã lọc ở `stackShiftsOf`) giữ nguyên phép tự đoán cũ', () => {
+    const graph = {
+      levels: [level('L1', 0), level('L2', 1), level('L3', 2)],
+      walls: [...gridWalls('L1', (p) => p), ...boxWalls('L2', 5000, -3000, 9000, 1000), ...boxWalls('L3', 5000, -3000, 9000, 1000)],
+    } as unknown as SpatialGraph;
+    const auto = floorDisplayTransformsOf(graph);
+    const shifted = floorDisplayTransformsOf(graph, new Map([['L3', shiftOf('L1', 50, 50)]]));
+
+    expect(shifted.get('L2')).toEqual(auto.get('L2'));
+    expect(shifted.get('L3')).toMatchObject({ translationMm: { x: 50, y: 50 } });
+  });
+
+  it('chuỗi ba tầng: tầng 3 nối tầng 2 nối tầng 1, bất kể `order` hay thứ tự danh sách', () => {
+    const graph = {
+      levels: [level('L3', 0), level('L1', 5), level('L2', 1)],
+      walls: gridWalls('L1', (p) => p),
+    } as unknown as SpatialGraph;
+    const shifts = new Map([['L3', shiftOf('L2', 10, 20)], ['L2', shiftOf('L1', 100, -200)]]);
+    const t = floorDisplayTransformsOf(graph, shifts);
+
+    expect(t.get('L2')).toMatchObject({ rotationDeg: 0, translationMm: { x: 100, y: -200 } });
+    expect(t.get('L3')).toMatchObject({ rotationDeg: 0, translationMm: { x: 110, y: -180 } });
+  });
+
+  it('khoảng hở: tầng 3 tin được trên tầng 2 không tin — tầng 2 giữ phép tự đoán, tầng 3 nối theo chỗ tầng 2 đang hiện', () => {
+    const graph = {
+      levels: [level('L1', 0), level('L2', 1), level('L3', 2)],
+      walls: [...gridWalls('L1', (p) => p), ...boxWalls('L2', 5000, -3000, 9000, 1000)],
+    } as unknown as SpatialGraph;
+    const t = floorDisplayTransformsOf(graph, new Map([['L3', shiftOf('L2', 0, 350)]]));
+
+    expect(t.get('L2')).toMatchObject({ translationMm: { x: -2500, y: 4500 } });
+    expect(t.get('L3')).toMatchObject({ rotationDeg: 0, translationMm: { x: -2500, y: 4850 } });
+  });
+
+  it('vòng (không thể có từ máy chủ) vẫn dừng', () => {
+    const graph = { levels: [level('L1', 0), level('L2', 1)], walls: [] } as unknown as SpatialGraph;
+    const t = floorDisplayTransformsOf(graph, new Map([['L1', shiftOf('L2', 1, 0)], ['L2', shiftOf('L1', 1, 0)]]));
+
+    expect(t.get('L1')).toMatchObject({ translationMm: { x: 2, y: 0 } });
+  });
+});
