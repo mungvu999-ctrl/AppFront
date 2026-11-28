@@ -35,6 +35,7 @@ import { ADDITION, Brush, Evaluator, SUBTRACTION } from 'three-bvh-csg'
 import { computeBoundsTree } from 'three-mesh-bvh'
 import { applyWorldScaleBoxUVs } from '../../lib/box-uv'
 import { ensureRenderableGeometryAttributes, subtractCsgBrush } from '../../lib/csg-utils'
+import { type PlanRect, rectUnionPrismFaces } from './flat-roof-union'
 
 function csgGeometry(brush: Brush): THREE.BufferGeometry {
   return brush.geometry as unknown as THREE.BufferGeometry
@@ -540,6 +541,146 @@ function getMergedRoofSegmentBrushes(
   return cloned
 }
 
+const QUARTER_TURN = Math.PI / 2
+
+/** True when a child of the segment (skylight, dormer…) carves it — the kinds `subtractAccessoryCuts` asks. */
+function cutsRoofSegment(segment: RoofSegmentNode, nodes: Record<string, AnyNode>): boolean {
+  return (segment.children ?? []).some((id) => {
+    const stored = nodes[id as AnyNodeId]
+    if (!stored) return false
+    const kind = nodeRegistry.get(getEffectiveNode(stored).type)
+    return kind?.capabilities?.roofAccessory?.buildCut !== undefined
+  })
+}
+
+/** True when another roof on the level overlaps this one in plan: the CSG path clips against it. */
+function overlapsAnotherRoof(roofNode: RoofNode, nodes: Record<string, AnyNode>): boolean {
+  const entries = collectSiblingRoofEntries(roofNode, nodes)
+  const own = getRoofPlanBounds({
+    position: roofNode.position,
+    rotation: roofNode.rotation,
+    segments: entries.filter(({ roof }) => roof.id === roofNode.id).map(({ segment }) => segment),
+  })
+  if (!own) return false
+  return entries.some(({ roof, segment }) => {
+    if (roof.id === roofNode.id) return false
+    const other = getRoofPlanBounds({
+      position: roof.position,
+      rotation: roof.rotation,
+      segments: [segment],
+    })
+    return other !== null && roofPlanBoundsOverlap(own, other)
+  })
+}
+
+const sameLength = (a: number, b: number) => Math.abs(a - b) <= 1e-6
+
+/**
+ * Merged geometry of a roof whose segments are ALL plain flat slabs seated on the wall plate, built
+ * without CSG (see `flat-roof-union.ts`). Null when the roof needs the CSG path: another form, a
+ * raised wall, trim, accessory cuts, differing thicknesses, an angle off the quarter turns, or
+ * another roof on the level to clip against.
+ * Layers are the ones `getRoofSegmentBrushes` gives a flat segment: 5 cm wall plate (a ring around
+ * the outline), deck, shingles, and the fascia boards as one band around the outline.
+ * shortcut: layers keep their touching faces (shingle on deck, deck on plate) where CSG removed
+ * them — unseen under opaque materials; build one solid per footprint if a roof turns transparent.
+ */
+function buildFlatRoofUnionGeometry(
+  roofNode: RoofNode,
+  children: RoofSegmentNode[],
+  nodes: Record<string, AnyNode>,
+): THREE.BufferGeometry | null {
+  const first = children[0]
+  if (!first || children.length < 2) return null
+  const { wallThickness, deckThickness, shingleThickness, overhang } = first
+  if (!(deckThickness > 0.05 && shingleThickness > 0)) return null
+  if (overlapsAnotherRoof(roofNode, nodes)) return null
+  const withWalls = shouldIncludeRoofSegmentWallShell(first, roofNode)
+  const withFascia = wearsFascia(first, roofNode)
+  const walls: PlanRect[] = []
+  const rooms: PlanRect[] = []
+  const slabs: PlanRect[] = []
+  const boardFronts: PlanRect[] = []
+  const boardBacks: PlanRect[] = []
+
+  for (const child of children) {
+    const turns = (child.rotation ?? 0) / QUARTER_TURN
+    if (
+      child.roofType !== 'flat' ||
+      !sameLength(child.wallHeight, 0) ||
+      Math.abs(turns - Math.round(turns)) > 1e-6 ||
+      !sameLength(child.position[1], first.position[1]) ||
+      !sameLength(child.wallThickness, wallThickness) ||
+      !sameLength(child.deckThickness, deckThickness) ||
+      !sameLength(child.shingleThickness, shingleThickness) ||
+      !sameLength(child.overhang, overhang) ||
+      shouldIncludeRoofSegmentWallShell(child, roofNode) !== withWalls ||
+      wearsFascia(child, roofNode) !== withFascia ||
+      cutsRoofSegment(child, nodes) ||
+      hasSegmentTrim(child)
+    ) {
+      return null
+    }
+    const sideways = Math.abs(Math.round(turns)) % 2 === 1
+    const halfX = (sideways ? child.depth : child.width) / 2
+    const halfZ = (sideways ? child.width : child.depth) / 2
+    const grown = (by: number): PlanRect => ({
+      minX: child.position[0] - halfX - by,
+      maxX: child.position[0] + halfX + by,
+      minZ: child.position[2] - halfZ - by,
+      maxZ: child.position[2] + halfZ + by,
+    })
+    const deckExt = wallThickness / 2 + overhang
+    walls.push(grown(wallThickness / 2))
+    rooms.push(grown(-wallThickness / 2))
+    slabs.push(grown(deckExt))
+    // as `buildFasciaBoards`: the board's back sits FASCIA_EMBED inside the deck edge
+    boardBacks.push(grown(deckExt - FASCIA_EMBED))
+    boardFronts.push(grown(deckExt - FASCIA_EMBED + FASCIA_BOARD.thickness))
+  }
+
+  const base = first.position[1]
+  const deckBase = base + 0.05
+  const deckTop = base + deckThickness
+  const prism = (
+    rects: PlanRect[],
+    y0: number,
+    y1: number,
+    materialRule: (normal: THREE.Vector3) => number,
+    holes: PlanRect[] = [],
+  ) =>
+    createGeometryFromFaces(
+      rectUnionPrismFaces(rects, y0, y1, holes).map((face) =>
+        face.map(([x, y, z]) => new THREE.Vector3(x, y, z)),
+      ),
+      materialRule,
+    )
+  const parts = withSegmentUvMatrix(
+    composeSegmentWorldMatrix(roofNode.position, roofNode.rotation ?? 0, [0, 0, 0], 0),
+    () => [
+      prism(slabs, deckTop, deckTop + shingleThickness, (normal) =>
+        normal.y > SHINGLE_SURFACE_EPSILON ? 3 : 1,
+      ),
+      prism(slabs, deckBase, deckTop, (normal) => (normal.y < -SHINGLE_SURFACE_EPSILON ? 0 : 1)),
+      ...(withWalls ? [prism(walls, base, deckBase, () => 0, rooms)] : []),
+      ...(withFascia
+        ? [
+            prism(
+              boardFronts,
+              deckTop - FASCIA_BOARD.height,
+              deckTop,
+              () => FASCIA_MATERIAL_INDEX,
+              boardBacks,
+            ),
+          ]
+        : []),
+    ],
+  )
+  const merged = mergeGeometriesPreservingGroups(parts)
+  for (const part of parts) part.dispose()
+  return merged
+}
+
 function updateMergedRoofGeometry(
   roofNode: RoofNode,
   group: THREE.Group,
@@ -569,6 +710,17 @@ function updateMergedRoofGeometry(
     // Not BoxGeometry: its 6 groups against the merged mesh's 4-material array
     // crash GLTFExporter (materials[4] → undefined) when the roof bakes.
     mergedMesh.geometry = createDegenerateRoofPlaceholder()
+    return
+  }
+
+  // Several flat slabs share their top and bottom planes, and the CSG union below is unstable on
+  // coplanar faces: it can lock the main thread for minutes. Their union needs no CSG.
+  const flatUnion = buildFlatRoofUnionGeometry(roofNode, children, nodes)
+  if (flatUnion) {
+    flatUnion.computeVertexNormals()
+    ensureRenderableGeometryAttributes(flatUnion)
+    mergedMesh.geometry.dispose()
+    mergedMesh.geometry = flatUnion
     return
   }
 
