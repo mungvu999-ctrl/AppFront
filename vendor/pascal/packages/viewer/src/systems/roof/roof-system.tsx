@@ -716,7 +716,10 @@ function buildFlatRoofUnionGeometry(
     : parts
   const merged = mergeGeometriesPreservingGroups(alike)
   for (const part of new Set([...parts, ...alike, solids.plate])) part.dispose()
-  return merged
+  if (merged) return merged
+  // Null here would send the caller to the coplanar CSG union, the path that freezes the page.
+  console.error('[RoofSystem] flat roof layers did not merge; roof left empty', roofNode.id)
+  return createDegenerateRoofPlaceholder()
 }
 
 function updateMergedRoofGeometry(

@@ -302,23 +302,26 @@ test.describe('Trang 3D: mái do máy dựng', () => {
           const shot = testInfo.outputPath(`${name}-cua-troi.png`);
 
           expect(at, 'đầu dò không cho vị trí của tấm mái trên màn hình').not.toBeNull();
+          // Trang treo thì lệnh hỏi không trả lời: mỗi lượt hỏi có trần, -1 nghĩa là trang không trả lời.
+          const skylights = () =>
+            Promise.race([
+              page.evaluate(() => (window as unknown as ProbeWindow).__pascalProbe!.counts()['skylight'] ?? 0),
+              new Promise<number>((resolve) => setTimeout(() => resolve(-1), 10_000)),
+            ]);
+          // Khi máy bận (nhiều trang WebGL chạy song song) cú bấm đầu có thể tới trước khung xem thử của công cụ:
+          // công cụ vẫn cầm sau cú trượt, nên bấm lại vào mái tối đa ba lần. Bấm trượt thì đếm ra 0; treo thì ra -1 và hỏng ngay.
+          let placed = 0;
           await page.getByRole('button', { name: 'Add Skylight' }).click();
-          await page.mouse.move(at!.x - 20, at!.y - 10);
-          await page.mouse.move(at!.x, at!.y, { steps: 8 });
-          await page.mouse.click(at!.x, at!.y);
-          // Trang treo thì lệnh hỏi không trả lời: có trần cho từng lượt hỏi.
-          await expect
-            .poll(
-              () =>
-                Promise.race([
-                  page.evaluate(
-                    () => (window as unknown as ProbeWindow).__pascalProbe!.counts()['skylight'] ?? 0,
-                  ),
-                  new Promise<number>((resolve) => setTimeout(() => resolve(-1), 10_000)),
-                ]),
-              { timeout: 30_000, message: 'chờ cửa trời xuất hiện trên mái' },
-            )
-            .toBe(1);
+          for (let attempt = 0; attempt < 3 && placed === 0; attempt += 1) {
+            await page.mouse.move(at!.x - 20, at!.y - 10);
+            await page.mouse.move(at!.x, at!.y, { steps: 8 });
+            await page.waitForTimeout(500);
+            await page.mouse.click(at!.x, at!.y);
+            await expect.poll(skylights, { timeout: 8_000 }).not.toBe(0).catch(() => undefined);
+            placed = await skylights();
+            expect(placed, 'trang 3D không trả lời sau khi đặt cửa trời').not.toBe(-1);
+          }
+          expect(placed, 'cửa trời không được đặt lên mái sau ba lần bấm').toBe(1);
           await page.waitForTimeout(2_000); // lỗ khoét được dựng ở khung hình kế tiếp
           await page.screenshot({ path: shot });
           await testInfo.attach(`${name}-cua-troi`, { path: shot, contentType: 'image/png' });
