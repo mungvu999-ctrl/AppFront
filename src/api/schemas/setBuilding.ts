@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { reportError } from '@/lib/errors';
+
 import { HOUSE_ELEVATION_RANGE_MM, HOUSE_HEIGHT_RANGE_MM, HouseFloorProposalSchema } from './houseProposal';
 
 /**
@@ -155,12 +157,57 @@ export const BuildingDecisionsSchema = z
   .strict();
 export type BuildingDecisions = z.infer<typeof BuildingDecisionsSchema>;
 
-/** `proposal` vắng khi công tắc tắt hoặc bộ chưa đọc xong; `decisions` vắng khi chưa ai gửi quyết định. */
+/* -------------------------------------------------------------------------- */
+/* Kết quả chồng tầng (NHA-11b): khoá là `levelRef` (mã hình) của tầng trên.    */
+/* -------------------------------------------------------------------------- */
+
+const stackRuleCode = z.string().regex(/^X-\d{2}$/u);
+
+/**
+ * Tầng trên chồng lên tầng dưới `lowerRef`: toạ độ tầng trên + `shiftMm` = toạ độ tầng dưới. `shiftMm` vắng khi
+ * máy không trả lời; số thực hữu hạn được nhận (làm tròn mm lúc dùng). Chỉ cặp `trusted` (có độ dời, không vi phạm
+ * X-06, còn khớp tầng hiện tại) mới được áp làm căn ban đầu; còn lại người dùng tự căn (thiết kế §3 nhóm X).
+ */
+/** Độ dời quá 100 m giữa hai tầng một nhà là số hỏng, không phải căn: bỏ mục (nhánh bỏ từng mục) thay vì đẩy tầng đi xa. */
+const MAX_STACK_SHIFT_MM = 100_000;
+const shiftAxis = z.number().finite().min(-MAX_STACK_SHIFT_MM).max(MAX_STACK_SHIFT_MM);
+
+export const FloorStackSchema = z
+  .object({
+    lowerRef: idSchema,
+    shiftMm: z.object({ x: shiftAxis, y: shiftAxis }).strict().optional(),
+    confidence: unit,
+    trusted: z.boolean(),
+    hits: z.array(stackRuleCode),
+    unchecked: z.array(stackRuleCode),
+  })
+  .strict();
+export type FloorStack = z.infer<typeof FloorStackSchema>;
+
+/**
+ * `stacking` giải TỪNG mục: mục lệch hợp đồng bị bỏ kèm một báo lỗi (`reportError`), mục lành giữ — màn duyệt đọc
+ * cùng phản hồi này, một kết quả dẫn xuất hỏng không được làm hỏng cả `readBuilding`.
+ */
+const StackingSchema = z.record(idSchema, z.unknown()).transform((raw) => {
+  const kept: Record<string, FloorStack> = {};
+  for (const [levelRef, value] of Object.entries(raw)) {
+    const parsed = FloorStackSchema.safeParse(value);
+    if (parsed.success) kept[levelRef] = parsed.data;
+    else reportError(parsed.error, { source: 'setBuilding.stacking', levelRef });
+  }
+  return kept;
+});
+
+/**
+ * `proposal` vắng khi công tắc tắt hoặc bộ chưa đọc xong; `decisions` vắng khi chưa ai gửi quyết định; `stacking`
+ * vắng khi bộ chưa được chồng tầng (chỉ bộ đã xác nhận mới có).
+ */
 export const SetBuildingSchema = z
   .object({
     enabled: z.boolean(),
     proposal: BuildingProposalSchema.optional(),
     decisions: BuildingDecisionsSchema.optional(),
+    stacking: StackingSchema.optional(),
   })
   .strict();
 export type SetBuilding = z.infer<typeof SetBuildingSchema>;

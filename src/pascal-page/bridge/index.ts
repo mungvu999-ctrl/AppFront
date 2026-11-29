@@ -29,7 +29,7 @@ import { createRepairSession, sessionRepairs } from '@/lib/pascal/sceneRepair';
 import { beginSpan, endSpan, timeSpan } from '@pascal-app/viewer';
 
 import { standardSceneOf } from '@/lib/pascal/sceneStandard';
-import type { PascalNode, PascalNodeId, PascalScene } from '@/lib/pascal/types';
+import type { PascalScene } from '@/lib/pascal/types';
 import { ROUTES } from '@/routes/paths';
 import { startAppSession } from '@/routes/sessionSetup';
 import { usePascalEdits } from '@/screens/viewer/PascalViewer/usePascalEdits';
@@ -42,6 +42,8 @@ import { sceneRepairStore } from '../sceneRepairStore';
 import { scaleStatusOf } from '../useScaleStatus';
 import { resolveBackHref } from './backHref';
 import { createDerivedHistory, recordDerived, restoreDerived, touchedTargetFor } from './derivedHistory';
+import { markNotBuilt, withoutFloorContents } from './sceneFloors';
+import { loadStackShifts, type StackShifts } from './stackShifts';
 import type { PascalBridge, PascalConfirm, PascalNotice, PascalSaveStatus, PascalSceneGraph } from './types';
 
 export { LAST_APP_PATH_KEY, rememberAppPath, RETURN_TO_PARAM } from './backHref';
@@ -85,61 +87,7 @@ export const loginHrefOf = (projectId: string): string =>
 
 class BridgeLoadError extends Error {}
 
-/**
- * Cảnh 3D không dựng nội dung của tầng chưa có tỷ lệ (Codex P1): tỷ lệ mặc định 1 mm/px hay nhà
- * co dưới 3 m cho ra sàn cao mảnh, sai hẳn. Tầng vẫn còn trong danh sách tầng (trống); dải cảnh
- * báo nêu tên và dẫn tới "Đặt tỷ lệ". Hai cảnh trước/sau lượt sửa cùng bỏ tầng ấy, nên không có
- * lệnh xoá nào sinh ra cho nó.
- */
-export function withoutFloorContents(graph: SpatialGraph, floorIds: ReadonlySet<string>): SpatialGraph {
-  if (floorIds.size === 0) return graph;
-  const removed = new Set<string>();
-  const kept = <T extends { readonly id: string }>(items: readonly T[], drop: (item: T) => boolean) =>
-    items.filter((item) => {
-      if (!drop(item)) return true;
-      removed.add(item.id);
-      return false;
-    });
-  const onFloor = (item: { readonly levelId: string }) => floorIds.has(item.levelId);
-  const walls = kept(graph.walls, onFloor);
-  const openings = kept(graph.openings, (opening) => removed.has(opening.wallId));
-  const furniture = kept(graph.furniture, onFloor);
-  const rooms = kept(graph.rooms, onFloor);
-  const axes = kept(graph.axes, onFloor);
-  const dimensions = kept(graph.dimensions, onFloor);
-  const roofs = graph.roofs === undefined ? undefined : kept(graph.roofs, onFloor);
-
-  return {
-    ...graph,
-    walls,
-    openings,
-    furniture,
-    rooms,
-    axes,
-    dimensions,
-    notes: graph.notes.filter((note) => !removed.has(note.entityId)),
-    ...(roofs === undefined ? {} : { roofs }),
-  };
-}
-
-/** Khoá siêu dữ liệu đánh dấu tầng bị bỏ nội dung — danh sách tầng của editor làm mờ nó và ghi "Chưa dựng". */
-export const NOT_BUILT_KEY = 'appfrontNotBuilt';
-
-/**
- * UX-R2 K36: gắn `metadata.appfrontNotBuilt` lên node tầng bị `withoutFloorContents` bỏ nội dung.
- * Chỉ để hiển thị: `toSpatial` không đọc khoá này, và cảnh trước/sau lượt sửa cùng mang nó.
- */
-export function markNotBuilt(scene: PascalScene, floorIds: ReadonlySet<string>): PascalScene {
-  if (floorIds.size === 0) return scene;
-  const nodes: Record<PascalNodeId, PascalNode> = { ...scene.nodes };
-  floorIds.forEach((floorId) => {
-    const id = toPascalId('level', floorId);
-    const node = nodes[id];
-    if (node !== undefined) nodes[id] = { ...node, metadata: { ...node.metadata, [NOT_BUILT_KEY]: true } } as PascalNode;
-  });
-  return { ...scene, nodes };
-}
-
+export { NOT_BUILT_KEY, markNotBuilt, withoutFloorContents } from './sceneFloors';
 /** Phong cách cảnh của lượt mở trang (W4a) — thẻ "Phong cách" đọc nó. */
 export interface ProjectSceneStyle {
   readonly projectId: string;
@@ -236,6 +184,7 @@ async function loadProject(projectId: string, signal?: AbortSignal): Promise<{
   readonly furnish: 'on' | 'off';
   /** `done` | `none` | `fallback:<lý do>` (đọc N47 hỏng). */
   readonly concept: string;
+  readonly stackShifts: StackShifts;
 }> {
   if (!(await startAppSession())) throw new BridgeLoadError(BRIDGE_SESSION_ERROR);
 
@@ -250,6 +199,7 @@ async function loadProject(projectId: string, signal?: AbortSignal): Promise<{
   /* N47 lúc mở trang: chờ ĐÚNG kết quả (không đua giờ riêng — concept về chậm từng làm mất phong cách + đồ AI
      âm thầm). Giới hạn thời gian là của client HTTP chung; lỗi/ném → dự phòng có lý do (AID-01). */
   const conceptRead = readConcept(client.designConcept, projectId);
+  const stackRead = loadStackShifts(projectId, signal);
   const floorsRead = (async () => {
     const result = await client.floors.list({ projectId });
     return result.ok ? result.data : [];
@@ -332,6 +282,7 @@ async function loadProject(projectId: string, signal?: AbortSignal): Promise<{
     additions: concept.additions,
     furnish: concept.furnish,
     concept: concept.source,
+    stackShifts: await stackRead,
   };
 }
 
@@ -347,6 +298,7 @@ interface LoadState {
   readonly style?: SceneStyle;
   readonly additions?: readonly DesignAddition[];
   readonly furnish?: 'on' | 'off';
+  readonly stackShifts?: StackShifts;
 }
 
 /**
@@ -362,7 +314,7 @@ export function usePascalProjectBridge(
   librarySource?: Promise<LibrarySource>,
 ): PascalBridge {
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
-  const { style, additions, furnish } = load;
+  const { style, additions, furnish, stackShifts } = load;
   // Đọc một lần lúc mở trang: màn vừa rời (N1-01, N5-13, N3-09), không có thì Quản lý tầng.
   const [backHref] = useState(() => resolveBackHref(projectId));
   const session = useSession();
@@ -392,9 +344,9 @@ export function usePascalProjectBridge(
     setLoad({ status: 'loading' });
     const scene = new AbortController();
     loadProject(projectId, scene.signal).then(
-      ({ client, projectName, style, additions, furnish, concept }) => {
+      ({ client, projectName, style, additions, furnish, concept, stackShifts }) => {
         if (cancelled) return;
-        setLoad({ status: 'ready', client, projectName, style, additions, furnish });
+        setLoad({ status: 'ready', client, projectName, style, additions, furnish, stackShifts });
         if (concept.startsWith('fallback:')) push('info', CONCEPT_FALLBACK_NOTICE);
       },
       (error: unknown) => {
@@ -528,8 +480,9 @@ export function usePascalProjectBridge(
       style: style ?? readSceneStyle(() => localStorage),
       ...(furnish === undefined ? {} : { furnish }),
       ...(additions === undefined || additions.length === 0 ? {} : { additions }),
+      ...(stackShifts === undefined || stackShifts.size === 0 ? {} : { stackShifts }),
     }),
-    [style, additions, furnish],
+    [style, additions, furnish, stackShifts],
   );
   const sceneFromStore = useCallback((reason = 'build'): PascalScene | null => timeSpan('scene:derive', () => {
     const stored = timeSpan('scene:storedGraph', storedGraph);
