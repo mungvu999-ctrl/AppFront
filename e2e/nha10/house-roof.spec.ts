@@ -227,15 +227,24 @@ test.describe('Trang 3D: mái do máy dựng', () => {
   // tấm `flat` chồng nhau. Ca ba tấm từng làm trang treo: cộng CSG các tấm đồng phẳng không kết thúc. Đầu dò chỉ đếm
   // node, không nhìn được hình: bài này bắt việc treo và lỗi ném ra; vùng chồng có sạch không là ở hai ảnh đính kèm.
   // NO-633: một cửa trời (phụ kiện khoét mái) từng đẩy cả mái về đường cộng CSG; đặt nó lên mái ba tấm làm trang treo.
-  for (const { name, skylight } of [
+  // Ca `fascia`: tấm bằng mang ván diềm không bị khoét, khác thuộc tính với các khối đã khoét; gộp hỏng thì mái
+  // trống và bộ dựng ghi `[RoofSystem]` ra console (bắt ở dưới).
+  for (const { name, skylight, fascia = false } of [
     { name: 'hai_tam', skylight: false },
     { name: 'ba_tam', skylight: false },
     { name: 'ba_tam', skylight: true },
+    { name: 'ba_tam', skylight: true, fascia: true },
   ])
-    test(`mái bằng nhiều tấm (${name}) ${skylight ? 'nhận thêm cửa trời' : 'dựng xong'}, trang không treo`, async ({
+    test(`mái bằng nhiều tấm (${name}${fascia ? ', có ván diềm' : ''}) ${skylight ? 'nhận thêm cửa trời' : 'dựng xong'}, trang không treo`, async ({
       browser,
     }, testInfo) => {
-      const flat = realFlat.find((entry) => entry.name === name)!;
+      const entry = realFlat.find((candidate) => candidate.name === name)!;
+      const flat = fascia
+        ? {
+            ...entry,
+            nodes: entry.nodes.map((node) => (node.type === 'roof-segment' ? { ...node, fascia: true } : node)),
+          }
+        : entry;
       const segments = flat.nodes.filter((node) => node.type === 'roof-segment').length;
       const page = await browser.newPage({ viewport: VIEWPORT });
       const pageErrors: string[] = [];
