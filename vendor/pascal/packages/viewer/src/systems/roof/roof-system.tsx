@@ -551,15 +551,25 @@ function cutsRoofSegment(segment: RoofSegmentNode, nodes: Record<string, AnyNode
   })
 }
 
-/** True when another roof on the level overlaps this one in plan: the CSG path clips against it. */
+/** How far a segment's deck and fascia reach past its plan footprint (`width` × `depth`). */
+function segmentPlanReach(segment: RoofSegmentNode): number {
+  return Math.max(0, segment.wallThickness / 2 + segment.overhang) + FASCIA_BOARD.thickness
+}
+
+/**
+ * True when another roof on the level overlaps this one in plan, eaves included: the CSG path clips
+ * against it. Plan bounds cover the footprint only, so both roofs' reach widens the test.
+ */
 function overlapsAnotherRoof(roofNode: RoofNode, nodes: Record<string, AnyNode>): boolean {
   const entries = collectSiblingRoofEntries(roofNode, nodes)
+  const ownSegments = entries.filter(({ roof }) => roof.id === roofNode.id).map(({ segment }) => segment)
   const own = getRoofPlanBounds({
     position: roofNode.position,
     rotation: roofNode.rotation,
-    segments: entries.filter(({ roof }) => roof.id === roofNode.id).map(({ segment }) => segment),
+    segments: ownSegments,
   })
   if (!own) return false
+  const ownReach = Math.max(...ownSegments.map(segmentPlanReach))
   return entries.some(({ roof, segment }) => {
     if (roof.id === roofNode.id) return false
     const other = getRoofPlanBounds({
@@ -567,7 +577,7 @@ function overlapsAnotherRoof(roofNode: RoofNode, nodes: Record<string, AnyNode>)
       rotation: roof.rotation,
       segments: [segment],
     })
-    return other !== null && roofPlanBoundsOverlap(own, other)
+    return other !== null && roofPlanBoundsOverlap(own, other, ownReach + segmentPlanReach(segment))
   })
 }
 
@@ -756,8 +766,23 @@ function updateMergedRoofGeometry(
 
   // Several flat slabs share their top and bottom planes, and the CSG union below is unstable on
   // coplanar faces: it can lock the main thread for minutes. Their union needs no CSG.
-  const flatUnion = buildFlatRoofUnionGeometry(roofNode, children, nodes)
+  let flatUnion: THREE.BufferGeometry | null
+  try {
+    flatUnion = buildFlatRoofUnionGeometry(roofNode, children, nodes)
+  } catch (error) {
+    // Not the CSG path: it is the one that hangs on these slabs. Keep the last good geometry.
+    console.error('[RoofSystem] Flat roof union failed', roofNode.id, error)
+    return
+  }
   if (flatUnion) {
+    if (geometryHasInvalidAttributes(flatUnion)) {
+      if (!warnedMergedRoofNaNIds.has(roofNode.id)) {
+        console.warn('[RoofSystem] Skipping flat roof union with invalid attributes', roofNode.id)
+        warnedMergedRoofNaNIds.add(roofNode.id)
+      }
+      flatUnion.dispose()
+      return
+    }
     flatUnion.computeVertexNormals()
     ensureRenderableGeometryAttributes(flatUnion)
     mergedMesh.geometry.dispose()
