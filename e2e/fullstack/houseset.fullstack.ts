@@ -29,6 +29,8 @@ const BUILD_TIMEOUT_MS = 1_800_000;
 /** Tác vụ ráp nhà chạy theo lịch 60 giây một lần sau khi các tầng xong. */
 const ASSEMBLY_TIMEOUT_MS = 180_000;
 const ROOF_RETRY_MS = 30_000;
+/** Lần mở đầu của một ngôi nhà nhiều tầng: trang 3D còn xếp đồ và chuẩn bị từng tầng, lâu hơn trần một tầng. */
+const HOUSE_RENDER_TIMEOUT_MS = PASCAL_RENDER_TIMEOUT_MS * 3;
 const NEEDS_REVIEW = 'Mái do máy dựng — cần duyệt';
 const APPROVED = 'Bạn đã duyệt';
 
@@ -198,15 +200,18 @@ async function selectRoof(page: Page, roof: WireRoof, label: string): Promise<vo
   };
   const status = page.getByRole('status').filter({ hasText: label });
 
-  await page.waitForFunction(
-    () => {
-      const probe = (window as unknown as ProbeWindow).__pascalProbe;
+  // `page.waitForFunction` cần `eval`, mà CSP của nginx không cho: hỏi đầu dò bằng `page.evaluate` như chuỗi chính.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const probe = (window as unknown as ProbeWindow).__pascalProbe;
 
-      return probe?.ready() === true && (probe.counts()['roof-segment'] ?? 0) >= 1;
-    },
-    null,
-    { timeout: PASCAL_RENDER_TIMEOUT_MS },
-  );
+          return probe?.ready() === true && (probe.counts()['roof-segment'] ?? 0) >= 1;
+        }),
+      { timeout: HOUSE_RENDER_TIMEOUT_MS, message: 'chờ trang 3D dựng mặt mái' },
+    )
+    .toBe(true);
   await dismissTour(page, { waitMs: 3_000 });
   const at = await page.evaluate(
     (id) => (window as unknown as ProbeWindow).__pascalProbe!.screenOf(id),

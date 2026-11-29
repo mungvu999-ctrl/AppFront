@@ -1,0 +1,214 @@
+[
+  {
+    "name": "hai_tam",
+    "nodes": [
+      {
+        "id": "roof_RF-DS267FLAT2SLABS0",
+        "type": "roof",
+        "object": "node",
+        "support": {
+          "kind": "level"
+        },
+        "visible": true,
+        "metadata": {},
+        "position": [
+          5.0,
+          3.3,
+          4.5
+        ],
+        "rotation": 0
+      },
+      {
+        "id": "rseg_RF-DS267FLAT2SLABS0_0",
+        "trim": {
+          "back": 0,
+          "left": 0,
+          "front": 0,
+          "right": 0,
+          "backLeft": 0,
+          "backLeftX": 0,
+          "backLeftZ": 0,
+          "backRight": 0,
+          "frontLeft": 0,
+          "backRightX": 0,
+          "backRightZ": 0,
+          "frontLeftX": 0,
+          "frontLeftZ": 0,
+          "frontRight": 0,
+          "frontRightX": 0,
+          "frontRightZ": 0
+        },
+        "type": "roof-segment",
+        "depth": 3.915,
+        "pitch": 40,
+        "width": 18.245,
+        "object": "node",
+        "visible": true,
+        "metadata": {},
+        "overhang": 0,
+        "position": [
+          8.763,
+          0,
+          0
+        ],
+        "roofType": "flat",
+        "rotation": 1.5707963267948966,
+        "wallShell": "auto",
+        "wallHeight": 0,
+        "deckThickness": 0.1,
+        "wallThickness": 0.2,
+        "dutchGabletRake": 0.48,
+        "managedByParent": false,
+        "shingleThickness": 0.05,
+        "dutchHipWidthRatio": 0.25,
+        "shedInsetEndPanels": false,
+        "dutchHipHeightRatio": 0.5,
+        "dutchTopRakeThickness": 0.21,
+        "dutchWaistLengthRatio": 0.98,
+        "gambrelLowerWidthRatio": 0.5,
+        "mansardSteepWidthRatio": 0.15,
+        "gambrelLowerHeightRatio": 0.6,
+        "mansardSteepHeightRatio": 0.7
+      },
+      {
+        "id": "rseg_RF-DS267FLAT2SLABS0_1",
+        "trim": {
+          "back": 0,
+          "left": 0,
+          "front": 0,
+          "right": 0,
+          "backLeft": 0,
+          "backLeftX": 0,
+          "backLeftZ": 0,
+          "backRight": 0,
+          "frontLeft": 0,
+          "backRightX": 0,
+          "backRightZ": 0,
+          "frontLeftX": 0,
+          "frontLeftZ": 0,
+          "frontRight": 0,
+          "frontRightX": 0,
+          "frontRightZ": 0
+        },
+        "type": "roof-segment",
+        "depth": 2.885,
+        "pitch": 40,
+        "width": 21.441,
+        "object": "node",
+        "visible": true,
+        "metadata": {},
+        "overhang": 0,
+        "position": [
+          0,
+          0,
+          -0.398
+        ],
+        "roofType": "flat",
+        "rotation": 0,
+        "wallShell": "auto",
+        "wallHeight": 0,
+        "deckThickness": 0.1,
+        "wallThickness": 0.2,
+        "dutchGabletRake": 0.48,
+        "managedByParent": false,
+        "shingleThickness": 0.05,
+        "dutchHipWidthRatio": 0.25,
+        "shedInsetEndPanels": false,
+        "dutchHipHeightRatio": 0.5,
+        "dutchTopRakeThickness": 0.21,
+        "dutchWaistLengthRatio": 0.98,
+        "gambrelLowerWidthRatio": 0.5,
+        "mansardSteepWidthRatio": 0.15,
+        "gambrelLowerHeightRatio": 0.6,
+        "mansardSteepHeightRatio": 0.7
+      }
+    ]
+  },
+  {
+    "name": "ba_tam",
+    "nodes": [
+      {
+        "id": "roof_RF-DS267FLAT3SLABS0",
+        "type": "roof",
+        "object": "node",
+        "support": {
+          "kind": "level"
+        },
+        "visible": true,
+        "metadata": {},
+        "position": [
+          5.0,
+          3.3,
+          4.5
+        ],
+        "rotation": 0
+      },
+      {
+        "id": "rseg_RF-DS267FLAT3SLABS0_0",
+        "type": "roof-segment",
+        "depth": 3.809,
+        "pitch": 40.0,
+        "width": 18.127,
+        "object": "node",
+        "visible": true,
+        "metadata": {},
+        "overhang": 0.0,
+        "position": [
+          0.0,
+          0.0,
+          3.7415
+        ],
+        "roofType": "flat",
+        "rotation": 0.0,
+        "wallHeight": 0.0,
+        "deckThickness": 0.1,
+        "wallThickness": 0.1,
+        "shingleThickness": 0.05
+      },
+      {
+        "id": "rseg_RF-DS267FLAT3SLABS0_1",
+        "type": "roof-segment",
+        "depth": 2.808,
+        "pitch": 40.0,
+        "width": 8.124,
+        "object": "node",
+        "visible": true,
+        "metadata": {},
+        "overhang": 0.0,
+        "position": [
+          0.9705,
+          0.0,
+          1.584
+        ],
+        "roofType": "flat",
+        "rotation": 1.5707963267948966,
+        "wallHeight": 0.0,
+        "deckThickness": 0.1,
+        "wallThickness": 0.1,
+        "shingleThickness": 0.05
+      },
+      {
+        "id": "rseg_RF-DS267FLAT3SLABS0_2",
+        "type": "roof-segment",
+        "depth": 1.619,
+        "pitch": 40.0,
+        "width": 11.292,
+        "object": "node",
+        "visible": true,
+        "metadata": {},
+        "overhang": 0.0,
+        "position": [
+          0.376,
+          0.0,
+          0.0
+        ],
+        "roofType": "flat",
+        "rotation": 1.5707963267948966,
+        "wallHeight": 0.0,
+        "deckThickness": 0.1,
+        "wallThickness": 0.1,
+        "shingleThickness": 0.05
+      }
+    ]
+  }
+]

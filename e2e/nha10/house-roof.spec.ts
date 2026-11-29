@@ -31,6 +31,10 @@ const golden = JSON.parse(
     'utf8',
   ),
 ) as readonly { name: string; nodes: readonly { id: string; type: string }[] }[];
+/** Hai mái bằng thật của bộ hồ sơ DS-267 (node BE phát nguyên văn, chỉ đổi mã): hai tấm và ba tấm chồng nhau. */
+const realFlat = JSON.parse(
+  readFileSync(new URL('./roof-flat-real.json', import.meta.url), 'utf8'),
+) as typeof golden;
 
 const VIEWPORT = { width: 1440, height: 900 } as const;
 const READ_TIMEOUT_MS = 30_000;
@@ -90,6 +94,8 @@ test('bộ hồ sơ: tải lên, khối "Ngôi nhà" có tầng và mái, xem h�
 const PASCAL_PROJECT_ID = 'P-FIXTURE0001';
 const READY_TIMEOUT_MS = 150_000;
 const SAVE_TIMEOUT_MS = 30_000;
+// Cộng CSG hai tấm thật chiếm luồng chính hàng chục giây; dựng không CSG thì lượt dài nhất là nạp trang.
+const MAX_FREEZE_MS = 5_000;
 const NEEDS_REVIEW = 'Mái do máy dựng — cần duyệt';
 const APPROVED = 'Bạn đã duyệt';
 
@@ -117,19 +123,20 @@ const segmentNodeId = roofCase.nodes.find((node) => node.type === 'roof-segment'
 const roofId = roofNodeId.replace(/^roof_/u, '');
 
 /** F1-ext + một mái như tác vụ ráp nhà của BE ghi: nguồn AI, chưa duyệt. */
-const graphDoc = ((): WireGraphDocument => {
+const graphWith = (nodes: readonly { id: string; type: string }[]): WireGraphDocument => {
   const doc = fixtureF1({ ext: true }).doc as unknown as WireGraphDocument;
   const roof = {
-    id: roofId,
+    id: nodes.find((node) => node.type === 'roof')!.id.replace(/^roof_/u, ''),
     levelId: doc.graph.levels[0]!.id,
-    nodes: roofCase.nodes,
+    nodes,
     confidence: 0.6,
     source: 'ai',
     reviewed: false,
   };
 
   return { ...doc, graph: { ...doc.graph, roofs: [roof] } };
-})();
+};
+const graphDoc = graphWith(roofCase.nodes);
 
 const waitRoofBuilt = (page: Page) =>
   page.waitForFunction(
@@ -215,6 +222,139 @@ test.describe('Trang 3D: mái do máy dựng', () => {
       await page.close();
     }
   });
+
+  // NO-624 (thiết kế AppBack §2.C Câu 2): BE chỉ được phát mái bằng chữ L/T/U khi bộ dựng hình thật dựng đúng các
+  // tấm `flat` chồng nhau. Ca ba tấm từng làm trang treo: cộng CSG các tấm đồng phẳng không kết thúc. Đầu dò chỉ đếm
+  // node, không nhìn được hình: bài này bắt việc treo và lỗi ném ra; vùng chồng có sạch không là ở hai ảnh đính kèm.
+  // NO-633: một cửa trời (phụ kiện khoét mái) từng đẩy cả mái về đường cộng CSG; đặt nó lên mái ba tấm làm trang treo.
+  // Ca `fascia`: tấm bằng mang ván diềm không bị khoét, khác thuộc tính với các khối đã khoét; gộp hỏng thì mái
+  // trống và bộ dựng ghi `[RoofSystem]` ra console (bắt ở dưới).
+  for (const { name, skylight, fascia = false } of [
+    { name: 'hai_tam', skylight: false },
+    { name: 'ba_tam', skylight: false },
+    { name: 'ba_tam', skylight: true },
+    { name: 'ba_tam', skylight: true, fascia: true },
+  ])
+    test(`mái bằng nhiều tấm (${name}${fascia ? ', có ván diềm' : ''}) ${skylight ? 'nhận thêm cửa trời' : 'dựng xong'}, trang không treo`, async ({
+      browser,
+    }, testInfo) => {
+      const entry = realFlat.find((candidate) => candidate.name === name)!;
+      const flat = fascia
+        ? {
+            ...entry,
+            nodes: entry.nodes.map((node) => (node.type === 'roof-segment' ? { ...node, fascia: true } : node)),
+          }
+        : entry;
+      const segments = flat.nodes.filter((node) => node.type === 'roof-segment').length;
+      const page = await browser.newPage({ viewport: VIEWPORT });
+      const pageErrors: string[] = [];
+
+      page.on('pageerror', (error) => pageErrors.push(error.message));
+      // Bộ dựng mái bắt lỗi CSG rồi chỉ ghi ra console và để mái trống: không tính là `pageerror`.
+      page.on('console', (message) => {
+        if (/CSG failed|\[RoofSystem\]/u.test(message.text())) pageErrors.push(message.text());
+      });
+      await page.addInitScript(() => {
+        // "Tường: cắt" (mặc định lúc mở) cắt bỏ mọi thứ trên cao, kể cả mái: chụp ở kiểu tường đầy đủ.
+        window.localStorage.setItem('appfront.pascal.wallMode.v1', 'up');
+        // Cộng CSG chạy trọn trong một lượt của luồng chính: lượt dài nhất là thước đo việc trang đứng hình.
+        const record = window as unknown as { __longestTaskMs: number };
+
+        record.__longestTaskMs = 0;
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries())
+            record.__longestTaskMs = Math.max(record.__longestTaskMs, entry.duration);
+        }).observe({ type: 'longtask', buffered: true });
+      });
+      await installFakeApi(page, { projectId: PASCAL_PROJECT_ID, graphDoc: graphWith(flat.nodes) });
+
+      try {
+        await page.goto(`/editor3d.html?project=${PASCAL_PROJECT_ID}&probe=1`);
+        await page.waitForFunction(
+          (expected) => {
+            const probe = (window as unknown as ProbeWindow).__pascalProbe;
+
+            return (
+              probe?.ready() === true &&
+              (probe.counts()['roof'] ?? 0) === 1 &&
+              (probe.counts()['roof-segment'] ?? 0) === expected
+            );
+          },
+          segments,
+          { timeout: READY_TIMEOUT_MS },
+        );
+        await page.evaluate(
+          (id) => (window as unknown as ProbeWindow).__pascalProbe!.select(id),
+          flat.nodes.find((node) => node.type === 'roof')!.id,
+        );
+        await expect(page.getByRole('status').filter({ hasText: NEEDS_REVIEW })).toBeVisible();
+        // Mái được dựng sau khi trang nạp xong nội thất; chụp sớm hơn thì mới thấy khung máng xối.
+        await expect(page.getByText(/^Đang chuẩn bị nội thất/u)).toHaveCount(0, {
+          timeout: READY_TIMEOUT_MS,
+        });
+
+        for (const view of ['3d', 'tu-tren']) {
+          const shot = testInfo.outputPath(`${name}-${view}.png`);
+
+          if (view === 'tu-tren') await page.getByRole('button', { name: 'Nhìn từ trên' }).click();
+          await page.waitForTimeout(2_000); // hình mái dựng xong; máy quay trượt sang góc nhìn mới
+          await page.screenshot({ path: shot });
+          await testInfo.attach(`${name}-${view}`, { path: shot, contentType: 'image/png' });
+        }
+        if (skylight) {
+          // Đang nhìn từ trên: tâm mái nằm trên tấm lớn nhất. Tấm con không có lưới riêng khi mái dựng gộp,
+          // nên hỏi vị trí của chính node mái.
+          const at = await page.evaluate(
+            (id) => (window as unknown as ProbeWindow).__pascalProbe!.screenOf(id),
+            flat.nodes.find((node) => node.type === 'roof')!.id,
+          );
+          const shot = testInfo.outputPath(`${name}-cua-troi.png`);
+
+          expect(at, 'đầu dò không cho vị trí của tấm mái trên màn hình').not.toBeNull();
+          // Trang treo thì lệnh hỏi không trả lời: mỗi lượt hỏi có trần, -1 nghĩa là trang không trả lời.
+          const skylights = () =>
+            Promise.race([
+              page.evaluate(() => (window as unknown as ProbeWindow).__pascalProbe!.counts()['skylight'] ?? 0),
+              new Promise<number>((resolve) => setTimeout(() => resolve(-1), 10_000)),
+            ]);
+          // Khi máy bận (nhiều trang WebGL chạy song song) cú bấm đầu có thể tới trước khung xem thử của công cụ:
+          // công cụ vẫn cầm sau cú trượt, nên bấm lại vào mái tối đa ba lần. Bấm trượt thì đếm ra 0; treo thì ra -1 và hỏng ngay.
+          let placed = 0;
+          await page.getByRole('button', { name: 'Add Skylight' }).click();
+          for (let attempt = 0; attempt < 3 && placed === 0; attempt += 1) {
+            await page.mouse.move(at!.x - 20, at!.y - 10);
+            await page.mouse.move(at!.x, at!.y, { steps: 8 });
+            await page.waitForTimeout(500);
+            await page.mouse.click(at!.x, at!.y);
+            await expect.poll(skylights, { timeout: 8_000 }).not.toBe(0).catch(() => undefined);
+            placed = await skylights();
+            expect(placed, 'trang 3D không trả lời sau khi đặt cửa trời').not.toBe(-1);
+          }
+          expect(placed, 'cửa trời không được đặt lên mái sau ba lần bấm').toBe(1);
+          await page.waitForTimeout(2_000); // lỗ khoét được dựng ở khung hình kế tiếp
+          await page.screenshot({ path: shot });
+          await testInfo.attach(`${name}-cua-troi`, { path: shot, contentType: 'image/png' });
+        }
+        // Trang treo thì lệnh hỏi không bao giờ trả lời: hỏi lại sau khi mái đã hiện, có trần để hỏng nhanh.
+        const alive = await Promise.race([
+          page.evaluate(() => true),
+          new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 10_000)),
+        ]);
+
+        expect(alive, 'trang 3D không còn trả lời sau khi dựng mái').toBe(true);
+        const longestTaskMs = await page.evaluate(
+          () => (window as unknown as { __longestTaskMs: number }).__longestTaskMs,
+        );
+
+        testInfo.annotations.push({ type: 'longest-task-ms', description: String(longestTaskMs) });
+        expect(longestTaskMs, 'trang 3D đứng hình quá lâu khi dựng mái').toBeLessThan(
+          MAX_FREEZE_MS,
+        );
+        expect(pageErrors, 'trang 3D ném lỗi khi dựng mái bằng nhiều tấm').toEqual([]);
+      } finally {
+        await page.close();
+      }
+    });
 
   test('người xem thấy nhãn cần duyệt nhưng không có nút "Duyệt mái"', async ({
     browser,
