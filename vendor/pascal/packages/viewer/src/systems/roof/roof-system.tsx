@@ -546,7 +546,11 @@ function cutsRoofSegment(segment: RoofSegmentNode, nodes: Record<string, AnyNode
   return (segment.children ?? []).some((id) => {
     const stored = nodes[id as AnyNodeId]
     if (!stored) return false
-    const kind = nodeRegistry.get(getEffectiveNode(stored).type)
+    const child = getEffectiveNode(stored)
+    // A placement preview is skipped by `subtractAccessoryCuts` too: carving for it is wasted work.
+    const meta = typeof child.metadata === 'object' && child.metadata !== null ? child.metadata : undefined
+    if ((meta as Record<string, unknown> | undefined)?.isTransient) return false
+    const kind = nodeRegistry.get(child.type)
     return kind?.capabilities?.roofAccessory?.buildCut !== undefined
   })
 }
