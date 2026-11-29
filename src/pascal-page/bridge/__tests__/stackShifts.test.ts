@@ -19,10 +19,10 @@ interface SetData {
   readonly stacking?: unknown;
 }
 
-const summary = (id: string, status = 'confirmed') => ({
+const summary = (id: string, status = 'confirmed', createdAt = '2026-11-01T00:00:00.000Z') => ({
   id,
   status,
-  createdAt: '2026-11-01T00:00:00.000Z',
+  createdAt,
   fileCount: 1,
   viewCount: 2,
 });
@@ -84,6 +84,23 @@ describe('readStackShifts — trang 3D đọc độ dời chồng tầng của c
     expect(vi.mocked(sets.readBuilding).mock.calls.map(([input]) => input.setId)).toEqual([
       's-new',
       's-old',
+    ]);
+  });
+
+  it('bộ mới nhất theo `createdAt` thắng kể cả khi N58 trả bộ cũ trước', async () => {
+    const sets = fakeSets(
+      [
+        summary('s-old', 'confirmed', '2026-11-01T00:00:00.000Z'),
+        summary('s-new', 'confirmed', '2026-11-20T00:00:00.000Z'),
+      ],
+      {
+        's-new': { views: views('a', 'L1', 'L2'), stacking: stacking('a', 100) },
+        's-old': { views: views('b', 'L1', 'L2'), stacking: stacking('b', 999) },
+      },
+    );
+
+    expect([...(await readStackShifts(sets, 'p1'))]).toEqual([
+      ['L2', { lowerId: 'L1', shiftMm: { x: 100, y: 0 } }],
     ]);
   });
 

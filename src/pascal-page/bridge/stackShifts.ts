@@ -53,7 +53,10 @@ export async function readStackShifts(
     report(listed.error, { projectId, step: 'list' });
     return new Map();
   }
-  const confirmed = listed.data.items.filter((item) => item.status === 'confirmed');
+  // N58 hứa "mới trước"; sắp lại theo `createdAt` để "bộ mới nhất thắng" không dựa vào thứ tự đó (cùng giờ: giữ thứ tự N58).
+  const confirmed = listed.data.items
+    .filter((item) => item.status === 'confirmed')
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
   const settled = await Promise.allSettled(
     confirmed.map(({ id }) => readSet(sets, projectId, id, signal)),
   );

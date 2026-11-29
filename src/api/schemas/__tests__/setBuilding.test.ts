@@ -148,6 +148,8 @@ describe('SetBuildingSchema — route đọc đề xuất ngôi nhà', () => {
     const bad = [
       { ...entry, shiftMm: null },
       { ...entry, shiftMm: { x: Number.POSITIVE_INFINITY, y: 0 } },
+      { ...entry, shiftMm: { x: 0, y: 100_001 } },
+      { ...entry, shiftMm: { x: -1e12, y: 0 } },
       { ...entry, shiftMm: { x: 0, y: 0, z: 0 } },
       { ...entry, basis: 'mask' },
       { ...entry, trusted: undefined },

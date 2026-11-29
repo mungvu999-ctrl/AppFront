@@ -168,10 +168,14 @@ const stackRuleCode = z.string().regex(/^X-\d{2}$/u);
  * máy không trả lời; số thực hữu hạn được nhận (làm tròn mm lúc dùng). Chỉ cặp `trusted` (có độ dời, không vi phạm
  * X-06, còn khớp tầng hiện tại) mới được áp làm căn ban đầu; còn lại người dùng tự căn (thiết kế §3 nhóm X).
  */
+/** Độ dời quá 100 m giữa hai tầng một nhà là số hỏng, không phải căn: bỏ mục (nhánh bỏ từng mục) thay vì đẩy tầng đi xa. */
+const MAX_STACK_SHIFT_MM = 100_000;
+const shiftAxis = z.number().finite().min(-MAX_STACK_SHIFT_MM).max(MAX_STACK_SHIFT_MM);
+
 export const FloorStackSchema = z
   .object({
     lowerRef: idSchema,
-    shiftMm: z.object({ x: z.number().finite(), y: z.number().finite() }).strict().optional(),
+    shiftMm: z.object({ x: shiftAxis, y: shiftAxis }).strict().optional(),
     confidence: unit,
     trusted: z.boolean(),
     hits: z.array(stackRuleCode),
