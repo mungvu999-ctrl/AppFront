@@ -588,7 +588,9 @@ describe('R3F 9.6.1 pointer-event differential', () => {
 
   test('pins the vendored closure to the installed R3F version', () => {
     const pkg = JSON.parse(readFileSync(require.resolve('@react-three/fiber/package.json'), 'utf8'))
-    expect(pkg.version, 'R3F version drift: re-vendor pointer-events.ts').toBe('9.6.1')
+    // 9.8.1 (lockfile): upstream `packages/fiber/src/core/events.ts` is byte-identical at v9.6.1
+    // and v9.8.1 (diffed 2026-11-30), so the vendored closure needs no re-vendor for this bump.
+    expect(pkg.version, 'R3F version drift: re-vendor pointer-events.ts').toBe('9.8.1')
   })
 
   test('nested handlers preserve the complete ordered hit metadata and callback/hover order', async () => {
