@@ -16,6 +16,7 @@ import type {
   CropRect,
   DrawingSetTitleBlock,
   DrawingSetView,
+  RoofLines,
   ViewEdit,
   ViewTarget,
 } from '@/api/schemas/drawingSet';
@@ -25,6 +26,7 @@ import { HOUSE_VIEW_KINDS } from '@/api/schemas/houseProposal';
 import { formatNumber } from '@/lib/format/number';
 
 import { questionsOf, type HouseQuestionsFor } from './houseProposalParts';
+import { roofLinesOf, type RoofLinesVm } from './roofLines';
 import { storeyConfidenceLabelOf, storeyTextOf, statusOfConfidence } from './houseProposal';
 import type { ViewStatusCode } from './types';
 
@@ -76,6 +78,8 @@ export interface ViewDraft {
   readonly sheetNo: string | undefined;
   /** Mã hình mặt cắt/mặt đứng (NO-670); chỉ để hiện, không gửi lại ở N59. */
   readonly viewCode: string | undefined;
+  /** Nét mái máy đọc (NO-670), chỉ ở hình mái; chỉ để hiện, không gửi lại ở N59. */
+  readonly roofLines: RoofLines | undefined;
   readonly storeyLabel: string | undefined;
   readonly storeyNo: number | undefined;
   readonly storeyConfidence: number | undefined;
@@ -104,6 +108,7 @@ export function toDrafts(views: readonly DrawingSetView[]): ViewDraft[] {
     titleText: view.titleText,
     sheetNo: view.sheetNo,
     viewCode: view.viewCode,
+    roofLines: view.roofLines,
     storeyLabel: view.storeyLabel,
     storeyNo: view.storeyNo,
     storeyConfidence: view.storeyConfidence,
@@ -264,6 +269,8 @@ export interface ViewCardVm {
   readonly storeyChip: string;
   readonly storeyStatus: ViewStatusCode;
   readonly questions: readonly string[];
+  /** Đường mái máy đọc để vẽ phủ lên hình; `null` khi máy không gửi. */
+  readonly roof: RoofLinesVm | null;
 }
 
 const flatQuestions = (questions: HouseQuestionsFor): string[] => [...questions.row, ...questions.elevation, ...questions.height];
@@ -284,6 +291,7 @@ export function viewCardOf(draft: ViewDraft): ViewCardVm {
     storeyChip: draft.storeyConfidence === undefined ? MACHINE_MARK : storeyConfidenceLabelOf(draft.storeyConfidence, storeyText),
     storeyStatus,
     questions: flatQuestions(questionsOf(draft.questions).questionsFor),
+    roof: roofLinesOf(draft.roofLines),
   };
 }
 

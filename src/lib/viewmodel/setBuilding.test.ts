@@ -29,6 +29,7 @@ const draft = (id: string, target: ViewDraft['target'], storeyNo?: number): View
   kindConfidence: 0.9,
   titleText: undefined,
   viewCode: undefined,
+  roofLines: undefined,
   sheetNo: undefined,
   storeyLabel: storeyNo === undefined ? undefined : 'floor',
   storeyNo,
