@@ -394,77 +394,84 @@ function updateRoofSegmentGeometry(
  * Registry-driven so the viewer never names a kind.
  */
 function subtractAccessoryCuts(
-  brushes: RoofSegmentBrushSet,
+  brushes: AccessoryCutBrushes,
   segment: RoofSegmentNode,
   nodes: Record<string, AnyNode>,
 ) {
   let workingShin = brushes.shinSlab
   let workingDeck = brushes.deckSlab
   let workingWall = brushes.wallBrush
-  for (const childElemId of segment.children ?? []) {
-    const storedChild = nodes[childElemId as AnyNodeId]
-    if (!storedChild) continue
-    const childElem = getEffectiveNode(storedChild)
-    const meta =
-      typeof childElem.metadata === 'object' && childElem.metadata !== null
-        ? (childElem.metadata as Record<string, unknown>)
-        : undefined
-    if (meta?.isTransient) continue
+  // A throwing `buildCut` must not leave `brushes` on geometries already disposed here while the
+  // live CSG results go unowned: write back in `finally`, so the caller can dispose them.
+  try {
+    for (const childElemId of segment.children ?? []) {
+      const storedChild = nodes[childElemId as AnyNodeId]
+      if (!storedChild) continue
+      const childElem = getEffectiveNode(storedChild)
+      const meta =
+        typeof childElem.metadata === 'object' && childElem.metadata !== null
+          ? (childElem.metadata as Record<string, unknown>)
+          : undefined
+      if (meta?.isTransient) continue
 
-    const childDef = nodeRegistry.get(childElem.type)
-    const buildCut = childDef?.capabilities?.roofAccessory?.buildCut
-    if (!buildCut) continue
+      const childDef = nodeRegistry.get(childElem.type)
+      const buildCut = childDef?.capabilities?.roofAccessory?.buildCut
+      if (!buildCut) continue
 
-    const cutGeo = buildCut(childElem, segment)
-    if (!cutGeo) continue
+      const cutGeo = buildCut(childElem, segment)
+      if (!cutGeo) continue
 
-    // Wrap the kind-emitted geometry in a Brush. Kinds return raw
-    // shapes; the viewer welds (mandatory after rotations leave
-    // duplicated verts), attaches a single material group, and
-    // builds the bounds tree — keeping kind code free of
-    // three-bvh-csg / three-mesh-bvh imports.
-    const welded = mergeVertices(cutGeo, 1e-4)
-    cutGeo.dispose()
-    const idxCount = welded.getIndex()?.count ?? 0
-    if (idxCount === 0) {
-      welded.dispose()
-      continue
-    }
-    welded.clearGroups()
-    welded.addGroup(0, idxCount, 0)
-    welded.computeVertexNormals()
-    ensureRenderableGeometryAttributes(welded)
-    computeGeometryBoundsTree(welded)
-    const cut = new Brush(welded, dummyMats[0])
-    cut.updateMatrixWorld()
-
-    const cutScope = childDef?.capabilities?.roofAccessory?.cutScope ?? 'all'
-    try {
-      if (cutScope !== 'wall') {
-        const nextShin = csgEvaluator.evaluate(workingShin, cut, SUBTRACTION) as Brush
-        workingShin.geometry.dispose()
-        prepareBrushForCSG(nextShin)
-        workingShin = nextShin
-
-        const nextDeck = csgEvaluator.evaluate(workingDeck, cut, SUBTRACTION) as Brush
-        workingDeck.geometry.dispose()
-        prepareBrushForCSG(nextDeck)
-        workingDeck = nextDeck
+      // Wrap the kind-emitted geometry in a Brush. Kinds return raw
+      // shapes; the viewer welds (mandatory after rotations leave
+      // duplicated verts), attaches a single material group, and
+      // builds the bounds tree — keeping kind code free of
+      // three-bvh-csg / three-mesh-bvh imports.
+      const welded = mergeVertices(cutGeo, 1e-4)
+      cutGeo.dispose()
+      const idxCount = welded.getIndex()?.count ?? 0
+      if (idxCount === 0) {
+        welded.dispose()
+        continue
       }
+      welded.clearGroups()
+      welded.addGroup(0, idxCount, 0)
+      welded.computeVertexNormals()
+      ensureRenderableGeometryAttributes(welded)
+      computeGeometryBoundsTree(welded)
+      const cut = new Brush(welded, dummyMats[0])
+      cut.updateMatrixWorld()
 
-      const nextWall = csgEvaluator.evaluate(workingWall, cut, SUBTRACTION) as Brush
-      workingWall.geometry.dispose()
-      prepareBrushForCSG(nextWall)
-      workingWall = nextWall
-    } catch (e) {
-      console.error(`[${childElem.type}] cut CSG failed:`, e)
-    } finally {
-      cut.geometry.dispose()
+      const cutScope = childDef?.capabilities?.roofAccessory?.cutScope ?? 'all'
+      try {
+        if (cutScope !== 'wall') {
+          const nextShin = csgEvaluator.evaluate(workingShin, cut, SUBTRACTION) as Brush
+          workingShin.geometry.dispose()
+          prepareBrushForCSG(nextShin)
+          workingShin = nextShin
+
+          const nextDeck = csgEvaluator.evaluate(workingDeck, cut, SUBTRACTION) as Brush
+          workingDeck.geometry.dispose()
+          prepareBrushForCSG(nextDeck)
+          workingDeck = nextDeck
+        }
+
+        if (workingWall) {
+          const nextWall = csgEvaluator.evaluate(workingWall, cut, SUBTRACTION) as Brush
+          workingWall.geometry.dispose()
+          prepareBrushForCSG(nextWall)
+          workingWall = nextWall
+        }
+      } catch (e) {
+        console.error(`[${childElem.type}] cut CSG failed:`, e)
+      } finally {
+        cut.geometry.dispose()
+      }
     }
+  } finally {
+    brushes.shinSlab = workingShin
+    brushes.deckSlab = workingDeck
+    brushes.wallBrush = workingWall
   }
-  brushes.shinSlab = workingShin
-  brushes.deckSlab = workingDeck
-  brushes.wallBrush = workingWall
 }
 
 function getMergedRoofSegmentBrushes(
@@ -588,14 +595,16 @@ function overlapsAnotherRoof(roofNode: RoofNode, nodes: Record<string, AnyNode>)
 type FlatRoofUnionSolids = {
   shingles: THREE.BufferGeometry
   deck: THREE.BufferGeometry
-  plate: THREE.BufferGeometry
+  /** Null when the roof shows no wall shell: nothing to build or carve. */
+  plate: THREE.BufferGeometry | null
 }
 
 /**
  * Carves the accessory cuts of `segment` (skylight, dormer…) out of the flat-union solids, which are
  * in roof-local space. `subtractAccessoryCuts` works in the segment's own frame, so the solids go
- * there and back. The solids passed in are consumed. One subtraction per cut from a closed solid:
- * not the union of coplanar slabs that stalls the CSG path.
+ * there and back. The solids passed in are consumed, also when a cut throws (disposed, then
+ * rethrown). One subtraction per cut from a closed solid: not the union of coplanar slabs that
+ * stalls the CSG path.
  */
 function carveFlatRoofUnionSolids(
   solids: FlatRoofUnionSolids,
@@ -610,15 +619,20 @@ function carveFlatRoofUnionSolids(
     prepareBrushForCSG(made)
     return made
   }
-  const wallBrush = brush(solids.plate)
-  const brushes: RoofSegmentBrushSet = {
+  const brushes: AccessoryCutBrushes = {
     shinSlab: brush(solids.shingles),
     deckSlab: brush(solids.deck),
-    wallBrush,
-    innerBrush: wallBrush, // not read by `subtractAccessoryCuts`
-    rakeBoards: null,
+    wallBrush: solids.plate ? brush(solids.plate) : null,
   }
-  subtractAccessoryCuts(brushes, segment, nodes)
+  try {
+    subtractAccessoryCuts(brushes, segment, nodes)
+  } catch (error) {
+    const held = [brushes.shinSlab, brushes.deckSlab, brushes.wallBrush].map((b) => b?.geometry)
+    for (const geometry of new Set([solids.shingles, solids.deck, solids.plate, ...held])) {
+      geometry?.dispose()
+    }
+    throw error
+  }
 
   const matToIndex = new Map<THREE.Material, number>([
     [dummyMats[0], 0],
@@ -638,7 +652,7 @@ function carveFlatRoofUnionSolids(
   return {
     shingles: carved(brushes.shinSlab),
     deck: carved(brushes.deckSlab),
-    plate: carved(brushes.wallBrush),
+    plate: brushes.wallBrush ? carved(brushes.wallBrush) : null,
   }
 }
 
@@ -653,7 +667,7 @@ function carveFlatRoofUnionSolids(
  * shortcut: layers keep their touching faces (shingle on deck, deck on plate) where CSG removed
  * them — unseen under opaque materials; build one solid per footprint if a roof turns transparent.
  */
-function buildFlatRoofUnionGeometry(
+export function buildFlatRoofUnionGeometry(
   roofNode: RoofNode,
   children: RoofSegmentNode[],
   nodes: Record<string, AnyNode>,
@@ -701,7 +715,7 @@ function buildFlatRoofUnionGeometry(
       deck: prism(layers.slabs, deckBase, deckTop, (normal) =>
         normal.y < -SHINGLE_SURFACE_EPSILON ? 0 : 1,
       ),
-      plate: prism(layers.walls, base, deckBase, () => 0, layers.rooms),
+      plate: withWalls ? prism(layers.walls, base, deckBase, () => 0, layers.rooms) : null,
       fascia: withFascia
         ? prism(
             layers.boardFronts,
@@ -714,14 +728,20 @@ function buildFlatRoofUnionGeometry(
     }),
   )
   let solids: FlatRoofUnionSolids = built
-  for (const child of children) {
-    if (cutsRoofSegment(child, nodes)) solids = carveFlatRoofUnionSolids(solids, child, nodes)
+  try {
+    for (const child of children) {
+      if (cutsRoofSegment(child, nodes)) solids = carveFlatRoofUnionSolids(solids, child, nodes)
+    }
+  } catch (error) {
+    // The carve disposed the solids it was handed; the fascia is never carved.
+    built.fascia?.dispose()
+    throw error
   }
 
   const parts = [
     solids.shingles,
     solids.deck,
-    ...(withWalls ? [solids.plate] : []),
+    ...(solids.plate ? [solids.plate] : []),
     ...(built.fascia ? [built.fascia] : []),
   ]
   // A carved solid comes back from CSG without an index; `mergeGeometries` wants its parts alike.
@@ -729,7 +749,7 @@ function buildFlatRoofUnionGeometry(
     ? parts.map((part) => (part.index ? part.toNonIndexed() : part))
     : parts
   const merged = mergeGeometriesPreservingGroups(alike)
-  for (const part of new Set([...parts, ...alike, solids.plate])) part.dispose()
+  for (const part of new Set([...parts, ...alike])) part.dispose()
   if (merged) return merged
   // Null here would send the caller to the coplanar CSG union, the path that freezes the page.
   console.error('[RoofSystem] flat roof layers did not merge; roof left empty', roofNode.id)
@@ -1045,6 +1065,11 @@ type RoofSegmentBrushSet = {
   wallBrush: Brush
   innerBrush: Brush
   rakeBoards: THREE.BufferGeometry | null
+}
+
+/** The brushes `subtractAccessoryCuts` carves; a flat union without walls has no wall brush. */
+type AccessoryCutBrushes = Pick<RoofSegmentBrushSet, 'deckSlab' | 'shinSlab'> & {
+  wallBrush: Brush | null
 }
 
 type CachedMergedRoofSegmentGeometrySet = {
