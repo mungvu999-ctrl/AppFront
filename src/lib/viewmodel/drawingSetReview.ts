@@ -74,6 +74,8 @@ export interface ViewDraft {
   readonly titleText: string | undefined;
   /** Số hiệu bản vẽ máy đọc từ khung tên (K-65); chỉ để hiện và sắp, không gửi lại ở N59. */
   readonly sheetNo: string | undefined;
+  /** Mã hình mặt cắt/mặt đứng (NO-670); chỉ để hiện, không gửi lại ở N59. */
+  readonly viewCode: string | undefined;
   readonly storeyLabel: string | undefined;
   readonly storeyNo: number | undefined;
   readonly storeyConfidence: number | undefined;
@@ -101,6 +103,7 @@ export function toDrafts(views: readonly DrawingSetView[]): ViewDraft[] {
     kindConfidence: view.kindConfidence,
     titleText: view.titleText,
     sheetNo: view.sheetNo,
+    viewCode: view.viewCode,
     storeyLabel: view.storeyLabel,
     storeyNo: view.storeyNo,
     storeyConfidence: view.storeyConfidence,

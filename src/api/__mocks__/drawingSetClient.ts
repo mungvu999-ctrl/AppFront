@@ -123,7 +123,7 @@ function synthesizeViews(set: MockSet): DrawingSetView[] {
         kind,
         kindConfidence: pattern.conf,
         ...('label' in pattern ? { storeyLabel: pattern.label, storeyNo: pattern.no, storeyConfidence: pattern.storeyConf } : {}),
-        ...(kind === 'section' ? { titleText: 'Mặt cắt A-A' } : {}),
+        ...(kind === 'section' ? { titleText: 'Mặt cắt A-A', viewCode: 'A-A' } : {}),
         ...(kind === 'other' ? {} : { sheetNo: `KT-${String(global).padStart(2, '0')}` }),
         questions: pattern.questions.map((question) => ({ ...question })),
       });

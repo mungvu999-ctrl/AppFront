@@ -41,6 +41,7 @@ const TEXT = {
   section: 'Hình này thành một dòng mặt cắt, ẩn khỏi 3D.',
   other: 'Loại này không thành tầng.',
   sheetNo: 'Số bản vẽ',
+  viewCode: 'Mã hình',
 } as const;
 
 const SELECT_CLASS =
@@ -98,6 +99,11 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
       {draft.sheetNo === undefined ? null : (
         <p className="text-[13px] text-text-secondary">
           {TEXT.sheetNo}: <span className="font-semibold text-text-primary">{draft.sheetNo}</span>
+        </p>
+      )}
+      {draft.viewCode === undefined ? null : (
+        <p className="text-[13px] text-text-secondary">
+          {TEXT.viewCode}: <span className="font-semibold text-text-primary">{draft.viewCode}</span>
         </p>
       )}
 

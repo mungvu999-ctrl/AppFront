@@ -196,6 +196,8 @@ describe('duyệt bộ hồ sơ', () => {
     const first = within(grid).getAllByRole('article')[0]!;
 
     expect(within(first).getByText('KT-01')).toBeTruthy();
+    expect(within(first).queryByText(/Mã hình/u)).toBeNull();
+    expect(within(grid).getByText('A-A')).toBeTruthy(); // NO-670: mã hình của mặt cắt hiện cạnh số bản vẽ
     const info = screen.getByRole('region', { name: 'Thông tin hồ sơ' });
 
     expect(within(info).getByText('Anh Nguyễn Văn An')).toBeTruthy();
