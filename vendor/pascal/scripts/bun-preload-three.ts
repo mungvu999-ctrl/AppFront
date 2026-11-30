@@ -12,6 +12,14 @@ import { resolveSync } from 'bun'
 // link and this directory would walk up to a different copy. Packages that do
 // not depend on a package have nothing to pre-evaluate.
 process.noDeprecation = true
+// Same for one library deprecation: three-bvh-csg 0.0.18 builds its own MeshBVH with `maxLeafSize`,
+// which three-mesh-bvh >= 0.9.11 (lockfile: 0.9.15; upstream locks 0.9.10) warns about on every
+// brush. Not ours to fix, and it fills the stderr that editor history probes assert to be empty.
+const warn = console.warn
+console.warn = (...args: unknown[]) => {
+  if (String(args[0]).startsWith('BVH: "maxLeafSize" option has been deprecated')) return
+  warn(...args)
+}
 for (const packageName of ['react', 'three']) {
   let packagePath: string | null = null
   try {

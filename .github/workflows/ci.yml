@@ -27,8 +27,7 @@ concurrency:
 # Bốn cổng, đúng các bước của `pnpm verify`. Job e2e `visual` đã bỏ (02/11/2026): bộ e2e là test
 # của từng đợt làm việc, chạy tại máy bằng `pnpm e2e`, không phải cổng merge. Ngoại lệ là hai job e2e nhỏ:
 # `e2e-stability` (hai spec Pascal) và `e2e-smoke` (K-53: vỏ app + bảng route + luồng F1 tải → duyệt → xuất;
-# xem khối chú thích trên job đó). `test-pascal` (bun test bốn gói vendor) chạy để HIỆN đỏ/xanh, `continue-on-error`,
-# chưa phải cổng.
+# xem khối chú thích trên job đó). `test-pascal` (bun test bốn gói vendor) là cổng từ NHA-23 (xem chú thích trên job).
 #
 # KHÔNG cổng nào `needs:` cổng nào. Đây là lựa chọn, không phải thiếu sót.
 #
@@ -280,11 +279,11 @@ jobs:
           retention-days: 3
 
   # K-53: `bun test` bốn gói vendor Pascal (core, viewer, nodes, editor). `pnpm verify` không gọi script này.
-  # `continue-on-error: true`: chỉ để thấy đỏ/xanh trên mỗi lượt, KHÔNG chặn (chưa biết bốn gói có xanh không — nếu
-  # đỏ liên tục thì sửa hoặc bỏ, đừng để thành tín hiệu bị lờ). `oven-sh/setup-bun` ghim SHA (v2.2.0).
+  # Là cổng (bỏ `continue-on-error` ở NHA-23): đỏ suốt từ trước vì bun không phân giải được `@pascal-app/core`
+  # (`dist/` chỉ có `.d.ts`; script nay sinh lối vào tái xuất `src/`), che mất các bài hỏng thật; nay cả bốn gói xanh.
+  # Đỏ lại thì sửa, không bật lại `continue-on-error`. `oven-sh/setup-bun` ghim SHA (v2.2.0).
   test-pascal:
     runs-on: ubuntu-24.04
-    continue-on-error: true
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0

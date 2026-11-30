@@ -208,16 +208,65 @@ describe('metadata references (R3)', () => {
     expect(unclassified).toEqual([])
   })
 
+  const bareRow = (p: string) => p.replace(/^metadata\./, '').replace(/\[\]/g, '')
+  const isFound = (p: string) =>
+    [...METADATA_KEYS.keys()].some((key) => p === key || p.startsWith(`${key}.`))
+  const metadataRowPaths = [
+    ...METADATA_REFERENCES.flatMap((row) => [row.path, ...(row.dependents ?? [])]),
+    ...METADATA_NON_REFERENCES.map((row) => row.path),
+  ].map(bareRow)
+
+  // AppFront vendors only core/viewer/nodes/editor (vendor/pascal/NGUON.md). Upstream scans
+  // every `packages/*` plus `apps/editor`, so these rows' writers — packages/mcp (roof,
+  // construction and template tools), packages/ifc-converter (IFC provenance and attribute
+  // copies) and apps/editor (Next.js page `title`) — are not in the scan here. The rows stay:
+  // scenes authored upstream still carry the keys, and preset strip/clone read the inventory.
+  const UNVENDORED_WRITER_KEYS = new Set([
+    'referenceLevelId',
+    'roofLevelId',
+    'storyShell',
+    'label',
+    'name',
+    'roomName',
+    'roomType',
+    'mcpTool',
+    'edgeIndex',
+    'id',
+    'description',
+    'expressID',
+    'globalId',
+    'hostWallExpressID',
+    'ifcSimplification.mergedExpressIDs',
+    'ifcSimplification.mergedWallCount',
+    'sourceIds',
+    'footprintApproximated',
+    'openingManaged',
+    'placementAdjusted',
+    'elevation',
+    'height',
+    'thickness',
+    'sillHeight',
+    'polygon',
+    'material',
+    'materialLayers',
+    'ifcName',
+    'ifcType',
+    'objectType',
+    'predefinedType',
+    'operationType',
+    'title',
+  ])
+
   test('no metadata row is stale', () => {
-    const bare = (p: string) => p.replace(/^metadata\./, '').replace(/\[\]/g, '')
-    const found = [...METADATA_KEYS.keys()]
-    const stale = [
-      ...METADATA_REFERENCES.flatMap((row) => [row.path, ...(row.dependents ?? [])]),
-      ...METADATA_NON_REFERENCES.map((row) => row.path),
-    ]
-      .map(bare)
-      .filter((p) => !found.some((key) => p === key || p.startsWith(`${key}.`)))
+    const stale = metadataRowPaths.filter((p) => !isFound(p) && !UNVENDORED_WRITER_KEYS.has(p))
     expect(stale).toEqual([])
+  })
+
+  test('the unvendored-writer exemption lists only real rows unseen in vendored code', () => {
+    const inexact = [...UNVENDORED_WRITER_KEYS].filter(
+      (p) => !metadataRowPaths.includes(p) || isFound(p),
+    )
+    expect(inexact).toEqual([])
   })
 })
 
