@@ -2163,8 +2163,6 @@ export const createMockApiClient = (): ApiClient => {
         propertyTemplates.push(next);
         return ok(clone(next));
       },
-      list: async ({ projectId }) =>
-        ok(propertyTemplates.filter((template) => template.projectId === projectId).map(clone)),
     },
     /**
      * Cùng bốn tầng cho mọi lượt gọi, và hai lối sửa thật sự đổi dữ liệu.

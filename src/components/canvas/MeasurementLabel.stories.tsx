@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { MeasurementLabel } from './MeasurementLabel';
-import { useMeasurementLabel } from '../../hooks/useMeasurementLabel';
+import type { MeasurementState } from '../../hooks/useMeasurementLabel';
+import { formatLength } from '../../lib/format/measure';
 
 const meta: Meta<typeof MeasurementLabel> = {
   title: 'Canvas / MeasurementLabel',
@@ -12,27 +13,15 @@ const meta: Meta<typeof MeasurementLabel> = {
 };
 export default meta;
 
-function MeasurementLabelDemo({ autoCommit }: { autoCommit?: boolean }) {
-  const { state, startPoint, currentPoint, midPoint, distanceFormatted, startMeasurement, updateMeasurement, commitMeasurement } =
-    useMeasurementLabel();
-
-  useEffect(() => {
-    startMeasurement(100, 100);
-    updateMeasurement(300, 200);
-    if (autoCommit) commitMeasurement();
-  /* eslint-disable-next-line react-hooks/exhaustive-deps -- story dựng cảnh đúng MỘT
-     lần lúc gắn. Ba hàm trong thân đến từ hook và đổi định danh mỗi lần render; kê
-     chúng vào mảng phụ thuộc sẽ dựng lại phép đo liên tục. `[]` là ý định, không sót. */
-  }, []);
-
+function MeasurementLabelDemo({ state }: { state: MeasurementState }) {
   return (
     <div className="relative bg-canvas-2d" style={{ width: 600, height: 400 }}>
       <MeasurementLabel
         state={state}
-        startPoint={startPoint}
-        currentPoint={currentPoint}
-        midPoint={midPoint}
-        distanceFormatted={distanceFormatted}
+        startPoint={{ x: 100, y: 100 }}
+        currentPoint={{ x: 300, y: 200 }}
+        midPoint={{ x: 200, y: 150 }}
+        distanceFormatted={formatLength(2683, { unit: 'mm' })}
       />
     </div>
   );
@@ -40,10 +29,10 @@ function MeasurementLabelDemo({ autoCommit }: { autoCommit?: boolean }) {
 
 export const Measuring: StoryObj = {
   name: 'Đang đo',
-  render: () => <MeasurementLabelDemo />,
+  render: () => <MeasurementLabelDemo state="measuring" />,
 };
 
 export const Committed: StoryObj = {
   name: 'Đã xác nhận',
-  render: () => <MeasurementLabelDemo autoCommit />,
+  render: () => <MeasurementLabelDemo state="committed" />,
 };

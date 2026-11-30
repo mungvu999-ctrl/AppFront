@@ -580,10 +580,6 @@ export interface CreatePropertyTemplateInput extends WriteRequestOptions {
   projectId: string;
 }
 
-export interface ListPropertyTemplatesInput extends RequestOptions {
-  projectId: string;
-}
-
 export interface ProjectsApi {
   create(input: CreateProjectInput): Promise<ApiResult<Project>>;
   delete(input: DeleteProjectInput): Promise<ApiResult<Project>>;
@@ -722,7 +718,6 @@ export interface LibraryApi {
  */
 export interface PropertyTemplatesApi {
   create(input: CreatePropertyTemplateInput): Promise<ApiResult<PropertyTemplate>>;
-  list(input: ListPropertyTemplatesInput): Promise<ApiResult<PropertyTemplate[]>>;
 }
 
 /**
@@ -1648,10 +1643,6 @@ export const createApiClient = (http: HttpClient, options: { authHttp?: HttpClie
         ),
       );
     },
-    list: async ({ projectId, signal }) =>
-      asApiResult(
-        await callGet<PropertyTemplate[]>(http, ENDPOINTS.propertyTemplates.list(projectId), signal),
-      ),
   },
   quality: {
     assess: async ({ floorId, projectId, signal }) =>
