@@ -43,6 +43,9 @@ const count = (value: number | string | undefined): string => formatNumber(Numbe
 const STOREY_HEIGHT_OK_MM = { min: 2400, max: 4600 } as const;
 const ROOF_PITCH_MAX_DEG = 85;
 
+/** Dấu cuối của T-05 khi so cốt bản vẽ với tầng có sẵn của dự án: `[cốt bản vẽ, cốt tầng có sẵn, 'existingFloor']` (NHA-32). */
+const EXISTING_FLOOR = 'existingFloor';
+
 const ASSUMED_FIELDS: ReadonlyMap<string, string> = new Map([
   ['elevationMm', 'Cốt tầng'],
   ['heightMm', 'Chiều cao tầng'],
@@ -72,7 +75,10 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'T-03': ([height]) =>
     `Chiều cao tầng ${mm(height)} nằm ngoài khoảng thường gặp (${count(STOREY_HEIGHT_OK_MM.min)}–${mm(STOREY_HEIGHT_OK_MM.max)}).`,
   'T-04': () => 'Hai hình mặt bằng cùng được gán cho một tầng.',
-  'T-05': (values) => `Cốt của tầng này khác nhau giữa các nguồn: ${values.map(mm).join(' và ')}. Hãy chọn nguồn đúng.`,
+  'T-05': (values) =>
+    values[2] === EXISTING_FLOOR
+      ? `Tầng có sẵn đang ở cốt ${mm(values[1])}, bản vẽ cho cốt ${mm(values[0])}. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.`
+      : `Cốt của tầng này khác nhau giữa các nguồn: ${values.map(mm).join(' và ')}. Hãy chọn nguồn đúng.`,
   'T-06': ([metric, imperial]) =>
     Number(metric) > 0 && Number(imperial) > 0
       ? 'Bộ hồ sơ lẫn cả hệ mét và feet-inch. Hãy kiểm tra hệ đơn vị.'

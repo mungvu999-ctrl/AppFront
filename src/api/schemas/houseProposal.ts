@@ -22,7 +22,17 @@ export type HouseViewKind = (typeof HOUSE_VIEW_KINDS)[number];
 export const HOUSE_STOREY_LABELS = ['ground', 'basement', 'mezzanine', 'attic', 'tum', 'roof_terrace', 'floor'] as const;
 export type HouseStoreyLabel = (typeof HOUSE_STOREY_LABELS)[number];
 
-export const HOUSE_LEVEL_SOURCES = ['plan', 'plan+section', 'section', 'dims', 'convention', 'default'] as const;
+/** Gương enum dây `LevelSource` của BE (NHA-32: một định nghĩa ở miền, thêm `roofPlan`, `elevation`; `dims` giữ chỗ). */
+export const HOUSE_LEVEL_SOURCES = [
+  'plan+section',
+  'roofPlan',
+  'section',
+  'elevation',
+  'plan',
+  'convention',
+  'default',
+  'dims',
+] as const;
 export type HouseLevelSource = (typeof HOUSE_LEVEL_SOURCES)[number];
 
 export const HOUSE_QUESTION_CODES = [
