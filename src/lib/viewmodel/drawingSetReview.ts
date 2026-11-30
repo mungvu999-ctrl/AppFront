@@ -26,6 +26,7 @@ import { HOUSE_VIEW_KINDS } from '@/api/schemas/houseProposal';
 import { formatNumber } from '@/lib/format/number';
 
 import { questionsOf, type HouseQuestionsFor } from './houseProposalParts';
+import { sameCrop } from './viewCrop';
 import { roofLinesOf, type RoofLinesVm } from './roofLines';
 import { storeyConfidenceLabelOf, storeyTextOf, statusOfConfidence } from './houseProposal';
 import type { ViewStatusCode } from './types';
@@ -69,6 +70,8 @@ export interface ViewDraft {
   readonly fileId: string;
   readonly pageIndex: number;
   readonly crop: CropRect;
+  /** Người duyệt đã sửa khung trong phiên này (NO-620): nét mái máy đọc theo khung cũ nên không còn khớp. */
+  readonly cropEdited: boolean;
   readonly source: 'ai' | 'user';
   readonly excluded: boolean;
   readonly kind: HouseViewKind;
@@ -101,6 +104,7 @@ export function toDrafts(views: readonly DrawingSetView[]): ViewDraft[] {
     fileId: view.fileId,
     pageIndex: view.pageIndex,
     crop: view.crop,
+    cropEdited: false,
     source: view.source,
     excluded: view.excluded,
     kind: view.kind,
@@ -225,6 +229,10 @@ export const sameEdits = (left: readonly ViewEdit[], right: readonly ViewEdit[])
 const patch = (drafts: readonly ViewDraft[], id: string, change: (draft: ViewDraft) => ViewDraft): ViewDraft[] =>
   drafts.map((draft) => (draft.id === id ? change(draft) : draft));
 
+/** Khung mới từ hộp "Sửa khung"; khung không đổi thì giữ nguyên bản nháp (không thành "đã sửa"). */
+export const setCrop = (drafts: readonly ViewDraft[], id: string, crop: CropRect): ViewDraft[] =>
+  patch(drafts, id, (draft) => (sameCrop(draft.crop, crop) ? draft : { ...draft, crop, cropEdited: true }));
+
 export const setExcluded = (drafts: readonly ViewDraft[], id: string, excluded: boolean): ViewDraft[] =>
   patch(drafts, id, (draft) => ({ ...draft, excluded }));
 
@@ -269,9 +277,14 @@ export interface ViewCardVm {
   readonly storeyChip: string;
   readonly storeyStatus: ViewStatusCode;
   readonly questions: readonly string[];
-  /** Đường mái máy đọc để vẽ phủ lên hình; `null` khi máy không gửi. */
+  /** Đường mái máy đọc để vẽ phủ lên hình; `null` khi máy không gửi, hay khi khung đã sửa (nét theo khung cũ). */
   readonly roof: RoofLinesVm | null;
+  /** Câu báo khung đã sửa; `null` khi chưa sửa. */
+  readonly cropNote: string | null;
 }
+
+const CROP_EDITED = 'Đã sửa khung cắt.';
+const CROP_EDITED_ROOF = 'Đã sửa khung cắt. Đường mái máy đọc theo khung cũ nên đã ẩn.';
 
 const flatQuestions = (questions: HouseQuestionsFor): string[] => [...questions.row, ...questions.elevation, ...questions.height];
 
@@ -291,7 +304,8 @@ export function viewCardOf(draft: ViewDraft): ViewCardVm {
     storeyChip: draft.storeyConfidence === undefined ? MACHINE_MARK : storeyConfidenceLabelOf(draft.storeyConfidence, storeyText),
     storeyStatus,
     questions: flatQuestions(questionsOf(draft.questions).questionsFor),
-    roof: roofLinesOf(draft.roofLines),
+    roof: draft.cropEdited ? null : roofLinesOf(draft.roofLines),
+    cropNote: draft.cropEdited ? (roofLinesOf(draft.roofLines) === null ? CROP_EDITED : CROP_EDITED_ROOF) : null,
   };
 }
 
