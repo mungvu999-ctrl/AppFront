@@ -412,26 +412,26 @@ export function useVersionHistory(options: UseVersionHistoryOptions): VersionHis
   const awaitingSavedModels = resolvedFor !== savedFurniture && savedModelIdsToResolve(savedFurniture).length > 0;
   /* Concept AI (N47) của dự án — cùng quy tắc với editor (`loadSceneConcept`): chờ kết quả, 403/404 im lặng, lỗi có
      câu báo. N47 chỉ có concept HIỆN HÀNH (không có lịch sử concept) nên chỉ bản hiện tại dùng nó; bản cũ dựng lại từ
-     dữ liệu của chính phiên bản (`versionSceneOptions`). Kết quả của dự án cũ bị bỏ (`live`). */
+     dữ liệu của chính phiên bản (`versionSceneOptions`). Kết quả của dự án cũ bị bỏ (`live`). Cùng lượt: độ dời chồng tầng (NO-680). */
   /* Gia hạn URL ký phủ cả màn này: lớp chặn fetch của `ensureSceneLibrary` chạm tới GLB do gói pascal-mount tải (bản
      three riêng). Rời dự án/màn thì lượt gia hạn đang chạy bị bỏ, không tải lại cho cảnh đã gỡ. */
   useEffect(() => () => abandonAssetRefresh(), [projectId]);
-  const [concept, setConcept] = useState<{ readonly projectId: string; readonly value: SceneConcept } | null>(null);
+  const [concept, setConcept] = useState<{ readonly projectId: string; readonly value: SceneConcept; readonly stackShifts: Parameters<typeof versionSceneOptions>[2] } | null>(null);
   useEffect(() => {
     let live = true;
-    void loadSceneConcept(projectId).then((value) => live && setConcept({ projectId, value }));
+    void Promise.all([loadSceneConcept(projectId), import('@/pascal-page/bridge/stackShifts').then((m) => m.loadStackShifts(projectId))]).then(([value, stackShifts]) => live && setConcept({ projectId, value, stackShifts }));
     return () => {
       live = false;
     };
   }, [projectId]);
-  const sceneConcept = concept?.projectId === projectId ? concept.value : null;
+  const [sceneConcept, sceneStack] = concept?.projectId === projectId ? [concept.value, concept.stackShifts] : [null, null];
   // Bản cũ: chỉ dữ liệu của phiên bản + chú thích; bản hiện tại: concept hiện hành (`versionSceneOptions`).
   // "Hiện tại" chỉ khi revision của bản khớp revision tầng (không theo hàng đầu tạm, không so tham chiếu đồ thị).
   const sceneVersionId = sceneFromRight ? rightVersionId : leftVersionId;
   const sceneIsOld = isOldSceneVersion(sceneSource !== undefined, sceneVersionId, summaryMap, currentRevision);
   const versionScene = useMemo(
-    () => versionSceneOptions(sceneConcept, sceneIsOld),
-    [sceneConcept, sceneIsOld],
+    () => versionSceneOptions(sceneConcept, sceneIsOld, sceneStack),
+    [sceneConcept, sceneIsOld, sceneStack],
   );
   const scene = useMemo(
     () =>

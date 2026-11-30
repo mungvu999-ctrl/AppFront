@@ -4,8 +4,11 @@
  * Phần máy nói (loại, tầng, độ chắc, câu hỏi) chỉ là CHIP vàng/đỏ/trung tính — không bao giờ xanh "đã
  * xác minh" (A5): xanh dành cho việc người duyệt làm, và hình này chưa qua tay họ. Phần người duyệt làm
  * (loại, đích, bỏ hình) là các ô điều khiển. Mặt bằng cần ĐÍCH: tầng có sẵn (kèm ô "Thay bản vẽ cũ" khi tầng
- * đã có bản vẽ) hoặc tầng mới; mặt cắt thành dòng mặt cắt; các loại khác không thành tầng.
+ * đã có bản vẽ) hoặc tầng mới; mặt cắt thành dòng mặt cắt; các loại khác không thành tầng. "Sửa khung" mở hộp sửa
+ * khung cắt trên ảnh cả trang (NO-620); chỉ có khi máy gửi ảnh trang.
  */
+
+import { useState } from 'react';
 
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -20,7 +23,9 @@ import {
   type ViewDraft,
 } from '@/lib/viewmodel/drawingSetReview';
 
+import { CropEditor } from './CropEditor';
 import type { UseDrawingSetReviewResult } from './useDrawingSetReview';
+import { RoofLinesText, ViewImage } from './ViewImage';
 
 const NEW_FLOOR_VALUE = '__new__';
 const NO_TARGET_VALUE = '';
@@ -42,6 +47,7 @@ const TEXT = {
   other: 'Loại này không thành tầng.',
   sheetNo: 'Số bản vẽ',
   viewCode: 'Mã hình',
+  editCrop: 'Sửa khung',
 } as const;
 
 const SELECT_CLASS =
@@ -60,7 +66,7 @@ export interface DrawingSetViewCardProps {
   readonly floors: readonly ReviewFloor[] | null;
   readonly actions: Pick<
     UseDrawingSetReviewResult['actions'],
-    'chooseFloor' | 'chooseNewFloor' | 'clearTarget' | 'setExcluded' | 'setKind' | 'setNewFloorName' | 'setReplace'
+    'chooseFloor' | 'chooseNewFloor' | 'clearTarget' | 'setCrop' | 'setExcluded' | 'setKind' | 'setNewFloorName' | 'setReplace'
   >;
 }
 
@@ -74,6 +80,7 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
   const usable = floors?.filter((floor) => !floor.isSection) ?? [];
   const target = draft.target;
   const chosen = target.mode === 'floor' ? floors?.find((floor) => floor.id === target.floorId) : undefined;
+  const [editingCrop, setEditingCrop] = useState(false);
 
   const onTargetChange = (value: string): void => {
     if (value === NO_TARGET_VALUE) actions.clearTarget(id);
@@ -93,8 +100,35 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
       {draft.imageUrl === undefined ? (
         <div className="flex h-40 items-center justify-center rounded-md bg-bg-sunken text-[13px] text-text-secondary">{TEXT.noPreview}</div>
       ) : (
-        <img alt={`Hình cắt từ ${sourceLabel}`} className="h-40 w-full rounded-md bg-bg-sunken object-contain" src={draft.imageUrl} />
+        <ViewImage alt={`Hình cắt từ ${sourceLabel}`} roof={vm.roof} src={draft.imageUrl} />
       )}
+      {vm.roof === null ? null : <RoofLinesText roof={vm.roof} />}
+      {vm.cropNote === null ? null : <p className="text-[13px] text-text-secondary">{vm.cropNote}</p>}
+      {draft.imageUrl === undefined || draft.excluded ? null : (
+        <Button
+          onClick={() => {
+            setEditingCrop(true);
+          }}
+          size="sm"
+          variant="secondary"
+        >
+          {TEXT.editCrop}
+        </Button>
+      )}
+      {editingCrop && draft.imageUrl !== undefined ? (
+        <CropEditor
+          alt={`Trang gốc của ${sourceLabel}`}
+          crop={draft.crop}
+          onApply={(crop) => {
+            actions.setCrop(id, crop);
+            setEditingCrop(false);
+          }}
+          onCancel={() => {
+            setEditingCrop(false);
+          }}
+          src={draft.imageUrl}
+        />
+      ) : null}
       <p className="text-[13px] text-text-secondary">{sourceLabel}</p>
       {draft.sheetNo === undefined ? null : (
         <p className="text-[13px] text-text-secondary">

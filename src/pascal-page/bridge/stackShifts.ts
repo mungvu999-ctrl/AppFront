@@ -19,20 +19,26 @@ const report = (error: unknown, context: Readonly<Record<string, string>>): void
   if (!isAbort(error)) reportError(error, { source: 'stackShifts', ...context });
 };
 
-/** Tầng trên một bộ phủ (độ dời hay `null` khi không tin); đọc hỏng → không phủ gì, kèm báo lỗi. */
+/**
+ * Tầng trên một bộ phủ (độ dời hay `null` khi không tin); đọc hỏng → không phủ gì, kèm báo lỗi. `building` đọc TRƯỚC:
+ * công tắc `DRAWING_SET_ENABLED` tắt (`enabled: false`) hay bộ chưa chồng tầng thì không đọc N57 (NO-687 d).
+ */
 async function readSet(
   sets: Sets,
   projectId: string,
   setId: string,
   signal?: AbortSignal,
 ): Promise<Map<string, StackShift | null>> {
-  const [set, building] = await Promise.all([
-    sets.read({ projectId, setId, signal }),
-    sets.readBuilding({ projectId, setId, signal }),
-  ]);
+  const building = await sets.readBuilding({ projectId, setId, signal });
+  if (!building.ok) {
+    report(building.error, { projectId, setId, step: 'building' });
+    return new Map();
+  }
+  if (!building.data.enabled || Object.keys(building.data.stacking ?? {}).length === 0)
+    return new Map();
+  const set = await sets.read({ projectId, setId, signal });
   if (!set.ok) report(set.error, { projectId, setId, step: 'read' });
-  if (!building.ok) report(building.error, { projectId, setId, step: 'building' });
-  return set.ok && building.ok ? stackShiftsOf(set.data.views, building.data.stacking) : new Map();
+  return set.ok ? stackShiftsOf(set.data.views, building.data.stacking) : new Map();
 }
 
 /**

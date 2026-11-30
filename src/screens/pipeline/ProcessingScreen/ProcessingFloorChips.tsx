@@ -14,10 +14,14 @@
 
 import { clsx } from 'clsx';
 
+import { Badge } from '@/components/ui/Badge';
+
 import { STAGE_DOT_CLASS } from './processingStatusTokens';
 import type { ProcessingFloorChipsProps } from './types';
 
 const FLOORS_ARIA_LABEL = 'Tiến độ theo tầng';
+/** Cùng nhãn dòng mặt cắt của màn Tầng (`FloorTableRowCells`). */
+const SECTION_LABEL = 'Mặt cắt';
 
 export function ProcessingFloorChips({ floors }: ProcessingFloorChipsProps) {
   if (floors.length === 0) {
@@ -38,6 +42,7 @@ export function ProcessingFloorChips({ floors }: ProcessingFloorChipsProps) {
         >
           <span aria-hidden="true" className={clsx('h-1.5 w-1.5 shrink-0 rounded-full', STAGE_DOT_CLASS[floor.status])} />
           <span className="font-medium text-text-primary">{floor.label}</span>
+          {floor.isSection === true ? <Badge variant="neutral">{SECTION_LABEL}</Badge> : null}
           <span className="text-text-secondary">{floor.statusLabel}</span>
           {floor.objectCountLabel !== undefined ? (
             <>

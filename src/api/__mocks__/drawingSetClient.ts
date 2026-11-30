@@ -9,7 +9,8 @@
  *
  * Bộ mẫu máy "đọc" ra (đủ ba dải độ chắc, đủ loại hình): theo thứ tự trang, trang 1–3 là mặt bằng tầng
  * trệt/2/3, trang 4 là mặt cắt, trang 5 là mặt đứng, trang 6 là hình máy không đoán được loại; rồi lặp.
- * Tên tệp chứa `thieu-mat-cat` thì bộ không có mặt cắt; chứa `hong` thì N56 báo `rejected` (`FILE_CORRUPT`).
+ * Tên tệp chứa `thieu-mat-cat` thì bộ không có mặt cắt; chứa `co-mai` thì mặt đứng thành hình mái kèm ảnh và
+ * đường mái máy đọc (NO-670); chứa `hong` thì N56 báo `rejected` (`FILE_CORRUPT`).
  *
  * Chỉ chạy dưới `import.meta.env.DEV`; `src/api/__mocks__/` được đánh dấu không tác dụng phụ nên bản dựng
  * sản phẩm bỏ hẳn file này.
@@ -22,6 +23,7 @@ import type {
   DrawingSetFile,
   DrawingSetSummary,
   DrawingSetView,
+  RoofLines,
   ViewEdit,
 } from '@/api/schemas/drawingSet';
 import type { BuildingDecisions } from '@/api/schemas/setBuilding';
@@ -98,11 +100,30 @@ const PAGE_PATTERN = [
   { kind: 'other', conf: 0.4, questions: [{ code: 'NOT_A_PLAN' }] },
 ] as const;
 
+/** Mái bốn dốc trên ảnh 400×200: hình chữ nhật cách mép 10 %, bốn bờ chảy về một bờ nóc. */
+const MOCK_ROOF_IMAGE =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'>" +
+  "<rect x='40' y='20' width='320' height='160' fill='none' stroke='black'/></svg>";
+const MOCK_ROOF_LINES = {
+  hint: 'hip',
+  hips: 4,
+  valleys: 0,
+  ridges: 1,
+  lines: [
+    { kind: 'hip', x1: 0.1, y1: 0.1, x2: 0.3, y2: 0.5 },
+    { kind: 'hip', x1: 0.1, y1: 0.9, x2: 0.3, y2: 0.5 },
+    { kind: 'hip', x1: 0.9, y1: 0.1, x2: 0.7, y2: 0.5 },
+    { kind: 'hip', x1: 0.9, y1: 0.9, x2: 0.7, y2: 0.5 },
+    { kind: 'ridge', x1: 0.3, y1: 0.5, x2: 0.7, y2: 0.5 },
+  ],
+} satisfies RoofLines;
+
 /** Khung tên chung mà máy "đọc" ra khi bộ đã tới bước duyệt (thiếu `date`, để thấy trường vắng). */
 const MOCK_TITLE_BLOCK = { owner: 'Anh Nguyễn Văn An', project: 'Nhà phố Nguyễn Văn An', location: 'Quận 7, TP. Hồ Chí Minh' } as const;
 
 function synthesizeViews(set: MockSet): DrawingSetView[] {
   const noSection = set.files.some((file) => file.fileName.includes('thieu-mat-cat'));
+  const withRoof = set.files.some((file) => file.fileName.includes('co-mai'));
   const views: DrawingSetView[] = [];
   let global = 0;
 
@@ -110,7 +131,8 @@ function synthesizeViews(set: MockSet): DrawingSetView[] {
     if (file.status === 'rejected') continue;
     for (let page = 0; page < pagesOf(file); page += 1) {
       const pattern = PAGE_PATTERN[global % PAGE_PATTERN.length] ?? PAGE_PATTERN[0];
-      const kind = noSection && pattern.kind === 'section' ? 'elevation' : pattern.kind;
+      const kind =
+        noSection && pattern.kind === 'section' ? 'elevation' : withRoof && pattern.kind === 'elevation' ? 'roof' : pattern.kind;
 
       global += 1;
       views.push({
@@ -124,6 +146,7 @@ function synthesizeViews(set: MockSet): DrawingSetView[] {
         kindConfidence: pattern.conf,
         ...('label' in pattern ? { storeyLabel: pattern.label, storeyNo: pattern.no, storeyConfidence: pattern.storeyConf } : {}),
         ...(kind === 'section' ? { titleText: 'Mặt cắt A-A', viewCode: 'A-A' } : {}),
+        ...(kind === 'roof' ? { imageUrl: MOCK_ROOF_IMAGE, roofLines: clone(MOCK_ROOF_LINES) } : {}),
         ...(kind === 'other' ? {} : { sheetNo: `KT-${String(global).padStart(2, '0')}` }),
         questions: pattern.questions.map((question) => ({ ...question })),
       });

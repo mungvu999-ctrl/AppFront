@@ -69,6 +69,15 @@ describe('bản nháp: máy chỉ đề xuất, không tự chọn đích', () =
     expect(low.kindStatus).toBe('violation');
     expect(low.kindChip).toBe('Chưa chắc');
     expect(low.questions).toHaveLength(1);
+    expect(high.roof).toBeNull();
+  });
+
+  it('thẻ: đường mái máy đọc đi qua bản nháp tới thẻ (NO-692), không vào thân N59', () => {
+    const roofLines = { hips: 0, valleys: 0, ridges: 1, lines: [{ kind: 'ridge' as const, x1: 0, y1: 0.5, x2: 1, y2: 0.5 }] };
+    const drafts = toDrafts([view('r', { kind: 'roof', roofLines })]);
+
+    expect(viewCardOf(drafts[0]!).roof?.summary).toBe('1 bờ nóc');
+    expect(toViewEdits(drafts)[0]).not.toHaveProperty('roofLines');
   });
 });
 

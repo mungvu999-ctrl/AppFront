@@ -3,7 +3,7 @@
  * dự án) và `createMockDrawingSetClient()` (N54–N61), đúng phép ánh xạ mà bản sản phẩm dùng (R-70).
  */
 
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -206,6 +206,108 @@ describe('duyệt bộ hồ sơ', () => {
     expect((within(info).getByLabelText('Tên bộ hồ sơ') as HTMLInputElement).value).toBe('Nhà phố Nguyễn Văn An');
     expect(within(info).getByText(/Điền sẵn từ khung tên/u)).toBeTruthy();
     expectVietnamese(info);
+  });
+
+  it('NO-692: hình mái hiện đường mái máy đọc phủ đúng vùng ảnh, có nhãn, chip máy không xanh', async () => {
+    const { gateway, sets } = gatewayOf();
+    const setId = await seedSet(sets, 'bo-co-mai.pdf');
+
+    const { container } = renderScreen({ gateway, setId });
+    const grid = await screen.findByRole('list', { name: 'Các hình máy tách được' });
+    const card = within(grid).getAllByRole('article').find((article) => within(article).queryByText(/Đường mái máy đọc/u) !== null)!;
+
+    expect(within(card).getByText(/Máy đoán mái bốn dốc/u)).toBeTruthy();
+    expect(within(card).getByText('4 bờ chảy')).toBeTruthy();
+    expect(within(card).getByText('1 bờ nóc')).toBeTruthy();
+    expect(within(card).getByText('Máy đề xuất', { selector: 'span' })).toBeTruthy();
+    // Chưa biết kích thước gốc thì chưa vẽ nét; ảnh tải xong (400×200) thì hình phủ lấy đúng khung ấy.
+    expect(within(card).queryByRole('img', { name: /Đường mái máy đọc/u })).toBeNull();
+    const image = within(card).getByRole('img', { name: /Hình cắt từ/u });
+
+    Object.defineProperty(image, 'naturalWidth', { value: 400 });
+    Object.defineProperty(image, 'naturalHeight', { value: 200 });
+    fireEvent.load(image);
+    const overlay = within(card).getByRole('img', { name: 'Đường mái máy đọc: 4 bờ chảy, 1 bờ nóc. Máy đoán mái bốn dốc.' });
+    const lines = overlay.querySelectorAll('line');
+
+    expect(overlay.getAttribute('viewBox')).toBe('0 0 400 200');
+    expect(overlay.getAttribute('preserveAspectRatio')).toBeNull(); // mặc định xMidYMid meet = object-contain
+    expect(lines).toHaveLength(5);
+    expect(lines[0]?.getAttribute('x1')).toBe('40');
+    expect(lines[0]?.getAttribute('y2')).toBe('100');
+    expect(container.querySelector('[class*="state-verified"]')).toBeNull();
+    expectVietnamese(within(card).getByText(/Đường mái máy đọc/u).parentElement!); // tên tệp là dữ liệu, không soát
+  });
+
+  it('NO-620: sửa khung bằng bàn phím — Esc huỷ không đổi gì; mũi tên, Shift, Enter áp dụng, tự lưu khung mới qua N59, ẩn nét mái', async () => {
+    const { gateway, sets } = gatewayOf();
+    const setId = await seedSet(sets, 'bo-co-mai.pdf');
+    const replace = vi.spyOn(sets, 'replaceViews');
+    const ui = userEvent.setup({ delay: null, applyAccept: false });
+
+    renderScreen({ gateway, setId });
+    const grid = await screen.findByRole('list', { name: 'Các hình máy tách được' });
+    const card = within(grid).getAllByRole('article').find((article) => within(article).queryByText(/Đường mái máy đọc/u) !== null)!;
+
+    // Esc: đóng hộp, khung không đổi, không lượt lưu nào.
+    await ui.click(within(card).getByRole('button', { name: 'Sửa khung' }));
+    let dialog = await screen.findByRole('dialog', { name: 'Sửa khung cắt' });
+    within(dialog).getByRole('button', { name: 'Cạnh trái' }).focus();
+    await ui.keyboard('{ArrowRight}');
+    expect(within(dialog).getByText('Khung: trái 1%, trên 0%, rộng 99%, cao 100% của trang.')).toBeTruthy();
+    await ui.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Sửa khung cắt' })).toBeNull());
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(replace).not.toHaveBeenCalled();
+    expect(within(card).getByText(/Đường mái máy đọc/u)).toBeTruthy();
+
+    // Bàn phím: mũi tên 0,01, Shift 0,1, cạnh dưới lên; Enter áp dụng.
+    await ui.click(within(card).getByRole('button', { name: 'Sửa khung' }));
+    dialog = await screen.findByRole('dialog', { name: 'Sửa khung cắt' });
+    expect(within(dialog).getByText('Khung: trái 0%, trên 0%, rộng 100%, cao 100% của trang.')).toBeTruthy();
+    within(dialog).getByRole('button', { name: 'Cạnh trái' }).focus();
+    await ui.keyboard('{ArrowRight}{ArrowRight}{Shift>}{ArrowRight}{/Shift}');
+    await ui.tab(); // Cạnh trên
+    await ui.tab(); // Cạnh phải
+    await ui.tab(); // Cạnh dưới
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Cạnh dưới');
+    await ui.keyboard('{Shift>}{ArrowUp}{ArrowUp}{/Shift}{Enter}');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Sửa khung cắt' })).toBeNull());
+
+    expect(within(card).getByText('Đã sửa khung cắt. Đường mái máy đọc theo khung cũ nên đã ẩn.')).toBeTruthy();
+    expect(within(card).queryByText(/Đường mái máy đọc:/u)).toBeNull();
+    await waitFor(() => expect(replace).toHaveBeenCalled());
+    const crops = replace.mock.calls.at(-1)?.[0].views.map((edit) => edit.crop);
+
+    expect(crops).toContainEqual({ xRatio: 0.12, yRatio: 0, widthRatio: 0.88, heightRatio: 0.8 });
+    expect(crops?.filter((crop) => crop.widthRatio === 1)).toHaveLength((crops?.length ?? 0) - 1);
+  });
+
+  it('NO-620: kéo góc bằng chuột dời hai cạnh theo tỉ lệ ảnh; nút "Áp dụng" đóng hộp', async () => {
+    const { gateway, sets } = gatewayOf();
+    const setId = await seedSet(sets, 'bo-co-mai.pdf');
+    const ui = userEvent.setup({ delay: null, applyAccept: false });
+
+    renderScreen({ gateway, setId });
+    const grid = await screen.findByRole('list', { name: 'Các hình máy tách được' });
+    const card = within(grid).getAllByRole('article').find((article) => within(article).queryByText(/Đường mái máy đọc/u) !== null)!;
+
+    await ui.click(within(card).getByRole('button', { name: 'Sửa khung' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Sửa khung cắt' });
+    const corner = within(dialog).getByRole('button', { name: 'Góc trên trái' });
+    const frame = within(dialog).getByTestId('crop-box').parentElement!;
+
+    frame.getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 400, bottom: 200, width: 400, height: 200, toJSON: () => ({}) });
+    corner.setPointerCapture = () => undefined;
+    fireEvent.pointerDown(corner, { pointerId: 1, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(corner, { pointerId: 1, clientX: 100, clientY: 50 });
+    fireEvent.pointerUp(corner, { pointerId: 1 });
+    fireEvent.pointerMove(corner, { pointerId: 1, clientX: 300, clientY: 150 }); // đã thả: không dời nữa
+    expect(within(dialog).getByText('Khung: trái 25%, trên 25%, rộng 75%, cao 75% của trang.')).toBeTruthy();
+    expectVietnamese(within(dialog).getByText(/^Kéo cạnh hoặc góc/u)); // ảnh mang tên tệp là dữ liệu, không soát
+    await ui.click(within(dialog).getByRole('button', { name: 'Áp dụng' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Sửa khung cắt' })).toBeNull());
+    expect(within(card).getByText(/Đã sửa khung cắt/u)).toBeTruthy();
   });
 
   it('K-65: sửa tên bộ tự lưu qua N59 cùng baseVersion; gợi ý điền sẵn không tự lưu; tên trống không gửi', async () => {

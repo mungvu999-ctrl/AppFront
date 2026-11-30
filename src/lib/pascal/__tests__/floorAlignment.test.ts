@@ -235,6 +235,28 @@ describe('NHA-11b — độ dời chồng tầng của máy chủ làm căn ban 
     expect(t.get('L3')).toMatchObject({ rotationDeg: 0, translationMm: { x: -2500, y: 4850 } });
   });
 
+  it('cảnh 3D (`toPascalScene`): tầng 3 dời đúng `shiftMm` nối trên phép căn xoay 90° + dời (1000, 2000) của tầng 2', () => {
+    const stored = (q: P): P => ({ x: q.y - 2000, y: -(q.x - 1000) });
+    const base = createSampleBuilding();
+    const [l1, l2, l3] = [sampleLevelId(0), sampleLevelId(1), sampleLevelId(2)];
+    const walls = [...gridWalls(l1, (p) => p), ...gridWalls(l2, stored), ...boxWalls(l3, 0, 0, 4000, 3000)].map((wall, i) => ({
+      ...wall,
+      id: sampleWallId(i),
+    }));
+    const graph = { ...base, levels: base.levels.slice(0, 3), walls, openings: [], furniture: [], rooms: [], axes: [], roofs: [] } as unknown as SpatialGraph;
+    const startsOf = (scene: ReturnType<typeof toPascalScene>['scene']) =>
+      Object.values(scene.nodes)
+        .filter((n): n is PascalWallNode => n.type === 'wall' && n.parentId === toPascalId('level', l3))
+        .map((n) => n.start.map((v) => Math.round(v * 1000)))
+        .sort((a, b) => a[0]! - b[0]! || a[1]! - b[1]!);
+
+    // Tầng 3 = R90(p) + R90(0, 350) + (1000, 2000) = R90(p) + (650, 2000): góc (0,0) → (650, 2000), (4000,0) → (650, 6000)…
+    const shifted = toPascalScene(graph, { stackShifts: new Map([[l3, { lowerId: l2, shiftMm: { x: 0, y: 350 } }]]) }).scene;
+    expect(startsOf(shifted)).toEqual([[-2350, 2000], [-2350, 6000], [650, 2000], [650, 6000]]);
+    // Không có độ dời: tầng 3 (đã ở trong khung tầng gốc) đứng nguyên chỗ đã lưu.
+    expect(startsOf(toPascalScene(graph).scene)).toEqual([[0, 0], [0, 3000], [4000, 0], [4000, 3000]]);
+  });
+
   it('vòng (không thể có từ máy chủ) vẫn dừng', () => {
     const graph = { levels: [level('L1', 0), level('L2', 1)], walls: [] } as unknown as SpatialGraph;
     const t = floorDisplayTransformsOf(graph, new Map([['L1', shiftOf('L2', 1, 0)], ['L2', shiftOf('L1', 1, 0)]]));

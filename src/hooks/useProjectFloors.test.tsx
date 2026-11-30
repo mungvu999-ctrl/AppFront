@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { Floor } from '@/api/client';
 
-import { useProjectFloors } from './useProjectFloors';
+import { useProjectFloors, useSectionFloorIds } from './useProjectFloors';
 
 const floor = (id: string, order: number, extra: Partial<Floor> = {}): Floor => ({
   drawings: [],
@@ -29,5 +29,17 @@ describe('useProjectFloors (NO-482)', () => {
       expect(result.current).toHaveLength(3);
     });
     expect(result.current.map((item) => item.id)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('useSectionFloorIds trả đúng mã mặt cắt từ cùng lượt đọc (NO-628)', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const wrapper = ({ children }: { children: ReactNode }): ReactNode =>
+      createElement(QueryClientProvider, { client }, children);
+    const data = [floor('a', 0), floor('s', 1, { isSection: true }), floor('b', 2)];
+    const { result } = renderHook(() => useSectionFloorIds('p1', () => Promise.resolve({ ok: true, data })), { wrapper });
+
+    await waitFor(() => {
+      expect([...result.current]).toEqual(['s']);
+    });
   });
 });
