@@ -1,12 +1,14 @@
 /**
  * Câu tiếng Việt cho vi phạm luật ghép của đề xuất ngôi nhà (NHA-06c). Thuần, không React.
  *
- * BE chỉ gửi mã (`T-01`…`T-07` cho tầng, `M-02`…`M-19` cho mái, `X-01`…`X-06` chồng tầng) kèm số liệu thô; câu và
+ * BE chỉ gửi mã (`T-01`…`T-07` cho tầng, `M-02`…`M-20` cho mái, `X-01`…`X-06` chồng tầng) kèm số liệu thô; câu và
  * định dạng số là việc của viewmodel (A15: dấu thập phân là dấu phẩy). Mã chưa có câu ra câu chung kèm mã, không ném lỗi: BE thêm
  * luật trước FE thì màn vẫn hiện được.
  */
 
 import { formatNumber } from '@/lib/format/number';
+
+import { ROOF_FIELD_LABELS } from './setBuildingRoofs';
 
 export const BUILDING_RULE_CODES = [
   'T-01',
@@ -27,6 +29,7 @@ export const BUILDING_RULE_CODES = [
   'M-17',
   'M-18',
   'M-19',
+  'M-20',
   'X-01',
   'X-02',
   'X-03',
@@ -74,6 +77,13 @@ const ROOF_FAULTS: ReadonlyMap<string, string> = new Map([
   ['pitchTooHigh', `độ dốc từ ${deg(ROOF_PITCH_MAX_DEG)} trở lên`],
 ]);
 
+/** Tên trường `RoofSpec` của BE (`eave_elevation_mm`) → nhãn trên thẻ mái ("Cốt diềm"), viết thường để đặt giữa câu. */
+const roofFieldName = (field: number | string): string => {
+  const camel = String(field).replace(/_(\w)/gu, (_, letter: string) => letter.toUpperCase());
+
+  return (ROOF_FIELD_LABELS as Readonly<Record<string, string>>)[camel]?.toLowerCase() ?? String(field);
+};
+
 const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'T-01': ([gap]) =>
     Number(gap) < 0
@@ -111,6 +121,8 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
     `Thông số mái không hợp lệ: ${values.map((fault) => ROOF_FAULTS.get(String(fault)) ?? String(fault)).join('; ') || 'cần xem lại'}.`,
   'M-18': () => 'Bộ có hình mặt bằng mái nhưng máy chưa đọc được dạng mái. Hãy chọn dạng mái.',
   'M-19': ([text]) => `Độ dốc ghi “${String(text)}” có hai cách đọc. Hãy chọn cách đọc đúng.`,
+  'M-20': (values) =>
+    `Mái không còn được đề xuất cho tầng này nên số mái đã nhập bị bỏ${values.length > 0 ? `: ${values.map(roofFieldName).join(', ')}` : ''}. Nếu cần, hãy nhập lại trên thẻ mái đang hiện.`,
   'X-01': () => `Tầng trên nhô ra ngoài tầng dưới hơn ${mm(STACK_OVERHANG_MAX_MM)}.`,
   'X-02': () => 'Tường chịu lực của tầng trên phần lớn không có tường đỡ bên dưới.',
   'X-03': () => 'Ô thang của hai tầng không trùng nhau.',

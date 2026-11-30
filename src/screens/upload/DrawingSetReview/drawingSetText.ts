@@ -42,7 +42,10 @@ const FILE_FALLBACK = 'Máy không nhận tệp này.';
 
 /** N60 từ chối vì khối ngôi nhà chưa yên (NHA-06): `field` của 422 `VALIDATION` → việc người duyệt phải làm. */
 const BUILDING_BLOCK_SENTENCES: ReadonlyMap<string, string> = new Map([
-  ['building.decisions', 'Có giá trị đã nhập cho tầng hoặc mái của một hình không còn trong bản duyệt. Hãy bỏ giá trị đó rồi xác nhận lại.'],
+  [
+    'building.decisions',
+    'Có giá trị đã nhập cho tầng hoặc mái của một hình không còn trong bản duyệt, hoặc có cốt diềm trên tầng chưa có cốt. Hãy bỏ giá trị đó hoặc nhập cốt cho tầng rồi xác nhận lại.',
+  ],
   ['building.conflicts', 'Còn mâu thuẫn giữa các nguồn chưa được chọn. Hãy chọn nguồn đúng rồi xác nhận lại.'],
   ['building.violations', 'Thông số tầng hoặc mái còn lỗi. Hãy sửa rồi xác nhận lại.'],
   ['building.warnings', 'Còn cảnh báo chưa xem. Hãy xem hết các cảnh báo rồi xác nhận lại.'],

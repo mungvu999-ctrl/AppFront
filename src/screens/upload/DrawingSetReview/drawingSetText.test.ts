@@ -21,6 +21,7 @@ describe('describeDrawingSetFailure — N60 từ chối vì khối ngôi nhà', 
     expect(new Set(sentences.map((failure) => failure.sentence)).size).toBe(4);
     expect(sentences.every((failure) => failure.kind === 'other')).toBe(true);
     expect(sentences[0]?.sentence).toContain('không còn trong bản duyệt');
+    expect(sentences[0]?.sentence).toContain('cốt diềm trên tầng chưa có cốt');
     expect(sentences[1]?.sentence).toContain('mâu thuẫn');
     expect(sentences[2]?.sentence).toContain('còn lỗi');
     expect(sentences[3]?.sentence).toContain('cảnh báo');

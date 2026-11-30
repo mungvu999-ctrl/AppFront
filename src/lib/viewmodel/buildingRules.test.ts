@@ -53,6 +53,15 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
     expect(sentence).not.toContain('chọn nguồn');
   });
 
+  it('M-20 kể tên các trường mái bị bỏ theo nhãn trên thẻ mái, nhận cả tên trường BE', () => {
+    expect(ruleSentence({ code: 'M-20', values: ['form', 'eave_elevation_mm'] })).toBe(
+      'Mái không còn được đề xuất cho tầng này nên số mái đã nhập bị bỏ: dạng mái, cốt diềm. Nếu cần, hãy nhập lại trên thẻ mái đang hiện.',
+    );
+    expect(ruleSentence({ code: 'M-20', values: ['pitch_deg', 'parapet_mm', 'odd_field'] })).toContain(
+      'độ dốc, chiều cao tường chắn mái, odd_field.',
+    );
+  });
+
   it('cùng mã mà số liệu khác thì câu khác', () => {
     const assumed = ['elevationMm', 'heightMm', 'roofForm', 'roofPitchDeg'].map((field) => ruleSentence({ code: 'T-07', values: [field, 'default'] }));
 
