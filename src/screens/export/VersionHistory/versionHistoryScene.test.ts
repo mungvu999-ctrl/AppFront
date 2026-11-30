@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import { createSampleBuilding } from '@/domain/spatial/__fixtures__/sampleBuilding';
-import { normalizeSpatial } from '@/domain/spatial/normalize';
+import { denormalizeSpatial, normalizeSpatial } from '@/domain/spatial/normalize';
+import { FLOOR_TRANSFORM_KEY } from '@/lib/pascal/floorAlignment';
+import { toPascalId } from '@/lib/pascal/ids';
 import type { VersionDiff } from '@/lib/versioning/diff';
 
 import {
@@ -151,6 +153,23 @@ describe('bản cũ dựng lại chỉ từ dữ liệu của phiên bản (vers
     for (const concept of [done, none, null]) {
       expect(versionSceneOptions(concept, true)).toEqual({ options: { furnish: 'off' }, note: OLD_VERSION_FURNISH_NOTE });
     }
+  });
+
+  it('độ dời chồng tầng (NO-680): chỉ bản hiện tại nhận, chưa đọc xong thì chờ; bản cũ giữ phép tự đoán', () => {
+    const shifts = new Map([['L2', { lowerId: 'L1', shiftMm: { x: 120, y: -40 } }]]);
+    expect(versionSceneOptions(none, false, shifts)).toEqual({ options: { furnish: 'on', stackShifts: shifts }, note: null });
+    expect(versionSceneOptions(none, false, null)).toBeNull();
+    expect(versionSceneOptions(none, true, shifts)).toEqual({ options: { furnish: 'off' }, note: OLD_VERSION_FURNISH_NOTE });
+    expect(versionSceneOptions(none, true, null)?.note).toBe(OLD_VERSION_FURNISH_NOTE);
+  });
+
+  it('bản hiện tại: cảnh dựng nhận độ dời — tầng trên mang phép căn của độ dời', () => {
+    const graph = denormalizeSpatial(current);
+    const [lower, upper] = [graph.levels[0]!.id, graph.levels[1]!.id];
+    const shifts = new Map([[upper as string, { lowerId: lower as string, shiftMm: { x: 120, y: -40 } }]]);
+    const { scene } = convertScene(current, versionSceneOptions(none, false, shifts)?.options);
+    const level = scene?.nodes[toPascalId('level', upper)] as unknown as { metadata?: { appfront?: Record<string, unknown> } };
+    expect(level.metadata?.appfront?.[FLOOR_TRANSFORM_KEY]).toEqual({ rotationDeg: 0, tx: 0.12, tz: -0.04 });
   });
 
   it('bản cũ: đồ đã lưu vẫn dựng, không nhiều món hơn cảnh tự bày', () => {

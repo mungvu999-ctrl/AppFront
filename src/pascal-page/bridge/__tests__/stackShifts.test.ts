@@ -147,10 +147,27 @@ describe('readStackShifts — trang 3D đọc độ dời chồng tầng của c
       ['L3', { lowerId: 'L2', shiftMm: { x: 9, y: 0 } }],
     ]);
     expect(contexts()).toEqual([
-      { source: 'stackShifts', projectId: 'p1', setId: 's1', step: 'read' },
+      // `building` đọc trước N57 nên lỗi `building` báo trước.
       { source: 'stackShifts', projectId: 'p1', setId: 's3', step: 'building' },
+      { source: 'stackShifts', projectId: 'p1', setId: 's1', step: 'read' },
       { source: 'stackShifts', projectId: 'p1', setId: 's4', step: 'set' },
     ]);
+  });
+
+  it('công tắc tắt (`building.enabled: false`) hay bộ chưa chồng tầng → không đọc N57 (NO-687 d)', async () => {
+    const sets = fakeSets([summary('s-off'), summary('s-flat')], {
+      's-off': { views: views('a', 'L1', 'L2'), stacking: stacking('a', 100) },
+      's-flat': { views: views('b', 'L1', 'L2') },
+    });
+    vi.mocked(sets.readBuilding).mockImplementation(
+      async ({ setId }) =>
+        ({ ok: true, data: setId === 's-off' ? { enabled: false } : { enabled: true } }) as never,
+    );
+
+    expect((await readStackShifts(sets, 'p1')).size).toBe(0);
+    expect(sets.readBuilding).toHaveBeenCalledTimes(2);
+    expect(sets.read).not.toHaveBeenCalled();
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('huỷ (rời trang, hết ngân sách) thì im lặng', async () => {
