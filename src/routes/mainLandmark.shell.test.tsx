@@ -148,9 +148,7 @@ const MAIN_OWNERS = [
   // Khung chung của AuthScreen và RecoveryShell (hai màn ngoài nhóm) dựng `<main>` thay chúng.
   'auth/AuthFrame.tsx',
   'dashboard/ProjectDashboard/ProjectDashboard.tsx',
-  'landing/LandingView.tsx',
-  'landing/StaticLanding.tsx',
-  // `/welcome` từ 24-10 (bản kết hợp v6); hai tệp `landing/` ở trên chỉ còn test riêng của chúng.
+  // `/welcome` từ 24-10 (bản kết hợp v6).
   'landing-lab/combo/index.tsx',
   // `/share/:token` công khai, ngoài vỏ ứng dụng.
   'share/SharedModelPage.tsx',
