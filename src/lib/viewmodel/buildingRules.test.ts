@@ -18,7 +18,6 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
 
   it('số liệu vào câu đúng thứ tự BE gửi', () => {
     expect(ruleSentence({ code: 'T-02', values: [2, 3] })).toBe('Có 2 tầng có mặt bằng nhưng mặt cắt cho thấy 3 tầng.');
-    expect(ruleSentence({ code: 'M-02', values: [7000, 6600] })).toBe('Cốt diềm mái 7.000 mm lệch đỉnh tường 6.600 mm.');
     expect(ruleSentence({ code: 'T-03', values: [6000] })).toBe(
       'Chiều cao tầng 6.000 mm nằm ngoài khoảng thường gặp (2.400–4.600 mm).',
     );
@@ -51,6 +50,14 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
       'Tầng có sẵn đang ở cốt 3.000 mm, bản vẽ cho cốt 3.300 mm. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.',
     );
     expect(sentence).not.toContain('chọn nguồn');
+  });
+
+  it('M-02 không khẳng định số thứ hai là đỉnh tường: tầng chưa có chiều cao thì đó là cốt sàn (NO-804)', () => {
+    const sentence = 'Cốt diềm mái 7.000 mm không khớp tầng nó che: máy so với 6.600 mm (đỉnh tường, hoặc cốt sàn nếu tầng chưa có chiều cao).';
+
+    expect(ruleSentence({ code: 'M-02', values: [7000, 6600] })).toBe(sentence);
+    expect(ruleSentence({ code: 'M-02', values: [3000, 3300] })).toContain('so với 3.300 mm (đỉnh tường, hoặc cốt sàn');
+    expect(sentence).not.toContain('lệch đỉnh tường');
   });
 
   it('M-20 kể tên các trường mái bị bỏ theo nhãn trên thẻ mái, nhận cả tên trường BE', () => {

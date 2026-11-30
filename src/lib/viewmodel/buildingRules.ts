@@ -102,7 +102,9 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
       ? 'Bộ hồ sơ lẫn cả hệ mét và feet-inch. Hãy kiểm tra hệ đơn vị.'
       : 'Chưa đủ chữ trên bản vẽ để biết bộ hồ sơ dùng hệ mét hay feet-inch.',
   'T-07': ([field]) => `${ASSUMED_FIELDS.get(String(field)) ?? 'Một giá trị'} là máy giả định, chưa đọc được từ bản vẽ.`,
-  'M-02': ([eave, wallTop]) => `Cốt diềm mái ${mm(eave)} lệch đỉnh tường ${mm(wallTop)}.`,
+  // BE gửi [diềm, đỉnh tường], hoặc [diềm, cốt sàn] khi tầng chưa có chiều cao, không kèm dấu phân biệt (NO-804).
+  'M-02': ([eave, against]) =>
+    `Cốt diềm mái ${mm(eave)} không khớp tầng nó che: máy so với ${mm(against)} (đỉnh tường, hoặc cốt sàn nếu tầng chưa có chiều cao).`,
   'M-03': (values) => `Độ dốc mái khác nhau giữa các nguồn: ${values.map(deg).join(' và ')}. Hãy chọn nguồn đúng.`,
   'M-04': () => 'Cốt đỉnh mái ghi trên bản vẽ lệch cốt đỉnh tính từ độ dốc.',
   'M-05': () => 'Các nguồn không thống nhất mái bằng hay mái dốc.',
