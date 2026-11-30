@@ -1,0 +1,195 @@
+# 06 — Câu hỏi mở
+
+Không đủ căn cứ để đặt kỳ vọng. Xếp theo mức rủi ro nếu hệ thống làm sai.
+
+## Rủi ro HIGH (11)
+
+- **OQ-001** [Luồng A] Đặt lại mật khẩu qua thư có đăng xuất các phiên đang mở ở máy khác như khi đổi mật khẩu trong trang tài khoản không?
+  - Nếu sai: Người bị lộ mật khẩu đặt lại xong mà kẻ gian vẫn giữ phiên cũ thì việc đặt lại vô tác dụng.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:777`, `inputs/ui-strings.jsonl:5394`
+- **OQ-002** [Luồng A] Khi phiên hết hạn và người dùng đăng nhập lại bằng một tài khoản khác trên cùng máy, các thay đổi chờ đồng bộ của tài khoản cũ được xử lý thế nào?
+  - Nếu sai: Nếu gửi đi dưới tên tài khoản mới thì ghi sai người sửa hoặc ghi vào dự án tài khoản mới không có quyền.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:3499`, `inputs/ui-strings.jsonl:9177`
+- **OQ-003** [Luồng B] Danh sách "Ai đang xem", khoá đối tượng ("… đang giữ") và bảng xung đột có thực sự hiện người khác không, khi commit ghi chưa có nguồn dữ liệu hiện diện nên chỉ hiện chính mình?
+  - Nếu sai: UI hứa thấy người khác đang sửa và xử lý xung đột; nếu không có thật, hai người có thể sửa đè nhau mà không biết.
+  - Gợi ý từ: `commit 95919183 (AppFront)`, `inputs/ui-strings.jsonl:9239`, `inputs/ui-strings.jsonl:9216`
+- **OQ-004** [Luồng B] Khi tầng vừa được sửa ở nơi khác, lúc nào màn tự cập nhật ("Đã cập nhật bản mới nhất.") và lúc nào chặn lưu, yêu cầu tải lại và bỏ thay đổi?
+  - Nếu sai: Tự cập nhật trong lúc còn sửa dở có thể làm mất thay đổi chưa lưu mà người dùng không đồng ý.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:627`, `inputs/ui-strings.jsonl:3516`
+- **OQ-005** [Luồng C] Khi người duyệt đã đặt số tầng cho hình mặt bằng, khối "Ngôi nhà" có thể hiện số tầng khác người duyệt đã đặt không, và màn nào được coi là đúng?
+  - Nếu sai: Ghi chép nói đề xuất chưa dùng số tầng người duyệt sửa (NO-584 mở); hai chỗ trên cùng màn có thể ghi hai số tầng khác nhau cho cùng một hình.
+  - Gợi ý từ: `inputs/docs/AppBack/changes/NHA-06a.md:43`, `inputs/docs/AppBack/changes/NHA-06a.md:44`, `inputs/docs/AppBack/changes/NHA-06b.md:36`, `INVARIANT: Cùng một số liệu thì phải khớp nhau giữa các màn hình.`
+- **OQ-006** [Luồng D] Diện tích hiện ở bảng tầng, ở dòng "N phòng · sàn …" của Duyệt phòng, ở "Sàn ≈ …" của màn "Tầng đã duyệt xong" và ở bảng diện tích phòng là diện tích thông thuỷ hay tính theo tim tường?
+  - Nếu sai: Nếu mỗi màn dùng một cách đo, cùng một tầng hiện các diện tích khác nhau và người dùng không biết số nào đúng.
+  - Gợi ý từ: `INVARIANT: Cùng một số liệu thì phải khớp nhau giữa các màn hình.`, `inputs/ui-strings.jsonl:7992`, `inputs/ui-strings.jsonl:8371`, `inputs/ui-strings.jsonl:8763`, `inputs/ui-strings.jsonl:8431`, `inputs/ui-strings.jsonl:2436`
+- **OQ-007** [Luồng E] Khi sửa hình học tường hiện “Máy chủ chưa nhận được hình học mới (…). Thay đổi vẫn còn trên máy này.”, nếu người dùng tải lại trang thì thay đổi đó còn, được gửi lại, hay mất — và có được báo trước không?
+  - Nếu sai: Người dùng tưởng sửa còn giữ nhưng tải lại thì mất hình học tường, kéo theo sai phòng và diện tích.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:10591`
+- **OQ-008** [Luồng E] Bảng diện tích phòng trong 3D hiện diện tích thông thuỷ hay tim tường, và con số đó có trùng với số chính ở màn Duyệt phòng và trong tệp xuất không?
+  - Nếu sai: Lệch loại diện tích giữa các màn khiến người dùng báo sai diện tích nhà.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:2032`, `inputs/ui-strings.jsonl:8431`, `inputs/ui-strings.jsonl:4869`, `inputs/ui-strings.jsonl:4870`, `inputs/docs/AppBack/changes/BENCH3D-09.md:3`
+- **OQ-009** [Luồng F] Con số “Tổng vi phạm” trong hồ sơ PDF đếm theo luật hay theo từng phát hiện, và có bằng số ở màn Quy chuẩn không?
+  - Nếu sai: Hồ sơ in ra công trường có thể ghi số vi phạm khác với màn hình, gây tranh cãi khi nghiệm thu.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:3914`, `inputs/ui-strings.jsonl:8930`
+- **OQ-010** [Luồng F] Khi bảng vi phạm trong PDF quá dài (“… còn N dòng không vừa trang”), các dòng bị cắt có được in ở trang sau không, hay bị bỏ khỏi hồ sơ?
+  - Nếu sai: Vi phạm bị bỏ khỏi hồ sơ in thì người duyệt không biết để sửa.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:3920`
+- **OQ-011** [Luồng F] “Xuất phiên bản này” ở Lịch sử phiên bản xuất nội dung của phiên bản cũ đã chọn hay mô hình hiện tại? Có kèm phong cách thiết kế AI không?
+  - Nếu sai: Xuất nhầm bản khiến hồ sơ gửi đi không đúng phiên bản đã duyệt.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6378`, `inputs/ui-strings.jsonl:6381`, `inputs/ui-strings.jsonl:6554`
+
+## Rủi ro MEDIUM (33)
+
+- **OQ-012** [Luồng A] Mật khẩu mới khi đặt lại hoặc nhận lời mời có phải có cả chữ và số như khi đổi mật khẩu ở trang tài khoản không?
+  - Nếu sai: Hai quy tắc khác nhau làm người dùng đặt được mật khẩu ở chỗ này nhưng bị từ chối ở chỗ khác.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:739`, `inputs/ui-strings.jsonl:5391`
+- **OQ-013** [Luồng A] “Yêu cầu quyền truy cập” được chuyển tới ai và hiện ở đâu để họ xử lý?
+  - Nếu sai: Danh sách loại thông báo không có loại yêu cầu quyền; báo “Đã gửi yêu cầu” mà không ai nhận là thành công giả.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:9159`, `inputs/ui-strings.jsonl:9160`, `inputs/docs/AppBack/changes/FE3D-B4.md:5`
+- **OQ-014** [Luồng A] Ở mục Thành viên của dự án, email chưa có tài khoản thì bị từ chối hay được “Mời người này vào hệ thống”, và ai thấy được lựa chọn mời này?
+  - Nếu sai: Một câu bảo chỉ quản trị viên mời ở khu Quản trị, câu khác báo đã gửi lời mời ngay từ dự án.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:7501`, `inputs/ui-strings.jsonl:7409`, `inputs/ui-strings.jsonl:7509`, `inputs/ui-strings.jsonl:7528`
+- **OQ-015** [Luồng A] Ô ma trận quyền (7 việc × 3 vai) có giá trị cụ thể nào, và có khớp với hành vi thực tế của từng màn không?
+  - Nếu sai: Inputs không có giá trị từng ô; ma trận nói khác hành vi thật sẽ làm quản trị viên giao sai vai.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:5752`, `inputs/ui-strings.jsonl:3147`, `inputs/ui-strings.jsonl:3148`, `inputs/ui-strings.jsonl:5889`
+- **OQ-016** [Luồng A] Vai nào bị chặn xem báo cáo luật, lịch sử phiên bản, bảng diện tích phòng, dữ liệu không gian và hàng đợi ngoại tuyến?
+  - Nếu sai: UI có câu “không có quyền xem” cho các màn này nhưng không nói vai nào; dễ chặn nhầm hoặc lộ nhầm.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:2685`, `inputs/ui-strings.jsonl:6370`, `inputs/ui-strings.jsonl:10364`, `inputs/ui-strings.jsonl:3480`, `inputs/ui-strings.jsonl:3512`
+- **OQ-017** [Luồng A] Sau khi “Xoá hẳn” một người dùng, địa chỉ thư của họ có được mời lại không, hay bị báo “đã có tài khoản trong hệ thống”?
+  - Nếu sai: Không mời lại được thì người cũ quay lại không có đường vào.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:5826`, `inputs/ui-strings.jsonl:5844`, `inputs/docs/AppBack/docs/contracts/openapi.descriptions.md:470`
+- **OQ-018** [Luồng A] Nếu vai toàn hệ thống của chủ sở hữu dự án bị hạ xuống Người xem, họ còn giữ quyền quản trị dự án của mình không?
+  - Nếu sai: “Chủ dự án luôn giữ quyền quản trị” có thể mâu thuẫn với vai hệ thống chỉ xem.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6257`, `inputs/ui-strings.jsonl:7524`
+- **OQ-019** [Luồng B] Mục "Nhân bản" trong menu thẻ dự án sao chép những gì (tầng, bản vẽ, kết quả duyệt, thành viên, liên kết chia sẻ) và dự án bản sao được đặt tên thế nào?
+  - Nếu sai: Không có chữ UI hay ghi chép nào khác mô tả; nếu sao chép cả thành viên/liên kết thì có thể mở quyền ngoài ý muốn.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6028`
+- **OQ-020** [Luồng B] Xoá dự án từ danh sách chỉ cần bấm xác nhận, còn xoá trong Cài đặt dự án yêu cầu gõ lại tên dự án — hai mức xác nhận khác nhau này có phải chủ ý không?
+  - Nếu sai: Thao tác không hoàn tác được nhưng một lối vào dễ bấm nhầm hơn lối kia.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6011`, `inputs/ui-strings.jsonl:6015`, `inputs/ui-strings.jsonl:7462`
+- **OQ-021** [Luồng B] Đổi tên dự án ở danh sách được lưu theo kiểu ai lưu sau thắng, trong khi Cài đặt dự án có kiểm tra "đã đổi ở nơi khác". Hai người cùng đổi tên ở hai nơi thì người dùng có được báo không?
+  - Nếu sai: Tên dự án có thể bị ghi đè âm thầm, lệch giữa danh sách và cài đặt đang mở.
+  - Gợi ý từ: `inputs/docs/AppBack/docs/contracts/openapi.descriptions.md:187`, `inputs/docs/AppBack/docs/contracts/openapi.descriptions.md:393`
+- **OQ-022** [Luồng B] Liên kết chia sẻ do một thành viên tạo có còn mở được sau khi người đó bị gỡ khỏi dự án hoặc bị hạ vai xuống người xem không?
+  - Nếu sai: Người đã mất quyền vẫn có thể gián tiếp để lộ dự án qua liên kết cũ.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:7529`, `inputs/docs/AppBack/docs/contracts/openapi.descriptions.md:439`
+- **OQ-023** [Luồng B] "Xoá (chỉ quản trị viên)" là quản trị viên của dự án hay quản trị viên hệ thống?
+  - Nếu sai: Liên quan mâu thuẫn quyền riêng theo dự án; sai thì người không đủ quyền xoá được dự án.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6036`, `inputs/ui-strings.jsonl:6051`
+- **OQ-024** [Luồng C] Khi cốt hoặc chiều cao máy đề xuất nằm ngoài dải cho phép, người duyệt có được báo trước khi tầng mới được xếp chồng theo cách cũ không?
+  - Nếu sai: Ghi chép NHA-06b nói tầng đó xếp chồng như trước mà không báo gì; tầng có thể ra cốt khác số người dùng thấy ở bảng.
+  - Gợi ý từ: `inputs/docs/AppBack/changes/NHA-06b.md:47`
+- **OQ-025** [Luồng C] Sau khi huỷ lượt xử lý của tầng có mô hình cũ, bảng điều khiển dự án và màn Xử lý nên hiện trạng thái nào cho tầng đó?
+  - Nếu sai: Ghi chép K-24 nói bảng điều khiển ghi "xong" còn màn Xử lý ghi "đã huỷ" cho cùng tầng (NO-498).
+  - Gợi ý từ: `inputs/docs/AppBack/changes/K-24.md:46`, `inputs/ui-strings.jsonl:7028`
+- **OQ-026** [Luồng C] Tầng chưa có bản vẽ có làm "Không thể bắt đầu xử lý" hay chỉ bị bỏ qua?
+  - Nếu sai: Một câu liệt kê "… chưa có bản vẽ" như lý do chặn, câu khác nói bước Xử lý chỉ chạy tầng đã có bản vẽ và bỏ qua tầng trống.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:9731`, `inputs/ui-strings.jsonl:1161`, `inputs/ui-strings.jsonl:9633`, `inputs/ui-strings.jsonl:9638`, `inputs/git-log.txt:6363`
+- **OQ-027** [Luồng C] Sau khi thay bản vẽ của tầng đã có (từ màn tải hay từ bộ hồ sơ), người dùng phải duyệt lại những gì: chỉ phần AI dựng lại, hay cả tầng?
+  - Nếu sai: Màn tải nói phần đã duyệt vẫn được giữ; màn bộ hồ sơ nói tầng phải duyệt lại; người kiểm thử không biết trạng thái duyệt nào là đúng sau khi thay.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:9734`, `inputs/ui-strings.jsonl:4675`, `inputs/ui-strings.jsonl:4695`, `inputs/docs/AppBack/changes/K-32a.md:30`
+- **OQ-028** [Luồng C] Đánh dấu một tầng là mặt cắt sau khi nó đã xử lý xong thì tường, phòng đã dựng có bị dọn và tầng có được xử lý lại không?
+  - Nếu sai: Ghi chép K-32c nói không dọn và không tự chạy lại (NO-548); dòng mặt cắt có thể vẫn mang tường trong số liệu.
+  - Gợi ý từ: `inputs/docs/AppBack/changes/K-32c.md:37`
+- **OQ-029** [Luồng C] Màn So với bản vẽ có bao giờ đo được vùng lệch không, hay luôn ở trạng thái "Máy chưa đo được vùng lệch"?
+  - Nếu sai: Ghi chú cổng dữ liệu nói thiếu gốc ảnh quét, trục dò từ ảnh và vùng lệch từ máy chủ; nếu luôn chưa đo thì nhãn "Khớp" và danh sách vùng lệch không có thật.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:10209`, `inputs/ui-strings.jsonl:10210`, `inputs/ui-strings.jsonl:10211`
+- **OQ-030** [Luồng C] Phần số liệu trên Sơ đồ xử lý (tên tệp, số tường, số đối tượng, so sánh hai nhánh) lấy từ lượt xử lý thật hay là dữ liệu mẫu?
+  - Nếu sai: Ghi chú cổng nói chưa có số liệu so sánh hai nhánh và chưa có tham số/ảnh trung gian từng bước, trong khi chuỗi hiển thị có số cụ thể như "48 tường, 26 đối tượng, 34 chuỗi kích thước".
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6752`, `inputs/ui-strings.jsonl:6753`, `inputs/ui-strings.jsonl:6802`, `inputs/ui-strings.jsonl:6774`
+- **OQ-031** [Luồng D] Đánh dấu một dòng là mặt cắt sau khi bản vẽ đó đã được xử lý xong thì tường/phòng đã dựng của nó có bị loại khỏi số tường, số phòng và diện tích của dự án không?
+  - Nếu sai: Tường/phòng của mặt cắt có thể bị đếm như một tầng thật.
+  - Gợi ý từ: `inputs/docs/AppBack/changes/K-32c.md:37`, `inputs/ui-strings.jsonl:8048`
+- **OQ-032** [Luồng D] Thời gian khôi phục một tầng đã xoá là bao lâu, và màn hình có cho biết còn bao lâu không?
+  - Nếu sai: Người dùng không biết khi nào việc xoá tầng (kèm mọi đối tượng) trở thành vĩnh viễn.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:8030`, `inputs/ui-strings.jsonl:7947`, `inputs/docs/AppBack/docs/contracts/openapi.descriptions.md:283`
+- **OQ-033** [Luồng D] Sau khi xoá hoặc vẽ một đoạn tường bao quanh phòng, danh sách phòng, số phòng và diện tích có tự cập nhật không, hay phải bấm "Kiểm tra lại vòng hở"?
+  - Nếu sai: Số phòng/diện tích cũ còn hiện sau khi tường đã đổi sẽ lệch với lớp tường.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:8712`, `inputs/ui-strings.jsonl:8365`, `inputs/ui-strings.jsonl:8423`, `inputs/ui-strings.jsonl:8398`
+- **OQ-034** [Luồng D] "Chuẩn hoá tên" có đổi cả những tên phòng do người dùng tự gõ không, khi ô tên hứa "tên tự gõ luôn được giữ nguyên"?
+  - Nếu sai: Tên người dùng cố ý đặt có thể bị đổi kiểu chữ ngoài ý muốn.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:8343`, `inputs/ui-strings.jsonl:8351`, `inputs/ui-strings.jsonl:8356`
+- **OQ-035** [Luồng E] Số phòng toàn nhà trên thanh trạng thái 3D có tính cả các tầng chưa được mở/nạp không, và có khớp với dòng “Toàn nhà” của bảng diện tích phòng không?
+  - Nếu sai: Ghi chú nội bộ nói số phòng cả toà nhà chỉ đếm trên các tầng đã nạp, có thể cho số khác giữa hai chỗ.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:10525`, `inputs/ui-strings.jsonl:10502`, `inputs/ui-strings.jsonl:10403`
+- **OQ-036** [Luồng E] Vai nào thấy bảng diện tích ở dạng “Bảng chỉ xem — không có quyền sửa tên phòng.”, khi vai chỉ xem lại bị báo “chưa xem được bảng diện tích phòng”?
+  - Nếu sai: Không rõ ranh giới quyền xem số liệu diện tích giữa các vai.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:10364`, `inputs/ui-strings.jsonl:10385`
+- **OQ-037** [Luồng E] Sau khi dò lại tầng, các món đồ AI người dùng đã xoá có hiện lại không, và nếu có thì người dùng có được báo không?
+  - Nếu sai: Ghi chép backend nói dò lại đổi mã thì danh sách đồ đã xoá không khớp và đồ hiện lại — dữ liệu đã xoá xuất hiện lại.
+  - Gợi ý từ: `inputs/docs/AppBack/changes/EDITOR3D-DOT2.md:14`, `INVARIANT: Dữ liệu đã xóa không còn xuất hiện ở các màn hình liên quan.`
+- **OQ-038** [Luồng E] Sửa máng xối hay phụ kiện con của mặt mái trong 3D có được lưu không; nếu không, người dùng có được báo trước khi tải lại?
+  - Nếu sai: Commit lưu mái ghi máng và phụ kiện con không lưu; sửa sẽ mất âm thầm sau tải lại.
+  - Gợi ý từ: `commit 5e65c270 (AppFront)`
+- **OQ-039** [Luồng E] Lịch sử thao tác (và khả năng Ctrl+Z) có còn sau khi tải lại trang không; “Tải thêm” những bước cũ đã lưu trữ có cho quay lại các bước đó không?
+  - Nếu sai: Bảng hứa “bước nào cũng quay lại được” nhưng không rõ phạm vi sau khi tải lại.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:9961`, `inputs/ui-strings.jsonl:9969`, `inputs/ui-strings.jsonl:9970`, `inputs/ui-strings.jsonl:9982`
+- **OQ-040** [Luồng F] Số N trong “Đã kiểm tra lại: còn N vi phạm.” là số luật hay số phát hiện, và có khớp ô “Luật nghiêm trọng”/“Luật cảnh báo” không?
+  - Nếu sai: Thông báo và bảng tổng nói hai số khác nhau sẽ làm người dùng nghi kết quả.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:8949`, `inputs/dev-notes.jsonl:653`
+- **OQ-041** [Luồng F] Bộ luật sẵn gồm những loại nào (Văn phòng hay Thương mại) và mỗi bộ tắt/siết những luật gì? Bộ luật sẵn có tự chọn theo “Loại công trình” khai ở dự án (Nhà ở, Thương mại, Công nghiệp, Hỗn hợp, Khác) không?
+  - Nếu sai: Áp sai bộ luật cho loại công trình làm báo cáo bỏ sót hoặc báo oan lỗi.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:516`, `inputs/ui-strings.jsonl:517`, `inputs/ui-strings.jsonl:519`, `inputs/ui-strings.jsonl:9004`, `inputs/ui-strings.jsonl:9005`, `inputs/ui-strings.jsonl:9007`, `inputs/ui-strings.jsonl:9008`, `inputs/ui-strings.jsonl:804`
+- **OQ-042** [Luồng F] Phiên bản nào thì bị chặn phục hồi với lý do “Bản này sẽ ghi dấu “đã duyệt” cho kết quả của AI”, và người dùng cần làm gì thay thế?
+  - Nếu sai: Người dùng có thể không quay lại được bản cần thiết mà không hiểu vì sao.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6522`
+- **OQ-043** [Luồng F] Ai được xem và ai được sửa ở “Thư viện mẫu 3D” (vai nào có hành động sửa danh mục)?
+  - Nếu sai: Sai quyền có thể để người không có thẩm quyền đổi danh mục mẫu dùng chung.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:5491`, `inputs/dev-notes.jsonl:139`, `inputs/ui-strings.jsonl:5436`
+- **OQ-044** [Luồng F] Sau khi một lượt huấn luyện “Xong”, phiên bản model mới có tự xuất hiện ở “Mô hình AI” với trạng thái “Chờ đánh giá” và nguồn “Huấn luyện tại chỗ” không?
+  - Nếu sai: Nếu không, quản trị tưởng huấn luyện thành công mà không có bản để kích hoạt.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:5732`, `inputs/ui-strings.jsonl:5553`, `inputs/ui-strings.jsonl:5549`, `inputs/ui-strings.jsonl:5572`
+
+## Rủi ro LOW (17)
+
+- **OQ-045** [Luồng A] Người bị vô hiệu hoá hoặc chưa có tài khoản nên liên hệ ai: “quản trị viên dự án” như trang đăng nhập nói, hay quản trị viên hệ thống (người duy nhất mời/bật lại được)?
+  - Nếu sai: Người dùng tìm sai người, bị kẹt không vào được.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:5942`, `inputs/ui-strings.jsonl:754`, `inputs/ui-strings.jsonl:5825`, `inputs/ui-strings.jsonl:7501`
+- **OQ-046** [Luồng A] Kỹ sư có được tạo dự án mới không?
+  - Nếu sai: Câu chặn chỉ nói vai chỉ xem không tạo được; quyền của Kỹ sư không được nêu.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:7275`, `inputs/ui-strings.jsonl:5852`
+- **OQ-047** [Luồng A] Phiên đăng nhập kéo dài bao lâu (khi bật và khi tắt “Ghi nhớ máy này”) trước khi phải đăng nhập lại?
+  - Nếu sai: Không có căn cứ trong inputs để kiểm thời hạn hết phiên.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:716`, `inputs/ui-strings.jsonl:780`
+- **OQ-048** [Luồng B] Liên kết cũ mang quyền "Góp ý" vẫn đọc được — người mở thấy gì và có bình luận được không?
+  - Nếu sai: Có thể còn đường ghi vào dự án qua liên kết công khai.
+  - Gợi ý từ: `inputs/docs/AppBack/changes/L6-N05.md:3`, `inputs/ui-strings.jsonl:3955`
+- **OQ-049** [Luồng B] Nút "Xem hướng dẫn 2 phút" có nên hiện khi hướng dẫn "chưa sẵn sàng"? "Xem dự án mẫu" mở dự án nào và dự án mẫu có tính vào danh sách/số đếm dự án không?
+  - Nếu sai: Hứa một tính năng chưa có; dự án mẫu có thể làm lệch số đếm.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6662`, `inputs/ui-strings.jsonl:6663`, `inputs/ui-strings.jsonl:6661`
+- **OQ-050** [Luồng C] Ở khối "Ngôi nhà", người duyệt có thêm được mái cho tầng mà máy không đề xuất mái không?
+  - Nếu sai: Ghi chép NHA-06b nói không, phải vẽ tay trong 3D; màn có câu "Máy chưa đề xuất mái nào." nhưng không rõ lối đi tiếp.
+  - Gợi ý từ: `inputs/docs/AppBack/changes/NHA-06b.md:44`, `inputs/ui-strings.jsonl:9553`
+- **OQ-051** [Luồng C] Với bản vẽ ghi kích thước feet-inch, tầng có rơi vào "chưa rõ tỷ lệ" và buộc hiệu chỉnh tay không?
+  - Nếu sai: Thiết kế nói việc đọc chuỗi kích thước feet-inch để ra tỷ lệ chưa được khảo sát.
+  - Gợi ý từ: `inputs/docs/AppBack/docs/thiet-ke-bo-ho-so.md:146`
+- **OQ-052** [Luồng C] Khi bước xử lý hỏng nhiều lần, màn nên mời "Tải lại bản vẽ" hay "Báo lỗi cho hỗ trợ"?
+  - Nếu sai: Một bộ chữ còn câu mời báo lỗi cho hỗ trợ trong khi commit b7f6afc8 đổi nút đó thành "Tải lại bản vẽ" vì nút cũ dẫn sai chỗ.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:1351`, `inputs/ui-strings.jsonl:1356`, `inputs/ui-strings.jsonl:6712`, `inputs/git-log.txt:965`
+- **OQ-053** [Luồng D] Giới hạn chiều cao ở bước khai báo tầng ("áp dụng từ {{min}} đến {{max}} mét") có cùng mức tối thiểu 2 m như ở quản lý tầng không?
+  - Nếu sai: Giá trị được nhận ở một màn có thể bị từ chối ở màn kia.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:818`, `inputs/ui-strings.jsonl:8016`
+- **OQ-054** [Luồng D] Kích thước, trục và độ dày tường có phải điều kiện để một tầng được coi là "Tầng đã duyệt xong" không, khi màn đó chỉ kể bốn bước?
+  - Nếu sai: Tầng có thể được báo xong khi kích thước còn lệch tỷ lệ hoặc trục chưa căn.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:8763`, `inputs/ui-strings.jsonl:8803`, `inputs/ui-strings.jsonl:8804`, `inputs/ui-strings.jsonl:8805`, `inputs/ui-strings.jsonl:8806`, `inputs/ui-strings.jsonl:7745`
+- **OQ-055** [Luồng D] Ngưỡng "máy chưa chắc" có giống nhau giữa Duyệt tường và Duyệt cửa và nội thất khi dự án chưa đặt ngưỡng không?
+  - Nếu sai: Cùng một mức tin cậy có thể bị xếp "chưa chắc" ở màn này mà không ở màn kia.
+  - Gợi ý từ: `inputs/dev-notes.jsonl:442`, `inputs/dev-notes.jsonl:520`
+- **OQ-056** [Luồng E] Hai bộ nhãn trạng thái phòng (“Máy dò được, chưa duyệt / Cần xem lại / Đã xác minh” và “Đã dò / Cần kiểm tra / Đã xác minh”) có chỉ cùng một trạng thái không?
+  - Nếu sai: Cùng một phòng hiện nhãn khác nhau ở bảng thu gọn và bảng toàn trang gây hiểu nhầm.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:10370`, `inputs/ui-strings.jsonl:10371`, `inputs/ui-strings.jsonl:10377`, `inputs/ui-strings.jsonl:10378`
+- **OQ-057** [Luồng E] Kết quả nướng ánh sáng có còn để “Xem ánh sáng nướng” sau khi tải lại trang hay phải nướng lại?
+  - Nếu sai: Người dùng có thể mất kết quả nướng tốn thời gian.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:4912`, `inputs/ui-strings.jsonl:5138`
+- **OQ-058** [Luồng E] Phép đo đã ghim có hiện cho các thành viên khác của dự án không?
+  - Nếu sai: Câu “Phép đo này đã bị xoá ở nơi khác” gợi ý dùng chung nhưng không có lời hứa rõ.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:10142`, `inputs/ui-strings.jsonl:10134`
+- **OQ-059** [Luồng F] Bộ luật mặc định có bao nhiêu luật (23 hay 25)?
+  - Nếu sai: Con số “x/y luật đạt” dùng để đối chiếu khi kiểm thử.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:9003`, `inputs/docs/AppBack/changes/B3-05.md:3`
+- **OQ-060** [Luồng F] Thời hạn hoàn tác lượt phục hồi phiên bản là bao lâu?
+  - Nếu sai: Không biết thời hạn thì không kiểm được thông báo “Đã hết thời gian hoàn tác”.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6420`, `inputs/ui-strings.jsonl:6479`
+- **OQ-061** [Luồng F] Lựa chọn “Gồm danh sách vi phạm” và “Gồm độ tin cậy từng đối tượng” áp cho những định dạng nào, và tắt đi thì tệp có thực sự không chứa phần đó không?
+  - Nếu sai: Tuỳ chọn không có tác dụng khiến tệp gửi ra ngoài chứa thông tin người dùng muốn bỏ.
+  - Gợi ý từ: `inputs/ui-strings.jsonl:6135`, `inputs/ui-strings.jsonl:6139`
