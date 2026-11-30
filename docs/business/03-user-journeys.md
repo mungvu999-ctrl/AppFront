@@ -2,137 +2,6 @@
 
 Dựng từ `routes.md` và chữ trên giao diện. URL lấy nguyên văn từ `inputs/routes.md`.
 
-## Luồng A — Truy cập, tài khoản, vai trò, quản trị người dùng
-
-### Đăng nhập và quay lại đúng trang đang xem — Người dùng đã có tài khoản
-
-1. Khách lần đầu mở trang chủ được đưa tới trang giới thiệu; mở một đường dẫn sâu khi chưa đăng nhập thì được đưa tới trang đăng nhập kèm câu “Hãy đăng nhập để tiếp tục.” — `/welcome` — `commit 2e46ff97 (AppFront)`, `inputs/ui-strings.jsonl:781`, `inputs/routes.md:55`
-2. Nhập “Thư điện tử”, “Mật khẩu”; ô “Ghi nhớ máy này” mặc định bật — `/login` — `inputs/routes.md:23`, `inputs/ui-strings.jsonl:712`, `inputs/ui-strings.jsonl:713`, `inputs/ui-strings.jsonl:716`, `commit 2e46ff97 (AppFront)`
-3. Bấm “Đăng nhập”; nếu sai thấy “Sai thư điện tử hoặc mật khẩu” và nội dung đã nhập vẫn còn — `/login` — `inputs/ui-strings.jsonl:724`, `inputs/ui-strings.jsonl:743`, `inputs/ui-strings.jsonl:744`
-4. Đăng nhập thành công: “Đã đăng nhập. Đang mở lại trang bạn đang xem.” rồi về đúng trang đã mở trước đó — `/login` — `inputs/ui-strings.jsonl:785`, `inputs/ui-strings.jsonl:5937`
-5. Người chưa có tài khoản được chỉ dẫn chờ thư mời của quản trị viên, không có nút tự đăng ký — `/login` — `inputs/ui-strings.jsonl:5942`
-
-### Quên và đặt lại mật khẩu — Người dùng quên mật khẩu
-
-1. Bấm “Quên mật khẩu” ở trang đăng nhập — `/login/forgot` — `inputs/routes.md:20`, `inputs/ui-strings.jsonl:729`, `inputs/ui-strings.jsonl:755`
-2. Nhập thư điện tử, bấm “Gửi thư đặt lại mật khẩu”; luôn thấy “Nếu địa chỉ này có tài khoản, thư đặt lại mật khẩu sẽ tới trong vài phút.” — `/login/forgot` — `inputs/ui-strings.jsonl:756`, `inputs/ui-strings.jsonl:722`, `inputs/ui-strings.jsonl:757`
-3. Nhận thư “Yêu cầu đặt lại mật khẩu …” có liên kết và hạn dùng tính theo giờ Việt Nam — `inputs/ui-strings.jsonl:10613`, `inputs/ui-strings.jsonl:10615`, `inputs/ui-strings.jsonl:10620`, `inputs/ui-strings.jsonl:10605`
-4. Mở liên kết, nhập “Mật khẩu mới” và “Nhập lại mật khẩu”, bấm “Đổi mật khẩu” — `/login/reset-password` — `inputs/routes.md:28`, `inputs/ui-strings.jsonl:771`, `inputs/ui-strings.jsonl:772`, `inputs/ui-strings.jsonl:715`, `inputs/ui-strings.jsonl:711`, `inputs/ui-strings.jsonl:723`
-5. Thấy “Đã đổi mật khẩu. Đang chuyển tới trang đăng nhập.” rồi đăng nhập bằng mật khẩu mới — `/login` — `inputs/ui-strings.jsonl:777`, `inputs/ui-strings.jsonl:779`
-
-### Nhận lời mời và tạo tài khoản — Người được mời
-
-1. Nhận thư “Lời mời tham gia …” nêu người mời và vai được giao — `inputs/ui-strings.jsonl:10609`, `inputs/ui-strings.jsonl:10617`, `inputs/ui-strings.jsonl:10619`, `inputs/ui-strings.jsonl:10610`
-2. Mở liên kết: thấy “Đang kiểm tra lời mời…” rồi phần xem trước gồm “Tài khoản”, “Vai”, “Người mời”, “Hết hạn” — `/login/invitation` — `inputs/routes.md:21`, `inputs/ui-strings.jsonl:5960`, `inputs/ui-strings.jsonl:5961`, `inputs/ui-strings.jsonl:5962`, `inputs/ui-strings.jsonl:5963`, `inputs/ui-strings.jsonl:5964`
-3. Nhập “Họ và tên” và mật khẩu, bấm “Nhận lời mời” — `/login/invitation` — `inputs/ui-strings.jsonl:762`, `inputs/ui-strings.jsonl:714`, `inputs/ui-strings.jsonl:717`
-4. Thấy “Đã tạo tài khoản. Chào mừng bạn!” và được đưa vào ứng dụng — `/` — `inputs/ui-strings.jsonl:5965`, `inputs/ui-strings.jsonl:770`
-
-### Mời và quản lý người dùng toàn hệ thống — Quản trị viên
-
-1. Vào Quản trị › Người dùng — `/admin/users` — `inputs/routes.md:12`, `inputs/ui-strings.jsonl:134`, `inputs/ui-strings.jsonl:5749`
-2. Bấm “Mời người dùng”, nhập một hoặc nhiều thư điện tử (ngăn bằng dấu phẩy hoặc xuống dòng), chọn “Vai cho lời mời” (mặc định Kỹ sư), bấm “Gửi lời mời” — `/admin/users` — `inputs/ui-strings.jsonl:5755`, `inputs/ui-strings.jsonl:5820`, `inputs/ui-strings.jsonl:5805`, `inputs/ui-strings.jsonl:5807`, `commit 9f725b12 (AppFront)`
-3. Thấy “Đã gửi lời mời”; hàng mới ở trạng thái “Chờ chấp nhận” được tô nền, nhãn “Vừa mời” — `/admin/users` — `inputs/ui-strings.jsonl:5835`, `inputs/ui-strings.jsonl:5880`, `inputs/ui-strings.jsonl:5795`, `commit 690556f4 (AppFront)`
-4. Hàng có “Lời mời đã hết hạn” thì bấm “Gửi lại” — `/admin/users` — `inputs/ui-strings.jsonl:5793`, `inputs/ui-strings.jsonl:5794`, `inputs/ui-strings.jsonl:5839`
-5. Đổi vai một người qua ô vai, xác nhận sau khi đọc những việc vai mới không còn làm được — `/admin/users` — `inputs/ui-strings.jsonl:5743`, `inputs/ui-strings.jsonl:5746`, `inputs/ui-strings.jsonl:5830`, `inputs/ui-strings.jsonl:5828`
-6. “Vô hiệu hoá” / “Bật lại” tài khoản; “Xoá hẳn” sau khi gõ đúng địa chỉ thư của người đó — `/admin/users` — `inputs/ui-strings.jsonl:5796`, `inputs/ui-strings.jsonl:5797`, `inputs/ui-strings.jsonl:5826`, `inputs/ui-strings.jsonl:5780`
-
-### Thêm, gỡ thành viên dự án và đặt quyền — Người sửa được cài đặt dự án (Quản trị viên / Kỹ sư thành viên dự án)
-
-1. Mở Cài đặt dự án, mục “Thành viên” (có lối tắt “Thành viên” ở đầu trang dự án) — `/projects/:projectId/settings` — `inputs/routes.md:47`, `inputs/ui-strings.jsonl:863`, `inputs/ui-strings.jsonl:159`, `commit 583f61fe (AppFront)`
-2. Nhập “Email người cần thêm”, chọn “Quyền trong dự án”, bấm “Thêm thành viên” — `/projects/:projectId/settings` — `inputs/ui-strings.jsonl:7406`, `inputs/ui-strings.jsonl:7407`, `inputs/ui-strings.jsonl:7408`
-3. Thấy “Đã thêm … vào dự án.” kèm Hoàn tác — `/projects/:projectId/settings` — `inputs/ui-strings.jsonl:7527`, `inputs/ui-strings.jsonl:891`
-4. Bấm “Gỡ”, xác nhận “Gỡ … khỏi dự án?”, thấy “Đã gỡ … khỏi dự án.” — `/projects/:projectId/settings` — `inputs/ui-strings.jsonl:7532`, `inputs/ui-strings.jsonl:7535`, `inputs/ui-strings.jsonl:7529`
-
-### Hết phiên giữa chừng và đăng nhập lại — Người dùng đang làm việc
-
-1. Phiên hết hạn: thấy “Phiên đăng nhập đã kết thúc. Hãy đăng nhập lại.” — `/login` — `inputs/ui-strings.jsonl:780`, `inputs/ui-strings.jsonl:661`
-2. Nếu còn thay đổi chưa gửi: thấy “Đăng nhập lại để lưu … thay đổi chờ đồng bộ.” và nút “Đăng nhập lại” — `inputs/ui-strings.jsonl:3498`, `inputs/ui-strings.jsonl:3499`, `inputs/ui-strings.jsonl:3505`
-3. Đăng nhập xong được đưa lại đúng trang vừa mở — `/login` — `inputs/ui-strings.jsonl:9412`, `inputs/ui-strings.jsonl:785`
-
-### Gặp trang không có quyền hoặc không tồn tại — Người dùng đã đăng nhập
-
-1. Mở đường dẫn bị giới hạn: thấy “Bạn chưa có quyền truy cập”, lý do và địa chỉ thư đang đăng nhập — `/khong-co-quyen` — `inputs/routes.md:7`, `inputs/ui-strings.jsonl:9172`, `inputs/ui-strings.jsonl:9173`, `inputs/ui-strings.jsonl:9175`
-2. Chọn “Đăng nhập bằng tài khoản khác”, “Về danh sách dự án” hoặc “Yêu cầu quyền truy cập” kèm lý do không bắt buộc — `/khong-co-quyen` — `inputs/ui-strings.jsonl:9177`, `inputs/ui-strings.jsonl:9178`, `inputs/ui-strings.jsonl:3320`, `inputs/ui-strings.jsonl:9162`
-3. Mở đường dẫn không tồn tại: thấy “Không tìm thấy trang này” và danh sách “Có thể bạn đang tìm” — `*` — `inputs/routes.md:25`, `inputs/ui-strings.jsonl:9408`, `inputs/ui-strings.jsonl:9411`, `inputs/ui-strings.jsonl:9403`
-
-### Quản lý tài khoản cá nhân — Người dùng đã đăng nhập
-
-1. Mở “Tài khoản của bạn” từ đầu trang — `/tai-khoan` — `inputs/routes.md:8`, `inputs/ui-strings.jsonl:160`, `inputs/ui-strings.jsonl:5295`
-2. Sửa “Hồ sơ” (họ tên, chức danh, điện thoại, ngôn ngữ, ảnh) — tự lưu khi sửa — `/tai-khoan` — `inputs/ui-strings.jsonl:5296`, `inputs/ui-strings.jsonl:5366`, `inputs/ui-strings.jsonl:5368`, `inputs/ui-strings.jsonl:5372`, `inputs/ui-strings.jsonl:5374`, `inputs/ui-strings.jsonl:5424`
-3. Đổi “Giao diện” (chủ đề, nền tối 3D, giảm chuyển động, lưới 100 mm, mật độ) — áp dụng ngay cho mọi màn — `/tai-khoan` — `inputs/ui-strings.jsonl:5302`, `inputs/ui-strings.jsonl:5319`, `inputs/ui-strings.jsonl:5324`, `inputs/ui-strings.jsonl:5330`
-4. Đổi mật khẩu bằng ba ô và nút “Đổi mật khẩu” riêng — `/tai-khoan` — `inputs/ui-strings.jsonl:5300`, `inputs/ui-strings.jsonl:5359`, `inputs/ui-strings.jsonl:5360`, `inputs/ui-strings.jsonl:5361`, `inputs/ui-strings.jsonl:5364`
-5. Đăng xuất từ đầu trang, xác nhận “Đăng xuất?” — `inputs/ui-strings.jsonl:161`, `inputs/ui-strings.jsonl:139`, `inputs/ui-strings.jsonl:140`, `inputs/ui-strings.jsonl:142`
-
-### Xem và xử lý thông báo — Người dùng đã đăng nhập
-
-1. Mở “Thông báo”, lọc theo “Tất cả”, “Nhắc đến tôi”, “Chưa đọc” — `/thong-bao` — `inputs/routes.md:26`, `inputs/ui-strings.jsonl:9444`, `inputs/ui-strings.jsonl:9445`, `inputs/ui-strings.jsonl:9446`
-2. “Đánh dấu đã đọc” từng dòng hoặc “Đánh dấu đã đọc hết” — `/thong-bao` — `inputs/ui-strings.jsonl:9437`, `inputs/ui-strings.jsonl:9415`, `inputs/ui-strings.jsonl:9453`, `inputs/ui-strings.jsonl:9454`
-3. Bấm “Chấp nhận” trên thông báo được mời vào dự án — `/thong-bao` — `inputs/ui-strings.jsonl:9442`, `inputs/ui-strings.jsonl:9456`
-4. Bấm “Mở cài đặt thông báo” để tới thẻ Thông báo của trang tài khoản — `/tai-khoan` — `inputs/ui-strings.jsonl:9420`, `inputs/dev-notes.jsonl:684`
-
-## Luồng B — Dự án, giới thiệu sản phẩm, chia sẻ, cộng tác
-
-### Khách lần đầu tìm hiểu sản phẩm qua trang giới thiệu — Khách chưa đăng nhập
-
-1. Mở trang chủ trên máy chưa từng đăng nhập thì được đưa sang trang giới thiệu — `/welcome` — `commit 2e46ff97 (AppFront)`, `inputs/routes.md:55`
-2. Xem sáu bước của sản phẩm: "Tải lên" → "Nhận diện" → "Chỉnh sửa" → "Dựng 3D" → "Kiểm tra tự động" → "Xuất" — `/welcome` — `inputs/ui-strings.jsonl:6564`, `inputs/ui-strings.jsonl:6580`, `inputs/ui-strings.jsonl:6582`, `inputs/ui-strings.jsonl:6584`, `inputs/ui-strings.jsonl:6586`, `inputs/ui-strings.jsonl:6588`, `inputs/ui-strings.jsonl:6590`
-3. Thấy ghi chú "Dữ liệu trên trang là minh hoạ." — `/welcome` — `inputs/ui-strings.jsonl:6622`
-4. Bấm "Bắt đầu dự án" / "Đăng nhập để tạo dự án" để sang đăng nhập — `/login` — `inputs/ui-strings.jsonl:6570`, `inputs/ui-strings.jsonl:6623`, `inputs/routes.md:23`
-
-### Người dùng mới làm quen qua màn chào ba bước — Kỹ sư / Quản trị viên mới đăng nhập
-
-1. Thấy lời chào "Chào …, bắt đầu trong ba bước" và giới thiệu ứng dụng — `/onboarding` — `inputs/routes.md:27`, `inputs/ui-strings.jsonl:6646`, `inputs/ui-strings.jsonl:6647`, `inputs/ui-strings.jsonl:6649`
-2. Bước 1 "Tạo dự án": khai báo tên công trình và danh sách tầng — `/onboarding` — `inputs/ui-strings.jsonl:6650`, `inputs/ui-strings.jsonl:6651`
-3. Bước 2 "Tải bản vẽ theo từng tầng" bị khoá với lý do "Cần tạo dự án trước." cho tới khi có dự án — `/onboarding` — `inputs/ui-strings.jsonl:6653`, `inputs/ui-strings.jsonl:6656`
-4. Bước 3 "Duyệt kết quả và dựng 3D" bị khoá với lý do "Cần tải bản vẽ trước." — `/onboarding` — `inputs/ui-strings.jsonl:6657`, `inputs/ui-strings.jsonl:6660`
-5. Bấm "Bỏ qua" hoặc "Vào danh sách dự án" để tới danh sách dự án — `/` — `inputs/ui-strings.jsonl:6664`, `inputs/ui-strings.jsonl:6665`, `inputs/ui-strings.jsonl:6666`
-
-### Tạo dự án mới qua trình hướng dẫn ba bước — Kỹ sư / Quản trị viên
-
-1. Ở danh sách "Dự án của tôi" bấm "Tạo dự án" — `/` — `inputs/routes.md:14`, `inputs/ui-strings.jsonl:5966`, `inputs/ui-strings.jsonl:5968`
-2. Bước 1 "Thông tin công trình": nhập "Tên dự án", "Mã dự án" (tự tạo từ tên, sửa được), "Loại công trình", địa chỉ/ghi chú không bắt buộc — `/` — `inputs/ui-strings.jsonl:7328`, `inputs/ui-strings.jsonl:7298`, `inputs/ui-strings.jsonl:7300`, `inputs/ui-strings.jsonl:7301`, `inputs/ui-strings.jsonl:7302`, `inputs/ui-strings.jsonl:7304`
-3. Bước 2 "Tầng": khai báo tầng, chiều cao sàn–sàn, có thể thêm tầng hầm và "Áp cho mọi tầng" — `/` — `inputs/ui-strings.jsonl:7286`, `inputs/ui-strings.jsonl:7287`, `inputs/ui-strings.jsonl:7280`, `inputs/ui-strings.jsonl:7297`
-4. Bước 3 "Xem lại": kiểm tra lần cuối rồi bấm "Tạo dự án" — `/` — `inputs/ui-strings.jsonl:7330`, `inputs/ui-strings.jsonl:7355`, `inputs/ui-strings.jsonl:7356`
-5. Nhận thông báo "Đã tạo dự án …" và được đưa thẳng tới màn tải bản vẽ của dự án — `/projects/:projectId/upload` — `inputs/ui-strings.jsonl:7400`, `commit 787f6369 (AppFront)`, `inputs/routes.md:49`
-
-### Đi qua các bước của một dự án — Kỹ sư / Quản trị viên
-
-1. "Tải bản vẽ" — `/projects/:projectId/upload` — `inputs/ui-strings.jsonl:5174`, `inputs/routes.md:49`
-2. "Xử lý" (chờ AI đọc bản vẽ) — `/projects/:projectId/pipeline` — `inputs/ui-strings.jsonl:5175`, `inputs/routes.md:40`, `inputs/ui-strings.jsonl:147`
-3. "Duyệt tầng" (tường, cửa và nội thất, phòng, kích thước, trục, độ dày tường) — `/projects/:projectId/floors` — `inputs/ui-strings.jsonl:5176`, `inputs/routes.md:35`
-4. "Mô hình 3D" — `/projects/:projectId/3d` — `inputs/ui-strings.jsonl:5177`, `inputs/routes.md:51`
-5. "Quy chuẩn" — `/projects/:projectId/rules` — `inputs/ui-strings.jsonl:5178`, `inputs/routes.md:44`
-6. "Xuất" (và xem "Dữ liệu dự án" chỉ đọc, tải .json) — `/projects/:projectId/export` — `inputs/ui-strings.jsonl:5179`, `inputs/routes.md:33`, `inputs/routes.md:29`, `inputs/ui-strings.jsonl:6307`
-
-### Quản lý cài đặt và thành viên dự án — Quản trị viên dự án
-
-1. Mở "Cài đặt dự án" (từ menu dự án hoặc liên kết "Thành viên" ở thanh trên) — `/projects/:projectId/settings` — `inputs/routes.md:47`, `inputs/ui-strings.jsonl:7454`, `inputs/ui-strings.jsonl:159`
-2. Sửa thông tin ở thẻ Chung / "Đơn vị đo"; màn "Tự lưu khi bạn sửa" — `/projects/:projectId/settings` — `inputs/ui-strings.jsonl:7562`, `inputs/ui-strings.jsonl:7457`, `inputs/ui-strings.jsonl:7574`
-3. Ở thẻ "Thành viên": nhập "Email người cần thêm", chọn "Quyền trong dự án", bấm "Thêm thành viên"; gỡ hoặc đổi vai thành viên — `/projects/:projectId/settings` — `inputs/ui-strings.jsonl:7406`, `inputs/ui-strings.jsonl:7407`, `inputs/ui-strings.jsonl:7408`, `inputs/ui-strings.jsonl:7441`, `inputs/ui-strings.jsonl:7425`
-4. Ở "Vùng nguy hiểm": "Xoá mọi tầng" hoặc "Xoá dự án" sau khi gõ lại tên dự án — `/projects/:projectId/settings` — `inputs/ui-strings.jsonl:7564`, `inputs/ui-strings.jsonl:7569`, `inputs/ui-strings.jsonl:7570`, `inputs/ui-strings.jsonl:7462`
-
-### Chia sẻ dự án bằng liên kết chỉ xem — Kỹ sư / Quản trị viên (người chia sẻ); người nhận không cần đăng nhập
-
-1. Mở hộp "Chia sẻ dự án" từ menu thẻ dự án hoặc màn Xuất — `/` — `inputs/ui-strings.jsonl:6030`, `inputs/ui-strings.jsonl:6238`, `commit 443afdeb (AppFront)`
-2. Chọn "Hạn dùng" (Một / Bảy / Ba mươi / Chín mươi ngày) rồi bấm "Tạo liên kết" — `/` — `inputs/ui-strings.jsonl:6251`, `inputs/ui-strings.jsonl:637`, `inputs/ui-strings.jsonl:640`, `inputs/ui-strings.jsonl:6252`
-3. Bấm "Sao chép liên kết" và gửi cho người nhận — `/` — `inputs/ui-strings.jsonl:6246`, `inputs/ui-strings.jsonl:645`
-4. Người nhận mở liên kết, xem "Mặt bằng 2D" hoặc "Mô hình 3D" chỉ đọc, chọn tầng — `/share/:token` — `inputs/routes.md:34`, `inputs/ui-strings.jsonl:9121`, `inputs/ui-strings.jsonl:9122`, `inputs/ui-strings.jsonl:9125`, `inputs/ui-strings.jsonl:9127`
-5. Người chia sẻ bấm "Thu hồi", xác nhận; người nhận mở lại thấy "Liên kết không còn hiệu lực" — `/share/:token` — `inputs/ui-strings.jsonl:6239`, `inputs/ui-strings.jsonl:6242`, `inputs/ui-strings.jsonl:9142`, `inputs/ui-strings.jsonl:9143`
-
-### Xem mô hình trên điện thoại ở công trường — Thành viên dự án dùng điện thoại
-
-1. Mở "Xem mô hình 3D trên điện thoại" — `/m/du-an/:projectId` — `inputs/routes.md:24`, `inputs/ui-strings.jsonl:9329`
-2. Dùng thanh dưới: "Tầng", "Chế độ xem", "Đo", "Thông tin" — `/m/du-an/:projectId` — `inputs/ui-strings.jsonl:9331`, `inputs/ui-strings.jsonl:9332`, `inputs/ui-strings.jsonl:9333`, `inputs/ui-strings.jsonl:9334`
-3. Muốn sửa thì bấm "Gửi liên kết sang máy tính" — `/m/du-an/:projectId` — `inputs/ui-strings.jsonl:9345`, `inputs/ui-strings.jsonl:9346`, `inputs/ui-strings.jsonl:9378`
-4. Bấm "Chia sẻ dự án" để tạo liên kết chỉ xem, liên kết được chép vào bộ nhớ tạm — `/m/du-an/:projectId` — `inputs/ui-strings.jsonl:9330`, `inputs/ui-strings.jsonl:9375`, `inputs/ui-strings.jsonl:9376`
-
-### Nhiều người cùng làm trên một dự án — Hai thành viên có quyền sửa
-
-1. Xem "Ai đang xem" / "Chỉ mình bạn đang xem" — `/projects/:projectId/3d` — `inputs/ui-strings.jsonl:9188`, `inputs/ui-strings.jsonl:9194`
-2. Gặp đối tượng "đang bị người khác giữ" thì bấm "Yêu cầu quyền chỉnh sửa" — `/projects/:projectId/3d` — `inputs/ui-strings.jsonl:9235`, `inputs/ui-strings.jsonl:9237`
-3. Gặp "Xung đột: hai người cùng sửa một chỗ" thì chọn "Giữ bản của tôi", "Lấy bản của họ", "Nhập thủ công" hoặc "Hoãn lại" — `/projects/:projectId/3d` — `inputs/ui-strings.jsonl:9216`, `inputs/ui-strings.jsonl:9220`, `inputs/ui-strings.jsonl:9221`, `inputs/ui-strings.jsonl:9222`, `inputs/ui-strings.jsonl:9223`
-4. Khi tầng vừa được sửa ở nơi khác thì được báo và tải lại bản mới nhất — `/projects/:projectId/floors` — `inputs/ui-strings.jsonl:3516`, `inputs/ui-strings.jsonl:626`
-
 ## Luồng C — Tải bản vẽ và xử lý (tải bản vẽ tầng, chất lượng ảnh đầu vào, bộ hồ sơ nhiều tờ, xử lý, xử lý thất bại, sơ đồ xử lý, tỷ lệ bản vẽ, so với bản vẽ)
 
 ### Tải bản vẽ mặt bằng cho từng tầng rồi bắt đầu xử lý — Quản trị viên hoặc kỹ sư của dự án
@@ -274,7 +143,7 @@ Dựng từ `routes.md` và chữ trên giao diện. URL lấy nguyên văn từ
 2. Đo và đọc số nhưng không ghim được phép đo — `/projects/:projectId/3d/measure` — `inputs/ui-strings.jsonl:10136`, `commit 05e48799 (AppFront)`
 3. Xem lịch sử thao tác ở chế độ chỉ xem — `/projects/:projectId/3d` — `inputs/ui-strings.jsonl:9965`, `inputs/ui-strings.jsonl:9966`
 
-## Luồng F — Quy chuẩn, xuất, phiên bản, quản trị mô hình AI
+## Luồng F — Quy chuẩn, xuất, phiên bản
 
 ### Kiểm tra quy chuẩn và xử lý vi phạm — Kỹ sư hoặc Quản trị của dự án
 
@@ -315,22 +184,4 @@ Dựng từ `routes.md` và chữ trên giao diện. URL lấy nguyên văn từ
 5. Thấy “Đã phục hồi phiên bản … của …; hoàn tác được trong …”, có thể hoàn tác (“Đã hoàn tác lượt phục hồi”) — `/projects/:projectId/versions` — `inputs/ui-strings.jsonl:6420`, `inputs/ui-strings.jsonl:6485`, `inputs/ui-strings.jsonl:6418`
 6. Hoặc “Xuất phiên bản này” — `/projects/:projectId/versions` — `inputs/ui-strings.jsonl:6381`, `inputs/ui-strings.jsonl:6382`
 
-### Chọn mô hình AI đang dùng cho chuỗi xử lý — Quản trị viên hệ thống
-
-1. Vào Quản trị › “Mô hình AI” (“Chọn mô hình AI đang dùng”), chọn “Loại mô hình”: “Tách lớp tường”, “Nhận diện cửa và đồ đạc”, “Đọc kích thước” — `/admin/training/models` — `inputs/routes.md:11`, `inputs/ui-strings.jsonl:5499`, `inputs/ui-strings.jsonl:5500`, `inputs/ui-strings.jsonl:5539`, `inputs/ui-strings.jsonl:5540`, `inputs/ui-strings.jsonl:5541`
-2. Xem thẻ “Đang dùng” và bảng phiên bản (Nhãn, Định dạng, Đánh giá, Số đo, Nguồn, Ngày tạo); mở “Chi tiết phiên bản” — `/admin/training/models` — `inputs/ui-strings.jsonl:5501`, `inputs/ui-strings.jsonl:5524`, `inputs/ui-strings.jsonl:5525`, `inputs/ui-strings.jsonl:5526`, `inputs/ui-strings.jsonl:5527`, `inputs/ui-strings.jsonl:5528`, `inputs/ui-strings.jsonl:5529`, `inputs/ui-strings.jsonl:5518`
-3. Bấm “Kích hoạt”, đọc hộp xác nhận “Kích hoạt … cho …?” rồi đồng ý; thấy “Đã kích hoạt … cho …” kèm “Hoàn tác lượt đổi model” — `/admin/training/models` — `inputs/ui-strings.jsonl:5522`, `inputs/ui-strings.jsonl:5586`, `inputs/ui-strings.jsonl:5574`, `inputs/ui-strings.jsonl:5589`, `inputs/ui-strings.jsonl:5583`
-4. Khi mô hình đang dùng hỏng: “Tắt AI, dùng thuật toán cũ” → xác nhận → “Đã quay về đường cổ điển cho …” — `/admin/training/models` — `inputs/ui-strings.jsonl:5503`, `inputs/ui-strings.jsonl:5505`, `inputs/ui-strings.jsonl:5506`, `inputs/ui-strings.jsonl:5587`, `inputs/ui-strings.jsonl:5588`
-
-### Tạo và theo dõi lượt huấn luyện — Quản trị viên hệ thống
-
-1. Vào “Huấn luyện” (“Theo dõi huấn luyện”), tab “Lượt huấn luyện” / “Bộ dữ liệu” — `/admin/training/jobs` — `inputs/routes.md:10`, `inputs/ui-strings.jsonl:5643`, `inputs/ui-strings.jsonl:5645`, `inputs/ui-strings.jsonl:5646`
-2. Bấm “Tạo lượt huấn luyện”, chọn Loại mô hình, Bộ dữ liệu, Phiên bản, Model nền, Số vòng; bấm “Bắt đầu huấn luyện” — `/admin/training/jobs` — `inputs/ui-strings.jsonl:5629`, `inputs/ui-strings.jsonl:5630`, `inputs/ui-strings.jsonl:5631`, `inputs/ui-strings.jsonl:5632`, `inputs/ui-strings.jsonl:5633`, `inputs/ui-strings.jsonl:5634`, `inputs/ui-strings.jsonl:5636`
-3. Thấy “Đã xếp hàng lượt huấn luyện” — “Lượt mới chạy khi máy huấn luyện rảnh.”; theo dõi trạng thái trong bảng (“số liệu tự cập nhật”) — `/admin/training/jobs` — `inputs/ui-strings.jsonl:5725`, `inputs/ui-strings.jsonl:5726`, `inputs/ui-strings.jsonl:5741`
-4. Mở “Chi tiết lượt huấn luyện”: “Số đo”, “Nhật ký”; có thể “Huỷ lượt” — `/admin/training/jobs` — `inputs/ui-strings.jsonl:5652`, `inputs/ui-strings.jsonl:5618`, `inputs/ui-strings.jsonl:5619`, `inputs/ui-strings.jsonl:5614`, `inputs/ui-strings.jsonl:5616`
-5. Lượt xong: “Xem model AI đã tạo” / “Sang tab Mô hình AI” — `/admin/training/jobs` — `inputs/ui-strings.jsonl:5732`, `inputs/ui-strings.jsonl:5733`
-
-### Xem thư viện mẫu 3D — Quản trị viên (vai chỉ xem: xem không sửa — xem conflict quyền)
-
-1. Vào “Thư viện mẫu 3D”, tìm “Tìm theo tên mẫu 3D…”, lọc “Danh mục”, đổi “Chế độ xem” Bảng/Lưới — `/admin/models` — `inputs/routes.md:9`, `inputs/ui-strings.jsonl:5440`, `inputs/ui-strings.jsonl:5485`, `inputs/ui-strings.jsonl:5486`, `inputs/ui-strings.jsonl:5487`, `inputs/ui-strings.jsonl:5488`, `inputs/ui-strings.jsonl:5489`
-2. Mở “Chi tiết model”: xem trước, “Độ chi tiết (tam giác)” theo “Máy chủ khai” và “Đo lại từ tệp”, cảnh báo “Nặng” — `/admin/models` — `inputs/ui-strings.jsonl:5466`, `inputs/ui-strings.jsonl:5456`, `inputs/ui-strings.jsonl:5459`, `inputs/ui-strings.jsonl:5460`, `inputs/ui-strings.jsonl:5464`
+## Luồng B — Lưu và cộng tác khi chỉnh sửa
