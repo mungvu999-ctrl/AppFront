@@ -121,15 +121,6 @@ type NotificationListData = InfiniteData<NotificationPageVm, string | undefined>
 export const notificationListQueryKey: QueryKey = queryKeys.notification.list();
 
 /**
- * Mọi phép ghi của màn dùng chung một `entityId`.
- *
- * `createOptimisticMutation` xếp hàng theo `entityId` (`entityQueue.ts`), và mọi
- * lô `markRead` đều viết lại CÙNG một danh sách. Hai id khác nhau sẽ cho chúng
- * chạy chồng nhau, và ảnh chụp lùi của lượt hỏng sẽ xoá mất kết quả của lượt kia.
- */
-const NOTIFICATION_ENTITY_ID = 'notification-inbox';
-
-/**
  * Trần số id của một lượt `markRead` — máy chủ trả 422 ngoài khoảng 1–200
  * (`AppBack/apps/api/notifications/settings.py:16`, `schemas.py:43-45`). Mục mới
  * tới qua luồng thời gian thực trong lúc chờ có thể đẩy số id quá trần, nên lệnh
@@ -618,7 +609,7 @@ export function useNotificationCenter(
    * `rollback` là hàm rỗng, và đó là đúng: mọi thứ
    * `applyOptimistic` đổi đều nằm TRONG bộ đệm truy vấn, mà
    * `createOptimisticMutation` đã tự chụp lại và trả về khi máy chủ hỏng
-   * (`createOptimisticMutation.ts:54-58`). `rollback` chỉ dành cho thứ nằm ngoài
+   * (`undoOptimistic` trong `createOptimisticMutation.ts`). `rollback` chỉ dành cho thứ nằm ngoài
    * bộ đệm, và ở đây không có thứ nào.
    */
   const applyReadInCache = useCallback(
@@ -663,7 +654,7 @@ export function useNotificationCenter(
       afterSuccess: () => {
         invalidateList();
       },
-      entityId: () => NOTIFICATION_ENTITY_ID,
+      entityId: (ids) => ids.join(','),
       rollback: () => undefined,
     }),
   );
