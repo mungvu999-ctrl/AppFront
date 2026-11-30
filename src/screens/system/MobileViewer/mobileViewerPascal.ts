@@ -8,6 +8,9 @@
 
 import { defaultLoadMount, type MountModule } from '@/screens/viewer/PascalViewer/usePascalViewer';
 
+import type { SpatialGraph } from '@/domain/spatial/types';
+import type { StackShifts } from '@/pascal-page/bridge/stackShifts';
+
 import type { MobileViewerSceneMount, MobileViewerSceneOptions } from './mobileViewerTypes';
 
 /** Phần mở rộng của `mount` mà `MountModule` của màn Pascal chưa khai (S1, S2, S3). */
@@ -21,6 +24,18 @@ type ViewMount = (
     readonly onMeasure: (result: { readonly distanceM: number }) => void;
   },
 ) => { readonly dispose: () => void };
+
+/**
+ * NHA-11b — độ dời chồng tầng tin được (`loadStackShifts`, như trang 3D), nhớ theo đồ thị: bật/tắt đo dựng lại cảnh nhưng
+ * không đọc lại bộ hồ sơ; đồ thị nạp lại (vào lại màn) thì đọc lại. Không có dự án → không căn theo độ dời.
+ */
+const stackReads = new WeakMap<SpatialGraph, Promise<StackShifts>>();
+const stackShiftsFor = (projectId: string | undefined, graph: SpatialGraph): Promise<StackShifts> => {
+  if (projectId === undefined) return Promise.resolve(new Map());
+  const read = stackReads.get(graph) ?? import('@/pascal-page/bridge/stackShifts').then((module) => module.loadStackShifts(projectId));
+  stackReads.set(graph, read);
+  return read;
+};
 
 export function mountMobileViewerPascal(
   element: HTMLElement,
@@ -42,15 +57,16 @@ export function mountMobileViewerPascal(
       const concept = await (options.loadConcept?.() ?? loadSceneConcept(projectId));
       return { sceneOptions: conceptSceneOptions(concept), notice: concept.notice };
     }),
+    stackShiftsFor(projectId, options.graph),
   ])
-    .then(([module, { standardSceneOf }, library, concept]) => {
+    .then(([module, { standardSceneOf }, library, concept, stackShifts]) => {
       if (disposed) {
         return;
       }
 
       options.onLibraryNotice?.([library.notice, concept.notice].filter(Boolean).join(' ') || null);
       handle = (module.mount as ViewMount)(element, {
-        scene: standardSceneOf(options.graph, concept.sceneOptions).scene,
+        scene: standardSceneOf(options.graph, { ...concept.sceneOptions, stackShifts }).scene,
         mode: 'view',
         readOnly: true,
         cameraControls: true,

@@ -14,6 +14,7 @@
 
 import { denormalizeSpatial, normalizeSpatial, type NormalizedSpatial } from '@/domain/spatial/normalize';
 import { formatNumber } from '@/lib/format/number';
+import type { StackShift } from '@/lib/pascal/floorAlignment';
 import { conceptSceneOptions, type SceneConcept } from '@/lib/pascal/sceneConcept';
 import { standardSceneOf } from '@/lib/pascal/sceneStandard';
 import type { PascalScene } from '@/lib/pascal/types';
@@ -73,16 +74,21 @@ export const UNKNOWN_VERSION_NOTE =
  *   Không cần chờ concept. Câu báo lỗi đọc concept chỉ đi với bản hiện tại (bản cũ không dùng concept).
  * `isOldVersion` xác định theo ID phiên bản (hàng `isCurrent` của lịch sử), KHÔNG so tham chiếu đồ thị:
  * `graphOfVersion` luôn tạo đối tượng mới kể cả cho bản trùng trạng thái hiện tại.
+ * `stackShifts` (NHA-11b, NO-680): độ dời chồng tầng tin được như trang 3D, CHỈ bản hiện tại — máy chủ chỉ tin độ dời
+ * khi khớp revision tầng hiện tại, nên bản cũ giữ phép tự đoán. `null` = chưa đọc xong → `null`, nơi gọi chờ.
  */
 export function versionSceneOptions(
   concept: SceneConcept | null,
   isOldVersion: boolean | null,
-): { readonly options: ReturnType<typeof conceptSceneOptions>; readonly note: string | null } | null {
+  stackShifts: ReadonlyMap<string, StackShift> | null = new Map(),
+): { readonly options: Parameters<typeof standardSceneOf>[1]; readonly note: string | null } | null {
   // Chưa biết bản cũ hay hiện tại (chưa có revision tầng): dựng CHỈ từ ảnh chụp (không concept), câu trung tính — không
   // khẳng định "Bản cũ", không tải mãi; revision về thì `isOldVersion` đổi và cảnh dựng lại đúng (review Codex-3 N2).
   if (isOldVersion === null) return { options: { furnish: 'off' }, note: UNKNOWN_VERSION_NOTE };
   if (isOldVersion) return { options: { furnish: 'off' }, note: OLD_VERSION_FURNISH_NOTE };
-  return concept === null ? null : { options: conceptSceneOptions(concept), note: concept.notice };
+  return concept === null || stackShifts === null
+    ? null
+    : { options: { ...conceptSceneOptions(concept), ...(stackShifts.size === 0 ? {} : { stackShifts }) }, note: concept.notice };
 }
 
 /**
