@@ -1,8 +1,8 @@
 /**
  * Câu tiếng Việt cho vi phạm luật ghép của đề xuất ngôi nhà (NHA-06c). Thuần, không React.
  *
- * BE chỉ gửi mã (`T-01`…`T-07` cho tầng, `M-02`…`M-19` cho mái) kèm số liệu thô; câu và định dạng số là việc
- * của viewmodel (A15: dấu thập phân là dấu phẩy). Mã chưa có câu ra câu chung kèm mã, không ném lỗi: BE thêm
+ * BE chỉ gửi mã (`T-01`…`T-07` cho tầng, `M-02`…`M-19` cho mái, `X-01`…`X-06` chồng tầng) kèm số liệu thô; câu và
+ * định dạng số là việc của viewmodel (A15: dấu thập phân là dấu phẩy). Mã chưa có câu ra câu chung kèm mã, không ném lỗi: BE thêm
  * luật trước FE thì màn vẫn hiện được.
  */
 
@@ -18,13 +18,19 @@ export const BUILDING_RULE_CODES = [
   'T-07',
   'M-02',
   'M-03',
+  'M-04',
   'M-05',
   'M-06',
   'M-07',
   'M-09',
+  'M-14',
   'M-17',
   'M-18',
   'M-19',
+  'X-01',
+  'X-02',
+  'X-03',
+  'X-06',
 ] as const;
 export type BuildingRuleCode = (typeof BUILDING_RULE_CODES)[number];
 
@@ -42,6 +48,8 @@ const count = (value: number | string | undefined): string => formatNumber(Numbe
 /** Khoảng chiều cao tầng luật T-03 coi là thường gặp, và trần độ dốc của luật M-17 (BE `rules.py`). */
 const STOREY_HEIGHT_OK_MM = { min: 2400, max: 4600 } as const;
 const ROOF_PITCH_MAX_DEG = 85;
+/** Phần nhô của tầng trên mà luật X-01 còn nhận (BE `rules.py`). */
+const STACK_OVERHANG_MAX_MM = 1500;
 
 const ASSUMED_FIELDS: ReadonlyMap<string, string> = new Map([
   ['elevationMm', 'Cốt tầng'],
@@ -80,6 +88,7 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'T-07': ([field]) => `${ASSUMED_FIELDS.get(String(field)) ?? 'Một giá trị'} là máy giả định, chưa đọc được từ bản vẽ.`,
   'M-02': ([eave, wallTop]) => `Cốt diềm mái ${mm(eave)} lệch đỉnh tường ${mm(wallTop)}.`,
   'M-03': (values) => `Độ dốc mái khác nhau giữa các nguồn: ${values.map(deg).join(' và ')}. Hãy chọn nguồn đúng.`,
+  'M-04': () => 'Cốt đỉnh mái ghi trên bản vẽ lệch cốt đỉnh tính từ độ dốc.',
   'M-05': () => 'Các nguồn không thống nhất mái bằng hay mái dốc.',
   'M-06': ([label, sloped]) => {
     if (sloped === 'sloped') return 'Bản vẽ ghi mái dốc trên nhà có tum nên máy không đề xuất mái. Hãy vẽ mái trong 3D.';
@@ -91,11 +100,26 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'M-07': () => 'Mái bằng nhưng không thấy tường chắn mái hay chỗ thoát nước trên bản vẽ.',
   'M-09': ([pitch, minimum, material]) =>
     `Độ dốc ${deg(pitch)} thấp hơn mức tối thiểu ${deg(minimum)} của mái ${ROOF_MATERIALS.get(String(material)) ?? String(material)}.`,
+  'M-14': () => 'Tầng dưới rộng hơn tầng trên mà máy không dựng mái tầng thấp. Hãy vẽ mái này trong 3D.',
   'M-17': (values) =>
     `Thông số mái không hợp lệ: ${values.map((fault) => ROOF_FAULTS.get(String(fault)) ?? String(fault)).join('; ') || 'cần xem lại'}.`,
   'M-18': () => 'Bộ có hình mặt bằng mái nhưng máy chưa đọc được dạng mái. Hãy chọn dạng mái.',
   'M-19': ([text]) => `Độ dốc ghi “${String(text)}” có hai cách đọc. Hãy chọn cách đọc đúng.`,
+  'X-01': () => `Tầng trên nhô ra ngoài tầng dưới hơn ${mm(STACK_OVERHANG_MAX_MM)}.`,
+  'X-02': () => 'Tường chịu lực của tầng trên phần lớn không có tường đỡ bên dưới.',
+  'X-03': () => 'Ô thang của hai tầng không trùng nhau.',
+  'X-06': () => 'Máy chưa căn chắc tầng trên với tầng dưới. Hãy tự căn trong 3D.',
 };
+
+/** Tên ngắn của luật chồng tầng, viết thường để đặt giữa câu "chưa kiểm được …" (thiết kế §3 nhóm X). */
+export const STACK_RULE_NAMES: ReadonlyMap<string, string> = new Map([
+  ['X-01', 'tầng trên nằm trong tầng dưới'],
+  ['X-02', 'tường tầng trên có tường đỡ'],
+  ['X-03', 'ô thang trùng nhau'],
+  ['X-04', 'thang đủ chiều cao tầng'],
+  ['X-05', 'ô thông tầng không có sàn bên trên'],
+  ['X-06', 'độ dời chồng tầng đủ tin'],
+]);
 
 const isRuleCode = (code: string): code is BuildingRuleCode => (BUILDING_RULE_CODES as readonly string[]).includes(code);
 

@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import type { DrawingSetClient } from '@/api/drawingSetClient';
-import type { BuildingDecisions, BuildingProposal } from '@/api/schemas/setBuilding';
+import type { BuildingDecisions, BuildingProposal, SetBuilding } from '@/api/schemas/setBuilding';
 
 export type HouseBlockState =
   | { readonly status: 'loading' }
@@ -22,6 +22,8 @@ export type HouseBlockState =
       readonly proposal: BuildingProposal;
       /** Quyết định đã lưu ở máy chủ; vắng khi chưa ai gửi. */
       readonly decisions: BuildingDecisions | undefined;
+      /** Kết quả chồng tầng và ráp mái (chỉ bộ đã xác nhận có; NHA-34). */
+      readonly results: Pick<SetBuilding, 'assembly' | 'lowerRoofs' | 'stacking'>;
       readonly isRefreshing: boolean;
     };
 
@@ -63,6 +65,7 @@ export function useHouseBlock({
           status: 'ready',
           proposal: result.data.proposal,
           decisions: result.data.decisions,
+          results: { assembly: result.data.assembly, lowerRoofs: result.data.lowerRoofs, stacking: result.data.stacking },
           isRefreshing: false,
         });
     });

@@ -184,30 +184,51 @@ export const FloorStackSchema = z
   .strict();
 export type FloorStack = z.infer<typeof FloorStackSchema>;
 
-/**
- * `stacking` giải TỪNG mục: mục lệch hợp đồng bị bỏ kèm một báo lỗi (`reportError`), mục lành giữ — màn duyệt đọc
- * cùng phản hồi này, một kết quả dẫn xuất hỏng không được làm hỏng cả `readBuilding`.
- */
-const StackingSchema = z.record(idSchema, z.unknown()).transform((raw) => {
-  const kept: Record<string, FloorStack> = {};
-  for (const [levelRef, value] of Object.entries(raw)) {
-    const parsed = FloorStackSchema.safeParse(value);
-    if (parsed.success) kept[levelRef] = parsed.data;
-    else reportError(parsed.error, { source: 'setBuilding.stacking', levelRef });
-  }
-  return kept;
-});
+/* -------------------------------------------------------------------------- */
+/* Kết quả ráp mái (NHA-34): khoá là `levelRef` tầng mang mái / tầng dưới.      */
+/* -------------------------------------------------------------------------- */
 
 /**
- * `proposal` vắng khi công tắc tắt hoặc bộ chưa đọc xong; `decisions` vắng khi chưa ai gửi quyết định; `stacking`
- * vắng khi bộ chưa được chồng tầng (chỉ bộ đã xác nhận mới có).
+ * Kết quả ráp mái máy dựng của một tầng: `code` là mã kết quả (`BUILT`, `ROOF_STALE`, `NO_WALLS`…; chuỗi tự do để
+ * mã BE thêm sau vẫn hiện được câu chung), `hits` là mã luật kiểm lúc ráp (M-04, gợi ý M-14).
+ */
+export const FloorAssemblySchema = z
+  .object({ code: z.string().min(1), hits: z.array(z.string().regex(/^M-\d{2}$/u)) })
+  .strict();
+export type FloorAssembly = z.infer<typeof FloorAssemblySchema>;
+
+/** Mái tầng thấp của một tầng dưới; `upperRef` là tầng trên che nó. */
+export const LowerRoofSchema = FloorAssemblySchema.extend({ upperRef: idSchema }).strict();
+export type LowerRoof = z.infer<typeof LowerRoofSchema>;
+
+/**
+ * Map dẫn xuất (`stacking`, `assembly`, `lowerRoofs`) giải TỪNG mục: mục lệch hợp đồng bị bỏ kèm một báo lỗi
+ * (`reportError`), mục lành giữ — màn duyệt đọc cùng phản hồi này, một kết quả dẫn xuất hỏng không được làm hỏng cả
+ * `readBuilding`.
+ */
+const entriesOf = <T>(schema: z.ZodType<T>, source: string) =>
+  z.record(idSchema, z.unknown()).transform((raw) => {
+    const kept: Record<string, T> = {};
+    for (const [levelRef, value] of Object.entries(raw)) {
+      const parsed = schema.safeParse(value);
+      if (parsed.success) kept[levelRef] = parsed.data;
+      else reportError(parsed.error, { source, levelRef });
+    }
+    return kept;
+  });
+
+/**
+ * `proposal` vắng khi công tắc tắt hoặc bộ chưa đọc xong; `decisions` vắng khi chưa ai gửi quyết định; `stacking`,
+ * `assembly`, `lowerRoofs` vắng khi bộ chưa được chồng tầng / ráp mái (chỉ bộ đã xác nhận mới có).
  */
 export const SetBuildingSchema = z
   .object({
     enabled: z.boolean(),
     proposal: BuildingProposalSchema.optional(),
     decisions: BuildingDecisionsSchema.optional(),
-    stacking: StackingSchema.optional(),
+    stacking: entriesOf(FloorStackSchema, 'setBuilding.stacking').optional(),
+    assembly: entriesOf(FloorAssemblySchema, 'setBuilding.assembly').optional(),
+    lowerRoofs: entriesOf(LowerRoofSchema, 'setBuilding.lowerRoofs').optional(),
   })
   .strict();
 export type SetBuilding = z.infer<typeof SetBuildingSchema>;

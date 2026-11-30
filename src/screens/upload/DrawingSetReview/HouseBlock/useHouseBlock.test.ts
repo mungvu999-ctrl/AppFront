@@ -60,6 +60,7 @@ describe('useHouseBlock', () => {
     expect(result.current.state).toEqual({
       status: 'ready',
       proposal: proposalOf('v1'),
+      results: {},
       isRefreshing: false,
     });
     expect(readBuilding).toHaveBeenCalledTimes(1);
@@ -104,6 +105,7 @@ describe('useHouseBlock', () => {
       expect(result.current.state).toEqual({
         status: 'ready',
         proposal: proposalOf('v1'),
+        results: {},
         isRefreshing: true,
       }),
     );
@@ -114,6 +116,7 @@ describe('useHouseBlock', () => {
     expect(result.current.state).toEqual({
       status: 'ready',
       proposal: proposalOf('v2'),
+      results: {},
       isRefreshing: false,
     });
   });
@@ -156,6 +159,14 @@ describe('useHouseBlock', () => {
     const { result } = renderBlock(vi.fn<Read>().mockResolvedValue(ok({ enabled: true, proposal: proposalOf('v1'), decisions })));
 
     await waitFor(() => expect(result.current.state).toMatchObject({ status: 'ready', decisions }));
+  });
+
+  it('NHA-34: kết quả ráp mái và chồng tầng đi kèm đề xuất', async () => {
+    const assembly = { v1: { code: 'ROOF_STALE', hits: [] } };
+    const lowerRoofs = { v1: { code: 'BUILT', hits: [], upperRef: 'v2' } };
+    const { result } = renderBlock(vi.fn<Read>().mockResolvedValue(ok({ enabled: true, proposal: proposalOf('v1'), assembly, lowerRoofs })));
+
+    await waitFor(() => expect(result.current.state).toMatchObject({ status: 'ready', results: { assembly, lowerRoofs } }));
   });
 
   it('rời màn giữa lúc đọc: huỷ lượt đang chạy', () => {

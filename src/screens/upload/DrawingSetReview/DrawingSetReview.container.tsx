@@ -25,6 +25,7 @@ import { useSession } from '@/hooks/useSession';
 import { formatCalendarDate } from '@/lib/format/datetime';
 import { confirmedLines } from '@/lib/viewmodel/drawingSetReview';
 import { houseBlockOf, houseLevelNames } from '@/lib/viewmodel/setBuilding';
+import { assemblyLinesOf, confirmedLevelNames } from '@/lib/viewmodel/setBuildingAssembly';
 import { EMPTY_DECISIONS, houseActionsOf, houseBlockers } from '@/lib/viewmodel/setBuildingDecisions';
 import { ROUTES } from '@/routes/paths';
 import type { ProjectRole } from '@/types/project';
@@ -163,6 +164,26 @@ function ReviewStepBody({ flow, gateway, projectId, set }: ReviewStepBodyProps) 
   );
 }
 
+interface ConfirmedStepProps {
+  readonly gateway: DrawingSetGateway;
+  readonly projectId: string;
+  readonly set: DrawingSet;
+  readonly onOpenFloors: () => void;
+  readonly onOpenPipeline: () => void;
+}
+
+/** Bộ đã xác nhận: các tầng đã tạo, cộng kết quả ráp mái và chồng tầng đọc từ `GET …/building` (NHA-34). */
+function ConfirmedStep({ gateway, onOpenFloors, onOpenPipeline, projectId, set }: ConfirmedStepProps) {
+  const house = useHouseBlock({ sets: gateway.sets, projectId, setId: set.id, revision: set.revision });
+  const results = house.state.status === 'ready' ? house.state.results : undefined;
+  const houseLines = useMemo(
+    () => (results === undefined ? [] : assemblyLinesOf(results, confirmedLevelNames(set.views))),
+    [results, set.views],
+  );
+
+  return <DrawingSetConfirmed houseLines={houseLines} lines={confirmedLines(set.views)} onOpenFloors={onOpenFloors} onOpenPipeline={onOpenPipeline} />;
+}
+
 function DrawingSetBody({ flow, gateway, navigate, projectId }: { flow: UseDrawingSetFlowResult; gateway: DrawingSetGateway; navigate: (path: string) => void; projectId: string }) {
   const toFloors = (): void => {
     navigate(ROUTES.project.floors(projectId));
@@ -185,13 +206,15 @@ function DrawingSetBody({ flow, gateway, navigate, projectId }: { flow: UseDrawi
     case 'review':
       return <ReviewStep flow={flow} gateway={gateway} projectId={projectId} />;
     case 'confirmed':
-      return (
-        <DrawingSetConfirmed
-          lines={confirmedLines(set?.views ?? [])}
+      return set === null ? null : (
+        <ConfirmedStep
+          gateway={gateway}
           onOpenFloors={toFloors}
           onOpenPipeline={() => {
             navigate(ROUTES.project.pipeline(projectId));
           }}
+          projectId={projectId}
+          set={set}
         />
       );
     case 'failed':
