@@ -66,6 +66,26 @@ describe('DrawingSet (N54–N61) — schema strict', () => {
     expect(DrawingSetSchema.safeParse({ ...SET, views: [{ ...VIEW, sheetNo: null }] }).success).toBe(false);
   });
 
+  it('NO-670: viewCode và roofLines tuỳ chọn; null, khoá lạ, loại đường lạ, toạ độ ngoài 0–1 bị chặn', () => {
+    const roofLines = { hint: 'hip', hips: 2, valleys: 0, ridges: 1, lines: [{ kind: 'hip', x1: 0, y1: 0, x2: 0.5, y2: 0.5 }] };
+    const ok = DrawingSetSchema.parse({ ...SET, views: [{ ...VIEW, viewCode: '1-1', roofLines }] });
+
+    expect(ok.views[0]?.viewCode).toBe('1-1');
+    expect(ok.views[0]?.roofLines?.lines).toHaveLength(1);
+    expect(DrawingSetSchema.safeParse({ ...SET, views: [{ ...VIEW, roofLines: { ...roofLines, hint: undefined } }] }).success).toBe(true);
+    const bad = [
+      { viewCode: null },
+      { viewCode: '' },
+      { roofLines: null },
+      { roofLines: { ...roofLines, hint: 'gable' } },
+      { roofLines: { ...roofLines, extra: 1 } },
+      { roofLines: { ...roofLines, lines: [{ kind: 'eave', x1: 0, y1: 0, x2: 1, y2: 1 }] } },
+      { roofLines: { ...roofLines, lines: [{ kind: 'hip', x1: 0, y1: 0, x2: 1.2, y2: 1 }] } },
+      { roofLines: { ...roofLines, hips: -1 } },
+    ];
+    for (const extra of bad) expect(DrawingSetSchema.safeParse({ ...SET, views: [{ ...VIEW, ...extra }] }).success).toBe(false);
+  });
+
   it('K-65: thân N59 nhận name tuỳ chọn đã trim, 1–120 ký tự', () => {
     const body = { views: [] };
 

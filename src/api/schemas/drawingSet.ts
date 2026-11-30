@@ -86,6 +86,19 @@ export const ViewTargetSchema = z.discriminatedUnion('mode', [
 ]);
 export type ViewTarget = z.infer<typeof ViewTargetSchema>;
 
+const count = z.number().int().nonnegative();
+
+/** Đường mái máy đọc từ PDF vector (NHA-13, NO-670): đầu mút theo tỉ lệ khung hình (0..1). Chỉ là bằng chứng. */
+export const RoofLineSchema = z
+  .object({ kind: z.enum(['hip', 'valley', 'ridge']), x1: ratio, y1: ratio, x2: ratio, y2: ratio })
+  .strict();
+
+/** Nét mái của một hình mái; `hint` chỉ có khi máy thấy ≥ 2 hip; `lines` tối đa 64 đường, số đếm là tổng thật. */
+export const RoofLinesSchema = z
+  .object({ hint: z.literal('hip').optional(), hips: count, valleys: count, ridges: count, lines: z.array(RoofLineSchema) })
+  .strict();
+export type RoofLines = z.infer<typeof RoofLinesSchema>;
+
 export const DrawingSetViewSchema = z
   .object({
     id: idSchema,
@@ -100,6 +113,10 @@ export const DrawingSetViewSchema = z
     titleText: z.string().optional(),
     /** Số hiệu bản vẽ đọc từ khung tên (K-65); vắng khi máy không đọc được. */
     sheetNo: z.string().min(1).optional(),
+    /** Mã hình mặt cắt/mặt đứng đọc từ tên hình (`1-1`, `A-A`, `1-5`; NO-670); vắng ở loại khác. */
+    viewCode: z.string().min(1).optional(),
+    /** Nét mái đọc từ PDF vector, chỉ ở hình mái (NO-670). */
+    roofLines: RoofLinesSchema.optional(),
     storeyLabel: z.enum(HOUSE_STOREY_LABELS).optional(),
     storeyNo: z.number().int().optional(),
     storeyConfidence: ratio.optional(),
