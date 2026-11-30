@@ -73,7 +73,10 @@ export async function configureAppSession(
     const { resolveApiBaseUrl, resolveUseMockApi } = await import('@/api/appClient');
     const fetchImpl =
       overrides.fetchImpl ??
-      (resolveUseMockApi() ? (await import('@/api/__mocks__/client')).createMockAuthTransport() : undefined);
+      // Chữ `DEV` tại chỗ gọi: bản dựng bỏ nhánh này và cùng nó là client giả (`vite.config.ts`).
+      (import.meta.env.DEV && resolveUseMockApi()
+        ? (await import('@/api/__mocks__/client')).createMockAuthTransport()
+        : undefined);
 
     return {
       baseUrl: resolveApiBaseUrl(),

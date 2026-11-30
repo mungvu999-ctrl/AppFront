@@ -29,7 +29,6 @@ export {
 } from './PipelineFailure.container';
 export {
   createAppPipelineFailureGateway,
-  createMockPipelineFailureGateway,
   createPipelineFailureGateway,
   PIPELINE_FAILURE_CAPABILITIES,
   PIPELINE_FAILURE_MISSING_CAPABILITIES,

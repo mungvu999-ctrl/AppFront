@@ -53,7 +53,6 @@ export {
   createFloorManagerGateway,
   createFloorManagerSampleFloors,
   createFloorManagerSampleGraph,
-  createMockFloorManagerGateway,
   findElevationConflict,
   levelsOf,
   roomsOfLevel,

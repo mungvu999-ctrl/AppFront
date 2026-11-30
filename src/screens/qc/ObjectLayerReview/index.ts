@@ -39,7 +39,6 @@ export {
   type UseObjectLayerReviewOptions,
 } from './useObjectLayerReview';
 export {
-  createMockObjectLayerReviewGateway,
   createObjectLayerReviewGateway,
   manualDoorProposalOf,
   objectsOf,
