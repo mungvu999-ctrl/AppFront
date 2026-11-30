@@ -90,7 +90,7 @@ const WALL_BAND_SLOT_MATERIAL_INDEX: Record<WallSurfaceSlotId, number> = {
 
 function computeGeometryBoundsTree(geometry: THREE.BufferGeometry) {
   ;(geometry as any).computeBoundsTree = computeBoundsTree
-  ;(geometry as any).computeBoundsTree({ targetLeafSize: 10 })
+  ;(geometry as any).computeBoundsTree({ maxLeafSize: 10 })
 }
 
 function csgGeometry(brush: Brush): THREE.BufferGeometry {
