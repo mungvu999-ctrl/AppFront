@@ -7,12 +7,17 @@ import { fileURLToPath } from 'node:url'
 const packages = ['core', 'viewer', 'nodes', 'editor']
 const root = fileURLToPath(new URL('../vendor/pascal/packages/', import.meta.url))
 let failed = 0
+// `exports` của core/viewer/nodes trỏ vào `dist/*.js`, mà `dist/` trong repo chỉ có `.d.ts` (xem `.gitignore`):
+// không có điều kiện `source` thì bun không phân giải được `@pascal-app/core`. Đặt qua `BUN_OPTIONS` (không phải cờ
+// `--conditions`) để các tiến trình `bun test` con mà vài bài tự sinh cũng nhận được. Vite/vitest đi qua alias.
+const env = { ...process.env, BUN_OPTIONS: `${process.env.BUN_OPTIONS ?? ''} --conditions=source`.trim() }
 
 for (const name of packages) {
   console.log(`\n=== bun test ${name} ===`)
   const run = spawnSync('bun', ['test'], {
     cwd: root + name,
     stdio: 'inherit',
+    env,
     shell: process.platform === 'win32',
   })
   if (run.status !== 0) {
