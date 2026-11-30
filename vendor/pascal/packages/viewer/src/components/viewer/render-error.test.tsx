@@ -75,6 +75,9 @@ test('a system that throws in a frame reaches onFrameError, once, and frames kee
     addEventListener: globalThis.addEventListener,
     removeEventListener: globalThis.removeEventListener,
   }
+  // bun has no `window`/`document`: restoring them as `undefined` would leave the keys behind,
+  // and later files (perf-monitor.test.tsx) read `'window' in globalThis` as "a window exists".
+  const absent = (['window', 'document'] as const).filter((key) => !(key in globalThis))
   const listeners = { addEventListener: () => {}, removeEventListener: () => {} }
   Object.assign(globalThis, {
     window: Object.assign(globalThis, listeners),
@@ -109,6 +112,7 @@ test('a system that throws in a frame reaches onFrameError, once, and frames kee
       addEventListener: saved.addEventListener,
       removeEventListener: saved.removeEventListener,
     })
+    for (const key of absent) Reflect.deleteProperty(globalThis, key)
   }
 })
 

@@ -8,13 +8,11 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "source": "./src/index.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
     "./procedural-item": {
       "types": "./dist/procedural-item/index.d.ts",
-      "source": "./src/procedural-item/index.ts",
       "import": "./dist/procedural-item/index.js",
       "default": "./dist/procedural-item/index.js"
     }
@@ -52,7 +50,8 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.184.0",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "zod": ">=4.5.4 <4.6"
   },
   "keywords": [
     "pascal",

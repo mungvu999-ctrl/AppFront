@@ -18,6 +18,8 @@ dist-ssr/
 # Pascal và kiểm cả 90 013 dòng dưới luật strict của AppFront: đo được 1 618
 # lỗi. Chỉ sinh lại khi bề mặt API của Pascal đổi. Xem vendor/pascal/NGUON.md.
 !vendor/pascal/packages/*/dist/
+# ... trừ các tệp `.js` tái xuất `src/` mà `scripts/test-pascal.mjs` sinh cho `bun test`.
+vendor/pascal/packages/*/dist/**/*.js
 
 # Tài sản màn Pascal, do `pnpm pascal:assets` sinh ra từ `vendor/pascal/assets`
 # và từ `node_modules/three`. Chép chứ không commit, cùng lý do như `public/draco`

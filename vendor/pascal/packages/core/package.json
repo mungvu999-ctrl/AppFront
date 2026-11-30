@@ -8,79 +8,66 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "source": "./src/index.ts",
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
     "./clone-scene-graph": {
       "types": "./dist/utils/clone-scene-graph.d.ts",
-      "source": "./src/utils/clone-scene-graph.ts",
       "import": "./dist/utils/clone-scene-graph.js",
       "default": "./dist/utils/clone-scene-graph.js"
     },
     "./scene-migrations": {
       "types": "./dist/utils/scene-migrations.d.ts",
-      "source": "./src/utils/scene-migrations.ts",
       "import": "./dist/utils/scene-migrations.js",
       "default": "./dist/utils/scene-migrations.js"
     },
     "./capture": {
       "types": "./dist/capture/index.d.ts",
-      "source": "./src/capture/index.ts",
       "import": "./dist/capture/index.js",
       "default": "./dist/capture/index.js"
     },
     "./registry": {
       "types": "./dist/registry/index.d.ts",
-      "source": "./src/registry/index.ts",
       "import": "./dist/registry/index.js",
       "default": "./dist/registry/index.js"
     },
     "./schema": {
       "types": "./dist/schema/index.d.ts",
-      "source": "./src/schema/index.ts",
       "import": "./dist/schema/index.js",
       "default": "./dist/schema/index.js"
     },
     "./store": {
       "types": "./dist/store/use-scene.d.ts",
-      "source": "./src/store/use-scene.ts",
       "import": "./dist/store/use-scene.js",
       "default": "./dist/store/use-scene.js"
     },
     "./material-library": {
       "types": "./dist/material-library.d.ts",
-      "source": "./src/material-library.ts",
       "import": "./dist/material-library.js",
       "default": "./dist/material-library.js"
     },
     "./spatial-grid": {
       "types": "./dist/hooks/spatial-grid/spatial-grid-manager.d.ts",
-      "source": "./src/hooks/spatial-grid/spatial-grid-manager.ts",
       "import": "./dist/hooks/spatial-grid/spatial-grid-manager.js",
       "default": "./dist/hooks/spatial-grid/spatial-grid-manager.js"
     },
     "./plan-footprint": {
       "types": "./dist/lib/plan-footprint.d.ts",
-      "source": "./src/lib/plan-footprint.ts",
       "import": "./dist/lib/plan-footprint.js",
       "default": "./dist/lib/plan-footprint.js"
     },
     "./wall": {
       "types": "./dist/systems/wall/wall-footprint.d.ts",
-      "source": "./src/systems/wall/wall-footprint.ts",
       "import": "./dist/systems/wall/wall-footprint.js",
       "default": "./dist/systems/wall/wall-footprint.js"
     },
     "./stair-openings": {
       "types": "./dist/systems/stair/stair-opening-sync.d.ts",
-      "source": "./src/systems/stair/stair-opening-sync.ts",
       "import": "./dist/systems/stair/stair-opening-sync.js",
       "default": "./dist/systems/stair/stair-opening-sync.js"
     },
     "./procedural-items": {
       "types": "./dist/procedural-items/index.d.ts",
-      "source": "./src/procedural-items/index.ts",
       "import": "./dist/procedural-items/index.js",
       "default": "./dist/procedural-items/index.js"
     }
