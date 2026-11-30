@@ -44,6 +44,15 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
     expect(ruleSentence({ code: 'M-19', values: ['1:2'] })).toContain('1:2');
   });
 
+  it('T-05 với tầng có sẵn: nói cốt đang lưu, cốt bản vẽ, và chỗ sửa (không bảo chọn nguồn)', () => {
+    const sentence = ruleSentence({ code: 'T-05', values: [3300, 3000, 'existingFloor'] });
+
+    expect(sentence).toBe(
+      'Tầng có sẵn đang ở cốt 3.000 mm, bản vẽ cho cốt 3.300 mm. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.',
+    );
+    expect(sentence).not.toContain('chọn nguồn');
+  });
+
   it('cùng mã mà số liệu khác thì câu khác', () => {
     const assumed = ['elevationMm', 'heightMm', 'roofForm', 'roofPitchDeg'].map((field) => ruleSentence({ code: 'T-07', values: [field, 'default'] }));
 
