@@ -723,6 +723,41 @@ describe('useProcessingScreen', () => {
     mounted.unmount();
   });
 
+  it('a section floor (isSection) is labelled "Mặt cắt" and left out of "k/N tầng" (NO-628)', async () => {
+    const harness = makeScriptedClient();
+    const uploads = await readFloorUploads(harness.client, 2);
+    const [storey, section] = [uploads[0]!, uploads[1]!];
+    const client: ApiClient = {
+      ...harness.client,
+      floors: {
+        ...harness.client.floors,
+        list: async (input) => {
+          const result = await harness.client.floors.list(input);
+          return result.ok
+            ? { ok: true, data: result.data.map((floor) => (floor.id === section.floorId ? { ...floor, isSection: true } : floor)) }
+            : result;
+        },
+      },
+    };
+    const mounted = mountHook(client, uploads, createTestQueryClient(), new MockVisibilityTarget());
+
+    await settle(clock);
+    await act(async () => {
+      latestSource().triggerOpen();
+      latestSource().triggerMessage(finishedProgress(storey.uploadId));
+      await clock.advance(POLL_INTERVAL_MS);
+    });
+
+    const props = mounted.result.current;
+    expect(props.overallSummaryLine).toBe('Đã xử lý xong 1/1 tầng');
+    expect(props.floors.map((chip) => [chip.id, chip.isSection])).toEqual([
+      [storey.floorId, undefined],
+      [section.floorId, true],
+    ]);
+
+    mounted.unmount();
+  });
+
   // BUG-285: the real gateway answered `extractionSummary` "unsupported", so a finished run had no
   // "Báo cáo tổng kết" and no way on to "Duyệt lớp tường". The counts come from N16 once the floor is done.
   it('a finished floor shows the summary counted from its layer, and "Duyệt lớp tường" leads to that floor (BUG-285)', async () => {
