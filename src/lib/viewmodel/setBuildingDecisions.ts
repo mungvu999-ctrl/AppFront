@@ -255,8 +255,9 @@ export function houseActionsOf(
 const HOUSE = 'Khối “Ngôi nhà”';
 
 /**
- * Những gì của khối còn chặn xác nhận, như N60 chặn ở máy chủ: mâu thuẫn chưa chọn nguồn, vi phạm mức lỗi, cảnh
- * báo chưa xem. Gợi ý không chặn. Nguồn vừa chọn và cảnh báo vừa xem (trong `decisions`) tính ngay.
+ * Những gì của khối còn chặn xác nhận, như N60 chặn ở máy chủ: mâu thuẫn chưa chọn nguồn, vi phạm mức lỗi, cốt
+ * diềm trên tầng chưa có cốt (NHA-17), cảnh báo chưa xem. Gợi ý không chặn. Nguồn vừa chọn và cảnh báo vừa xem
+ * (trong `decisions`) tính ngay.
  */
 export function houseBlockers(
   proposal: BuildingProposal | undefined,
@@ -270,10 +271,22 @@ export function houseBlockers(
   const unseen = proposal.violations.filter(
     (hit) => hit.level === 'warning' && !decisions.seen.includes(hit.key),
   ).length;
+  const roofed = new Set(proposal.roofs.map((roof) => roof.levelRef));
+  // Như `_unplaced_eave` của N60, nhưng nhẹ tay hơn: số cốt hay nguồn cốt vừa nhập ở máy đều coi là tầng đã có cốt.
+  const hasLevel = (ref: string): boolean =>
+    decisions.levels.some((level) => level.levelRef === ref && level.elevationMm !== undefined) ||
+    decisions.picks[`elevationMm:${ref}`] !== undefined ||
+    proposal.levels.some((level) => level.levelRef === ref && level.elevationMm !== undefined);
+  const unplaced = decisions.roofs.filter(
+    (roof) => !roof.skip && roof.eaveElevationMm !== undefined && roofed.has(roof.levelRef) && !hasLevel(roof.levelRef),
+  ).length;
 
   return [
     ...(unchosen > 0 ? [`${HOUSE} còn ${count(unchosen)} mâu thuẫn chưa chọn nguồn.`] : []),
     ...(errors > 0 ? [`${HOUSE} còn ${count(errors)} lỗi. Hãy sửa cốt, chiều cao hoặc mái.`] : []),
+    ...(unplaced > 0
+      ? [`${HOUSE} còn ${count(unplaced)} cốt diềm trên tầng chưa có cốt. Hãy nhập cốt cho tầng hoặc bỏ cốt diềm.`]
+      : []),
     ...(unseen > 0 ? [`${HOUSE} còn ${count(unseen)} cảnh báo chưa xem.`] : []),
   ];
 }

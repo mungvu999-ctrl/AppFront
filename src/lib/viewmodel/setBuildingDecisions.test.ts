@@ -235,6 +235,31 @@ describe('houseBlockers — lý do chặn xác nhận (như N60)', () => {
     ]);
   });
 
+  it('cốt diềm trên tầng chưa có cốt chặn tới khi nhập cốt tầng (như N60, NHA-17)', () => {
+    const measured = (value: number | string) => ({ value, confidence: 0.8, source: 'plan' as const, viewIds: [] });
+    const roofed = proposal({
+      levels: [{ levelRef: 'v1' }],
+      roofs: [
+        {
+          levelRef: 'v1',
+          form: measured('flat'),
+          pitchDeg: measured(0),
+          quarterTurns: measured(0),
+          overhangMm: measured(0),
+        },
+      ],
+    });
+    const eave = setRoofValue(EMPTY_DECISIONS, 'v1', 'eaveElevationMm', 6600);
+    const sentence = 'Khối “Ngôi nhà” còn 1 cốt diềm trên tầng chưa có cốt. Hãy nhập cốt cho tầng hoặc bỏ cốt diềm.';
+
+    expect(houseBlockers(roofed, eave)).toEqual([sentence]);
+    expect(houseBlockers(roofed, setLevelValue(eave, 'v1', 'elevationMm', 3300))).toEqual([]);
+    expect(houseBlockers(roofed, { ...eave, picks: { 'elevationMm:v1': 'plan' } })).toEqual([]);
+    expect(houseBlockers(roofed, setRoofSkip(eave, 'v1', true))).toEqual([]);
+    expect(houseBlockers(proposal({ levels: [{ levelRef: 'v1' }] }), eave)).toEqual([]);
+    expect(houseBlockers({ ...roofed, levels: [{ levelRef: 'v1', elevationMm: measured(3300) }] }, eave)).toEqual([]);
+  });
+
   it('không có đề xuất hoặc đề xuất sạch: không chặn gì', () => {
     expect(houseBlockers(undefined, EMPTY_DECISIONS)).toEqual([]);
     expect(houseBlockers(proposal(), EMPTY_DECISIONS)).toEqual([]);
