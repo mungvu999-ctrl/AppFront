@@ -21,6 +21,7 @@ import {
 } from '@/lib/viewmodel/drawingSetReview';
 
 import type { UseDrawingSetReviewResult } from './useDrawingSetReview';
+import { RoofLinesText, ViewImage } from './ViewImage';
 
 const NEW_FLOOR_VALUE = '__new__';
 const NO_TARGET_VALUE = '';
@@ -93,8 +94,9 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
       {draft.imageUrl === undefined ? (
         <div className="flex h-40 items-center justify-center rounded-md bg-bg-sunken text-[13px] text-text-secondary">{TEXT.noPreview}</div>
       ) : (
-        <img alt={`Hình cắt từ ${sourceLabel}`} className="h-40 w-full rounded-md bg-bg-sunken object-contain" src={draft.imageUrl} />
+        <ViewImage alt={`Hình cắt từ ${sourceLabel}`} roof={vm.roof} src={draft.imageUrl} />
       )}
+      {vm.roof === null ? null : <RoofLinesText roof={vm.roof} />}
       <p className="text-[13px] text-text-secondary">{sourceLabel}</p>
       {draft.sheetNo === undefined ? null : (
         <p className="text-[13px] text-text-secondary">

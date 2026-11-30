@@ -3,7 +3,7 @@
  * dự án) và `createMockDrawingSetClient()` (N54–N61), đúng phép ánh xạ mà bản sản phẩm dùng (R-70).
  */
 
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -206,6 +206,37 @@ describe('duyệt bộ hồ sơ', () => {
     expect((within(info).getByLabelText('Tên bộ hồ sơ') as HTMLInputElement).value).toBe('Nhà phố Nguyễn Văn An');
     expect(within(info).getByText(/Điền sẵn từ khung tên/u)).toBeTruthy();
     expectVietnamese(info);
+  });
+
+  it('NO-692: hình mái hiện đường mái máy đọc phủ đúng vùng ảnh, có nhãn, chip máy không xanh', async () => {
+    const { gateway, sets } = gatewayOf();
+    const setId = await seedSet(sets, 'bo-co-mai.pdf');
+
+    const { container } = renderScreen({ gateway, setId });
+    const grid = await screen.findByRole('list', { name: 'Các hình máy tách được' });
+    const card = within(grid).getAllByRole('article').find((article) => within(article).queryByText(/Đường mái máy đọc/u) !== null)!;
+
+    expect(within(card).getByText(/Máy đoán mái bốn dốc/u)).toBeTruthy();
+    expect(within(card).getByText('4 bờ chảy')).toBeTruthy();
+    expect(within(card).getByText('1 bờ nóc')).toBeTruthy();
+    expect(within(card).getByText('Máy đề xuất', { selector: 'span' })).toBeTruthy();
+    // Chưa biết kích thước gốc thì chưa vẽ nét; ảnh tải xong (400×200) thì hình phủ lấy đúng khung ấy.
+    expect(within(card).queryByRole('img', { name: /Đường mái máy đọc/u })).toBeNull();
+    const image = within(card).getByRole('img', { name: /Hình cắt từ/u });
+
+    Object.defineProperty(image, 'naturalWidth', { value: 400 });
+    Object.defineProperty(image, 'naturalHeight', { value: 200 });
+    fireEvent.load(image);
+    const overlay = within(card).getByRole('img', { name: 'Đường mái máy đọc: 4 bờ chảy, 1 bờ nóc. Máy đoán mái bốn dốc.' });
+    const lines = overlay.querySelectorAll('line');
+
+    expect(overlay.getAttribute('viewBox')).toBe('0 0 400 200');
+    expect(overlay.getAttribute('preserveAspectRatio')).toBeNull(); // mặc định xMidYMid meet = object-contain
+    expect(lines).toHaveLength(5);
+    expect(lines[0]?.getAttribute('x1')).toBe('40');
+    expect(lines[0]?.getAttribute('y2')).toBe('100');
+    expect(container.querySelector('[class*="state-verified"]')).toBeNull();
+    expectVietnamese(within(card).getByText(/Đường mái máy đọc/u).parentElement!); // tên tệp là dữ liệu, không soát
   });
 
   it('K-65: sửa tên bộ tự lưu qua N59 cùng baseVersion; gợi ý điền sẵn không tự lưu; tên trống không gửi', async () => {
