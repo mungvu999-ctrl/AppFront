@@ -131,6 +131,7 @@ import type {
   SubscribeProgressHandlers,
 } from './processingGateway';
 import { storeysDoneSentence } from './storeyCount';
+import { useLatestUploads } from './useLatestUploads';
 import type {
   ProcessingErrorAlertViewModel,
   ProcessingFloorChipViewModel,
@@ -792,19 +793,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
   // của route — thì đọc N7. Trước đây vắng là rỗng, nên màn luôn `empty` dù dự án
   // có bản vẽ đang xử lý (B-V4-01).
   const readsLatestUploads = options.floorUploads === undefined;
-  const latestUploadsQuery = useQuery({
-    queryKey: queryKeys.progress.latestUploads(projectId),
-    queryFn: async ({ signal }): Promise<readonly ProcessingFloorUpload[]> => {
-      const result = await gateway.readLatestUploads({ projectId, signal });
-
-      if (!result.ok) {
-        throw result.error;
-      }
-
-      return result.data;
-    },
-    enabled: readsLatestUploads,
-  });
+  const latestUploadsQuery = useLatestUploads(projectId, gateway.readLatestUploads, readsLatestUploads);
   const floorUploads = options.floorUploads ?? latestUploadsQuery.data ?? EMPTY_UPLOADS;
   const uploadsPending = readsLatestUploads && latestUploadsQuery.isPending;
 
