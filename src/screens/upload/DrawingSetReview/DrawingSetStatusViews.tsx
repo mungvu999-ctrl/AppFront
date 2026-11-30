@@ -104,12 +104,14 @@ export function DrawingSetEnded({ level, message, primary, secondary, title }: D
 export interface DrawingSetConfirmedProps {
   /** Mỗi dòng: tên tầng/dòng và việc đã làm. */
   readonly lines: readonly string[];
+  /** Kết quả ráp mái và chồng tầng theo tầng (NHA-34); rỗng khi máy chưa ráp xong hay chưa đọc được. */
+  readonly houseLines?: readonly { readonly key: string; readonly text: string }[];
   readonly onOpenPipeline: () => void;
   readonly onOpenFloors: () => void;
 }
 
 /** Sau N60: các tầng đã tạo; xử lý từng mặt bằng chạy như tải từng tầng. */
-export function DrawingSetConfirmed({ lines, onOpenFloors, onOpenPipeline }: DrawingSetConfirmedProps) {
+export function DrawingSetConfirmed({ houseLines = [], lines, onOpenFloors, onOpenPipeline }: DrawingSetConfirmedProps) {
   return (
     <section aria-label="Bộ hồ sơ đã xác nhận" className="flex flex-col gap-3">
       <h2 className="text-[16px] font-semibold text-text-primary">Đã xác nhận bộ hồ sơ</h2>
@@ -120,6 +122,16 @@ export function DrawingSetConfirmed({ lines, onOpenFloors, onOpenPipeline }: Dra
             <li key={line}>{line}</li>
           ))}
         </ul>
+      )}
+      {houseLines.length === 0 ? null : (
+        <>
+          <h3 className="text-[14px] font-semibold text-text-primary">Mái và chồng tầng do máy dựng</h3>
+          <ul className="list-disc pl-5 text-[14px] text-text-secondary">
+            {houseLines.map((line) => (
+              <li key={line.key}>{line.text}</li>
+            ))}
+          </ul>
+        </>
       )}
       <div className="flex flex-wrap gap-3">
         <Button onClick={onOpenPipeline} variant="primary">

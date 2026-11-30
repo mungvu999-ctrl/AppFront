@@ -338,10 +338,18 @@ describe('duyệt bộ hồ sơ', () => {
     expect(read.ok && read.data.name).toBe('Biệt thự Lan');
   });
 
-  it('chọn tầng cho từng mặt bằng, tự lưu, xác nhận qua hộp hỏi → "đã xác nhận" kèm dòng mặt cắt', async () => {
+  it('chọn tầng cho từng mặt bằng, tự lưu, xác nhận qua hộp hỏi → "đã xác nhận" kèm dòng mặt cắt và kết quả ráp mái', async () => {
     const { gateway, sets } = gatewayOf();
     const setId = await seedSet(sets);
     const ui = userEvent.setup({ delay: null, applyAccept: false });
+    const readBuilding = sets.readBuilding.bind(sets);
+
+    // NHA-34: máy chủ giả trả thêm kết quả ráp mái (chỉ bộ đã xác nhận mới có).
+    vi.spyOn(sets, 'readBuilding').mockImplementation(async (args) => {
+      const read = await readBuilding(args);
+
+      return read.ok ? { ...read, data: { ...read.data, assembly: { dsv_x: { code: 'NO_WALLS', hits: [] } } } } : read;
+    });
 
     renderScreen({ gateway, setId });
     const grid = await screen.findByRole('list', { name: 'Các hình máy tách được' });
@@ -368,6 +376,7 @@ describe('duyệt bộ hồ sơ', () => {
     await ui.click(within(dialog).getByRole('button', { name: 'Xác nhận và dựng' }));
     expect(await screen.findByText('Đã xác nhận bộ hồ sơ')).toBeTruthy();
     expect(screen.getByText(/Mặt cắt A-A: dòng mặt cắt/u)).toBeTruthy();
+    expect(await screen.findByText('Tầng chưa rõ: Chưa có tường để dựng mái.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Xem tiến độ xử lý' })).toBeTruthy();
     // Bộ đã xác nhận: màn không còn nút xác nhận.
     expect(screen.queryByRole('button', { name: 'Xác nhận và dựng' })).toBeNull();

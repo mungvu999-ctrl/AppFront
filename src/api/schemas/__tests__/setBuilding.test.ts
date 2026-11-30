@@ -168,6 +168,29 @@ describe('SetBuildingSchema — route đọc đề xuất ngôi nhà', () => {
     expect(SetBuildingSchema.safeParse({ enabled: true, stacking: 'x' }).success).toBe(false);
   });
 
+  it('NHA-34: nhận `assembly` và `lowerRoofs` tuỳ chọn; mã kết quả lạ vẫn giải; mục lệch hợp đồng bị bỏ kèm báo lỗi', () => {
+    const assembly = { dwv_3: { code: 'ROOF_STALE', hits: [] }, dwv_2: { code: 'MA_MOI', hits: ['M-04'] } };
+    const lowerRoofs = { dwv_1: { code: 'SHIFT_UNTRUSTED', hits: ['M-14'], upperRef: 'dwv_2' } };
+    const full = { enabled: true, proposal: PROPOSAL, assembly, lowerRoofs };
+
+    expect(SetBuildingSchema.parse(full)).toEqual(full);
+    const bad = [
+      ['assembly', { code: '', hits: [] }],
+      ['assembly', { code: 'BUILT', hits: ['X-01'] }],
+      ['assembly', { code: 'BUILT', hits: [], fingerprint: 'f' }],
+      ['lowerRoofs', { code: 'BUILT', hits: [] }],
+      ['lowerRoofs', { code: 'BUILT', hits: [], upperRef: 'dwv_2', shiftMm: null }],
+    ] as const;
+    for (const [key, one] of bad) {
+      vi.mocked(reportError).mockClear();
+      const parsed = SetBuildingSchema.parse({ enabled: true, proposal: PROPOSAL, [key]: { dwv_9: one } });
+
+      expect(parsed[key]).toEqual({});
+      expect(parsed.proposal).toEqual(PROPOSAL);
+      expect(vi.mocked(reportError).mock.calls[0]?.[1]).toEqual({ source: `setBuilding.${key}`, levelRef: 'dwv_9' });
+    }
+  });
+
   it('tầng trong đề xuất giải lỏng như bảng N52: mã lạ không làm hỏng cả phản hồi', () => {
     const floors = [{ ...PROPOSAL.floors[0], kind: 'kind-moi', elevationMm: 999_999 }];
     const parsed = SetBuildingSchema.parse({ enabled: true, proposal: { ...PROPOSAL, floors } });
