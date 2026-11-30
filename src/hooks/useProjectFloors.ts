@@ -16,16 +16,8 @@ type ReadFloorList = (input: { readonly projectId: string }) => Promise<ApiResul
 
 const appReadFloorList: ReadFloorList = ({ projectId }) => createAppApiClient().floors.list({ projectId });
 
-/**
- * Danh sách tầng của dự án theo mã tầng API, đúng mã trên route (N2-11): dùng cho
- * cấp Tầng của `QcFloorNav` ở mọi màn kiểm tra để đổi tầng giống nhau. Xếp theo `order`.
- * Màn có gateway riêng (bộ mẫu/test) truyền `readFloorList` của gateway.
- */
-export function useProjectFloors(
-  projectId: string | undefined,
-  readFloorList: ReadFloorList = appReadFloorList,
-): readonly ProjectFloorItem[] {
-  const query = useQuery({
+function useFloorList(projectId: string | undefined, readFloorList: ReadFloorList): Floor[] | undefined {
+  return useQuery({
     queryKey: queryKeys.floor.list(projectId ?? ''),
     queryFn: async () => {
       const result = await readFloorList({ projectId: projectId ?? '' });
@@ -37,15 +29,40 @@ export function useProjectFloors(
       return result.data;
     },
     enabled: projectId !== undefined && projectId.length > 0,
-  });
+  }).data;
+}
+
+/**
+ * Danh sách tầng của dự án theo mã tầng API, đúng mã trên route (N2-11): dùng cho
+ * cấp Tầng của `QcFloorNav` ở mọi màn kiểm tra để đổi tầng giống nhau. Xếp theo `order`.
+ * Màn có gateway riêng (bộ mẫu/test) truyền `readFloorList` của gateway.
+ */
+export function useProjectFloors(
+  projectId: string | undefined,
+  readFloorList: ReadFloorList = appReadFloorList,
+): readonly ProjectFloorItem[] {
+  const floors = useFloorList(projectId, readFloorList);
 
   return useMemo(
     () =>
-      [...(query.data ?? [])]
+      [...(floors ?? [])]
         // NO-482: mặt cắt không phải tầng — không vào thanh chọn tầng.
         .filter((item) => item.isSection !== true)
         .sort((first, second) => first.order - second.order)
         .map((item) => ({ id: item.id, label: item.name, hasDrawing: item.drawings.length > 0 })),
-    [query.data],
+    [floors],
   );
+}
+
+/**
+ * Mã các tầng là mặt cắt (PATCH #34 `isSection`) — cùng lượt đọc với `useProjectFloors`.
+ * Cho màn có danh sách tầng từ nguồn khác (N7 của màn Xử lý) tách mặt cắt khỏi tầng thật (NO-628).
+ */
+export function useSectionFloorIds(
+  projectId: string | undefined,
+  readFloorList: ReadFloorList = appReadFloorList,
+): ReadonlySet<string> {
+  const floors = useFloorList(projectId, readFloorList);
+
+  return useMemo(() => new Set((floors ?? []).filter((item) => item.isSection === true).map((item) => item.id)), [floors]);
 }

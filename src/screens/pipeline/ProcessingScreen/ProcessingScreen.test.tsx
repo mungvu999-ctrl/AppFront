@@ -896,6 +896,19 @@ describe('ProcessingScreen — tầng chưa có bản vẽ, lối chất lượn
   });
 });
 
+describe('ProcessingScreen — mặt cắt trong dãy chip tầng (NO-628)', () => {
+  it('chip của mặt cắt mang nhãn "Mặt cắt"', () => {
+    const base = scenarioFor('success');
+    const floors = base.floors.map((floor, index) => (index === 0 ? { ...floor, isSection: true as const } : floor));
+
+    renderWithProviders(<ProcessingScreen {...base} floors={floors} />);
+
+    const chips = within(screen.getByRole('list', { name: 'Tiến độ theo tầng' })).getAllByRole('listitem');
+    expect(chips[0]).toHaveTextContent('Mặt cắt');
+    expect(chips.slice(1).every((chip) => !chip.textContent?.includes('Mặt cắt'))).toBe(true);
+  });
+});
+
 describe('ProcessingScreen — tỷ lệ là điều kiện chặn (quyết định chủ dự án, Z/S-10)', () => {
   it('xong mà 0 số kích thước: nút chính là "Đặt tỷ lệ", "Sang Duyệt tầng" chỉ là nút phụ', () => {
     const onCalibrateScale = vi.fn();

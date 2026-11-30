@@ -96,6 +96,8 @@ export interface ProcessingFloorChipViewModel {
   readonly reviewLabel?: string;
   /** Máy không đo được tỷ lệ tầng: `reviewLabel` là "Chưa có tỷ lệ" (`SCALE_STATE_VIEWS.missing`), vẽ màu lỗi. */
   readonly isScaleMissing?: boolean;
+  /** Tầng là mặt cắt (PATCH #34 `isSection`): chip mang nhãn "Mặt cắt", không tính vào "k/N tầng" (NO-628). */
+  readonly isSection?: true;
 }
 
 /* -------------------------------------------------------------------------- */

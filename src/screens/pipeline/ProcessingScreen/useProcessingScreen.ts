@@ -91,7 +91,7 @@ import {
 } from '@/components/feedback/ProjectSpatialGate';
 import { totalArea } from '@/domain/rooms/area';
 import { useNotifications } from '@/hooks/useNotifications';
-import { useProjectFloors } from '@/hooks/useProjectFloors';
+import { useProjectFloors, useSectionFloorIds } from '@/hooks/useProjectFloors';
 import { isProjectNotFound } from '@/hooks/useProjectSpatial';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { can } from '@/lib/auth/permissions';
@@ -130,6 +130,7 @@ import type {
   ProcessingRawStepProgress,
   SubscribeProgressHandlers,
 } from './processingGateway';
+import { storeysDoneSentence } from './storeyCount';
 import type {
   ProcessingErrorAlertViewModel,
   ProcessingFloorChipViewModel,
@@ -184,7 +185,6 @@ const backgroundDoneTitle = (floor: string): string => `${floor} đã xử lý x
 const backgroundFailedTitle = (floor: string): string => `${floor} gặp lỗi khi xử lý`;
 
 const UNIT = {
-  floor: 'tầng',
   wall: 'tường',
   /* Chip tầng: tổng tường + cửa + nội thất + phòng — gọi đúng là "mục nhận diện", không "đối tượng" (K52). */
   object: 'mục nhận diện',
@@ -196,10 +196,6 @@ const UNIT = {
 
 /** Ví dụ `"còn khoảng 2 phút"`. */
 const remainingSentence = (duration: string): string => `Còn khoảng ${duration}`;
-
-/** Ví dụ `"Đã xử lý xong 2/4 tầng"` — đếm trên các tầng đã có bản vẽ (aesthetic 2.5 #4: bỏ "đã" thứ hai). */
-const doneFloorsSentence = (done: string, total: string): string =>
-  `Đã xử lý xong ${done}/${total} ${UNIT.floor}`;
 
 /** Ví dụ `"Còn lại khoảng 4 phút 20 giây"` — ngoài vùng `role=status`: đổi mỗi giây (R1-03). */
 const overallRemainingSentence = (duration: string): string => `Còn lại khoảng ${duration}`;
@@ -820,6 +816,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
     const uploaded = new Set(latestUploadsQuery.data.map((upload) => upload.floorId));
     return projectFloors.filter((floor) => !uploaded.has(floor.id));
   }, [latestUploadsQuery.data, projectFloors, readsLatestUploads]);
+  const sectionFloorIds = useSectionFloorIds(projectId, gateway.readFloorList ?? READ_NO_FLOORS);
 
   // N5-08 — nhật ký lượt xử lý (N7b) cho tab "Nhật ký". Khoá con của N7 để lượt làm
   // mới danh sách tầng cũng làm mới danh sách lượt. Lỗi thì chỉ không vẽ danh sách.
@@ -1243,6 +1240,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
           // Lượt người dùng huỷ vẫn là `failed` với máy chủ, nhưng chip nói đúng việc đã xảy ra (K-24).
           statusLabel: isCancelledProgress(records[index]?.progress) ? COPY.statusCancelled : STATUS_LABELS[status],
           isActive: index === focusIndex,
+          ...(sectionFloorIds.has(upload.floorId) ? { isSection: true as const } : {}),
           ...(objectCount?.scaleMissing === true
             ? { reviewLabel: SCALE_MISSING_LABEL, isScaleMissing: true }
             : objectCount?.readiness?.state === 'needsReview'
@@ -1255,7 +1253,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
             : {}),
         };
       }),
-    [extractions, floorStatuses, floorUploads, focusIndex, records],
+    [extractions, floorStatuses, floorUploads, focusIndex, records, sectionFloorIds],
   );
 
   /* ---------------------------------------------------------------------- */
@@ -1692,14 +1690,12 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
     };
   }, [extractions, floorStatuses, floorUploads, focusIndex, navigate, projectId]);
 
+  const storeysDone = storeysDoneSentence(floorUploads, floorStatuses, sectionFloorIds);
   const overallSummaryLine = useMemo(() => {
     if (records.length === 0) return uploadsPending ? LOADING_RUNS_SENTENCE : NO_RUN_SENTENCE;
 
-    return doneFloorsSentence(
-      formatNumber(doneCount, { fractionDigits: 0 }),
-      formatNumber(records.length, { fractionDigits: 0 }),
-    );
-  }, [doneCount, records.length, uploadsPending]);
+    return storeysDone;
+  }, [records.length, storeysDone, uploadsPending]);
 
   const remainingLine = useMemo(() => {
     const slowest = records
