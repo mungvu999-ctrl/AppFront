@@ -75,7 +75,9 @@ import {
   type ScaleRawDimensionString,
   type ScaleRawSnapTarget,
 } from './scaleCalibrationGateway';
-import { __resetScaleRatioMarks, useScaleCalibration, writeSavedSegment } from './useScaleCalibration';
+import { __resetScaleRatioMarks } from './ratioMarks';
+import { writeSavedSegment } from './savedSegment';
+import { useScaleCalibration } from './useScaleCalibration';
 
 /* K34: thiết lập "căn hộ riêng" của dự án; mặc định tắt như dự án chưa lưu lần nào. */
 const separateUnitsFlag = vi.hoisted(() => ({ value: false }));
