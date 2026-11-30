@@ -19,7 +19,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { DRAWING_SET_NAME_MAX, type DrawingSet } from '@/api/schemas/drawingSet';
+import { DRAWING_SET_NAME_MAX, type CropRect, type DrawingSet } from '@/api/schemas/drawingSet';
 import type { BuildingDecisions } from '@/api/schemas/setBuilding';
 import type { HouseViewKind } from '@/api/schemas/houseProposal';
 import type { SaveState } from '@/components/feedback/SaveIndicator';
@@ -29,6 +29,7 @@ import {
   chooseNewFloor,
   clearTarget,
   confirmSummaryText,
+  setCrop,
   setExcluded,
   setKind,
   setNewFloorName,
@@ -115,6 +116,7 @@ export interface UseDrawingSetReviewResult {
     readonly clearTarget: (id: string) => void;
     readonly setNewFloorName: (id: string, name: string) => void;
     readonly setReplace: (id: string, replace: boolean) => void;
+    readonly setCrop: (id: string, crop: CropRect) => void;
     readonly openConfirm: () => void;
     readonly openRemove: () => void;
     readonly closeDialog: () => void;
@@ -314,6 +316,9 @@ export function useDrawingSetReview(options: UseDrawingSetReviewOptions): UseDra
       },
       setReplace: (id: string, replace: boolean) => {
         edit((previous) => setReplace(previous, id, replace));
+      },
+      setCrop: (id: string, crop: CropRect) => {
+        edit((previous) => setCrop(previous, id, crop));
       },
     }),
     [edit, gateway],

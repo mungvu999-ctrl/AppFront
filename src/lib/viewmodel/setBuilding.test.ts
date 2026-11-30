@@ -22,6 +22,7 @@ const draft = (id: string, target: ViewDraft['target'], storeyNo?: number): View
   id,
   fileId: 'file-1',
   pageIndex: 0,
+  cropEdited: false,
   crop: { xRatio: 0, yRatio: 0, widthRatio: 1, heightRatio: 1 },
   source: 'ai',
   excluded: false,
