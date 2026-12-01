@@ -94,7 +94,7 @@ import type { NotificationBus } from '@/lib/mutations/notificationBus';
 import { applyInvalidation } from '@/lib/query/invalidation';
 import { queryKeys } from '@/lib/query/queryKeys';
 import { ROUTES } from '@/routes/paths';
-import { readSavedSegment } from '@/screens/pipeline/ScaleCalibration/useScaleCalibration';
+import { readSavedSegment } from '@/screens/pipeline/ScaleCalibration/savedSegment';
 import { useStore } from '@/store';
 import { currentSelection } from '@/store/commit';
 import type { ProjectRole } from '@/types/project';

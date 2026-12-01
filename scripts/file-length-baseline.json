@@ -103,7 +103,7 @@
   "src/screens/pipeline/ProcessingScreen/useProcessingScreen.ts": 1668,
   "src/screens/pipeline/ScaleCalibration/scaleCalibrationGateway.ts": 449,
   "src/screens/pipeline/ScaleCalibration/types.ts": 882,
-  "src/screens/pipeline/ScaleCalibration/useScaleCalibration.ts": 2931,
+  "src/screens/pipeline/ScaleCalibration/useScaleCalibration.ts": 1318,
   "src/screens/project/CreateProjectModal/useCreateProjectModal.ts": 902,
   "src/screens/project/ProjectSettings/projectSettingsGateway.ts": 521,
   "src/screens/project/ProjectSettings/useProjectMembers.ts": 476,
