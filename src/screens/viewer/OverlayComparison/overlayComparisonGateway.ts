@@ -83,7 +83,6 @@
 import type { ApiClient, ApiResult, Floor } from '@/api/client';
 import { readFloorLayerGraph } from '@/api/floorLayerGraph';
 import { createAppApiClient } from '@/api/appClient';
-import { createMockApiClient } from '@/api/__mocks__/client';
 import type { FloorImageQuality } from '@/api/schemas/quality';
 import type { NormalizedSpatial } from '@/domain/spatial/normalize';
 import type { ScaleSource } from '@/lib/viewmodel/provisionalScale';
@@ -397,18 +396,6 @@ export function createOverlayComparisonGateway(
 /** Cổng thật cho container. */
 export function createAppOverlayComparisonGateway(): OverlayComparisonGateway {
   return createOverlayComparisonGateway(createAppApiClient());
-}
-
-/**
- * Cổng chạy trên bộ mẫu — story và test dùng, không chạm mạng.
- *
- * Bốn tầng của `createMockApiClient()` là dữ liệu thật của bộ mẫu, nên story
- * không phải bịa một tầng tại chỗ (R-70).
- */
-export function createMockOverlayComparisonGateway(
-  options: CreateOverlayComparisonGatewayOptions = {},
-): OverlayComparisonGateway {
-  return createOverlayComparisonGateway(createMockApiClient(), options);
 }
 
 /**

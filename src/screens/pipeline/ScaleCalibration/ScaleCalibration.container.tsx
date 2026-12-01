@@ -70,7 +70,7 @@ export interface ScaleCalibrationContainerProps {
   readonly onNavigate?: (path: string) => void;
   /**
    * Cổng dữ liệu. Có mặc định thật, dựng ngay tại container; test và story cắm
-   * `createMockScaleCalibrationGateway()` vào đúng phép ánh xạ mà bản sản phẩm
+   * `createScaleCalibrationGateway(createMockApiClient())` vào đúng phép ánh xạ mà bản sản phẩm
    * dùng (R-70).
    */
   readonly gateway?: ScaleCalibrationGateway;

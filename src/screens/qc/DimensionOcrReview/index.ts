@@ -44,7 +44,6 @@ export {
 } from './useDimensionOcrReview';
 export {
   createDimensionOcrReviewGateway,
-  createMockDimensionOcrReviewGateway,
   buildDimensionOcrGraph,
   dimensionProgressLabel,
   reviewCounterOf,

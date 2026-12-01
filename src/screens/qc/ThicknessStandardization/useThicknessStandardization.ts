@@ -73,7 +73,6 @@ import {
   buildApplyPreview,
   buildAssignGroupCommands,
   buildStandardizeThicknessCommands,
-  createMockThicknessStandardizationGateway,
   createThicknessDispatchDeps,
   createThicknessStandardizationGateway,
   createThicknessUndoTicket,
@@ -1158,6 +1157,3 @@ export function useThicknessStandardization(
     readFailure,
   };
 }
-
-/** Cổng có dữ liệu, xuất lại để story và bài kiểm cắm vào cùng một chỗ (R-73). */
-export { createMockThicknessStandardizationGateway };

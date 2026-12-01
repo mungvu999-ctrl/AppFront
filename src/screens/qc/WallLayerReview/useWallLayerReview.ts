@@ -92,7 +92,6 @@ import {
   type EntityKind,
   type IdByKind,
 } from '@/domain/spatial/ids';
-import { normalizeSpatial } from '@/domain/spatial/normalize';
 import type { NormalizedSpatial } from '@/domain/spatial/normalize';
 import type { EntityId, Level, LevelId, Point, Wall, WallId } from '@/domain/spatial/types';
 import { millimetresPerPixel, pixels } from '@/domain/units/scale';
@@ -151,7 +150,6 @@ import {
   buildMergeWallsCommand,
   buildSplitWallCommand,
   commandContextOf,
-  createMockWallLayerReviewGateway,
   createWallLayerDispatchDeps,
   createWallLayerReviewGateway,
   createWallUndoTicket,
@@ -2825,6 +2823,3 @@ export function useWallLayerReview(
 
   return { panel, canvas, toolRail, statusBar, leftPanel, queue, saveBlock, provisionalScaleNotice, readFailure };
 }
-
-/** Cổng có dữ liệu, xuất lại để story và bài kiểm cắm vào cùng một chỗ (R-73). */
-export { createMockWallLayerReviewGateway, normalizeSpatial };

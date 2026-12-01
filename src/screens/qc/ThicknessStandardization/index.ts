@@ -52,7 +52,6 @@ export {
   buildApplyPreview,
   buildAssignGroupCommands,
   buildStandardizeThicknessCommands,
-  createMockThicknessStandardizationGateway,
   createThicknessStandardizationGateway,
   createThicknessUndoTicket,
   deviationOf,

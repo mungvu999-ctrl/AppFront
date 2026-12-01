@@ -50,7 +50,6 @@ export {
   announceSpacingViolation,
   createAxisGridManagerGateway,
   createAxisGridSampleGraph,
-  createMockAxisGridManagerGateway,
   describeSpacingViolation,
   findSpacingViolation,
   AXIS_COMMAND_TYPES,

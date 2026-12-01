@@ -7,8 +7,8 @@
  * phải API của màn. Cùng lý lẽ `ProcessingScreen/index.ts`.
  *
  * Cổng dữ liệu thì khác: `PipelineGraphGateway` là hình dạng test và story phải
- * cắm bản giả vào, nên nó đi ra qua đây cùng `createMockPipelineGraphGateway`
- * (R-73).
+ * cắm bản giả vào, nên nó đi ra qua đây (R-73). Bản giả thì không: test và story nhập
+ * thẳng từ `pipelineGraphGateway.ts`, để route không mang nó vào bản dựng.
  *
  * `PipelineGraphRoute` là tên `src/routes/router.tsx` nạp qua `lazy(...)`; đổi
  * tên ở đây là làm route trắng lúc chạy chứ không hỏng lúc dựng.
@@ -31,7 +31,6 @@ export {
 } from './usePipelineGraph';
 export {
   createAppPipelineGraphGateway,
-  createMockPipelineGraphGateway,
   createPipelineGraphGateway,
   unsupported,
   PIPELINE_GRAPH_CAPABILITIES,

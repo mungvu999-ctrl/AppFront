@@ -48,7 +48,6 @@
 import type { ApiClient, ApiResult } from '@/api/client';
 import type { FloorLayerDocument } from '@/api/schemas/spatialLayer';
 import { createAppApiClient } from '@/api/appClient';
-import { createMockApiClient } from '@/api/__mocks__/client';
 import { ENDPOINTS } from '@/api/endpoints';
 import type { DetectedGeometry, FloorImageQuality } from '@/api/schemas/quality';
 import { pixels, type Pixels } from '@/domain/units/scale';
@@ -473,18 +472,6 @@ export function createScaleCalibrationGateway(
 /** Cổng thật cho container. */
 export function createAppScaleCalibrationGateway(): ScaleCalibrationGateway {
   return createScaleCalibrationGateway(createAppApiClient());
-}
-
-/**
- * Cổng chạy trên bộ mẫu — story và test dùng, không chạm mạng.
- *
- * Bốn tầng của `createMockApiClient()` là dữ liệu thật của bộ mẫu, nên story
- * không phải bịa một tầng tại chỗ (R-70).
- */
-export function createMockScaleCalibrationGateway(
-  options: CreateScaleCalibrationGatewayOptions = {},
-): ScaleCalibrationGateway {
-  return createScaleCalibrationGateway(createMockApiClient(), options);
 }
 
 /**

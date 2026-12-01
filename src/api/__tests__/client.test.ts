@@ -533,9 +533,8 @@ describe('api client', () => {
   });
 
   describe('property templates (U4 gap #5)', () => {
-    it('exposes create and list on the same project-scoped path', () => {
-      expect(ENDPOINTS.propertyTemplates.create('project-1')).toBe(ENDPOINTS.propertyTemplates.list('project-1'));
-      expect(ENDPOINTS.propertyTemplates.list('project-1')).toBe('/projects/project-1/property-templates');
+    it('creates on the project-scoped path', () => {
+      expect(ENDPOINTS.propertyTemplates.create('project-1')).toBe('/projects/project-1/property-templates');
     });
 
     it('create POSTs the draft with an idempotency key and hands the response straight back', async () => {
@@ -567,7 +566,7 @@ describe('api client', () => {
       }
     });
 
-    it('mock client creates a template and lists it back, scoped to its project', async () => {
+    it('mock client creates a template scoped to its project', async () => {
       const client = createMockApiClient();
 
       const created = await client.propertyTemplates.create({
@@ -588,18 +587,6 @@ describe('api client', () => {
       });
       expect(created.data.id).toEqual(expect.any(String));
       expect(created.data.createdAt).toEqual(expect.any(String));
-
-      const listedForOwner = await client.propertyTemplates.list({ projectId: 'project-1' });
-      const listedForOtherProject = await client.propertyTemplates.list({ projectId: 'project-2' });
-
-      expect(listedForOwner.ok).toBe(true);
-      if (listedForOwner.ok) {
-        expect(listedForOwner.data).toContainEqual(created.data);
-      }
-      expect(listedForOtherProject.ok).toBe(true);
-      if (listedForOtherProject.ok) {
-        expect(listedForOtherProject.data).toEqual([]);
-      }
     });
   });
   describe('auth group on its own transport (BE-00 W10)', () => {

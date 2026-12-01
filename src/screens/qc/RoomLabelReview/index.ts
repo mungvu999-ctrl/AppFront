@@ -47,7 +47,6 @@ export {
 } from './useRoomLabelReview';
 export {
   backgroundImageAlt,
-  createMockRoomLabelReviewGateway,
   createRoomLabelReviewGateway,
   roomCodeLabel,
   roomImageAlt,

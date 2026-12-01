@@ -46,7 +46,6 @@ export {
 } from './WallLayerLeftPanel';
 export {
   backgroundImageAlt,
-  createMockWallLayerReviewGateway,
   createWallLayerReviewGateway,
   CURSOR_IDLE_LABEL,
   wallDisplayCode,

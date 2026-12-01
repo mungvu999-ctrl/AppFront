@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { queryKeys } from '@/lib/query/queryKeys';
@@ -116,6 +116,58 @@ describe('createOptimisticMutation', () => {
     expect(queryClient.getQueryData(wallKey)).toEqual(original);
     expect(rollback).toHaveBeenCalledWith(variables);
     expect(afterSuccess).not.toHaveBeenCalled();
+  });
+
+  it('A fails after B succeeded on the same list: A disappears, B stays', async () => {
+    interface User {
+      id: string;
+      role: string;
+      status: string;
+    }
+    const usersKey = queryKeys.space.byFloor('users-list');
+    let server: User[] = [
+      { id: 'a', role: 'viewer', status: 'active' },
+      { id: 'b', role: 'viewer', status: 'active' },
+    ];
+    const unsubscribe = new QueryObserver(queryClient, {
+      queryFn: () => server.map((user) => ({ ...user })),
+      queryKey: usersKey,
+    }).subscribe(() => {});
+    await vi.waitFor(() => expect(queryClient.getQueryData(usersKey)).toEqual(server));
+
+    const roleChangeA = createDeferred<User>();
+    const options = createOptimisticMutation<Partial<User> & { id: string }, User[]>(queryClient, {
+      affectedKeys: () => [usersKey],
+      afterSuccess: (fresh) => {
+        queryClient.setQueryData(usersKey, fresh);
+      },
+      applyOptimistic: (patch) =>
+        queryClient.setQueryData<User[]>(usersKey, (users) =>
+          users?.map((user) => (user.id === patch.id ? { ...user, ...patch } : user)),
+        ),
+      callServer: async (patch) => {
+        if (patch.id === 'a') {
+          await roleChangeA.promise;
+        }
+        server = server.map((user) => (user.id === patch.id ? { ...user, ...patch } : user));
+        return server.map((user) => ({ ...user }));
+      },
+      entityId: (patch) => patch.id,
+      rollback: () => {},
+    });
+
+    const runA = options.mutationFn?.({ id: 'a', role: 'admin' });
+    await options.mutationFn?.({ id: 'b', status: 'disabled' });
+    roleChangeA.reject(new Error('máy chủ từ chối'));
+    await expect(runA).rejects.toBeDefined();
+
+    await vi.waitFor(() =>
+      expect(queryClient.getQueryData(usersKey)).toEqual([
+        { id: 'a', role: 'viewer', status: 'active' },
+        { id: 'b', role: 'viewer', status: 'disabled' },
+      ]),
+    );
+    unsubscribe();
   });
 
   it('never swallows the server error: it always rejects, never resolves silently', async () => {

@@ -1,31 +1,17 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { WallThicknessLegend } from '../components/canvas/WallThicknessLegend';
 import { ZoomCluster } from '../components/canvas/ZoomCluster';
 import { MiniMap } from '../components/canvas/MiniMap';
 import { MeasurementLabel } from '../components/canvas/MeasurementLabel';
-import { useMeasurementLabel } from '../hooks/useMeasurementLabel';
-import { TransformGizmo } from '../components/canvas/TransformGizmo';
 import { SelectionHalo } from '../components/canvas/SelectionHalo';
 import { useSelectionHalo } from '../hooks/useSelectionHalo';
 import { ContextMenu } from '../components/canvas/ContextMenu';
 import { useContextMenu } from '../hooks/useContextMenu';
 import { Button } from '../components/ui/Button';
+import { formatLength } from '../lib/format/measure';
 
 export function CanvasOverlaysDemo() {
   const [is3D, setIs3D] = useState(false);
-
-  // Measurement hooks
-  const {
-    state: measState,
-    startPoint,
-    currentPoint,
-    midPoint,
-    distanceFormatted,
-    startMeasurement,
-    updateMeasurement,
-    commitMeasurement,
-    resetMeasurement,
-  } = useMeasurementLabel();
 
   // Halo hook — new API: select/hover/deselect + variant
   const { isVisible: haloVisible, variant: haloVariant, hasEntered, select, deselect } =
@@ -35,42 +21,12 @@ export function CanvasOverlaysDemo() {
   const { isVisible: ctxVisible, position: ctxPos, groups: ctxGroups, openMenuFlat, closeMenu } =
     useContextMenu();
 
-  const canvasRef = useRef<HTMLDivElement>(null);
-
   /**
    * Placeholder — this demo screen only illustrates the context menu's
    * layout; the menu items below are not wired to real edit/isolate/delete
    * behaviour.
    */
   const demoContextMenuAction = (): void => {};
-
-  const handlePointerDown = (e: React.PointerEvent) => {
-    if (e.button === 2) return;
-
-    const rect = canvasRef.current?.getBoundingClientRect();
-    if (rect) {
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-
-      if (measState === 'idle') {
-        startMeasurement(x, y);
-      } else if (measState === 'committed') {
-        resetMeasurement();
-        startMeasurement(x, y);
-      } else {
-        commitMeasurement();
-      }
-    }
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (measState === 'measuring') {
-      const rect = canvasRef.current?.getBoundingClientRect();
-      if (rect) {
-        updateMeasurement(e.clientX - rect.left, e.clientY - rect.top);
-      }
-    }
-  };
 
   const handleContextMenu = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -97,13 +53,10 @@ export function CanvasOverlaysDemo() {
 
       <div className="flex-1 relative p-8">
         <div
-          ref={canvasRef}
           className="relative w-full h-full rounded-sm shadow-panel overflow-hidden cursor-crosshair select-none"
           style={{
             backgroundColor: is3D ? 'var(--canvas-3d)' : 'var(--canvas-2d)',
           }}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
           onContextMenu={handleContextMenu}
         >
           {/* Mock 3D Ground/Horizon */}
@@ -119,14 +72,12 @@ export function CanvasOverlaysDemo() {
           <ZoomCluster />
           <MiniMap />
 
-          {is3D && <TransformGizmo cx={200} cy={200} />}
-
           <MeasurementLabel
-            state={measState}
-            startPoint={startPoint}
-            currentPoint={currentPoint}
-            midPoint={midPoint}
-            distanceFormatted={distanceFormatted}
+            state="committed"
+            startPoint={{ x: 100, y: 100 }}
+            currentPoint={{ x: 300, y: 200 }}
+            midPoint={{ x: 200, y: 150 }}
+            distanceFormatted={formatLength(2683, { unit: 'mm' })}
           />
 
           <SelectionHalo

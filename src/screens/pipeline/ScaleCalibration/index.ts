@@ -27,7 +27,6 @@ export {
 } from './useScaleCalibration';
 export {
   createAppScaleCalibrationGateway,
-  createMockScaleCalibrationGateway,
   createScaleCalibrationGateway,
   withScaleCapabilities,
   type CreateScaleCalibrationGatewayOptions,

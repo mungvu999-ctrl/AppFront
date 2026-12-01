@@ -263,7 +263,6 @@ export const ENDPOINTS = {
    */
   propertyTemplates: {
     create: (projectId: string): string => `${PROJECTS_ROOT}/${projectId}/${PROPERTY_TEMPLATES_ROOT}`,
-    list: (projectId: string): string => `${PROJECTS_ROOT}/${projectId}/${PROPERTY_TEMPLATES_ROOT}`,
   },
   /**
    * Phép đo chất lượng của bản vẽ một tầng, và hai cách sửa nó — T-05.

@@ -28,10 +28,23 @@ interface QuerySnapshotEntry {
 const takeSnapshot = (queryClient: QueryClient, keys: readonly QueryKey[]): QuerySnapshotEntry[] =>
   keys.map((queryKey) => ({ data: queryClient.getQueryData(queryKey), queryKey }));
 
-const restoreSnapshot = (queryClient: QueryClient, snapshot: readonly QuerySnapshotEntry[]): void => {
-  for (const { data, queryKey } of snapshot) {
-    queryClient.setQueryData(queryKey, data);
-  }
+/**
+ * Undoes a failed write. A key still holding exactly what `applyOptimistic` left gets its
+ * snapshot back; a key another write has touched since (the queue is per entity, not per
+ * key) is refetched instead, because its snapshot would also erase that other write.
+ */
+const undoOptimistic = (
+  queryClient: QueryClient,
+  snapshot: readonly QuerySnapshotEntry[],
+  applied: readonly unknown[],
+): void => {
+  snapshot.forEach(({ data, queryKey }, index) => {
+    if (queryClient.getQueryData(queryKey) === applied[index]) {
+      queryClient.setQueryData(queryKey, data);
+    } else {
+      void queryClient.invalidateQueries({ queryKey });
+    }
+  });
 };
 
 async function runOptimisticLifecycle<TVariables, TResult>(
@@ -46,13 +59,14 @@ async function runOptimisticLifecycle<TVariables, TResult>(
   const snapshot = takeSnapshot(queryClient, affectedKeys);
 
   config.applyOptimistic(variables);
+  const applied = affectedKeys.map((queryKey) => queryClient.getQueryData(queryKey));
 
   try {
     const result = await config.callServer(variables);
     config.afterSuccess(result, variables);
     return result;
   } catch (error) {
-    restoreSnapshot(queryClient, snapshot);
+    undoOptimistic(queryClient, snapshot, applied);
     config.rollback(variables);
     throw toAppError(error);
   }
@@ -60,8 +74,8 @@ async function runOptimisticLifecycle<TVariables, TResult>(
 
 /**
  * Builds `useMutation` options for an optimistic write: apply immediately,
- * call the server, then either invalidate on success or roll back to the
- * pre-mutation snapshot on failure. Mutations sharing an entityId (per
+ * call the server, then either invalidate on success or undo on failure (see
+ * `undoOptimistic`). Mutations sharing an entityId (per
  * `config.entityId`) are queued so they never run concurrently.
  */
 export function createOptimisticMutation<TVariables, TResult>(

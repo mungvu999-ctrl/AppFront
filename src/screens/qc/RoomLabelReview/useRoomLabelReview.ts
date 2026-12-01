@@ -109,7 +109,6 @@ import {
   buildSplitRoomCommandFromWalls,
   commandContextOf,
   usageOfRoomName,
-  createMockRoomLabelReviewGateway,
   createRoomLabelDispatchDeps,
   createRoomLabelReviewGateway,
   createRoomLabelUndoTicket,
@@ -1243,6 +1242,3 @@ export function useRoomLabelReview(
             navigate(target === 'viewer' ? ROUTES.project.viewer(projectId) : ROUTES.project.objects(projectId, floorId)),
   };
 }
-
-/** Cổng có dữ liệu, xuất lại để story và bài kiểm cắm vào cùng một chỗ (R-73). */
-export { createMockRoomLabelReviewGateway };
