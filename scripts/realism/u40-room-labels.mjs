@@ -12,6 +12,7 @@
  * U70 (09/11): nhan chi ve khi tang cua vung dang hien (`isLevelShown`, chung luat voi u70-hidden-level-no-shadow).
  * <Html> cua drei la DOM ngoai do thi three: `visible`/layer cua tang khong an duoc no, nen "Tang: tung tang" tung hien
  * ca nhan cua tang an (lo lung tren khong).
+ * BUG-55: "Tang: chong" chi ve nhan cua tang dang chon (`isRoomLabelShown`) — nhan moi tang tung de len nhau.
  */
 const FILE = 'nodes/src/zone/renderer.tsx';
 
@@ -21,14 +22,14 @@ export const RULES = {
       "import { useNodeEvents, useViewer, ZONE_LAYER } from '@pascal-app/viewer'\n",
       "import { useNodeEvents, useViewer, ZONE_LAYER } from '@pascal-app/viewer'\n" +
         "import { useEditor, useFloorplanAnnotationVisibility } from '@pascal-app/editor'\n" +
-        "import { isLevelShown } from '@/pascal-page/upstream/lib/level-shown'\n",
+        "import { isRoomLabelShown } from '@/pascal-page/upstream/lib/level-shown'\n",
     ],
     [
       '  const showZones = useViewer((s) => s.showZones)\n',
       '  const showZones = useViewer((s) => s.showZones)\n' +
         '  const showRoomLabelsU40 = useFloorplanAnnotationVisibility((s) => s.visibility.roomLabels)\n' +
         "  const labelClickU40 = useEditor((s) => s.isPreviewMode || s.mode === 'select')\n" +
-        '  const levelShownU70 = useViewer((s) => isLevelShown({ levelMode: s.levelMode, hasSelectedLevel: Boolean(s.selection.levelId), isSelected: s.selection.levelId === node.parentId }))\n' +
+        '  const levelShownU70 = useViewer((s) => isRoomLabelShown({ levelMode: s.levelMode, hasSelectedLevel: Boolean(s.selection.levelId), isSelected: s.selection.levelId === node.parentId }))\n' +
         '  const levelVisibleU70 = useScene((s) => (node.parentId ? s.nodes[node.parentId]?.visible : undefined) !== false)\n',
     ],
     [

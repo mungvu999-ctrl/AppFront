@@ -41,11 +41,13 @@ import { type ComponentProps, type ReactNode, useCallback, useEffect, useRef } f
 import { isSeparateUnits, postPascalNotice } from '../bridge'
 import { downloadSnapshot } from '../realism/snapshot'
 import { ScaleBanner, ScaleEmptyNotice } from '../scaleBanner'
+import { SmallScreenHint } from '../SmallScreenHint'
 import { BuildTab } from './components/build-tab'
 import { CanvasHelp, MeasureClearButton } from './components/canvas-help'
 import {
   BottomDock,
   CommunityViewerToolbarRight,
+  installWalkEscape,
 } from './components/viewer-toolbar'
 import { installDragNotSelect } from './lib/drag-not-select'
 import { installSelectPriority } from './lib/select-priority-install'
@@ -395,6 +397,7 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
     [],
   )
   useEffect(installSelectPriority, []) // H1 C2: bấm trúng đồ vật, không trúng tường cắt/sàn trước nó
+  useEffect(installWalkEscape, []) // BUG-34: Esc luôn thoát Đi bộ, kể cả khi chưa khoá được con trỏ
   const handleLoad = useCallback(async () => {
     const graph = await onLoad()
     // After Editor's own continuation has applied the graph (it awaits this promise).
@@ -410,7 +413,11 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
         // F2: không có API lưu snapshot -> nút chụp tải ảnh về máy (trước đây báo "Snapshot storage is unavailable").
         // Overlay chỉ đóng khi nghe `snapshot:saved` — không phát thì nút chụp khoá mãi.
         onThumbnailCapture={(blob, camera) => {
-          downloadSnapshot(blob, projectName, camera.requestId)
+          // BUG-09: nói ra kết quả — trước đây bấm "Ảnh" không có phản hồi nào.
+          downloadSnapshot(blob, projectName, camera.requestId).then(
+            (name) => postPascalNotice(`Đã lưu ảnh ${name}`),
+            () => postPascalNotice('Không chụp được ảnh. Thử lại sau giây lát.'),
+          )
           emitter.emit('snapshot:saved', { projectId, id: 'download', url: '', width: 0, height: 0 })
         }}
         projectId={projectId}
@@ -430,6 +437,7 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
       <MeasureClearButton />
       {/* AppFront edit (SketchUp UX): typed wall length + snap label beside the cursor. */}
       <DraftAssist />
+      <SmallScreenHint />
     </div>
   )
 }

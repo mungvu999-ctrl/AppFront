@@ -30,7 +30,7 @@ describe('pascal-ui-patch', () => {
     const file = 'editor/src/components/ui/floating-level-selector.tsx';
     const out = applyUiPatches(readFileSync(path.join(PACKAGES, file), 'utf8'), file, UI_PATCHES[file]);
     expect(out).toContain('?.appfrontNotBuilt === true');
-    expect(out).toContain("data-level-not-built={notBuilt ? '' : undefined}");
+    expect(out).toContain("data-level-not-built={notBuilt || undrawn ? '' : undefined}");
     expect(out).toMatch(/\{notBuilt && <span data-level-not-built-tag="" [^>]*>Chưa dựng<\/span>\}/);
   });
 
@@ -40,6 +40,14 @@ describe('pascal-ui-patch', () => {
     expect(out).toContain('__appfrontUndrawnFloors');
     expect(out).toContain('data-level-undrawn=""');
     expect(out).toContain("Chưa có bản vẽ");
+  });
+
+  it('BUG-03: tầng có trong cảnh mà chưa có bản vẽ ghi nhãn theo dấu `appfrontUndrawn` (id), không theo tên', () => {
+    const file = 'editor/src/components/ui/floating-level-selector.tsx';
+    const out = applyUiPatches(readFileSync(path.join(PACKAGES, file), 'utf8'), file, UI_PATCHES[file]);
+    expect(out).toContain('?.appfrontUndrawn === true');
+    expect(out).toContain('{undrawn && <span data-level-not-built-tag="">Chưa có bản vẽ</span>}');
+    expect(out).toContain('key={`undrawn-${index}-${name}`}');
   });
 
   it('UX41 U21: mặt bằng "Mặc định" luôn vẽ vạch đo trong trình sửa, không chỉ khi đang chọn', () => {

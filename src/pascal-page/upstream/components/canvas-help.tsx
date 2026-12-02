@@ -24,9 +24,8 @@ import { useEditor } from '@pascal-app/editor'
 import { CircleHelp } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { UNDRAWN_FLOORS_KEY } from '../../bridge'
 import { requestTour } from '../../tour/tourLogic'
-import { ACTION_BAR_SELECTOR, clampShift, clearOfShift, pollLayout, unionBox } from '../lib/clamp-shift'
+import { ACTION_BAR_SELECTOR, clampShift, clearOfShift, keptLabels, pollLayout, unionBox } from '../lib/clamp-shift'
 import { ToolHint } from '../../draftAssist/DraftAssist'
 
 const OPEN_KEY = 'appfront-3d-help-open:v1'
@@ -105,11 +104,6 @@ ${MEASURE_LABEL} {
   color: var(--foreground) !important; border: 1px solid var(--border);
   border-radius: 6px; padding: 2px 8px; font-size: 14px !important; font-weight: 700 !important;
   text-shadow: none !important; box-shadow: 0 2px 8px color-mix(in oklab, var(--foreground) 35%, transparent);
-}
-/* UX-R5 UX-32: a floor with no drawing reads as such, not as a normal floor. */
-button[data-appfront-undrawn] { opacity: 0.6; font-style: italic; }
-button[data-appfront-undrawn]::after {
-  content: 'Chưa có bản vẽ'; margin-left: 6px; font-size: 11px; font-style: normal; white-space: nowrap; color: var(--pa-text-2);
 }
 /* UX-R5 UX-31: room labels (zone <Html>, vendor inline 10-14px) readable for older eyes. */
 ${ROOM_LABEL} > :not(.label-pin), ${ROOM_LABEL} > :not(.label-pin) * { font-size: 15px !important; line-height: 1.3 !important; }
@@ -223,25 +217,20 @@ function useClearOfFloorCard(ref: { current: HTMLElement | null }) {
   }, [ref])
 }
 
-/**
- * UX-R5 UX-32: floors with no drawing (`UNDRAWN_FLOORS_KEY`, written by the bridge) get a dimmed
- * "Chưa có bản vẽ" row in the vendor floor card, matched by the row button's `title` (floor name).
- */
-function useMarkUndrawnFloors() {
-  useEffect(() => {
-    const tick = () => {
-      const names = (window as unknown as Record<string, unknown>)[UNDRAWN_FLOORS_KEY]
-      const undrawn = new Set(Array.isArray(names) ? names : [])
-      for (const el of document.querySelectorAll<HTMLElement>(`${FLOOR_CARD} button[title]`)) {
-        const mark = undrawn.has(el.title)
-        if (mark !== (el.dataset.appfrontUndrawn === '1')) {
-          if (mark) el.dataset.appfrontUndrawn = '1'
-          else delete el.dataset.appfrontUndrawn
-        }
-      }
-    }
-    return pollLayout(tick)
-  }, [])
+/** BUG-11: room labels (`scripts/realism/u40-room-labels.mjs`) that would cover another one are hidden until there is room. */
+function useDeclutterRoomLabels() {
+  useEffect(
+    () =>
+      pollLayout(() => {
+        const labels = [...document.querySelectorAll<HTMLElement>('[data-room-label-u40]')]
+        const kept = keptLabels(labels.map((el) => el.getBoundingClientRect()))
+        labels.forEach((el, i) => {
+          const visibility = kept[i] ? '' : 'hidden'
+          if (el.style.visibility !== visibility) el.style.visibility = visibility
+        })
+      }),
+    [],
+  )
 }
 
 /**
@@ -254,7 +243,7 @@ export function CanvasHelp({ banner }: { banner?: ReactNode }) {
   useClampActionBars()
   const pillRef = useRef<HTMLDivElement>(null)
   useClearOfFloorCard(pillRef)
-  useMarkUndrawnFloors()
+  useDeclutterRoomLabels()
 
   return (
     <>

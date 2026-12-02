@@ -70,3 +70,16 @@ export function pollLayout(fn: () => void, every = LAYOUT_POLL_MS): () => void {
   }, every)
   return () => clearInterval(id)
 }
+
+/**
+ * BUG-11: which room labels stay visible — in order, a label that overlaps one already kept is dropped. Dropped labels
+ * come back on the next poll once zooming in gives them room.
+ */
+export function keptLabels(boxes: readonly Box[]): boolean[] {
+  const kept: Box[] = []
+  return boxes.map((box) => {
+    const clash = kept.some((k) => box.left < k.right && k.left < box.right && box.top < k.bottom && k.top < box.bottom)
+    if (!clash) kept.push(box)
+    return !clash
+  })
+}

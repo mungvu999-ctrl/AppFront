@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isLevelShown } from './level-shown';
+import { isLevelShown, isRoomLabelShown } from './level-shown';
 
 describe('isLevelShown', () => {
   it('shows every level outside solo mode', () => {
@@ -20,5 +20,18 @@ describe('isLevelShown', () => {
   it('a level the author hid is never shown', () => {
     expect(isLevelShown({ levelMode: 'stacked', hasSelectedLevel: false, isSelected: false, nodeVisible: false })).toBe(false);
     expect(isLevelShown({ levelMode: 'solo', hasSelectedLevel: true, isSelected: true, nodeVisible: false })).toBe(false);
+  });
+});
+
+describe('isRoomLabelShown (BUG-55)', () => {
+  it('stacked labels only the selected floor', () => {
+    expect(isRoomLabelShown({ levelMode: 'stacked', hasSelectedLevel: true, isSelected: true })).toBe(true);
+    expect(isRoomLabelShown({ levelMode: 'stacked', hasSelectedLevel: true, isSelected: false })).toBe(false);
+    expect(isRoomLabelShown({ levelMode: 'stacked', hasSelectedLevel: false, isSelected: false })).toBe(true);
+  });
+
+  it('exploded floors sit apart, so every shown floor keeps its labels', () => {
+    expect(isRoomLabelShown({ levelMode: 'exploded', hasSelectedLevel: true, isSelected: false })).toBe(true);
+    expect(isRoomLabelShown({ levelMode: 'solo', hasSelectedLevel: true, isSelected: false })).toBe(false);
   });
 });

@@ -252,14 +252,12 @@ function saveBlob(blob: Blob, name: string): void {
 /**
  * Trang 3D không có API lưu snapshot: ảnh chụp (thường lẫn HQ) tải file về máy. Ảnh của nút "Ảnh"
  * (`requestId` = {@link QUICK_SHOT_REQUEST_ID}) về `<tên dự án>-3d.png`; đổi PNG hỏng thì tải ảnh gốc.
+ * Trả tên tệp đã lưu để trang báo cho người dùng (BUG-09); ảnh rỗng thì ném (canvas chưa vẽ gì).
  */
-export function downloadSnapshot(blob: Blob, projectName?: string | null, requestId?: string): void {
-  if (requestId !== QUICK_SHOT_REQUEST_ID) {
-    saveBlob(blob, snapshotFileName(projectName, blob.type))
-    return
-  }
-  void asPng(blob).then(
-    (png) => saveBlob(png, quickShotFileName(projectName)),
-    () => saveBlob(blob, snapshotFileName(projectName, blob.type)),
-  )
+export async function downloadSnapshot(blob: Blob, projectName?: string | null, requestId?: string): Promise<string> {
+  if (blob.size === 0) throw new Error('empty snapshot')
+  const png = requestId === QUICK_SHOT_REQUEST_ID ? await asPng(blob).catch(() => null) : null
+  const name = png === null ? snapshotFileName(projectName, blob.type) : quickShotFileName(projectName)
+  saveBlob(png ?? blob, name)
+  return name
 }

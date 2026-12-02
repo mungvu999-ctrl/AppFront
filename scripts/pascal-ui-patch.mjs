@@ -59,24 +59,26 @@ export const UI_PATCHES = {
     // Dòng của nó mờ đi và có nhãn "Chưa dựng" thay vì trông như mọi tầng khác. Kiểu ở pascal-chrome.css.
     [
       'const canDeleteLevel = level.level !== 0',
-      'const canDeleteLevel = level.level !== 0\n  const notBuilt = (level.metadata as Record<string, unknown> | undefined)?.appfrontNotBuilt === true',
+      'const canDeleteLevel = level.level !== 0\n  const notBuilt = (level.metadata as Record<string, unknown> | undefined)?.appfrontNotBuilt === true\n  const undrawn = !notBuilt && (level.metadata as Record<string, unknown> | undefined)?.appfrontUndrawn === true',
       1,
     ],
     [
       "<div\n          className={cn(\n            'flex items-center rounded-lg transition-colors',",
-      "<div\n          data-level-not-built={notBuilt ? '' : undefined}\n          className={cn(\n            'flex items-center rounded-lg transition-colors',",
+      "<div\n          data-level-not-built={notBuilt || undrawn ? '' : undefined}\n          className={cn(\n            'flex items-center rounded-lg transition-colors',",
       1,
     ],
     [
       '<span className="truncate">{getLevelDisplayName(level)}</span>',
-      '<span className="truncate">{getLevelDisplayName(level)}</span>\n            {notBuilt && <span data-level-not-built-tag="" title="Tầng chưa có tỷ lệ nên chưa dựng trong 3D">Chưa dựng</span>}',
+      '<span className="truncate">{getLevelDisplayName(level)}</span>\n            {notBuilt && <span data-level-not-built-tag="" title="Tầng chưa có tỷ lệ nên chưa dựng trong 3D">Chưa dựng</span>}\n            {undrawn && <span data-level-not-built-tag="">Chưa có bản vẽ</span>}',
       1,
     ],
+    // BUG-03: tầng CÓ trong cảnh mà chưa có bản vẽ mang `metadata.appfrontUndrawn` (bridge `markUndrawn`, theo id),
+    // nên dòng thật của nó ghi "Chưa có bản vẽ"; dòng thêm dưới đây chỉ dành cho tầng KHÔNG có trong cảnh.
     // UX41 U52: tầng của dự án chưa có bản vẽ không nằm trong cảnh; cầu ghi tên vào window.__appfrontUndrawnFloors
     // (bridge UNDRAWN_FLOORS_KEY). Vẽ thêm dòng tắt, chỉ hiển thị: không là node nên không vào đường lưu.
     [
       '                })}\n              </div>\n            </SortableContext>',
-      '                })}\n                {((globalThis as Record<string, unknown>).__appfrontUndrawnFloors as string[] | undefined)?.map((name) => (\n                  <div aria-disabled="true" data-level-undrawn="" key={`undrawn-${name}`}>\n                    <span className="truncate">{name}</span>\n                    <span data-level-not-built-tag="">Chưa có bản vẽ</span>\n                  </div>\n                ))}\n              </div>\n            </SortableContext>',
+      '                })}\n                {((globalThis as Record<string, unknown>).__appfrontUndrawnFloors as string[] | undefined)?.map((name, index) => (\n                  <div aria-disabled="true" data-level-undrawn="" key={`undrawn-${index}-${name}`}>\n                    <span className="truncate">{name}</span>\n                    <span data-level-not-built-tag="">Chưa có bản vẽ</span>\n                  </div>\n                ))}\n              </div>\n            </SortableContext>',
       1,
     ],
   ],
