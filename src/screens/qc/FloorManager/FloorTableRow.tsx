@@ -283,12 +283,13 @@ export function FloorTableRow({
             aria-label={`Cao độ tầng ${row.name}`}
             autoFocus={!row.isElevationRefused}
             className="w-16 text-[13px]"
-            error={row.isElevationRefused ? ELEVATION_REFUSED_LABEL : undefined}
+            error={row.isElevationRefused ? (row.elevationRefusedLabel ?? ELEVATION_REFUSED_LABEL) : undefined}
             onChange={(value) =>
               commitNumericField(row.id, 'elevation', value, onFloorFieldChange, onFloorFieldCommit)
             }
             onClick={(event) => event.stopPropagation()}
             fractionDigits={METRE_FRACTION_DIGITS}
+            reportWhileTyping={false}
             unit="m"
             value={parseNumber(row.draft.elevation)}
           />
@@ -317,6 +318,7 @@ export function FloorTableRow({
             onChange={(value) => commitNumericField(row.id, 'height', value, onFloorFieldChange, onFloorFieldCommit)}
             onClick={(event) => event.stopPropagation()}
             fractionDigits={METRE_FRACTION_DIGITS}
+            reportWhileTyping={false}
             unit="m"
             value={parseNumber(row.draft.height)}
           />

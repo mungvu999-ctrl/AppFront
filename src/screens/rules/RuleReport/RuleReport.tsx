@@ -12,7 +12,7 @@
  *    quy chuẩn".
  * 2. **Where it stands** — the status line: one badge carrying the worst finding
  *    with its real count, one sentence with the rest, and when the run happened.
- * 3. **How to go on** — `FlowGate` in the step bar: one "Sang Xuất" button, always
+ * 3. **How to go on** — `FlowGate` in the step bar: one "Tiếp: Xuất" button, always
  *    shown; primary when no critical rule is left, secondary otherwise (export still works).
  *
  * ## The three things this screen refuses to do
@@ -279,7 +279,7 @@ export function RuleReport(props: RuleReportViewProps) {
         iconAfter={<ArrowRight aria-hidden="true" size={16} />}
         onClick={noCritical ? () => props.onConfirmResolved() : () => setExportConfirmOpen(true)}
       >
-        Sang Xuất
+        Tiếp: Xuất
       </Button>
     );
 

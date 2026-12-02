@@ -253,9 +253,10 @@ export function FloorUploadCard({
           )}
           {...(file === null ? {} : { layoutId: `floor-upload-thumb-${file.id}` })}
         >
-          {file?.previewUrl && file.crop ? (
+          {/* Tệp lỗi (rỗng, không phải ảnh thật) không vẽ <img>: trình duyệt chỉ hiện biểu tượng ảnh vỡ (BUG-35). */}
+          {file?.previewUrl && file.crop && !isFileBroken ? (
             <FloorUploadCropThumb boxAspect={isCollapsed ? 96 / 72 : 112 / 80} crop={file.crop} src={file.previewUrl} />
-          ) : file?.previewUrl ? (
+          ) : file?.previewUrl && !isFileBroken ? (
             <img alt="" className="h-full w-full rounded-lg bg-bg-surface object-contain" src={file.previewUrl} />
           ) : (
             <SheetGlyph />

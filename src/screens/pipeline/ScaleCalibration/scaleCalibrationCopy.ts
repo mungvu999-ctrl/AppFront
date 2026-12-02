@@ -106,6 +106,8 @@ export const COPY = {
     `Tỷ lệ 1:${ratio} ứng với 1 px ≈ ${density} mm. Bấm Xác nhận tỷ lệ để lưu.`,
   // UX-R4 U11: brochure không ghi số kích thước nhưng in diện tích căn — suy tỷ lệ từ diện tích.
   applyMissingHint: 'Thiếu: nhập rộng × dài của căn, hoặc kéo một đoạn rồi nhập chiều dài.',
+  // BUG-38: cùng lời với ô độ dài tường.
+  sizeEntryInvalid: 'Nhập số mm lớn hơn 0.',
   sizeEntryMismatch: (percent: string): string =>
     `Hai cạnh cho hai tỷ lệ khác nhau (lệch ${percent} %). Kiểm lại số đã nhập hoặc đo một đoạn.`,
   areaEntryLabel: 'Theo diện tích căn (m², số in trên brochure)',

@@ -26,6 +26,9 @@ function parseMm(text: string): number {
   return text.trim() === '' ? Number.NaN : value;
 }
 
+/** BUG-38: ô rộng/dài có chữ mà không phải số mm dương ("-5", "abc"). Ô trống chưa phải lỗi. */
+export const isBadMmText = (text: string): boolean => text.trim() !== '' && !(parseMm(text) > 0);
+
 const EMPTY_SIZE_ENTRY: FlatSizeEntryState = { widthText: '', lengthText: '', isSwapped: false, isOuter: true };
 
 export interface TypedRatioEntriesOptions {

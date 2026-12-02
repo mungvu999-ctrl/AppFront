@@ -11,7 +11,9 @@ import {
   type DrawingSetUploadProgress,
 } from '../drawingSetUpload';
 
-const png = (name: string, size = 10): File => new File([new Uint8Array(size)], name, { type: 'image/png' });
+const PNG_HEADER = [0x89, 0x50, 0x4e, 0x47];
+const png = (name: string, size = 10): File =>
+  new File([new Uint8Array(Array.from({ length: size }, (_, index) => PNG_HEADER[index] ?? 0))], name, { type: 'image/png' });
 const pdf = (name: string, pages: number): File =>
   new File([`%PDF-1.4\n${'<< /Type /Page >>\n'.repeat(pages)}`], name, { type: 'application/pdf' });
 
@@ -32,7 +34,7 @@ describe('checkDrawingSetBatch — giới hạn cả bộ (K-32a §3)', () => {
 
     expect(many.issues.map((issue) => issue.kind)).toContain('tooManyFiles');
     // Dung lượng: tệp giả báo size lớn, không cần cấp phát thật.
-    const big = { name: 'big.png', type: 'image/png', size: 90 * 1024 * 1024, slice: () => new Blob() };
+    const big = { name: 'big.png', type: 'image/png', size: 90 * 1024 * 1024, slice: () => new Blob([new Uint8Array(PNG_HEADER)]) };
     const heavy = checkDrawingSetBatch(await Promise.all([measureDrawingSetFile(big), measureDrawingSetFile(big), measureDrawingSetFile(big)]));
 
     expect(heavy.issues.map((issue) => issue.kind)).toEqual(['tooManyBytes']);
@@ -46,6 +48,16 @@ describe('checkDrawingSetBatch — giới hạn cả bộ (K-32a §3)', () => {
     expect(!dwg.ok && dwg.reason.kind).toBe('unsupportedFormat');
     expect(!long.ok && long.reason.kind).toBe('tooManyPages');
     expect(checkDrawingSetBatch([dwg, long, ok])).toMatchObject({ totalFiles: 1, totalPages: 1, issues: [] });
+  });
+
+  it('BUG-56: tệp 0 byte và chữ đổi đuôi .jpg bị gọi tên riêng, tệp tốt vẫn qua', async () => {
+    const empty = await measureDrawingSetFile(new File([], 'empty.jpg', { type: 'image/jpeg' }));
+    const fake = await measureDrawingSetFile(new File(['day la chu'], 'fake.jpg', { type: 'image/jpeg' }));
+    const jpeg = await measureDrawingSetFile(new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], 'p00.jpg', { type: 'image/jpeg' }));
+
+    expect(!empty.ok && empty.reason).toEqual({ kind: 'empty' });
+    expect(!fake.ok && fake.reason).toEqual({ kind: 'typeMismatch', extension: '.jpg' });
+    expect(jpeg.ok).toBe(true);
   });
 });
 

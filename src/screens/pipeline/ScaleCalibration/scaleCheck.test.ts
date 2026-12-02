@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { isBadMmText } from './useTypedRatioEntries';
+
 import {
   buildScaleCheck,
   FLAT_SIZE_MISMATCH_PERCENT,
@@ -227,5 +229,12 @@ describe('D1 câu trạng thái khi máy đoán', () => {
     expect(buildScaleCheck({ mmPerPx: 4.734, source: 'stored', shortEdgePx: 837, knownDimension: null, scaleState: 'estimated' }).status.label).toBe(
       'Đã xác nhận',
     );
+  });
+});
+
+describe('BUG-38: ô rộng × dài chỉ nhận số mm dương', () => {
+  it('"-5", "0", "abc" là lỗi; trống chưa phải lỗi; "8.200" và "8200" hợp lệ', () => {
+    expect(['-5', '0', 'abc'].map(isBadMmText)).toEqual([true, true, true]);
+    expect(['', '  ', '8.200', '8200'].map(isBadMmText)).toEqual([false, false, false, false]);
   });
 });

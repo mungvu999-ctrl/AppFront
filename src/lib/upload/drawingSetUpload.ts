@@ -18,7 +18,7 @@ import type { DrawingSetClient } from '@/api/drawingSetClient';
 import { DRAWING_SET_LIMITS, type DrawingSet } from '@/api/schemas/drawingSet';
 import { RETRY_DELAYS_MS } from '@/lib/http';
 
-import { encodeChunkBase64, sliceIntoChunks } from './chunk';
+import { encodeChunkBase64, readBlobBytes, sliceIntoChunks } from './chunk';
 import { isTerminalUploadError, MAX_CHUNK_ATTEMPTS } from './uploadTask';
 import { validateUploadFile, type UploadCandidate, type UploadRejection } from './validate';
 
@@ -32,12 +32,28 @@ export type MeasuredDrawingSetFile<T extends DrawingSetCandidate = DrawingSetCan
   | { readonly ok: true; readonly file: T; readonly pageCount: number; readonly pagesKnown: boolean }
   | { readonly ok: false; readonly file: T; readonly reason: UploadRejection };
 
-/** Đo từng tệp bằng luật tải một tệp (dung lượng, định dạng, `.dwg`, trần 20 trang mỗi PDF). */
+/** Byte đầu của PNG và JPEG. Đuôi ảnh nào cũng nhận cả hai: PNG lưu thành `.jpg` vẫn là ảnh. */
+const RASTER_SIGNATURES: readonly (readonly number[])[] = [
+  [0x89, 0x50, 0x4e, 0x47],
+  [0xff, 0xd8, 0xff],
+];
+
+/**
+ * Đo từng tệp bằng luật tải một tệp (dung lượng, định dạng, `.dwg`, trần 20 trang mỗi PDF), thêm phép soi
+ * byte đầu của ảnh: máy chủ từ chối cả bộ khi một tệp là chữ đổi đuôi `.jpg`, nên phải gọi tên tệp đó ở đây (BUG-56).
+ */
 export async function measureDrawingSetFile<T extends DrawingSetCandidate>(file: T): Promise<MeasuredDrawingSetFile<T>> {
   const verdict = await validateUploadFile(file);
 
   if (!verdict.ok) {
     return { ok: false, file, reason: verdict.reason };
+  }
+  if (verdict.branch === 'raster') {
+    const head = await readBlobBytes(file.slice(0, 4));
+
+    if (!RASTER_SIGNATURES.some((signature) => signature.every((byte, index) => head[index] === byte))) {
+      return { ok: false, file, reason: { kind: 'typeMismatch', extension: verdict.extension } };
+    }
   }
   const pagesKnown = verdict.branch !== 'pdf' || verdict.pageCount !== undefined;
 

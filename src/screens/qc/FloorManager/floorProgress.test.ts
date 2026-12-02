@@ -35,11 +35,14 @@ describe('tầng máy không đo được tỷ lệ (UX-R1 K06/K12)', () => {
   });
 
   it('UX-R2: tỷ lệ cần kiểm là chip vàng, diện tích ghi "≈ … (tạm)"', () => {
-    const step = floorStepOf({ ...third!, scaleState: 'check', areaText: '67,73 m²' });
+    // Hook dựng `areaText` bằng `measureTextOfState`, nên chuỗi đã có "≈ … (tạm)" sẵn.
+    const step = floorStepOf({ ...third!, scaleState: 'check', areaText: '≈ 67,73 m² (tạm)' });
 
     expect(step.label).toBe('Tỷ lệ cần kiểm');
     expect(step.tone).toBe('attention');
-    expect(step.summaryText).toContain('≈ 67,73 m² (tạm)');
+    expect(step.summaryText).toContain(', ≈ 67,73 m² (tạm)');
+    expect(step.summaryText).not.toContain('≈ ≈'); // BUG-32
+    expect(step.summaryText).not.toContain('(tạm) (tạm)');
   });
 
   it('tỷ lệ đã xác nhận: in diện tích thật', () => {

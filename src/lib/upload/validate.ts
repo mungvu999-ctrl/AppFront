@@ -95,7 +95,8 @@ export type UploadRejection =
   | {
       readonly kind: 'unreadable';
       readonly extension: string;
-    };
+    }
+  | { readonly kind: 'empty' } | { readonly kind: 'typeMismatch'; readonly extension: string }; // 0 bytes; raster bytes not PNG/JPEG (only measureDrawingSetFile reports it). BUG-35/56
 
 /** A file the upload will take. */
 export interface UploadAccepted {
@@ -236,15 +237,15 @@ const FLOOR_PATTERNS: readonly FloorPattern[] = [
 /**
  * Decide whether a file may be uploaded.
  *
- * The order is size, then format, then — for a PDF only — page count, because
- * each step is cheaper than the next and the last one has to read bytes.
- *
+ * Order: empty, size, format, then (PDF only) page count — cheapest first; only the last reads bytes.
  * @example
  * const check = await validateUploadFile(file);
  * if (!check.ok && check.reason.kind === 'tooLarge') showTooLarge(check.reason);
  */
 export async function validateUploadFile(file: UploadCandidate): Promise<UploadValidation> {
   const extension = readExtension(file.name);
+
+  if (file.size === 0) return { ok: false, reason: { kind: 'empty' } };
 
   if (file.size > MAX_UPLOAD_FILE_SIZE_BYTES) {
     return {

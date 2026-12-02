@@ -131,6 +131,7 @@ export interface FloorRowVm {
   readonly isSection: boolean;
   /** Lượt đặt cao độ gần nhất của tầng này bị chặn: ô cao độ mang dấu lỗi (BUG-306). */
   readonly isElevationRefused: boolean;
+  readonly elevationRefusedLabel?: string; // BUG-47: lời ngắn gọi tên tầng vướng; vắng thì ô ghi "Chưa đặt được".
 
   /** Giá trị đang gõ của ba ô sửa được. Luôn có mặt, kể cả khi không ai đang sửa. */
   readonly draft: FloorRowDraft;
@@ -364,11 +365,9 @@ export interface FloorManagerViewProps {
    * thành `InlineAlert level="violation"` có `role="status"` ngay trên bảng.
    */
   readonly duplicateElevationMessage: string | null;
-  /**
-   * Cùng nội dung ở dạng có cấu trúc, cho `aria-live` và cho bài kiểm.
-   * `null` cùng lúc với {@link FloorManagerViewProps.duplicateElevationMessage}.
-   */
+  /** Cùng nội dung có cấu trúc, cho `aria-live` và bài kiểm; `null` cùng lúc với `duplicateElevationMessage`. */
   readonly duplicateElevationViolation: DuplicateElevationViolation | null;
+  readonly versionConflict?: { readonly message: string; readonly onReload: () => void } | null; // BUG-36: dải "Tầng đã đổi ở nơi khác"
 
   /* -- Chọn và trỏ ---------------------------------------------------------- */
 
@@ -421,9 +420,8 @@ export interface FloorManagerViewProps {
   /** Bật/tắt ẩn tầng khỏi mô hình 3D. Không rời màn, không hộp thoại. */
   readonly onToggleHiddenIn3d: (floorId: string) => void;
   /**
-   * Xoá tầng. **KHÔNG hộp thoại** (CẤM TUYỆT ĐỐI) — xoá ngay, kèm toast hoàn
-   * tác (A8). A9 không mâu thuẫn: A9 chỉ đòi hộp thoại cho việc A8 KHÔNG hoàn
-   * tác được, và việc này hoàn tác được.
+   * Xoá tầng ngay, kèm toast hoàn tác (A8). Tầng đã có bản vẽ thì view hỏi lại
+   * một lần TRƯỚC khi gọi (`FloorRemoveDialog`, BUG-48); hàm này không hỏi.
    */
   readonly onRemoveFloor: (floorId: string) => void;
 

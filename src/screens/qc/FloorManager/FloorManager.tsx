@@ -70,6 +70,8 @@ import { Toggle } from '@/components/ui/Toggle';
 import { cn } from '@/lib/utils';
 
 import { FloorNextTask } from './FloorNextTask';
+import { useFloorRemoveConfirm } from './useFloorRemoveConfirm';
+import { RELOAD_LATEST_LABEL, VERSION_CONFLICT_TITLE } from './useFloorVersionConflict';
 import { nextTaskOf } from './floorProgress';
 import { FloorSectionCut } from './FloorSectionCut';
 import { FloorTable } from './FloorTable';
@@ -122,6 +124,7 @@ export function FloorManager(props: FloorManagerProps) {
      lát cắt trống cạnh nó là nói về những tầng chưa đọc được (BUG-060). */
   const isLoadError = state === 'error';
   const nextTask = nextTaskOf(props.rows, props.canEdit);
+  const removal = useFloorRemoveConfirm(props.rows, props.onRemoveFloor); // BUG-48: tầng có bản vẽ hỏi trước khi xoá
   const separateUnits = props.separateUnits === true;
   const unbuiltCount = props.rows.filter((row) => row.needsDrawing || row.isScaleMissing).length;
   const showSeparateUnitsSwitch =
@@ -236,6 +239,17 @@ export function FloorManager(props: FloorManagerProps) {
         </div>
       )}
 
+      {props.versionConflict == null ? null : (
+        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
+          <InlineAlert
+            action={{ label: RELOAD_LATEST_LABEL, onClick: props.versionConflict.onReload, variant: 'secondary' }}
+            level="attention"
+            message={props.versionConflict.message}
+            title={VERSION_CONFLICT_TITLE}
+          />
+        </div>
+      )}
+
       {duplicateElevationMessage === null ? null : (
         <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
           <InlineAlert level="violation" message={duplicateElevationMessage} role="status" />
@@ -285,7 +299,7 @@ export function FloorManager(props: FloorManagerProps) {
               onFloorFieldChange={props.onFloorFieldChange}
               onFloorFieldCommit={props.onFloorFieldCommit}
               onHoverFloor={props.onHoverFloor}
-              onRemoveFloor={props.onRemoveFloor}
+              onRemoveFloor={removal.onRemoveFloor}
               onReorderFloors={props.onReorderFloors}
               onRetry={props.onRetry}
               onSelectFloor={props.onSelectFloor}
@@ -300,6 +314,7 @@ export function FloorManager(props: FloorManagerProps) {
             />
           </div>
           {isCompact ? sectionCut : null}
+          {removal.dialog}
         </div>
       </div>
     </div>

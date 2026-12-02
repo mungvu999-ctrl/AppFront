@@ -59,11 +59,8 @@
  * lại trên context đã áp bước một) và `runFloorTransaction` chạy chúng như một
  * khối: một `UndoEntry`, một lần `Ctrl+Z`. Xem đầu `floorManagerGateway.ts`.
  *
- * ## Xoá tầng: KHÔNG hộp thoại
- *
- * CẤM TUYỆT ĐỐI. Xoá chạy ngay và phát vé hoàn tác `createUndoTicket`
- * (`UNDO_WINDOW_MS` = 8000 ms — hằng, không phải số gõ tay). A9 không mâu
- * thuẫn: A9 chỉ đòi hộp thoại cho việc A8 KHÔNG hoàn tác được.
+ * ## Xoá tầng: hook KHÔNG hỏi — xoá ngay, phát vé hoàn tác `createUndoTicket` (`UNDO_WINDOW_MS`).
+ * Tầng đã có bản vẽ thì VIEW hỏi lại một lần trước khi gọi (`FloorRemoveDialog`, BUG-48).
  *
  * ## Bàn phím (A12, R-72)
  *
@@ -187,7 +184,8 @@ import type {
   UseFloorManagerResult,
 } from './floorManagerTypes';
 import { QC_NOT_GRADED } from './floorManagerTypes';
-import { elevationSignedText, heightText } from './floorFormat';
+import { bandLabel, countText, elevationRefusedLabelOf, elevationSignedText, floorCountText, heightText } from './floorFormat';
+import { useFloorVersionConflict } from './useFloorVersionConflict';
 
 /* -------------------------------------------------------------------------- */
 /* Chuỗi cố định của màn — một chỗ duy nhất (A6: thường, kiểu câu).            */
@@ -285,23 +283,13 @@ export const draftToMillimetres = (draftValue: string): number | null => {
   return parsed === undefined ? null : roundMeasurement(metresToMillimetres(metres(parsed)));
 };
 
-/** Một phép đếm viết thành chữ; `"—"` khi chưa đếm được (`MISSING_VALUE`). */
-export const countText = (value: number | null): string =>
-  value === null ? MISSING_VALUE : formatNumber(value, { fractionDigits: 0 });
-
 /** Ví dụ `"2 bản vẽ"`, hoặc `"chưa có bản vẽ"` khi tầng chưa có bản vẽ nào. */
 export const drawingCountText = (count: number): string =>
   count === 0
     ? FLOOR_MANAGER_TEXT.drawingsMissing
     : `${formatNumber(count, { fractionDigits: 0 })} bản vẽ`;
 
-/** Ví dụ `"4 tầng"`. */
-export const floorCountText = (count: number): string =>
-  `${formatNumber(count, { fractionDigits: 0 })} tầng`;
-
-/** Nhãn của một dải lát cắt, ví dụ `"Tầng trệt · 3,9 m"` — hook nối, view không nối. */
-export const bandLabel = (name: string, heightMm: number): string =>
-  `${name} · ${heightText(heightMm)}`;
+export { bandLabel, countText, floorCountText } from './floorFormat';
 
 /**
  * `offsetRatio` ở dạng chuỗi CSS.
@@ -894,13 +882,15 @@ export function useFloorManager(
    */
   const failureCountRef = useRef(0);
 
+  const ticketTypeRef = useRef<string | null>(null); // BUG-53: loại vé bước đang chạy vừa phát; bước lùi vì lưu hỏng thì rút vé đó.
   /** Nói ra một lượt ghi máy chủ KHÔNG xong — cấm im lặng, cấm bịa một lượt lưu. */
+  const versionConflict = useFloorVersionConflict(announce, () => { hasReadRef.current = false; void floorListQuery.refetch(); }); // lượt đọc như lúc gắn: nạp bản máy chủ vào kho
   const reportFailure = useCallback(
-    (error: unknown): void => {
+    (error: unknown, label?: string): void => {
       failureCountRef.current += 1;
-      say(FLOOR_MANAGER_TEXT.persistFailedTitle, floorErrorSentence(error));
+      if (!versionConflict.report(error, label)) say(FLOOR_MANAGER_TEXT.persistFailedTitle, floorErrorSentence(error));
     },
-    [say],
+    [say, versionConflict],
   );
 
   /** Ngữ cảnh lệnh đọc đồ thị MỚI NHẤT — không phải bản chụp của lượt vẽ này. */
@@ -1047,7 +1037,7 @@ export function useFloorManager(
         const { history, deps } = dispatchBundle;
         const stepId = history.undoSteps().at(-1)?.id;
 
-        plan.onApplied?.(stepId);
+        ticketTypeRef.current = null; plan.onApplied?.(stepId);
 
         const failure = await sendInOrder(plan.requests);
 
@@ -1067,14 +1057,15 @@ export function useFloorManager(
           if (transition !== null) {
             deps.spatial.revertPatches?.(transition.patches);
             invalidate(String(plan.commands[0]?.scope.levelIds[0] ?? projectId));
+            if (ticketTypeRef.current !== null) notifications.withdraw(ticketTypeRef.current);
           }
         }
 
-        reportFailure(failure.error);
+        reportFailure(failure.error, plan.label);
       }).catch((error: unknown) => {
         reportFailure(error);
       }),
-    [dispatchBundle, invalidate, projectId, queueKey, readContext, reportFailure, run, runAll],
+    [dispatchBundle, invalidate, notifications, projectId, queueKey, readContext, reportFailure, run, runAll],
   );
 
   /** Kế hoạch nghịch đảo của một bước, dựng SAU khi đồ thị đã lùi cục bộ. */
@@ -1233,6 +1224,7 @@ export function useFloorManager(
       });
 
       notifications.publish({ type, title: description, description: '', undoTicket: ticket });
+      ticketTypeRef.current = type;
     },
     [applyUndo, gateway, notifications],
   );
@@ -1813,7 +1805,7 @@ export function useFloorManager(
         pendingReviewText: hasDrawing ? pendingReviewTextOf(graph, level.id) : null,
         isHiddenIn3d: hiddenFloorIds.includes(id),
         isSection: floorsById.get(id)?.isSection === true,
-        isElevationRefused: duplicateElevation?.floorId === id,
+        isElevationRefused: duplicateElevation?.floorId === id, ...(duplicateElevation?.floorId === id ? elevationRefusedLabelOf(duplicateElevation.violation) : {}),
         draft: draftOf(level),
         editingField: editing?.floorId === id ? editing.field : null,
       };
@@ -1987,6 +1979,7 @@ export function useFloorManager(
     forbiddenNotice: isViewerRole ? FLOOR_MANAGER_TEXT.forbiddenNotice : null,
     duplicateElevationMessage: duplicateElevation?.message ?? null,
     duplicateElevationViolation: duplicateElevation?.violation ?? null,
+    versionConflict: versionConflict.conflict,
 
     onSelectFloor,
     onHoverFloor,

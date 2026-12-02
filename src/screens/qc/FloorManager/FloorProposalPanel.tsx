@@ -57,6 +57,8 @@ export interface FloorProposalPanelProps {
   /** Đánh dấu / bỏ đánh dấu bản vẽ của dòng là mặt cắt (dùng chung `busy`). */
   readonly onToggleSection: (row: HouseProposalRowVm) => void;
   readonly onRetry: () => void;
+  /** Mở trang tải bản vẽ cho tầng chưa có bản vẽ (BUG-05); vắng thì dòng chỉ nói "Chưa có bản vẽ". */
+  readonly onUploadDrawing?: (floorId: string) => void;
 }
 
 const TITLE = 'Đề xuất của máy cho cả nhà';
@@ -165,6 +167,7 @@ export function FloorProposalPanel(props: FloorProposalPanelProps) {
                 key={row.floorId}
                 onAccept={onAccept}
                 onToggleSection={onToggleSection}
+                {...(props.onUploadDrawing === undefined ? {} : { onUploadDrawing: props.onUploadDrawing })}
                 row={row}
               />
             ))}

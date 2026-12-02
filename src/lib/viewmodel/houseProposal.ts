@@ -30,10 +30,13 @@ import {
   questionsOf,
   restackWithHeights,
   sourceOf,
+  storeyTextOf,
+  UNKNOWN_STOREY_TEXT,
 } from './houseProposalParts';
 import type { ViewStatusCode } from './types';
 
 export type { HouseQuestionsFor, HouseSourceKind } from './houseProposalParts';
+export { storeyTextOf } from './houseProposalParts';
 
 /** Từ mức này trở lên: máy khá chắc. */
 export const HOUSE_CONFIDENCE_HIGH = 0.9;
@@ -45,17 +48,8 @@ export const HOUSE_ELEVATION_AGREE_MM = 50;
 export const HOUSE_ASSUMED_HINT = 'Giá trị thường gặp, máy không đọc được trên bản vẽ';
 const TYPE_IT_TEXT = 'Nếu biết giá trị đúng, gõ vào bảng tầng.';
 const NO_PROPOSAL_TEXT = 'Máy chưa có đề xuất cho tầng này';
-const UNKNOWN_STOREY_TEXT = 'Chưa rõ tầng';
+export const HOUSE_NO_DRAWING_TEXT = 'Chưa có bản vẽ. Tải bản vẽ cho tầng này để máy đề xuất.';
 export const HOUSE_SECTION_TEXT = 'Bạn đã đánh dấu bản vẽ này là mặt cắt. Máy đọc cốt trên nó để đối chiếu với các tầng.';
-
-const STOREY_TEXTS: ReadonlyMap<string, string> = new Map([
-  ['ground', 'Tầng trệt'],
-  ['basement', 'Tầng hầm'],
-  ['mezzanine', 'Tầng lửng'],
-  ['attic', 'Tầng áp mái'],
-  ['tum', 'Tầng tum'],
-  ['roof_terrace', 'Sân thượng'],
-]);
 
 /* -------------------------------------------------------------------------- */
 /* Kiểu.                                                                       */
@@ -68,6 +62,7 @@ export interface HouseProjectFloor {
   readonly order: number;
   readonly elevationMm: number;
   readonly heightMm: number;
+  readonly hasDrawing?: boolean; // `false`: chưa có bản vẽ — câu hỏi của máy (vd `NO_TEXT`) không có căn cứ, bỏ (BUG-05).
 }
 
 /** Một ô số (cao độ hoặc chiều cao) của một dòng. */
@@ -139,6 +134,7 @@ export interface HouseProposalRowVm {
   readonly isSection: boolean;
   /** Máy nghi bản vẽ không phải mặt bằng (`NOT_A_PLAN`): nút "Đây là mặt cắt" nổi hơn. */
   readonly maybeSection: boolean;
+  readonly needsDrawing: boolean; // Tầng chưa có bản vẽ: dòng chỉ nói HOUSE_NO_DRAWING_TEXT và mời tải bản vẽ.
 }
 
 export interface HouseProposalSummary {
@@ -188,15 +184,6 @@ export function confidenceLabelOf(confidence: number, source: string | undefined
 /** Chữ của chip ô tầng. Dây chỉ có `storeyConfidence` (không có nguồn), nên không bao giờ nói "hai nguồn". */
 export function storeyConfidenceLabelOf(confidence: number, storeyText: string): string {
   return storeyText !== UNKNOWN_STOREY_TEXT && confidence >= HOUSE_CONFIDENCE_HIGH ? 'Máy khá chắc' : 'Chưa chắc';
-}
-
-export function storeyTextOf(label: string | undefined, storeyNo: number | undefined): string {
-  if (label === 'floor') {
-    return storeyNo === undefined || storeyNo < 1
-      ? UNKNOWN_STOREY_TEXT
-      : `Tầng ${formatNumber(storeyNo, { fractionDigits: 0, grouping: false })}`;
-  }
-  return (label === undefined ? undefined : STOREY_TEXTS.get(label)) ?? UNKNOWN_STOREY_TEXT;
 }
 
 const count = (n: number): string => formatNumber(n, { fractionDigits: 0 });
@@ -318,6 +305,7 @@ function noProposalRow(floor: HouseProjectFloor): HouseProposalRowVm {
     needsLook: false,
     isSection: false,
     maybeSection: false,
+    needsDrawing: false,
   };
 }
 
@@ -494,6 +482,7 @@ function proposedRow(place: StackPlace, proposal: HouseFloorProposal): HouseProp
     needsLook: asked || notAPlan || minConfidence < HOUSE_CONFIDENCE_LOW || elevationCheck?.agrees === false,
     isSection: false,
     maybeSection: proposal.questions.some((question) => question.code === 'NOT_A_PLAN'),
+    needsDrawing: false,
   };
 }
 
@@ -514,7 +503,7 @@ export function toHouseProposalRows(
   // một tầng Ghi đè bị đẩy lên rồi mất cờ — ca hiếm, số đối chiếu chỉ để tham khảo.
   const draft = stack.map((floor, index) => {
     const entry = byFloorId.get(floor.id);
-    return entry === undefined ? null : proposedRow({ floors: stack, index, stackedMm: [], newHeights: new Map() }, entry);
+    return entry === undefined || floor.hasDrawing === false ? null : proposedRow({ floors: stack, index, stackedMm: [], newHeights: new Map() }, entry);
   });
   const newHeights = new Map(
     draft.flatMap((row) => (row?.height.acceptable === true && row.height.proposedMm !== null ? [[row.floorId, row.height.proposedMm]] : [])),
@@ -526,6 +515,7 @@ export function toHouseProposalRows(
     if (entry?.isSection === true) {
       return sectionRow(floor, entry);
     }
+    if (floor.hasDrawing === false) return { ...noProposalRow(floor), noProposalText: HOUSE_NO_DRAWING_TEXT, needsDrawing: true };
     return entry === undefined ? noProposalRow(floor) : proposedRow({ floors: stack, index: stack.indexOf(floor), stackedMm, newHeights }, entry);
   });
 }

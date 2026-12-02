@@ -723,7 +723,7 @@ describe('BUG-465 — chưa có kết quả thì không có gì để xác nhậ
     const RuleReportView = await loadRuleReportView();
     renderRuleReport(RuleReportView, propsFor(scenarioOf(state)));
 
-    expect(screen.queryByRole('button', { name: 'Sang Xuất' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tiếp: Xuất' })).toBeNull();
   });
 
   it('error: "Thử lại" ở thân là nút chạy lại duy nhất', async () => {
@@ -1264,7 +1264,7 @@ describe('UX-R1 K50/K51 — tỷ lệ tạm và "Sang Xuất" khi còn lỗi ngh
         onConfirmResolved,
       });
 
-      fireEvent.click(screen.getByRole('button', { name: 'Sang Xuất' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tiếp: Xuất' }));
       expect(onConfirmResolved).not.toHaveBeenCalled();
       fireEvent.click(await screen.findByRole('button', { name: 'Vẫn sang Xuất' }));
       expect(onConfirmResolved).toHaveBeenCalledTimes(1);

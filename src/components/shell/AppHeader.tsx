@@ -6,7 +6,7 @@
  * của dự án — tách khỏi nav toàn cục), chuông, tài khoản, đăng xuất.
  * Hàng dưới (40 px), chỉ khi đang ở trong một dự án: sáu bước (kèm trạng thái xong/còn việc) và góc
  * phải mang MỘT nghĩa: việc kế tiếp. Bước đang đứng đã xong → nút chính "Tiếp: <bước>"; chưa xong → vẫn
- * "Tiếp: <bước>" nhưng kiểu phụ (cổng mềm); màn ngoài bước → "Tiếp tục: <bước đầu chưa xong>"; màn giữ
+ * "Tiếp: <bước>" nhưng kiểu phụ (cổng mềm); màn ngoài bước → "Tiếp: <bước đầu chưa xong>" (một mẫu nhãn, BUG-67); màn giữ
  * cổng riêng (FlowGate) thì cổng thay chỗ này. Hai hàng ≤ 96 px (V-16).
  *
  * View thuần: mọi dữ liệu đến qua props; liên kết dùng `Link` của router.
@@ -165,7 +165,7 @@ function ProjectStepBar({ project }: { readonly project: AppHeaderProject }) {
         <span className="shrink-0 text-[13px] text-text-secondary">Xử lý gặp lỗi: xem chi tiết bên dưới trước khi đi tiếp</span>
       ) : project.stepIndex === -1 ? (
         <Link to={stepPath(project, resumeIndex)} className={cn(getButtonStyles({ variant: 'secondary', size: 'sm' }), 'shrink-0 gap-2 whitespace-nowrap')}>
-          Tiếp tục: {PROJECT_STEPS[resumeIndex]?.label}
+          Tiếp: {PROJECT_STEPS[resumeIndex]?.label}
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
       ) : onPipelineScreen ? null : (

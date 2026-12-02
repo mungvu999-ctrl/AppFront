@@ -22,7 +22,8 @@ const SECTION_ROW_LABEL = 'Mặt cắt';
 const NEXT_STEP_PREFIX = 'Việc tiếp:';
 
 const EDIT_VALUE_CLASS =
-  'inline-flex min-h-11 items-center rounded-md px-1.5 text-[13px] text-text-primary fine:min-h-6 hover:bg-bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
+  // -mx-1.5: chữ thẳng mép với tiêu đề cột và dòng phụ, nền hover tràn vào phần đệm ô (BUG-65).
+  '-mx-1.5 inline-flex min-h-11 items-center rounded-md px-1.5 text-[13px] text-text-primary fine:min-h-6 hover:bg-bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent';
 
 /** Số lúc nghỉ là chữ; bấm vào mới thành ô nhập (bản Z). Rời ô thì về lại chữ. */
 export function InlineNumber({ label, text, isOpen, onOpen, onClose, children }: {

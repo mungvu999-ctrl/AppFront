@@ -12,7 +12,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import type { DrawingSetGateway } from './drawingSetGateway';
-import { batchIssueSentence, describeDrawingSetFailure, rejectionSentence, type DrawingSetFailure } from './drawingSetText';
+import { batchIssueSentence, describeDrawingSetFailure, rejectionSentence, serverFileRejectionsOf, type DrawingSetFailure } from './drawingSetText';
 import { createUuid } from '@/lib/http/ids';
 import {
   checkDrawingSetBatch,
@@ -21,6 +21,9 @@ import {
   type DrawingSetCandidate,
   type MeasuredDrawingSetFile,
 } from '@/lib/upload/drawingSetUpload';
+import type { UploadRejection } from '@/lib/upload/validate';
+
+const FILES_REJECTED_SENTENCE = 'Máy chủ không nhận các tệp đánh dấu bên dưới. Bỏ chúng đi, hoặc bấm tải lên để gửi các tệp còn lại.';
 
 export interface PickEntry {
   readonly id: string;
@@ -72,6 +75,8 @@ export function useDrawingSetPick({ gateway, onDisabled, onUploaded, projectId }
   const [entries, setEntries] = useState<readonly PickEntry[]>([]);
   const [uploading, setUploading] = useState<UploadingState | null>(null);
   const [failure, setFailure] = useState<DrawingSetFailure | null>(null);
+  /** BUG-56: tệp máy chủ chỉ ra là hỏng (theo id dòng); bị loại khỏi lượt tải sau, mang lý do như kiểm trên máy. */
+  const [serverRejected, setServerRejected] = useState<ReadonlyMap<string, UploadRejection>>(new Map());
   const abortRef = useRef<AbortController | null>(null);
   const mountedRef = useRef(true);
 
@@ -102,10 +107,16 @@ export function useDrawingSetPick({ gateway, onDisabled, onUploaded, projectId }
     setEntries((previous) => previous.filter((entry) => entry.id !== id));
   }, []);
 
-  const measured = useMemo(() => entries.flatMap((entry) => (entry.measured === null ? [] : [entry.measured])), [entries]);
+  const measured = useMemo(
+    () => entries.flatMap((entry) => (entry.measured === null || serverRejected.has(entry.id) ? [] : [entry.measured])),
+    [entries, serverRejected],
+  );
   const batch = useMemo(() => checkDrawingSetBatch(measured), [measured]);
   const isMeasuring = entries.some((entry) => entry.measured === null);
-  const accepted = useMemo(() => measured.flatMap((item) => (item.ok ? [item.file] : [])), [measured]);
+  const accepted = useMemo(
+    () => entries.flatMap((entry) => (entry.measured?.ok === true && !serverRejected.has(entry.id) ? [entry.file] : [])),
+    [entries, serverRejected],
+  );
 
   const start = useCallback(() => {
     if (uploading !== null || accepted.length === 0) return;
@@ -137,11 +148,19 @@ export function useDrawingSetPick({ gateway, onDisabled, onUploaded, projectId }
       setUploading(null);
       if (result.stage === 'cancelled') return;
       const described = describeDrawingSetFailure(result.error);
+      const byIndex = serverFileRejectionsOf(result.error);
+      const marked = new Map(serverRejected);
+
+      for (const [index, reason] of byIndex) {
+        const entry = entries.find((item) => item.file === accepted[index]);
+        if (entry !== undefined) marked.set(entry.id, reason);
+      }
+      setServerRejected(marked);
 
       if (described.kind === 'disabled') onDisabled();
-      else setFailure(described);
+      else setFailure(byIndex.size > 0 ? { kind: 'other', sentence: FILES_REJECTED_SENTENCE } : described);
     });
-  }, [accepted, gateway.sets, onDisabled, onUploaded, projectId, uploading]);
+  }, [accepted, entries, gateway.sets, onDisabled, onUploaded, projectId, serverRejected, uploading]);
 
   const cancel = useCallback(() => {
     abortRef.current?.abort();
@@ -155,10 +174,12 @@ export function useDrawingSetPick({ gateway, onDisabled, onUploaded, projectId }
         size: entry.file.size,
         pageCount: entry.measured?.ok === true ? entry.measured.pageCount : null,
         isMeasuring: entry.measured === null,
-        rejection:
-          entry.measured !== null && !entry.measured.ok ? rejectionSentence(entry.file.name, entry.measured.reason) : null,
+        rejection: (() => {
+          const reason = serverRejected.get(entry.id) ?? (entry.measured !== null && !entry.measured.ok ? entry.measured.reason : null);
+          return reason === null ? null : rejectionSentence(entry.file.name, reason);
+        })(),
       })),
-    [entries],
+    [entries, serverRejected],
   );
 
   return {

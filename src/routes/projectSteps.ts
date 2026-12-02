@@ -16,9 +16,10 @@ export interface ProjectStep {
 }
 
 export const PROJECT_STEPS: readonly ProjectStep[] = [
-  { id: 'upload', label: 'Tải bản vẽ', path: ROUTES.project.upload, segments: ['upload', 'drawing-sets'] },
+  { id: 'upload', label: 'Tải bản vẽ', path: ROUTES.project.upload, segments: ['upload'] },
   { id: 'pipeline', label: 'Xử lý', path: ROUTES.project.pipeline, segments: ['pipeline'] },
-  { id: 'floors', label: 'Duyệt tầng', path: ROUTES.project.floors, segments: ['floors'] },
+  // "Tải cả bộ hồ sơ" mở từ Duyệt tầng và quay về đó; breadcrumb ghi "Duyệt tầng" (BUG-25).
+  { id: 'floors', label: 'Duyệt tầng', path: ROUTES.project.floors, segments: ['floors', 'drawing-sets'] },
   { id: 'viewer', label: 'Mô hình 3D', path: ROUTES.project.viewer, segments: ['3d'] },
   { id: 'rules', label: 'Quy chuẩn', path: ROUTES.project.rules, segments: ['rules'] },
   { id: 'export', label: 'Xuất', path: ROUTES.project.export, segments: ['export'] },

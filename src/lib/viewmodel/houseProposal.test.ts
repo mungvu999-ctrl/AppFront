@@ -6,6 +6,7 @@ import type { HouseFloorProposal, HouseProposal } from '@/api/schemas/housePropo
 import {
   confidenceLabelOf,
   HOUSE_ASSUMED_HINT,
+  HOUSE_NO_DRAWING_TEXT,
   HOUSE_SECTION_TEXT,
   storeyConfidenceLabelOf,
   type HouseProjectFloor,
@@ -312,5 +313,22 @@ describe('dòng đã đánh dấu mặt cắt', () => {
   it('dòng máy nghi không phải mặt bằng: maybeSection', () => {
     expect(rowOf('F2', STACK, entry('F2', { kind: 'section', questions: [{ code: 'NOT_A_PLAN' }] })).maybeSection).toBe(true);
     expect(rowOf('F2', STACK, entry('F2')).maybeSection).toBe(false);
+  });
+});
+
+describe('tầng chưa có bản vẽ (BUG-05)', () => {
+  it('nói "Chưa có bản vẽ", bỏ câu NO_TEXT, không số để nhận, không tính vào tóm tắt', () => {
+    const floors = [floor(1, 0), { ...floor(2, 3600), hasDrawing: false }, floor(3, 7200)];
+    const rows = rowsOf(
+      floors,
+      entry('F1', { storeyNo: 1, heightMm: 3300, heightSource: 'dims' }),
+      entry('F2', { storeyConfidence: 0.2, questions: [{ code: 'NO_TEXT' }] }),
+    );
+    const row = rows.find((item) => item.floorId === 'F2')!;
+
+    expect(row).toMatchObject({ needsDrawing: true, hasProposal: false, anyAcceptable: false, needsLook: false, maybeSection: false, noProposalText: HOUSE_NO_DRAWING_TEXT });
+    expect(row.questionsFor.row).toEqual([]);
+    expect(summarise(rows).proposedCount).toBe(1);
+    expect(rows.find((item) => item.floorId === 'F1')!.needsDrawing).toBe(false);
   });
 });

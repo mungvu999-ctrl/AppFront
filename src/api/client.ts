@@ -26,6 +26,7 @@ import {
   type Version,
 } from './contracts';
 import { ENDPOINTS } from './endpoints';
+import { forgetFloorVersions, getFloorsWithVersions, patchFloorVersioned } from './floorVersionedCalls';
 import {
   DetectedGeometrySchema,
   DimensionStringsSchema,
@@ -229,6 +230,7 @@ export interface CreateFloorInput extends WriteRequestOptions {
 
 export interface ListFloorsInput extends RequestOptions {
   projectId: string;
+  onVersions?: (versions: ReadonlyMap<string, number>) => void; // BUG-36: header `X-Floor-Versions`, chỉ màn Quản lý tầng xin
 }
 
 export interface ReorderFloorsInput extends WriteRequestOptions {
@@ -1313,6 +1315,7 @@ export const createApiClient = (http: HttpClient, options: { authHttp?: HttpClie
   floors: {
     create: async (input) => {
       const { body, projectId } = input;
+      forgetFloorVersions([body.id]); // BUG-36: tầng tạo lại (hoàn tác xoá) không mang số cũ
 
       return decodeSingle(
         await callPost(http, ENDPOINTS.floors.create(projectId), { ...toFloorWirePayload(body), id: body.id }, input),
@@ -1322,6 +1325,7 @@ export const createApiClient = (http: HttpClient, options: { authHttp?: HttpClie
     },
     delete: async (input) => {
       const { floorId } = input;
+      forgetFloorVersions([floorId]);
 
       return decodeSingle(
         await callDelete<unknown>(http, ENDPOINTS.floors.delete(floorId), input),
@@ -1331,12 +1335,15 @@ export const createApiClient = (http: HttpClient, options: { authHttp?: HttpClie
     },
     list: async (input) =>
       decodeList(
-        await callGet<unknown>(http, ENDPOINTS.floors.list(input.projectId), input.signal),
+        input.onVersions === undefined
+          ? await callGet<unknown>(http, ENDPOINTS.floors.list(input.projectId), input.signal)
+          : await getFloorsWithVersions(http, ENDPOINTS.floors.list(input.projectId), input.signal, input.onVersions),
         FloorSchema,
         'floors.list',
       ),
     reorder: async (input) => {
       const { body } = input;
+      forgetFloorVersions(body.floorIds); // BUG-36: sắp xếp tăng số mọi tầng mà không trả số mới
 
       return decodeList(
         await callPatch(http, ENDPOINTS.floors.reorder, body, input),
@@ -1713,7 +1720,7 @@ export const createApiClient = (http: HttpClient, options: { authHttp?: HttpClie
       const { body, floorId, projectId } = input;
 
       return decodeSingle(
-        await callPatch(http, ENDPOINTS.spatial.floor(projectId, floorId), toFloorWirePayload(body), input),
+        await patchFloorVersioned(http, { projectId, floorId, path: ENDPOINTS.spatial.floor(projectId, floorId) }, toFloorWirePayload(body), toRequestOptions(input)),
         FloorSchema,
         'spatial.patchFloor',
       );
