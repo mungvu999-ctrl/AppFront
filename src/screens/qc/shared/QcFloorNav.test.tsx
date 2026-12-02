@@ -102,6 +102,24 @@ describe('QcFloorNav (UX-R1 K25, UX-R2 K04)', () => {
     expect(within(block).queryByRole('link', { name: /^Tiếp:/u })).toBeNull();
   });
 
+  it('BUG-80: cột hẹp chia bốn ô bằng nhau; bước Tỷ lệ giữ tên ngắn, trạng thái ở title và chữ cho trình đọc màn hình', () => {
+    review.scale = 'measured';
+    const chrome: EditorChrome = { fileMenu: () => <span>Tệp</span> };
+    render(
+      <MemoryRouter>
+        <EditorChromeProvider value={chrome}>
+          <QcFloorNav floorId="f1" floors={[{ id: 'f1', label: 'Tầng 1' }]} layer="objects" projectId="p1" stacked titled />
+        </EditorChromeProvider>
+      </MemoryRouter>,
+    );
+    const steps = screen.getByRole('navigation', { name: 'Các bước duyệt tầng' });
+    const scaleLink = within(steps).getByRole('link', { name: /Tỷ lệ đọc từ bản vẽ/u });
+
+    expect(steps.firstElementChild).toHaveClass('grid', 'grid-cols-4');
+    expect(within(scaleLink).getByText('Tỷ lệ')).toHaveAttribute('title', 'Tỷ lệ đọc từ bản vẽ');
+    expect(within(scaleLink).getByText(': Tỷ lệ đọc từ bản vẽ')).toHaveClass('sr-only');
+  });
+
   it('ngoài khung soạn thảo: bản stacked không vẽ gì', () => {
     render(
       <MemoryRouter>

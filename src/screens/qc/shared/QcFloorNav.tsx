@@ -260,14 +260,18 @@ export function QcFloorNav({ projectId, floorId, layer, floors = [], progress, t
   const stepNav = (
     <nav aria-label={STEP_BAR_LABEL} className={stacked ? 'flex flex-wrap items-stretch gap-1' : 'flex min-w-0 flex-1 items-center gap-1 border-l border-border-default pl-3'}>
       {/* Bốn bước luôn một hàng (hẹp thì tên bước xuống dòng trong ô); mục con của bước nằm hàng dưới. */}
-      <div className={stacked ? 'flex w-full items-stretch gap-1' : 'contents'}>
+      {/* BUG-80: cột hẹp chia bốn ô bằng nhau — ô co theo chữ làm dải lệch, số đếm không thẳng hàng. */}
+      <div className={stacked ? 'grid w-full grid-cols-4 gap-1' : 'contents'}>
       {steps.map((item, index) => {
         const state = layerStates.get(item.key);
         const isScale = item.key === 'scale';
         const isDone = isScale ? scale === 'confirmed' : state?.done === true;
         const scaleView = isScale && scale !== null ? SCALE_STATE_VIEWS[scale] : null;
-        /* Tỷ lệ chưa xác nhận: bước mang đúng tên trạng thái ("Chưa có tỷ lệ", "Tỷ lệ cần kiểm"). */
-        const label = scaleView !== null && scale !== 'confirmed' ? scaleView.name : item.label;
+        /* Tỷ lệ chưa xác nhận: bước mang đúng tên trạng thái ("Chưa có tỷ lệ", "Tỷ lệ cần kiểm"). Ô hẹp (stacked)
+           giữ tên bước ngắn — tên trạng thái dài bẻ hai dòng, làm vỡ dải (BUG-80) — và nói trạng thái qua chấm màu,
+           màu chữ, `title` và chữ cho trình đọc màn hình. */
+        const stateName = scaleView !== null && scale !== 'confirmed' ? scaleView.name : null;
+        const label = stateName !== null && !stacked ? stateName : item.label;
         const count = state !== undefined && !isDone ? `${state.reviewed}/${state.total}` : null;
         return (
           <Step
@@ -283,7 +287,13 @@ export function QcFloorNav({ projectId, floorId, layer, floors = [], progress, t
               {stacked && count !== null ? <span aria-hidden="true" className="ml-auto text-text-muted">{count}</span> : null}
             </span>
             {/* Ô hẹp: tên ngắn ("Tỷ lệ", "Phòng") không vỡ giữa chữ; chỉ tên dài ("Cửa và nội thất") xuống dòng. */}
-            <span className={cn('min-w-0', stacked ? label.length <= 10 && 'whitespace-nowrap' : 'truncate', isScale && scale !== null && SCALE_TEXT_CLASS[scale])}>{label}</span>
+            <span
+              className={cn('min-w-0', stacked ? label.length <= 10 && 'whitespace-nowrap' : 'truncate', isScale && scale !== null && SCALE_TEXT_CLASS[scale])}
+              title={stacked && stateName !== null ? stateName : undefined}
+            >
+              {label}
+            </span>
+            {stacked && stateName !== null && <span className="sr-only">{`: ${stateName}`}</span>}
             {isDone && <span className="sr-only">: đã xong</span>}
             {count !== null && (
               <>
