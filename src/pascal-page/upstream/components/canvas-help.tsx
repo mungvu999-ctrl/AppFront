@@ -25,7 +25,7 @@ import { CircleHelp } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { requestTour } from '../../tour/tourLogic'
-import { ACTION_BAR_SELECTOR, clampShift, clearOfShift, pollLayout, unionBox } from '../lib/clamp-shift'
+import { ACTION_BAR_SELECTOR, clampShift, clearOfShift, keptLabels, pollLayout, unionBox } from '../lib/clamp-shift'
 import { ToolHint } from '../../draftAssist/DraftAssist'
 
 const OPEN_KEY = 'appfront-3d-help-open:v1'
@@ -217,6 +217,22 @@ function useClearOfFloorCard(ref: { current: HTMLElement | null }) {
   }, [ref])
 }
 
+/** BUG-11: room labels (`scripts/realism/u40-room-labels.mjs`) that would cover another one are hidden until there is room. */
+function useDeclutterRoomLabels() {
+  useEffect(
+    () =>
+      pollLayout(() => {
+        const labels = [...document.querySelectorAll<HTMLElement>('[data-room-label-u40]')]
+        const kept = keptLabels(labels.map((el) => el.getBoundingClientRect()))
+        labels.forEach((el, i) => {
+          const visibility = kept[i] ? '' : 'hidden'
+          if (el.style.visibility !== visibility) el.style.visibility = visibility
+        })
+      }),
+    [],
+  )
+}
+
 /**
  * `banner` (the scale warning) heads the same centred column, so it never sits under the delete/tool hint.
  * The "?" lives at the end of the Xem panel (`CanvasHelpButton`); Xem trước has no panel, so it shows here.
@@ -227,6 +243,7 @@ export function CanvasHelp({ banner }: { banner?: ReactNode }) {
   useClampActionBars()
   const pillRef = useRef<HTMLDivElement>(null)
   useClearOfFloorCard(pillRef)
+  useDeclutterRoomLabels()
 
   return (
     <>
