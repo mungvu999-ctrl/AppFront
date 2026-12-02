@@ -46,6 +46,7 @@ import { CanvasHelp, MeasureClearButton } from './components/canvas-help'
 import {
   BottomDock,
   CommunityViewerToolbarRight,
+  installWalkEscape,
 } from './components/viewer-toolbar'
 import { installDragNotSelect } from './lib/drag-not-select'
 import { installSelectPriority } from './lib/select-priority-install'
@@ -395,6 +396,7 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
     [],
   )
   useEffect(installSelectPriority, []) // H1 C2: bấm trúng đồ vật, không trúng tường cắt/sàn trước nó
+  useEffect(installWalkEscape, []) // BUG-34: Esc luôn thoát Đi bộ, kể cả khi chưa khoá được con trỏ
   const handleLoad = useCallback(async () => {
     const graph = await onLoad()
     // After Editor's own continuation has applied the graph (it awaits this promise).

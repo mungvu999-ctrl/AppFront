@@ -875,6 +875,23 @@ function walkStartPoseNow() {
   return walkStartPose(zone.polygon, baseY)
 }
 
+/**
+ * BUG-34: the vendor leaves the walk only when the pointer lock it held is released. When the lock was
+ * never granted (the click's activation ran out while the camera flew in), Esc did nothing and the
+ * hidden toolbar left no way out. Esc without a lock now leaves the walk; with a lock the browser's own
+ * unlock still does it (and capture mode keeps its Esc = pause).
+ */
+export function installWalkEscape(): () => void {
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || document.pointerLockElement !== null) return
+    const { isFirstPersonMode, isCaptureMode, setFirstPersonMode } = useEditor.getState()
+    if (!isFirstPersonMode || isCaptureMode) return
+    setFirstPersonMode(false)
+  }
+  window.addEventListener('keydown', onKeyDown)
+  return () => window.removeEventListener('keydown', onKeyDown)
+}
+
 /** Enter or leave the walkthrough (first-person) mode. */
 function toggleWalkthrough() {
   const { isFirstPersonMode, setFirstPersonMode } = useEditor.getState()
