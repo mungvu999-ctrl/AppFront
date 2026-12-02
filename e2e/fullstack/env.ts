@@ -36,6 +36,8 @@ export interface FullstackEnv {
   readonly adminEmail: string;
   readonly adminPassword: string;
   readonly drawingPng: string;
+  /** Tuỳ chọn (FLR-005, hồ sơ B): bản vẽ có tường nhưng không đọc được số kích thước; vắng thì bài đó bỏ qua. */
+  readonly estimatePng: string | undefined;
 }
 
 const nonEmpty = (name: string): string | undefined => {
@@ -53,6 +55,7 @@ export function readFullstackEnv(): FullstackEnv {
   const adminEmail = nonEmpty('E2E_ADMIN_EMAIL');
   const adminPassword = nonEmpty('E2E_ADMIN_PASSWORD');
   const drawingPng = nonEmpty('E2E_DRAWING_PNG');
+  const estimatePng = nonEmpty('E2E_ESTIMATE_PNG');
   const problems: string[] = [];
 
   if (adminEmail === undefined) problems.push('E2E_ADMIN_EMAIL');
@@ -62,12 +65,23 @@ export function readFullstackEnv(): FullstackEnv {
   } else if (!drawingPng.toLowerCase().endsWith('.png') || !existsSync(drawingPng)) {
     problems.push(`E2E_DRAWING_PNG (không phải tệp .png có thật: ${drawingPng})`);
   }
+  if (
+    estimatePng !== undefined &&
+    (!estimatePng.toLowerCase().endsWith('.png') || !existsSync(estimatePng))
+  ) {
+    problems.push(`E2E_ESTIMATE_PNG (không phải tệp .png có thật: ${estimatePng})`);
+  }
 
-  if (adminEmail === undefined || adminPassword === undefined || drawingPng === undefined || problems.length > 0) {
+  if (
+    adminEmail === undefined ||
+    adminPassword === undefined ||
+    drawingPng === undefined ||
+    problems.length > 0
+  ) {
     throw new Error(
       `Thiếu biến môi trường cho pnpm e2e:fullstack: ${problems.join(', ')} — xem e2e/fullstack/README.md`,
     );
   }
 
-  return { baseUrl: readBaseUrl(), adminEmail, adminPassword, drawingPng };
+  return { baseUrl: readBaseUrl(), adminEmail, adminPassword, drawingPng, estimatePng };
 }
