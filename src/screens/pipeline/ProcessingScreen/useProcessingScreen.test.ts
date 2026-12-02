@@ -47,6 +47,7 @@ import {
   SSE_SILENCE_PROBE_MS,
 } from './processingGateway';
 import type { ProcessingExtractionSummary } from './processingGateway';
+import { SOURCE_IMAGE_MAX_READS, SOURCE_IMAGE_POLL_MS } from './useLatestUploads';
 import {
   summaryScaleStateOf,
   useProcessingScreen,
@@ -1310,6 +1311,47 @@ describe('useProcessingScreen', () => {
     expect(harness.latestCalls()).toBe(2);
     expect(mounted.result.current.failedPipelineStep).toBeUndefined();
     expect(mounted.result.current.floors[0]?.status).not.toBe('failed');
+    mounted.unmount();
+  });
+
+  it('NHA-43: hỏi lại N7 khi chưa có ảnh xem trước, có ảnh thì thôi', async () => {
+    const harness = makeScriptedClient();
+    const noImage = { ...FLOOR, uploadId: U1 };
+    harness.setLatest({ ok: true, data: [noImage] });
+    const mounted = mountHook(harness.client, undefined, createTestQueryClient(), new MockVisibilityTarget());
+    await settle(clock);
+    const firstCalls = harness.latestCalls();
+
+    await act(async () => {
+      await clock.advance(SOURCE_IMAGE_POLL_MS);
+    });
+    expect(harness.latestCalls()).toBe(firstCalls + 1);
+
+    harness.setLatest({ ok: true, data: [{ ...noImage, sourceImageUrl: '/trang.png' }] });
+    await act(async () => {
+      await clock.advance(SOURCE_IMAGE_POLL_MS);
+    });
+    const callsWithImage = harness.latestCalls();
+    expect(callsWithImage).toBe(firstCalls + 2);
+
+    await act(async () => {
+      await clock.advance(SOURCE_IMAGE_POLL_MS * 3);
+    });
+    expect(harness.latestCalls()).toBe(callsWithImage);
+    expect(mounted.result.current.previewPanel.sourceImageUrl).toBe('/trang.png');
+    mounted.unmount();
+  });
+
+  it('NHA-43: ảnh mãi không về thì thôi hỏi N7 sau đúng trần số lượt đọc', async () => {
+    const harness = makeScriptedClient();
+    harness.setLatest({ ok: true, data: [{ ...FLOOR, uploadId: U1 }] });
+    const mounted = mountHook(harness.client, undefined, createTestQueryClient(), new MockVisibilityTarget());
+    await settle(clock);
+
+    await act(async () => {
+      await clock.advance(SOURCE_IMAGE_POLL_MS * (SOURCE_IMAGE_MAX_READS + 5));
+    });
+    expect(harness.latestCalls()).toBe(SOURCE_IMAGE_MAX_READS);
     mounted.unmount();
   });
 
