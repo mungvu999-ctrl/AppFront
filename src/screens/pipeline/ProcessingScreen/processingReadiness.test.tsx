@@ -246,6 +246,15 @@ describe('NO-488: readiness.notices (nhắc mức nhẹ, không chặn)', () => 
     ]);
   });
 
+  it('BUG-26: NOT_A_FLOOR_PLAN_LIKELY không có đối tượng nào vẫn có câu tiếng Việt riêng, không chặn', () => {
+    const gate = deriveProcessingGate(noticeProps([{ code: 'NOT_A_FLOOR_PLAN_LIKELY', count: 0, onOpen: vi.fn() }]));
+
+    expect(gate.kind).toBe('ready');
+    expect(gate.noticeRows?.map((row) => [row.sentence, row.linkLabel])).toEqual([
+      ['Ảnh này có thể không phải bản vẽ mặt bằng — kiểm tra lại trước khi duyệt.', GO_REVIEW_LABEL],
+    ]);
+  });
+
   it('không có nhắc: không có noticeRows; needs-review vẫn mang nhắc cùng lúc', () => {
     expect(gateWith([]).gate.noticeRows).toBeUndefined();
     const gate = deriveProcessingGate(noticeProps([{ code: 'ROOM_AREA_TEXT_MISMATCH', count: 1, onOpen: vi.fn() }], ['geometrySuspect']));

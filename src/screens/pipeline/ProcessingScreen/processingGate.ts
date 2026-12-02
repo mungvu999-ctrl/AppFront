@@ -98,7 +98,9 @@ export const GEOMETRY_CHECK_SENTENCE: Readonly<Record<string, string>> = {
 const NOTICE_GENERIC_SENTENCE = 'Hình học có chỗ nên kiểm lại ở Duyệt tầng.';
 
 /** Câu cho từng mã nhắc mức nhẹ (N16 `readiness.notices`) theo số đối tượng; mã lạ dùng câu chung. */
-export const NOTICE_SENTENCE: Readonly<Record<string, { sentence: (count: number) => string; link: (count: number) => string }>> = {
+export const NOTICE_SENTENCE: Readonly<
+  Record<string, { sentence: (count: number) => string; link: (count: number) => string; wholeFloor?: true }>
+> = {
   OPENING_SIZE_IMPLAUSIBLE: {
     sentence: (count) =>
       `Có ${String(count)} cửa đi rộng bất thường (hẹp dưới 55 cm hoặc rộng trên 3,6 m): hãy xem lại bề rộng các cửa này ở lớp Cửa.`,
@@ -109,13 +111,20 @@ export const NOTICE_SENTENCE: Readonly<Record<string, { sentence: (count: number
       `Diện tích ${String(count)} phòng lệch nhiều so với số m² ghi trên bản vẽ (có thể phòng bị gộp hoặc thiếu tường ngăn): hãy xem lại ranh giới phòng.`,
     link: (count) => `Xem ${String(count)} phòng`,
   },
+  // BUG-26: nói về cả tấm ảnh, không có đối tượng nào (`entityIds: []`), nên không cần số đếm.
+  NOT_A_FLOOR_PLAN_LIKELY: {
+    sentence: () => 'Ảnh này có thể không phải bản vẽ mặt bằng — kiểm tra lại trước khi duyệt.',
+    link: () => GO_REVIEW_LABEL,
+    wholeFloor: true,
+  },
 };
 
 function noticeRowsOf(notices: readonly ProcessingNoticeViewModel[] | undefined): ProcessingGateNoticeRow[] | undefined {
   if (notices === undefined || notices.length === 0) return undefined;
 
   return notices.map((notice) => {
-    const known = notice.count > 0 ? NOTICE_SENTENCE[notice.code] : undefined;
+    const entry = NOTICE_SENTENCE[notice.code];
+    const known = entry !== undefined && (notice.count > 0 || entry.wholeFloor === true) ? entry : undefined;
 
     return {
       key: notice.code,
