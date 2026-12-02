@@ -47,6 +47,7 @@ import { describeError } from '@/lib/errors/describeError';
 import type { AppErrorKind } from '@/lib/errors/kinds';
 import { toAppError } from '@/lib/errors/toAppError';
 import { readWireError } from '@/lib/errors/wireError';
+import { foldForSearch } from '@/lib/format/fold';
 import { formatArea } from '@/lib/format/measure';
 import { formatNumber, formatPercent } from '@/lib/format/number';
 import { formatTimestamp } from '@/lib/format/datetime';
@@ -77,61 +78,16 @@ import {
 /* Filters, sort, view mode.                                                  */
 /* -------------------------------------------------------------------------- */
 
-export type ProjectViewMode = 'grid' | 'table';
-export type ProjectSortOption = 'updated' | 'name' | 'floors' | 'area';
-export type ProjectStatusFilter = 'all' | 'noplan' | DashboardProject['status'];
+import {
+  readListState,
+  writeListState,
+  type ProjectSortOption,
+  type ProjectStatusFilter,
+  type ProjectViewMode,
+} from './dashboardListState';
 
-export const PROJECT_STATUS_FILTER_OPTIONS: ReadonlyArray<{ value: ProjectStatusFilter; label: string }> = [
-  { value: 'all', label: 'Tất cả' },
-  { value: 'noplan', label: 'Chưa có bản vẽ' },
-  { value: 'processing', label: 'Đang xử lý' },
-  { value: 'qc', label: 'Cần duyệt' },
-  { value: 'done', label: 'Hoàn thành' },
-];
-
-export const PROJECT_SORT_OPTIONS: ReadonlyArray<{ value: ProjectSortOption; label: string }> = [
-  { value: 'updated', label: 'Cập nhật gần đây' },
-  { value: 'name', label: 'Tên A–Z' },
-  { value: 'floors', label: 'Số tầng nhiều nhất' },
-  { value: 'area', label: 'Diện tích lớn nhất' },
-];
-
-/**
- * U23: từ khoá, bộ lọc và cách sắp giữ trong phiên của thẻ trình duyệt, nên mở một dự án rồi bấm "Dự án"
- * quay về đúng danh sách vừa rời. `sessionStorage` có thể ném (chế độ riêng tư, chặn dữ liệu): khi đó bắt đầu trống.
- */
-export const DASHBOARD_LIST_STATE_KEY = 'dashboard.listState';
-
-interface StoredListState {
-  readonly searchQuery: string;
-  readonly statusFilter: ProjectStatusFilter;
-  readonly sortBy: ProjectSortOption;
-}
-
-const DEFAULT_LIST_STATE: StoredListState = { searchQuery: '', statusFilter: 'all', sortBy: 'updated' };
-
-export function readListState(): StoredListState {
-  try {
-    const raw: unknown = JSON.parse(window.sessionStorage.getItem(DASHBOARD_LIST_STATE_KEY) ?? 'null');
-    if (typeof raw !== 'object' || raw === null) return DEFAULT_LIST_STATE;
-    const stored = raw as Partial<Record<keyof StoredListState, unknown>>;
-    return {
-      searchQuery: typeof stored.searchQuery === 'string' ? stored.searchQuery : '',
-      statusFilter: PROJECT_STATUS_FILTER_OPTIONS.find((option) => option.value === stored.statusFilter)?.value ?? 'all',
-      sortBy: PROJECT_SORT_OPTIONS.find((option) => option.value === stored.sortBy)?.value ?? 'updated',
-    };
-  } catch {
-    return DEFAULT_LIST_STATE;
-  }
-}
-
-function writeListState(state: StoredListState): void {
-  try {
-    window.sessionStorage.setItem(DASHBOARD_LIST_STATE_KEY, JSON.stringify(state));
-  } catch {
-    // Không lưu được thì lần sau bắt đầu trống — không hỏng gì.
-  }
-}
+export { DASHBOARD_LIST_STATE_KEY, PROJECT_SORT_OPTIONS, PROJECT_STATUS_FILTER_OPTIONS, readListState } from './dashboardListState';
+export type { ProjectSortOption, ProjectStatusFilter, ProjectViewMode } from './dashboardListState';
 
 const NARROW_VIEWPORT_QUERY = '(width < 1024px)';
 
@@ -208,6 +164,8 @@ export interface ProjectDashboardModel {
   readonly rows: readonly ProjectCardModel[];
   readonly renamingId: string | null;
   readonly renameDraft: string;
+  /** Why the open rename field cannot be saved yet (BUG-27); `null` while it can. */
+  readonly renameError: string | null;
   readonly pendingDeleteId: string | null;
   readonly pendingDeleteName: string | null;
   /** Why the delete dialog stays open after #27 failed; null otherwise. */
@@ -346,16 +304,17 @@ export function useProjectDashboard(
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [viewMode, setViewMode] = useState<ProjectViewMode>('grid');
   const [initialListState] = useState(readListState);
+  const [viewMode, setViewMode] = useState<ProjectViewMode>(initialListState.viewMode);
   const [searchQuery, setSearchQuery] = useState(initialListState.searchQuery);
   const [statusFilter, setStatusFilter] = useState<ProjectStatusFilter>(initialListState.statusFilter);
   const [sortBy, setSortBy] = useState<ProjectSortOption>(initialListState.sortBy);
   useEffect(() => {
-    writeListState({ searchQuery, statusFilter, sortBy });
-  }, [searchQuery, statusFilter, sortBy]);
+    writeListState({ viewMode, searchQuery, statusFilter, sortBy });
+  }, [viewMode, searchQuery, statusFilter, sortBy]);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
+  const [renameError, setRenameError] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deleteErrorMessage, setDeleteError] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -388,12 +347,12 @@ export function useProjectDashboard(
   // A11's "collapsed"/"forbidden" are overlays, not blank screens (ShareScreen's
   // precedent: they change what a person may do, not whether the list is
   // there) — filtering and rendering below run the same regardless of `state`.
-  // NFC on both sides: a pasted NFD query (letter + separate mark) never matched the name it shows (BUG-210).
-  const normalizedQuery = searchQuery.trim().normalize('NFC').toLowerCase();
+  // Folded on both sides (no marks, đ→d, lower case): "nha" finds "Nhà phố", a pasted NFD query its NFC name (BUG-42, BUG-210).
+  const normalizedQuery = foldForSearch(searchQuery.trim());
   const filteredProjects = useMemo(
     () =>
       allProjects.filter((project) => {
-        if (normalizedQuery !== '' && !project.name.normalize('NFC').toLowerCase().includes(normalizedQuery)) return false;
+        if (normalizedQuery !== '' && !foldForSearch(project.name).includes(normalizedQuery)) return false;
         if (statusFilter !== 'all' && filterKeyOf(project) !== statusFilter) return false;
         return true;
       }),
@@ -556,6 +515,7 @@ export function useProjectDashboard(
     if (project === undefined) return;
     setRenamingId(id);
     setRenameDraft(project.name);
+    setRenameError(null);
   };
 
   const setName = (id: string, name: string): void =>
@@ -585,12 +545,14 @@ export function useProjectDashboard(
     const project = projectById.get(renamingId);
     // Trim then NFC, as the server counts (AppBack projects/schemas.py): a pasted NFD name is not refused as too long.
     const trimmed = renameDraft.trim().normalize('NFC');
-    setRenamingId(null);
-    if (project === undefined || trimmed === '' || trimmed === project.name) return;
-    if (trimmed.length < PROJECT_NAME_MIN_LENGTH || trimmed.length > PROJECT_NAME_MAX_LENGTH) {
-      options.onToast?.({ message: RENAME_RANGE_MESSAGE, state: 'attention' });
+    const unchanged = project === undefined || trimmed === '' || trimmed === project.name;
+    if (!unchanged && (trimmed.length < PROJECT_NAME_MIN_LENGTH || trimmed.length > PROJECT_NAME_MAX_LENGTH)) {
+      // The field stays open with what was typed and says why under itself — no toast, no lost text (BUG-27).
+      setRenameError(RENAME_RANGE_MESSAGE);
       return;
     }
+    setRenamingId(null);
+    if (unchanged) return;
     void renameTo(project.id, trimmed, project.name, true);
   };
 
@@ -642,6 +604,7 @@ export function useProjectDashboard(
     rows,
     renamingId,
     renameDraft,
+    renameError,
     pendingDeleteId,
     pendingDeleteName: pendingDeleteProject?.name ?? null,
     deleteErrorMessage,
@@ -662,9 +625,15 @@ export function useProjectDashboard(
     openProjectViewer,
     openProjectPage,
     startRename,
-    setRenameDraft,
+    setRenameDraft: (value: string) => {
+      setRenameDraft(value);
+      setRenameError(null);
+    },
     commitRename,
-    cancelRename: () => setRenamingId(null),
+    cancelRename: () => {
+      setRenamingId(null);
+      setRenameError(null);
+    },
     requestDelete: (id) => {
       setDeleteError(null);
       setPendingDeleteId(id);

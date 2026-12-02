@@ -36,39 +36,28 @@
  * `success` happens to sit on step 3.
  */
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { SelectOption } from '@/components/ui/Select';
-import { alignFloors, ceilingElevationMm, type FloorPlan } from '@/domain/axes/alignFloors';
+import type { FloorPlan } from '@/domain/axes/alignFloors';
 import { PROJECT_LIMITS } from '@/domain/project/limits';
-import type { LevelId } from '@/domain/spatial/types';
+import { humanTextKey } from '@/domain/text/humanText';
 
 /** Re-exported so `CreateProjectModal.tsx`/`StepFloors.tsx` (pure views, R-60)
  * never import `src/domain` directly — only this hook may. */
 export { PROJECT_LIMITS };
-import {
-  metres,
-  metresToMillimetres,
-  millimetres,
-  millimetresToMetres,
-  roundMeasurement,
-  type Millimetres,
-} from '@/domain/units/types';
+import { computeFloorStack, rowIdFromLevelId, type DraftFloorRow } from './floorStack';
 import { describeError, toAppError } from '@/lib/errors';
 import { readWireError } from '@/lib/errors/wireError';
 import { can } from '@/lib/auth/permissions';
 import { createUuid } from '@/lib/http/ids';
 import type { Result } from '@/lib/http';
-import { formatElevation } from '@/lib/format/measure';
 import { formatNumber } from '@/lib/format/number';
 import type { SevenState } from '@/lib/testing/sevenStateScenarios';
 import type { ProjectRole } from '@/types/project';
 
 /** How many characters of the generated slug the code keeps. */
 const CODE_SLUG_MAX_LENGTH = 24;
-
-/** `L-` — the fixed prefix a row id is turned into a {@link LevelId} with. */
-const LEVEL_ID_PREFIX_LENGTH = 2;
 
 const BUILDING_TYPE_OPTIONS: SelectOption[] = [
   { value: 'residential', label: 'Nhà ở' },
@@ -85,16 +74,8 @@ const DEFAULT_FLOOR_COUNT = 4;
 
 /* -------------------------------------------------------------------------- */
 /* Draft floors — what this hook edits before it becomes a FloorPlan.          */
+/* The rows and the stack they compute live in `floorStack.ts`.               */
 /* -------------------------------------------------------------------------- */
-
-interface DraftFloorRow {
-  readonly id: string;
-  readonly name: string;
-  readonly kind: 'basement' | 'floor';
-  readonly clearHeightM: number | null;
-  /** Tên do wizard tự sinh, chưa ai gõ lại: chỉ những dòng này được đánh số lại khi xoá tầng (RV4#7). */
-  readonly isAutoName?: boolean;
-}
 
 /** One floor, ready for the table. Every field is a value; the view computes nothing. */
 export interface CreateProjectFloorRowModel {
@@ -108,40 +89,13 @@ export interface CreateProjectFloorRowModel {
   readonly elevationLabel: string | null;
   /** This row's own complaint — missing height, out of range, or a collision naming it. */
   readonly problem: string | null;
-  /** A blank floor name — the server refuses one (`FloorDraftName` min 1 after trim, BUG-185). */
+  /** A blank floor name — the server refuses one (`FloorDraftName` min 1 after trim, BUG-185) — or one another row uses (BUG-02). */
   readonly nameProblem: string | null;
 }
 
 /* -------------------------------------------------------------------------- */
 /* Wording.                                                                    */
 /* -------------------------------------------------------------------------- */
-
-function heightProblemFor(clearHeightM: number | null): string | null {
-  if (clearHeightM === null) {
-    return 'Chưa nhập chiều cao tầng (sàn–sàn).';
-  }
-  if (
-    clearHeightM < PROJECT_LIMITS.storeyHeightMinM ||
-    clearHeightM > PROJECT_LIMITS.storeyHeightMaxM
-  ) {
-    return (
-      `Chiều cao tầng (sàn–sàn) áp dụng từ ${formatNumber(PROJECT_LIMITS.storeyHeightMinM)} ` +
-      `đến ${formatNumber(PROJECT_LIMITS.storeyHeightMaxM)} mét.`
-    );
-  }
-  return null;
-}
-
-function elevationProblemFor(elevationMm: Millimetres): string | null {
-  const elevationM = millimetresToMetres(elevationMm);
-  if (elevationM < PROJECT_LIMITS.elevationMinM || elevationM > PROJECT_LIMITS.elevationMaxM) {
-    return (
-      `Cao độ vượt giới hạn cho phép (${formatNumber(PROJECT_LIMITS.elevationMinM)} ` +
-      `đến ${formatNumber(PROJECT_LIMITS.elevationMaxM)} mét).`
-    );
-  }
-  return null;
-}
 
 /**
  * A free-text field longer than the server accepts — counted the server's way,
@@ -184,6 +138,8 @@ const COMBINING_MARKS = new RegExp('[\\u0300-\\u036f]', 'g');
  */
 function generateProjectCode(name: string): string {
   const withoutDiacritics = name
+    // A tag typed into the name ("<b>…</b>") is markup, not words: its letters stay out of the code (BUG-20).
+    .replace(/<\/?[a-z][^>]*>/giu, ' ')
     .trim()
     .normalize('NFD')
     .replace(COMBINING_MARKS, '')
@@ -198,9 +154,7 @@ function generateProjectCode(name: string): string {
   return slug === '' ? '' : `DA-${slug}`;
 }
 
-function rowIdFromLevelId(levelId: LevelId): string {
-  return levelId.slice(LEVEL_ID_PREFIX_LENGTH);
-}
+const CODE_TAKEN = 'Mã dự án đã được dùng cho một dự án khác. Đổi mã rồi thử lại.';
 
 /** Names the next floor above the ground the way {@link addFloor} always has. */
 function nextFloorName(aboveCount: number): string {
@@ -255,13 +209,14 @@ interface CreateFailure {
  */
 function describeCreateFailure(error: unknown, floors: readonly FloorPlan[]): CreateFailure {
   const appError = toAppError(error);
-  // A 409 from `projects.create` is, in practice, always a name already taken
-  // — the one field this form can collide on.
+  // A 409 names the field it collided on: `PROJECT_CODE_TAKEN`, `field: "code"` (BUG-46), else the name.
   if (appError.kind === 'conflict') {
-    const message = 'Tên dự án đã trùng với một dự án khác. Đổi tên rồi thử lại.';
+    const wire = readWireError(error);
+    const onCode = wire?.field === 'code' || wire?.code === 'PROJECT_CODE_TAKEN';
+    const message = onCode ? CODE_TAKEN : 'Tên dự án đã trùng với một dự án khác. Đổi tên rồi thử lại.';
     return {
       notice: { level: 'violation', message, fixStep: 1, actionLabel: 'Sửa ở bước 1' },
-      fieldProblem: { field: 'name', message },
+      fieldProblem: { field: onCode ? 'code' : 'name', message },
     };
   }
 
@@ -309,133 +264,6 @@ function describeCreateFailure(error: unknown, floors: readonly FloorPlan[]): Cr
       ? 'Hệ thống đã ghi nhận và sẽ kiểm tra. Bấm "Tạo dự án" để thử lại — những gì đã nhập vẫn còn.'
       : describeError(appError).description;
   return { notice: { level: 'violation', message }, fieldProblem: null };
-}
-
-/* -------------------------------------------------------------------------- */
-/* The floor stack.                                                           */
-/* -------------------------------------------------------------------------- */
-
-interface FloorStack {
-  readonly plans: readonly FloorPlan[];
-  readonly problemById: ReadonlyMap<string, string>;
-  readonly elevationLabelById: ReadonlyMap<string, string>;
-  readonly collision: string | null;
-  readonly collisionRowId: string | null;
-}
-
-const CHAIN_BROKEN_BY_HEIGHT = 'Chưa tính được cao độ vì tầng bên dưới còn thiếu chiều cao hợp lệ.';
-const CHAIN_BROKEN_BY_ELEVATION = 'Chưa tính được cao độ vì một tầng bên dưới đã vượt giới hạn cao độ.';
-
-function computeFloorStack(rows: readonly DraftFloorRow[]): FloorStack {
-  const basement = rows.find((row) => row.kind === 'basement') ?? null;
-  const aboveRows = rows.filter((row) => row.kind === 'floor');
-
-  const plans: FloorPlan[] = [];
-  const problemById = new Map<string, string>();
-  const elevationLabelById = new Map<string, string>();
-
-  let previousCeilingMm: Millimetres | null = null;
-  // Why the rows above can no longer be placed — said in their own words, so a
-  // row above a floor over the elevation limit never blames a height (BUG-213).
-  let chainBroken: string | null = null;
-
-  aboveRows.forEach((row, index) => {
-    if (chainBroken !== null) {
-      // A row with no height of its own says so; only a row that HAS one is
-      // waiting on the floor below (BUG-120).
-      problemById.set(row.id, row.clearHeightM === null ? 'Chưa nhập chiều cao tầng (sàn–sàn).' : chainBroken);
-      return;
-    }
-
-    const heightProblem = heightProblemFor(row.clearHeightM);
-    if (heightProblem !== null || row.clearHeightM === null) {
-      problemById.set(row.id, heightProblem ?? 'Chưa nhập chiều cao tầng (sàn–sàn).');
-      chainBroken = CHAIN_BROKEN_BY_HEIGHT;
-      return;
-    }
-
-    let floorElevationMm: Millimetres;
-    if (index === 0) {
-      floorElevationMm = millimetres(0);
-    } else if (previousCeilingMm === null) {
-      // Defensive only: `chainBroken` already returns before this point once a
-      // row fails, so a later row never reaches here with no ceiling to sit on.
-      problemById.set(row.id, CHAIN_BROKEN_BY_HEIGHT);
-      chainBroken = CHAIN_BROKEN_BY_HEIGHT;
-      return;
-    } else {
-      floorElevationMm = previousCeilingMm;
-    }
-
-    const clearHeightMm = roundMeasurement(metresToMillimetres(metres(row.clearHeightM)));
-    const elevationProblem = elevationProblemFor(floorElevationMm);
-    if (elevationProblem !== null) {
-      problemById.set(row.id, elevationProblem);
-      chainBroken = CHAIN_BROKEN_BY_ELEVATION;
-      return;
-    }
-
-    const plan: FloorPlan = {
-      levelId: `L-${row.id}` as LevelId,
-      name: row.name,
-      floorElevationMm,
-      clearHeightMm,
-      axes: [],
-    };
-    plans.push(plan);
-    previousCeilingMm = ceilingElevationMm(plan);
-    elevationLabelById.set(row.id, formatElevation(floorElevationMm));
-  });
-
-  if (basement !== null) {
-    const heightProblem = heightProblemFor(basement.clearHeightM);
-    if (heightProblem !== null || basement.clearHeightM === null) {
-      problemById.set(basement.id, heightProblem ?? 'Chưa nhập chiều cao tầng (sàn–sàn).');
-    } else {
-      const clearHeightMm = roundMeasurement(metresToMillimetres(metres(basement.clearHeightM)));
-      // The ONE downward negation for the basement datum: its ceiling has to
-      // land exactly on the ground floor's own floor level (0), so its floor
-      // level is the negative of its own clear height. Nowhere else in this
-      // module computes an elevation by subtraction.
-      const floorElevationMm = millimetres(-clearHeightMm);
-      const elevationProblem = elevationProblemFor(floorElevationMm);
-      if (elevationProblem !== null) {
-        problemById.set(basement.id, elevationProblem);
-      } else {
-        plans.unshift({
-          levelId: `L-${basement.id}` as LevelId,
-          name: basement.name,
-          floorElevationMm,
-          clearHeightMm,
-          axes: [],
-        });
-        elevationLabelById.set(basement.id, formatElevation(floorElevationMm));
-      }
-    }
-  }
-
-  const overlaps = plans.length > 0 ? alignFloors(plans).issues.filter((issue) => issue.kind === 'overlap') : [];
-
-  for (const issue of overlaps) {
-    const upperId = rowIdFromLevelId(issue.levelId);
-    problemById.set(upperId, issue.message);
-    if (issue.relatedLevelId !== null) {
-      const lowerId = rowIdFromLevelId(issue.relatedLevelId);
-      if (!problemById.has(lowerId)) {
-        problemById.set(lowerId, issue.message);
-      }
-    }
-  }
-
-  const firstOverlap = overlaps[0] ?? null;
-
-  return {
-    plans,
-    problemById,
-    elevationLabelById,
-    collision: firstOverlap?.message ?? null,
-    collisionRowId: firstOverlap ? rowIdFromLevelId(firstOverlap.levelId) : null,
-  };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -577,6 +405,8 @@ export interface CreateProjectRequest {
   readonly buildingType: string;
   readonly notes: string;
   readonly floors: readonly FloorPlan[];
+  /** `Idempotency-Key` of POST /projects: one per attempt, reused by a retry or a repeat click (BUG-52). */
+  readonly idempotencyKey: string;
 }
 
 /** The port this hook talks through — a fetch, an undo, and nothing else. */
@@ -594,6 +424,8 @@ export interface UseCreateProjectModalOptions {
   readonly initialFloorCount?: number;
   /** Chiều cao điền sẵn cho mỗi tầng mới (UX-20); bỏ trống thì ô trống như trước. */
   readonly initialFloorHeightM?: number;
+  /** Codes existing projects already hold; one typed again is refused at step 1 (BUG-46). */
+  readonly takenCodes?: readonly string[];
   readonly onCreated?: (projectId: string) => void;
   readonly onDismiss: () => void;
   /** Invariant A8's undoable toast. Injected — `Toast.Provider` is mounted by the caller. */
@@ -620,6 +452,10 @@ export function useCreateProjectModal(
   const [floorsTouched, setFloorsTouched] = useState(false);
   const [applyHeightM, setApplyHeightMState] = useState<number | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // A ref, not the state: five quick clicks land before React re-renders the locked button (BUG-52).
+  const submitInFlight = useRef(false);
+  // Kept across retries and repeat clicks, renewed by any edit: the server replays instead of creating twice (BUG-52).
+  const idempotencyKey = useRef(createUuid());
   const [isConfirmingDiscard, setIsConfirmingDiscard] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
   const [serverProblem, setServerProblem] = useState<ServerProblem | null>(null);
@@ -649,7 +485,9 @@ export function useCreateProjectModal(
   const serverFloorMessage = (rowId: string, onName: boolean): string | null =>
     serverFloor !== null && serverFloor.rowId === rowId && serverFloor.onName === onName ? serverFloor.message : null;
   const hasAnyRowProblem =
-    serverFloor !== null || floorRows.some((row) => floorStack.problemById.has(row.id) || row.name.trim() === '');
+    serverFloor !== null ||
+    floorStack.duplicateNameIds.size > 0 ||
+    floorRows.some((row) => floorStack.problemById.has(row.id) || row.name.trim() === '');
   /** The server's complaint about `field`, while that field still holds the value it refused. */
   const serverProblemFor = (field: ServerField, value: string): string | null =>
     serverProblem !== null && serverProblem.field === field && serverProblem.value === value
@@ -657,8 +495,11 @@ export function useCreateProjectModal(
       : null;
   const serverNameProblem = serverProblemFor('name', name);
   const nameProblem = serverNameProblem ?? localNameProblemFor(name);
+  // A code an existing project already holds is refused here, before the 409 (BUG-46).
+  const codeTaken = code.trim() !== '' && (options.takenCodes ?? []).some((taken) => humanTextKey(taken) === humanTextKey(code));
   const codeProblem =
-    serverProblemFor('code', code) ?? lengthProblemFor('Mã dự án', code, PROJECT_LIMITS.codeMaxLength);
+    serverProblemFor('code', code) ??
+    (codeTaken ? CODE_TAKEN : lengthProblemFor('Mã dự án', code, PROJECT_LIMITS.codeMaxLength));
   const addressProblem =
     serverProblemFor('address', address) ?? lengthProblemFor('Địa chỉ', address, PROJECT_LIMITS.addressMaxLength);
   // A form nobody has typed into is not wrong yet (BUG-133): the name's own
@@ -707,7 +548,12 @@ export function useCreateProjectModal(
     // Step 2 opens neutral (BUG-120): a row complains once a height has been typed or applied — or the server refused it.
     problem:
       serverFloorMessage(row.id, false) ?? (floorsTouched ? (floorStack.problemById.get(row.id) ?? null) : null),
-    nameProblem: row.name.trim() === '' ? 'Chưa nhập tên tầng.' : serverFloorMessage(row.id, true),
+    nameProblem:
+      row.name.trim() === ''
+        ? 'Chưa nhập tên tầng.'
+        : floorStack.duplicateNameIds.has(row.id)
+          ? 'Tên tầng đã trùng với một tầng khác.'
+          : serverFloorMessage(row.id, true),
   }));
   const floorsHint =
     floorRows.length === 0 || canGoNextStep2
@@ -719,6 +565,7 @@ export function useCreateProjectModal(
   /** Every mutating action goes through this: it marks the form worth confirming before a close. */
   const markDirty = (): void => {
     setIsDirty(true);
+    idempotencyKey.current = createUuid();
     setIsConfirmingDiscard(false);
     // Any edit makes the last server answer stale.
     setNotice(null);
@@ -873,7 +720,8 @@ export function useCreateProjectModal(
   };
 
   const submit = (): void => {
-    if (!canSubmit) return;
+    if (!canSubmit || submitInFlight.current) return;
+    submitInFlight.current = true;
     setIsSubmitting(true);
     setIsConfirmingDiscard(false);
     setNotice(null);
@@ -885,9 +733,11 @@ export function useCreateProjectModal(
       buildingType,
       notes: notes.trim(),
       floors: floorStack.plans,
+      idempotencyKey: idempotencyKey.current,
     };
 
     void gateway.create(request).then((result) => {
+      submitInFlight.current = false;
       setIsSubmitting(false);
 
       if (!result.ok) {

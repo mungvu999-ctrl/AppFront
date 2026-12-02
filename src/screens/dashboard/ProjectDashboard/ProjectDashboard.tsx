@@ -113,6 +113,7 @@ export function ProjectDashboardView(props: ProjectDashboardViewProps) {
           shouldStagger={props.shouldStagger}
           renamingId={props.renamingId}
           renameDraft={props.renameDraft}
+          renameError={props.renameError}
           onOpen={(id) => props.openProject(id, 'card')}
           onMenu={openMenuFor}
           onRenameChange={props.setRenameDraft}
@@ -178,6 +179,7 @@ export function ProjectDashboardView(props: ProjectDashboardViewProps) {
             rows={rows}
             renamingId={props.renamingId}
             renameDraft={props.renameDraft}
+            renameError={props.renameError}
             onOpen={(id) => props.openProject(id, 'row')}
             onMenu={openMenuFor}
             onRenameChange={props.setRenameDraft}

@@ -196,6 +196,13 @@ export function createLiveViewer(canvas: HTMLCanvasElement, base: string, startP
     }
     MeshoptDecoder.useWorkers(2); // decode the meshopt buffers off the main thread
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    // The GLB embeds its webp textures, which GLTFLoader hands to ImageBitmapLoader as blob: URLs and fetch()es; the
+    // nginx CSP has no blob: in connect-src, so every texture failed and the room rendered white (BUG-01). An <img>
+    // loads blob: under img-src, which allows it.
+    loader.register((parser) => {
+      parser.textureLoader = new TextureLoader(parser.options.manager);
+      return { name: 'csp_img_textures' };
+    });
     const gltf = await loader.loadAsync(`${base}/${manifest.glb}`);
     gltf.scene.traverse((o) => {
       if (o instanceof Mesh) o.material = liveMaterial(o.material as Material, env);

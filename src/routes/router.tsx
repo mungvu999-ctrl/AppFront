@@ -25,7 +25,7 @@ import { useStore } from '@/store';
 
 import { AppLayout } from './AppLayout';
 import { ROUTE_PATTERNS } from './paths';
-import { ExplodedViewRedirect, MeasureViewRedirect, Pascal3dPage, PascalViewerRedirect } from './viewerRedirects';
+import { ExplodedViewRedirect, MeasureViewRedirect, Pascal3dPage, PascalViewerRedirect, ProjectRootRedirect } from './viewerRedirects';
 import { RouteErrorScreen } from './RouteErrorScreen';
 import { SessionBootstrap } from './SessionBootstrap';
 import { SlowPendingShell } from './SlowPendingShell';
@@ -361,6 +361,7 @@ export const routes: RouteObject[] = [
           { path: ROUTE_PATTERNS.dashboard, element: suspendedOutsideMain(<Screens.RouteDashboard />) },
           /* Danh sách dự án ở `/`; `/projects` (gõ tay, liên kết cũ) không còn ra 404. */
           { path: '/projects', element: <Navigate replace to={ROUTE_PATTERNS.dashboard} /> },
+          { path: '/projects/:projectId', element: <ProjectRootRedirect /> },
           { path: ROUTE_PATTERNS.projectExploded, element: <ExplodedViewRedirect /> },
           { path: ROUTE_PATTERNS.projectMeasure, element: <MeasureViewRedirect /> },
           /* Nhóm màn không tự có `<main>`: một landmark chung ở đây thay vì ba mươi chỗ

@@ -24,7 +24,9 @@ const mix = (r: Rect, s: Rect, t: number): Rect => ({ x: lerp(r.x, s.x, t), y: l
 export function spreadCells(p: number, W: number, H: number): Rect[] {
   const portrait = W / H < 1.1;
   const hero: Rect = portrait ? { x: 0.04 * W, y: 0.5 * H, w: 0.92 * W, h: 0.42 * H } : { x: 0.5 * W, y: 0.13 * H, w: 0.47 * W, h: 0.76 * H };
-  const set: Rect = portrait ? { x: 0.04 * W, y: 0.4 * H, w: 0.92 * W, h: 0.5 * H } : { x: 0.39 * W, y: 0.1 * H, w: 0.58 * W, h: 0.8 * H };
+  // Landscape w 0.56 (was 0.58): the section's level labels, loops and "3 tầng" reach ~35 px past its cell, and at
+  // 0.58 the pushed-in cell ended at 0.983 W, so they were cut off at the right edge (BUG-14).
+  const set: Rect = portrait ? { x: 0.04 * W, y: 0.4 * H, w: 0.92 * W, h: 0.5 * H } : { x: 0.39 * W, y: 0.1 * H, w: 0.56 * W, h: 0.8 * H };
   const a = mix(hero, set, easeInOut(span(p, 0.02, 0.08)));
   const z = 1 + 0.045 * easeInOut(span(p, 0, SPREAD.zoom[0]));
   const cx = a.x + a.w / 2;
