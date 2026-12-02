@@ -11,6 +11,8 @@ import { useStore } from '@/store';
 import {
   createFloorManagerGateway,
   createFloorManagerSampleGraph,
+  createRenameFloorCommand,
+  levelsOf,
   FLOOR_MANAGER_SAVE_FAILED_NOTICES,
   FLOOR_MANAGER_SAMPLE_GROUND_ID,
 } from './floorManagerGateway';
@@ -97,5 +99,18 @@ describe('persistFloorContents', () => {
 
     expect(result).toMatchObject({ supported: false, notice: FLOOR_MANAGER_SAVE_FAILED_NOTICES.persistFloorContents });
     expect(useStore.getState().floorMeta[GROUND]).toBeUndefined();
+  });
+});
+
+describe('createRenameFloorCommand', () => {
+  it('BUG-02: từ chối tên một tầng khác đang dùng, dù khác hoa thường hay khoảng trắng', () => {
+    const graph = createFloorManagerSampleGraph();
+    const [first, second] = levelsOf(graph);
+    const context = { graph, actorId: 'usr-test' };
+
+    const duplicate = createRenameFloorCommand({ levelId: second!.id, name: `  ${first!.name.toUpperCase()} ` }, context);
+    expect(duplicate).toEqual({ ok: false, error: expect.objectContaining({ reasons: ['Tên tầng đã trùng với một tầng khác.'] }) });
+
+    expect(createRenameFloorCommand({ levelId: second!.id, name: `${first!.name} B` }, context).ok).toBe(true);
   });
 });

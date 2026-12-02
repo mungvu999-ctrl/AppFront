@@ -104,7 +104,7 @@ import type {
   Wall,
   WallId,
 } from '@/domain/spatial/types';
-import { normalizeHumanText, type HumanTextFailureReason } from '@/domain/text/humanText';
+import { humanTextKey, normalizeHumanText, type HumanTextFailureReason } from '@/domain/text/humanText';
 import type { PointMm } from '@/domain/units/compare';
 import { millimetres, roundMeasurement, type Millimetres } from '@/domain/units/types';
 
@@ -895,9 +895,7 @@ export function createRenameFloorCommand(
   const level = readOf(context.graph, 'level', input.levelId);
 
   if (level === null) {
-    return refuse(FLOOR_COMMAND_TYPES.rename, [
-      'Không tìm thấy tầng này trong bản vẽ.',
-    ]);
+    return refuse(FLOOR_COMMAND_TYPES.rename, ['Không tìm thấy tầng này trong bản vẽ.']);
   }
 
   const normalized = normalizeHumanText(input.name);
@@ -909,9 +907,11 @@ export function createRenameFloorCommand(
   const name = normalized.value;
 
   if (name === comparableFloorName(level.name)) {
-    return refuse(FLOOR_COMMAND_TYPES.rename, [
-      'Tên tầng không đổi nên không có gì để lưu.',
-    ]);
+    return refuse(FLOOR_COMMAND_TYPES.rename, ['Tên tầng không đổi nên không có gì để lưu.']);
+  }
+  // Hai tầng cùng tên thì ô chọn tầng, mặt cắt, danh sách 3D đều có hai dòng giống hệt (BUG-02).
+  if (levelsOf(context.graph).some((other) => other.id !== level.id && humanTextKey(other.name) === humanTextKey(name))) {
+    return refuse(FLOOR_COMMAND_TYPES.rename, ['Tên tầng đã trùng với một tầng khác.']);
   }
 
   return accept(

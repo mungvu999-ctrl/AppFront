@@ -107,6 +107,7 @@ function baseProps(): ProjectDashboardViewProps {
     rows: [],
     renamingId: null,
     renameDraft: '',
+    renameError: null,
     pendingDeleteId: null,
     pendingDeleteName: null,
     deleteErrorMessage: null,
