@@ -137,6 +137,26 @@ describe('chọn tệp: giới hạn nói rõ, không gửi byte nào khi vượ
     await waitFor(() => expect((screen.getByRole('button', { name: 'Tải lên' }) as HTMLButtonElement).disabled).toBe(false));
   });
 
+  it('BUG-56: 422 có `files` → đánh dấu đúng tệp máy chủ chỉ ra, lượt sau chỉ gửi tệp còn lại', async () => {
+    const { gateway, sets } = gatewayOf();
+    const raw = { code: 'FILE_TYPE_MISMATCH', requestId: 'r', files: [{ index: 1, name: 'b.png', code: 'NOT_AN_IMAGE' }] };
+    const create = vi
+      .spyOn(sets, 'createSet')
+      .mockResolvedValueOnce({ ok: false, error: { kind: 'http', status: 422, code: 'FILE_TYPE_MISMATCH', requestId: 'r', retryable: false, raw } });
+    const ui = userEvent.setup({ delay: null, applyAccept: false });
+
+    renderScreen({ gateway });
+    await ui.upload(await screen.findByTestId('drawing-set-file-input'), [png('a.png'), png('b.png')]);
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Tải lên' }) as HTMLButtonElement).disabled).toBe(false));
+    await ui.click(screen.getByRole('button', { name: 'Tải lên' }));
+    expect(await screen.findByText(/^b\.png: nội dung không phải ảnh PNG hay JPEG thật/u)).toBeTruthy();
+    expect(screen.queryByText(/^a\.png:/u)).toBeNull();
+    await waitFor(() => expect((screen.getByRole('button', { name: 'Tải lên' }) as HTMLButtonElement).disabled).toBe(false));
+    await ui.click(screen.getByRole('button', { name: 'Tải lên' }));
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
+    expect(create.mock.calls[1]?.[0].body.files.map((file) => file.fileName)).toEqual(['a.png']);
+  });
+
   it('cả bộ 41 trang → câu nói số trang đang có; chữ không hứa điều chưa có', async () => {
     const { gateway } = gatewayOf();
     const ui = userEvent.setup({ delay: null, applyAccept: false });

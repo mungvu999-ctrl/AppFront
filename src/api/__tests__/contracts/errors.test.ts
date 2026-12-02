@@ -54,6 +54,13 @@ describe('ApiErrorBodySchema', () => {
     expect(ApiErrorBodySchema.parse(fullError)).toStrictEqual({ ...fullError });
   });
 
+  it('BUG-56: nhận `files` (tệp hỏng theo chỉ số) của 422 tạo bộ hồ sơ; khoá lạ trong phần tử thì từ chối', () => {
+    const files = [{ index: 1, name: 'empty.jpg', code: 'EMPTY_FILE' }];
+
+    expect(ApiErrorBodySchema.parse({ ...minimalError, files })).toStrictEqual({ ...minimalError, files });
+    expect(ApiErrorBodySchema.safeParse({ ...minimalError, files: [{ ...files[0], extra: 1 }] }).success).toBe(false);
+  });
+
   it('nhận thân tối thiểu và bỏ hẳn bảy khoá vắng mặt', () => {
     expect(ApiErrorBodySchema.parse(minimalError)).toStrictEqual({ ...minimalError });
   });

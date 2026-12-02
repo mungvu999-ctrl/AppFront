@@ -111,6 +111,8 @@ export const ApiErrorBodySchema = z
     count: z.number().int().nonnegative().optional(),
     field: errorFieldSchema.optional(),
     fileName: z.string().min(1).optional(),
+    /** BUG-56: 422 tạo bộ hồ sơ chỉ ra từng tệp hỏng (chỉ số trong lượt gửi, tên, mã `EMPTY_FILE`/`NOT_AN_IMAGE`/`CAD_NOT_SUPPORTED`). */
+    files: z.array(z.object({ index: z.number().int().nonnegative(), name: z.string(), code: errorCodeSchema }).strict()).optional(),
     floor: z.string().min(1).optional(),
     layer: z.string().min(1).optional(),
     reason: z.enum(['revoked', 'expired']).optional(),
@@ -124,6 +126,7 @@ export const ApiErrorBodySchema = z
     ...(wireError.count !== undefined ? { count: wireError.count } : {}),
     ...(wireError.field !== undefined ? { field: wireError.field } : {}),
     ...(wireError.fileName !== undefined ? { fileName: wireError.fileName } : {}),
+    ...(wireError.files !== undefined ? { files: wireError.files } : {}),
     ...(wireError.floor !== undefined ? { floor: wireError.floor } : {}),
     ...(wireError.layer !== undefined ? { layer: wireError.layer } : {}),
     ...(wireError.reason !== undefined ? { reason: wireError.reason } : {}),

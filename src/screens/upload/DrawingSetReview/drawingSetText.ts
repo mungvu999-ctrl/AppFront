@@ -11,7 +11,7 @@ import { readWireError } from '@/lib/errors/wireError';
 import { formatFileSize } from '@/lib/format/bytes';
 import { formatNumber } from '@/lib/format/number';
 import type { DrawingSetBatchIssue } from '@/lib/upload/drawingSetUpload';
-import type { UploadRejection } from '@/lib/upload/validate';
+import { PICKER_UPLOAD_EXTENSIONS, readExtension, type UploadRejection } from '@/lib/upload/validate';
 
 const count = (value: number): string => formatNumber(value, { fractionDigits: 0 });
 
@@ -91,6 +91,28 @@ export function describeDrawingSetFailure(error: unknown): DrawingSetFailure {
   }
 
   return sentence(describeError(toAppError(error)).description);
+}
+
+const SERVER_FILE_REASONS: ReadonlyMap<string, (name: string) => UploadRejection> = new Map([
+  ['EMPTY_FILE', () => ({ kind: 'empty' })],
+  ['NOT_AN_IMAGE', (name) => ({ kind: 'typeMismatch', extension: readExtension(name) })],
+  ['CAD_NOT_SUPPORTED', () => ({ kind: 'unsupportedFormat', extension: '.dwg', acceptedExtensions: PICKER_UPLOAD_EXTENSIONS })],
+]);
+
+/**
+ * BUG-56: `files` của 422 tạo bộ (AppBack) → lý do theo CHỈ SỐ tệp trong lượt gửi, cùng câu với kiểm trên máy.
+ * Mã lạ hay thân không có `files` thì bỏ qua: màn vẫn còn câu lỗi chung.
+ */
+export function serverFileRejectionsOf(error: unknown): ReadonlyMap<number, UploadRejection> {
+  const files = (error as { readonly raw?: { readonly files?: unknown } } | null)?.raw?.files;
+  const rejections = new Map<number, UploadRejection>();
+
+  if (!Array.isArray(files)) return rejections;
+  for (const item of files as readonly { readonly index?: unknown; readonly name?: unknown; readonly code?: unknown }[]) {
+    const reason = typeof item.code === 'string' ? SERVER_FILE_REASONS.get(item.code) : undefined;
+    if (reason !== undefined && typeof item.index === 'number') rejections.set(item.index, reason(typeof item.name === 'string' ? item.name : ''));
+  }
+  return rejections;
 }
 
 /** Một tệp không nhận được ngay trên máy (trước khi gửi). */
