@@ -228,9 +228,6 @@ export const LOCKOUT_SECONDS = RECOVERY_LOCKOUT_SECONDS;
 
 const TOO_MANY_REQUESTS_STATUS = 429;
 
-/** The address a 429 belongs to: the server locks per (email, IP), so the form only locks for that address (BUG-10). */
-const lockKeyOf = (email: string): string => email.trim().toLowerCase();
-
 /** What the server said, reduced to the cases this screen answers differently. */
 export type AuthFailure =
   | { readonly kind: 'invalidCredentials' }
@@ -487,10 +484,8 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
   const [failure, setFailure] = useState<AuthFailure | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [isCollapsed, setCollapsedState] = useState(false);
-  const { isLocked, lock } = useLockout();
-  const [lockedEmail, setLockedEmail] = useState<string | null>(null);
-  // Another account typed in the same form is not locked: AppBack's lock is per (email, IP) (BUG-10).
-  const isLockedOut = isLocked && lockedEmail === lockKeyOf(values.email);
+  const { isLocked, lockedKey, lock } = useLockout();
+  const isLockedOut = isLocked && lockedKey === values.email.trim().toLowerCase(); // AppBack locks per (email, IP): another account is free (BUG-10)
 
   /**
    * Guards the double submit.
@@ -534,9 +529,7 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
 
   /** The lockout is over the moment the count reaches zero; the strip goes with it. */
   useEffect(() => {
-    if (!isLockedOut) {
-      setFailure((current) => (current?.kind === 'tooManyAttempts' ? null : current));
-    }
+    if (!isLockedOut) setFailure((current) => (current?.kind === 'tooManyAttempts' ? null : current));
   }, [isLockedOut]);
 
   /* ---- editing ------------------------------------------------------------ */
@@ -700,8 +693,7 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
         }
 
         if (classified.kind === 'tooManyAttempts') {
-          setLockedEmail(lockKeyOf(current.email));
-          lock(LOCKOUT_SECONDS);
+          lock(LOCKOUT_SECONDS, current.email.trim().toLowerCase());
         }
       })
       .catch((thrown: unknown) => {
