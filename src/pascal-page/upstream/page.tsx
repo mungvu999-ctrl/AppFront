@@ -410,7 +410,11 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
         // F2: không có API lưu snapshot -> nút chụp tải ảnh về máy (trước đây báo "Snapshot storage is unavailable").
         // Overlay chỉ đóng khi nghe `snapshot:saved` — không phát thì nút chụp khoá mãi.
         onThumbnailCapture={(blob, camera) => {
-          downloadSnapshot(blob, projectName, camera.requestId)
+          // BUG-09: nói ra kết quả — trước đây bấm "Ảnh" không có phản hồi nào.
+          downloadSnapshot(blob, projectName, camera.requestId).then(
+            (name) => postPascalNotice(`Đã lưu ảnh ${name}`),
+            () => postPascalNotice('Không chụp được ảnh. Thử lại sau giây lát.'),
+          )
           emitter.emit('snapshot:saved', { projectId, id: 'download', url: '', width: 0, height: 0 })
         }}
         projectId={projectId}
