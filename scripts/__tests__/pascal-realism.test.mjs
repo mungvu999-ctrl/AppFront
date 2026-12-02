@@ -101,7 +101,7 @@ describe('u40/u42: nhan ten phong thuong truc, khoi cho tai noi that thap va co 
 
   it('u70: nhan chi ve khi tang cua vung dang hien (luat chung isLevelShown)', () => {
     const out = apply('nodes/src/zone/renderer.tsx');
-    assert.match(out, /import \{ isLevelShown \} from '@\/pascal-page\/upstream\/lib\/level-shown'/);
+    assert.match(out, /import \{ isRoomLabelShown \} from '@\/pascal-page\/upstream\/lib\/level-shown'/);
     assert.match(out, /isSelected: s\.selection\.levelId === node\.parentId \}\)\)/);
     assert.match(out, /s\.nodes\[node\.parentId\]\?\.visible : undefined\) !== false\)/);
   });
