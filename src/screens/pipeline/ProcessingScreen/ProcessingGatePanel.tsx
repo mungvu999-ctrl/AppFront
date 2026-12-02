@@ -135,15 +135,13 @@ export function ProcessingGatePanel({
             </details>
           </div>
         ) : summaryLine !== undefined ? (
-          <div className="flex flex-col gap-2">
-            <p className="text-[14px] text-text-primary">{summaryLine}</p>
-            <details>
-              <summary className="cursor-pointer select-none text-[13px] font-medium text-text-secondary hover:text-text-primary">
-                {STEPS_DETAIL_LABEL}
-              </summary>
-              {list}
-            </details>
-          </div>
+          // Câu tóm tắt nằm ở hàng "AI xử lý xong" của cổng, không trong ô cuộn này (BUG-08).
+          <details>
+            <summary className="cursor-pointer select-none text-[13px] font-medium text-text-secondary hover:text-text-primary">
+              {STEPS_DETAIL_LABEL}
+            </summary>
+            {list}
+          </details>
         ) : (
           list
         )}
@@ -156,7 +154,12 @@ export function ProcessingGatePanel({
       >
         <p className="text-caption font-medium uppercase tracking-[0.06em] text-text-muted">{GATE_LABEL}</p>
         <ul className="flex flex-col gap-2">
-          <Condition isOk={gate.isAiDone} label={gate.isAiDone ? AI_DONE_LABEL : AI_RUNNING_LABEL} value={gate.doneStepsLabel} />
+          <Condition
+            isOk={gate.isAiDone}
+            label={gate.isAiDone ? AI_DONE_LABEL : AI_RUNNING_LABEL}
+            note={isSheet ? undefined : summaryLine}
+            value={gate.doneStepsLabel}
+          />
           <Condition isOk={gate.isScaleOk} label={SCALE_LABEL} note={gate.scaleNote} value={gate.scaleValue} />
           {gate.reviewRows?.map((row) => (
             <li className="flex items-start gap-2" key={row.key}>
@@ -181,7 +184,11 @@ export function ProcessingGatePanel({
           ))}
           {lowConfidence !== undefined ? (
             <li className="flex items-start gap-2">
-              <TriangleAlert aria-hidden="true" className="mt-0.5 shrink-0 text-state-attention-text" size={16} />
+              {props.summary?.isLowConfidenceClear === true ? (
+                <Check aria-hidden="true" className="mt-0.5 shrink-0 text-text-muted" size={16} />
+              ) : (
+                <TriangleAlert aria-hidden="true" className="mt-0.5 shrink-0 text-state-attention-text" size={16} />
+              )}
               <div className="min-w-0 flex-1 text-[14px]">
                 <span className="text-text-primary">{CONFIDENCE_LABEL}</span>{' '}
                 <span className="text-[12px] text-text-secondary">{ADVISORY_LABEL}</span>

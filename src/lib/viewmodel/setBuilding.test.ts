@@ -107,8 +107,8 @@ describe('houseBlockOf — bảng tầng', () => {
     expect(
       vm.levels.map((row) => [row.name, row.elevation?.text, row.height?.text ?? null]),
     ).toEqual([
-      ['Tầng 1', '±0.000 m', '3.300 mm'],
-      ['Tầng 2', '+3.300 m', null],
+      ['Tầng 1', '±0,00 m', '3,30 m'],
+      ['Tầng 2', '+3,30 m', null],
     ]);
   });
 
@@ -135,7 +135,7 @@ describe('houseBlockOf — bảng tầng', () => {
       NAMES,
     ).levels[0]?.elevation;
 
-    expect(cell).toEqual({ text: '+0.150 m', chip: 'Người duyệt nhập', status: 'verified' });
+    expect(cell).toEqual({ text: '+0,15 m', chip: 'Người duyệt nhập', status: 'verified' });
   });
 });
 
@@ -165,8 +165,8 @@ describe('houseBlockOf — thẻ mái', () => {
       ['Dạng mái', 'Mái hai dốc'],
       ['Độ dốc', '26,6°'],
       ['Hướng mái', 'Xoay 90°'],
-      ['Cốt diềm', '+6.600 m'],
-      ['Cốt đỉnh', '+8.100 m'],
+      ['Cốt diềm', '+6,60 m'],
+      ['Cốt đỉnh', '+8,10 m'],
       ['Độ đua', '600 mm'],
       ['Vật liệu', 'Ngói'],
       ['Chiều cao tường chắn mái', '0 mm'],
@@ -295,7 +295,7 @@ describe('houseBlockOf — thẻ mái', () => {
       edit: { kind: 'turn', next: 2 },
     });
     expect(rows.get('eaveElevationMm')).toMatchObject({
-      cell: { text: '+6.600 m', ...typed },
+      cell: { text: '+6,60 m', ...typed },
       isTyped: true,
       edit: { typedText: '6600' },
     });
@@ -337,8 +337,8 @@ describe('houseBlockOf — mâu thuẫn và vi phạm', () => {
         key: 'elevationMm:v2',
         title: 'Cốt tầng — Tầng 2',
         candidates: [
-          { text: '+3.300 m', chip: 'Máy đọc từ mặt bằng · 80%', source: 'plan', isChosen: false },
-          { text: '+3.600 m', chip: 'Máy đọc từ mặt cắt · 90%', source: 'section', isChosen: true },
+          { text: '+3,30 m', chip: 'Máy đọc từ mặt bằng · 80%', source: 'plan', isChosen: false },
+          { text: '+3,60 m', chip: 'Máy đọc từ mặt cắt · 90%', source: 'section', isChosen: true },
         ],
       },
       {

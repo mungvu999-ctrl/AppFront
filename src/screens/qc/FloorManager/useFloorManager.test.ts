@@ -71,7 +71,7 @@ import {
   useFloorManager,
   type UseFloorManagerOptions,
 } from './useFloorManager';
-import { heightMmText } from './floorFormat';
+import { heightText } from './floorFormat';
 
 /* -------------------------------------------------------------------------- */
 /* Bộ mẫu — đọc ra, không viết tay lại.                                        */
@@ -243,8 +243,8 @@ describe('đổi chiều cao một tầng', () => {
     const stepsBefore = mounted.result.current.historyStepCount();
 
     /* Bộ mẫu phải đúng cảnh đặc tả tả: Tầng trệt cao 3,9 m, Tầng 2 ở cao độ 3,9 m. */
-    expect(rowOf(mounted, groundId).heightText).toBe('3,9 m');
-    expect(rowOf(mounted, secondId).elevationText).toBe('3,9 m');
+    expect(rowOf(mounted, groundId).heightText).toBe('3,90 m');
+    expect(rowOf(mounted, secondId).elevationText).toBe('3,90 m');
 
     await commitField(mounted, groundId, 'height', '4,2');
 
@@ -268,8 +268,8 @@ describe('đổi chiều cao một tầng', () => {
     expect(basement !== undefined && levelIn(storeGraph(), String(basement.id)).elevationMm).toBe(-3000);
 
     /* Và view-model nói cùng một chuyện, bằng chuỗi người đọc. */
-    expect(rowOf(mounted, groundId).heightText).toBe('4,2 m');
-    expect(rowOf(mounted, secondId).elevationText).toBe('4,2 m');
+    expect(rowOf(mounted, groundId).heightText).toBe('4,20 m');
+    expect(rowOf(mounted, secondId).elevationText).toBe('4,20 m');
 
     /*
      * MỘT bước lịch sử cho cả hai lệnh (đổi chiều cao + xếp chồng lại) — hai
@@ -653,7 +653,7 @@ describe('lát cắt', () => {
 
       expect(band.bandHeightRatio).toBeCloseTo(heightMm / TOTAL_STACK_HEIGHT_MM, 12);
       expect(band.label).toContain(
-        `${heightMmText(heightMm)} mm`,
+        heightText(heightMm),
       );
     });
 
@@ -670,7 +670,7 @@ describe('lát cắt', () => {
     const mounted = await mountSettled();
 
     expect(mounted.result.current.footer.totalHeightText).toBe(
-      `${heightMmText(TOTAL_STACK_HEIGHT_MM)} mm`,
+      heightText(TOTAL_STACK_HEIGHT_MM),
     );
     expect(mounted.result.current.totalHeightText).toBe(
       mounted.result.current.footer.totalHeightText,

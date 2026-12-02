@@ -520,10 +520,10 @@ describe('CreateProjectModal, wired to its hook', () => {
     setHeight('Chiều cao tầng (sàn–sàn) Tầng 2', '3');
 
     const table = {
-      'Tầng hầm': await screen.findByText('-3,0 m'),
-      'Tầng trệt': await screen.findByText('0,0 m'),
-      'Tầng 1': await screen.findByText('3,9 m'),
-      'Tầng 2': await screen.findByText('7,5 m'),
+      'Tầng hầm': await screen.findByText('−3,00 m'),
+      'Tầng trệt': await screen.findByText('±0,00 m'),
+      'Tầng 1': await screen.findByText('+3,90 m'),
+      'Tầng 2': await screen.findByText('+7,50 m'),
     };
 
     // Printed for the task's own verification step: "in bảng để đối chiếu".
@@ -797,14 +797,14 @@ describe('CreateProjectModal, wired to its hook', () => {
     goToStep2();
     setHeight('Chiều cao áp cho mọi tầng', '3');
     fireEvent.click(screen.getByRole('button', { name: 'Áp cho mọi tầng' }));
-    expect(await screen.findByText('3,0 m')).toBeInTheDocument();
+    expect(await screen.findByText('+3,00 m')).toBeInTheDocument();
 
     setHeight('Chiều cao áp cho mọi tầng', '3.5');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByText('3,0 m')).toBeInTheDocument();
+    expect(screen.getByText('+3,00 m')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Áp cho mọi tầng' }));
-    expect(await screen.findByText('3,5 m')).toBeInTheDocument();
+    expect(await screen.findByText('+3,50 m')).toBeInTheDocument();
   });
 
   it('creates a project and offers an undo, even though the dialog closes (invariant A8)', async () => {

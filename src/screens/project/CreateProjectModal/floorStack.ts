@@ -17,6 +17,7 @@ import {
   roundMeasurement,
   type Millimetres,
 } from '@/domain/units/types';
+import { formatElevation } from '@/lib/format/measure';
 import { formatNumber } from '@/lib/format/number';
 
 /** `L-` — the fixed prefix a row id is turned into a {@link LevelId} with. */
@@ -56,10 +57,6 @@ function elevationProblemFor(elevationMm: Millimetres): string | null {
     );
   }
   return null;
-}
-
-function formatElevationLabel(elevationMm: Millimetres): string {
-  return `${formatNumber(millimetresToMetres(elevationMm), { fractionDigits: 1 })} m`;
 }
 
 export function rowIdFromLevelId(levelId: LevelId): string {
@@ -151,7 +148,7 @@ export function computeFloorStack(rows: readonly DraftFloorRow[]): FloorStack {
     };
     plans.push(plan);
     previousCeilingMm = ceilingElevationMm(plan);
-    elevationLabelById.set(row.id, formatElevationLabel(floorElevationMm));
+    elevationLabelById.set(row.id, formatElevation(floorElevationMm));
   });
 
   if (basement !== null) {
@@ -176,7 +173,7 @@ export function computeFloorStack(rows: readonly DraftFloorRow[]): FloorStack {
           clearHeightMm,
           axes: [],
         });
-        elevationLabelById.set(basement.id, formatElevationLabel(floorElevationMm));
+        elevationLabelById.set(basement.id, formatElevation(floorElevationMm));
       }
     }
   }

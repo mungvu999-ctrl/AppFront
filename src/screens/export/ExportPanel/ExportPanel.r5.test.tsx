@@ -44,7 +44,7 @@ describe('UX-22 — câu nhắc trên nút Xuất', () => {
         violations: [],
         floorMeta: { 'L-1': { scaleStatus: 'unresolved' } },
       }),
-    ).toBe('Còn 1 mục chưa duyệt. Tỷ lệ chưa xác nhận - diện tích là số tạm.');
+    ).toBe('Còn 1 đối tượng chưa duyệt. Tỷ lệ chưa xác nhận - diện tích là số tạm.');
   });
 
   it('không còn gì thì không nhắc', () => {

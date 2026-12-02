@@ -66,6 +66,7 @@ import {
   type PdfTableRow,
   type PdfViolationsPage,
 } from './pdfSchema';
+import { ruleNameOf, textOrMissing, violationTotalText } from './pdfWording';
 import { PRINT_CSS } from './printStyles';
 
 /* -------------------------------------------------------------------------- */
@@ -137,13 +138,6 @@ const COUNT_FRACTION_DIGITS = 0;
 /* -------------------------------------------------------------------------- */
 /* Small helpers every page shares.                                            */
 /* -------------------------------------------------------------------------- */
-
-/** Free text, or the dash when there is nothing usable to print. */
-function textOrMissing(text: string | null | undefined): string {
-  const trimmed = text?.trim() ?? '';
-
-  return trimmed === '' ? MISSING_VALUE : trimmed;
-}
 
 /** A count or a score, written whole in Vietnamese notation. */
 function countText(value: number): string {
@@ -283,7 +277,7 @@ export function buildCoverPage(input: ExportPdfInput, footer: PdfFooter): PdfCov
       ),
     },
     { label: 'Điểm chất lượng', text: `${countText(health.score)}/${countText(HEALTH_SCORE_MAX)}` },
-    { label: 'Tổng vi phạm', text: countText(health.total) },
+    { label: 'Tổng vi phạm', text: violationTotalText(input.violations) },
   ];
 
   return {
@@ -392,7 +386,7 @@ export function buildRoomAreasPage(
         model.label,
         levelNameOf(graph.levels, room.levelId),
         model.secondaryLine,
-        areaText(attributeText(model, 'Diện tích'), room.levelId),
+        areaText(attributeText(model, room.clearAreaM2 === undefined ? 'Diện tích' : 'Diện tích thông thuỷ'), room.levelId),
       ],
       statusCode: model.statusCode,
     };
@@ -431,7 +425,7 @@ export function buildViolationsPage(
     return {
       id: model.id,
       cells: [
-        attributeText(model, 'Mã luật'),
+        ruleNameOf(violation.ruleCode) ?? attributeText(model, 'Mã luật'),
         attributeText(model, 'Mức độ'),
         attributeText(model, 'Đối tượng'),
         levelNameOf(graph.levels, violation.levelId),

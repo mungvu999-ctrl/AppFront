@@ -69,7 +69,7 @@ const bacNinhFactory: ProjectCardModel = {
   statsLabel: '2 tầng, 5.200,00 m²',
   updatedLabel: '26/08/2026 07:00',
   statusVariant: 'verified',
-  statusLabel: 'Hoàn thành',
+  statusLabel: 'Đã duyệt tường',
   progressLabel: '26/26 tường đã duyệt',
   progressRatio: 1,
   progressPercentLabel: '100%',

@@ -1674,6 +1674,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
               total.lowConfidenceCount === 0
                 ? noLowConfidenceSentence(threshold)
                 : lowConfidenceSentence(formatNumber(total.lowConfidenceCount, { fractionDigits: 0 })),
+            ...(total.lowConfidenceCount === 0 ? { isLowConfidenceClear: true } : {}),
           }),
       ...actions,
     };

@@ -79,16 +79,19 @@ export function PipelineFailure(props: PipelineFailureProps & { readonly project
             ]}
           />
 
-          <Button
-            aria-controls={BODY_ID}
-            aria-expanded={!isCollapsed}
-            onClick={props.onToggleCollapse}
-            size="sm"
-            variant="ghost"
-          >
-            {props.collapseToggleLabel}
-          </Button>
         </div>
+
+        {/* Nút nằm ngay trên phần nó thu gọn, không lơ lửng ở mép phải hàng đường dẫn (BUG-69). */}
+        <Button
+          aria-controls={BODY_ID}
+          aria-expanded={!isCollapsed}
+          className="-mb-4 self-start"
+          onClick={props.onToggleCollapse}
+          size="sm"
+          variant="ghost"
+        >
+          {props.collapseToggleLabel}
+        </Button>
 
         <div className="flex flex-col gap-6" id={BODY_ID}>
           {isCollapsed ? (
@@ -97,8 +100,9 @@ export function PipelineFailure(props: PipelineFailureProps & { readonly project
             <>
               <PipelineFailureFloorStrip floors={props.floors} />
 
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
-                <div className="flex w-full flex-col gap-4 lg:w-[60%]">
+              {/* Một cột chiếm đủ khung: cột 60% để nửa phải trống và tiêu đề lỗi bẻ dòng (BUG-69). */}
+              <div className="flex flex-col gap-6">
+                <div className="flex w-full flex-col gap-4">
                   <PipelineFailureBandRegion
                     band={props.band}
                     motionDurationName={props.motionDurationName}

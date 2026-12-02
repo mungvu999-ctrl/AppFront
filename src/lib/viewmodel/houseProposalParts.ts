@@ -1,9 +1,7 @@
 /**
  * Phần phụ của `houseProposal.ts`: cách viết số, câu hỏi theo ô, nguồn số đọc, và luật xếp chồng tầng.
  *
- * Số viết như màn Quản lý tầng (`FloorManager/floorFormat.ts`): cao độ mét có dấu (`+3.600`, `±0.000`),
- * chiều cao mm tách nghìn (`3.600`). `src/lib` không được nhập `src/screens`, nên đây là bản chép;
- * `FloorManager/houseProposalFormat.drift.test.ts` giữ hai bản cho cùng chuỗi.
+ * Số viết như màn Quản lý tầng: cả hai đi qua `src/lib/format/measure.ts` (BUG-07).
  *
  * Luật xếp chồng chép từ `restack` (`src/lib/commands/business/roomFloorCommands.ts`, không xuất) đúng
  * như cổng màn gọi khi đổi chiều cao (`floorManagerGateway.ts`: tầng "Ghi đè" đọc TRƯỚC khi đổi);
@@ -11,6 +9,7 @@
  */
 
 import { compareNearly } from '@/domain/units/compare';
+import { formatElevation, formatLength } from '@/lib/format/measure';
 import { formatNumber } from '@/lib/format/number';
 
 const MINUS_SIGN = '−';
@@ -19,30 +18,14 @@ const MINUS_SIGN = '−';
 /* Số.                                                                         */
 /* -------------------------------------------------------------------------- */
 
-/** Cao độ mét có dấu, như cột "Cao độ (m)": 3600 → "+3.600", 0 → "±0.000". */
-export function elevationSignedText(valueMm: number): string {
-  const rounded = Math.round(valueMm);
-
-  if (rounded === 0) {
-    return '±0.000';
-  }
-  const absolute = Math.abs(rounded);
-  // ponytail: dưới 1 m tự đệm "0."; cao độ trên 999 m sẽ sai nhóm (cùng giới hạn với floorFormat.ts).
-  const body = absolute < 1000 ? `0.${String(absolute).padStart(3, '0')}` : formatNumber(absolute, { fractionDigits: 0 });
-
-  return `${rounded > 0 ? '+' : MINUS_SIGN}${body}`;
-}
-
-/** Chiều cao mm tách nghìn, như cột "Chiều cao (mm)": 3600 → "3.600". */
-export const heightMmText = (valueMm: number): string => formatNumber(Math.round(valueMm), { fractionDigits: 0 });
-
-/** Có đơn vị, cho bảng đề xuất: "+6.900 m", "3.300 mm". */
-export const elevationWithUnit = (valueMm: number): string => `${elevationSignedText(valueMm)} m`;
-export const heightWithUnit = (valueMm: number): string => `${heightMmText(valueMm)} mm`;
-/** Chênh lệch có dấu: "+0.600 m", "−300 mm". */
+/** Có đơn vị, cho bảng đề xuất — cùng bộ định dạng với bảng tầng (BUG-07): "+6,90 m", "3,30 m". */
+export const elevationWithUnit = (valueMm: number): string => formatElevation(valueMm);
+// Dưới 1 m (độ đua, khe hở) giữ mm có nhãn, từ 1 m là mét — luật chung của `formatLength`.
+export const heightWithUnit = (valueMm: number): string => formatLength(valueMm);
+/** Chênh lệch có dấu: "+0,60 m", "−300 mm" (độ dịch nhỏ giữ mm, luôn kèm nhãn). */
 export const elevationDeltaText = (deltaMm: number): string => elevationWithUnit(deltaMm);
 export const mmDeltaText = (deltaMm: number): string =>
-  `${deltaMm > 0 ? '+' : MINUS_SIGN}${heightMmText(Math.abs(deltaMm))} mm`;
+  `${deltaMm > 0 ? '+' : MINUS_SIGN}${formatNumber(Math.round(Math.abs(deltaMm)), { fractionDigits: 0 })} mm`;
 
 /* -------------------------------------------------------------------------- */
 /* Nguồn số đọc.                                                               */

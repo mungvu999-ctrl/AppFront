@@ -27,9 +27,14 @@ export interface UseNumericFieldProps {
   resetKey?: number | undefined;
   /** Pad to exactly this many decimals ("4,0"), so the box reads like a table cell beside it (BUG-306). */
   fractionDigits?: number | undefined;
+  /**
+   * Report the value only on blur or Enter — not per keystroke, not after the 800 ms pause. For a field
+   * whose `onChange` saves a setting: typing "900" must not store "9" and "90" on the way (BUG-37).
+   */
+  commitOnBlur?: boolean | undefined;
 }
 
-export function useNumericField({ value, onChange, min, max, unit, resetKey, fractionDigits }: UseNumericFieldProps) {
+export function useNumericField({ value, onChange, min, max, unit, resetKey, fractionDigits, commitOnBlur = false }: UseNumericFieldProps) {
   const [localValue, setLocalValue] = useState<string>('');
   const [isFocused, setIsFocused] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -107,7 +112,7 @@ export function useNumericField({ value, onChange, min, max, unit, resetKey, fra
   }, [min, max, unit, onChange]);
 
   useEffect(() => {
-    if (isTyping) {
+    if (isTyping && !commitOnBlur) {
       if (timerRef.current) clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
         commit(localValue);
@@ -116,7 +121,7 @@ export function useNumericField({ value, onChange, min, max, unit, resetKey, fra
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
     };
-  }, [localValue, isTyping, commit]);
+  }, [localValue, isTyping, commit, commitOnBlur]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalValue(e.target.value);
@@ -127,7 +132,7 @@ export function useNumericField({ value, onChange, min, max, unit, resetKey, fra
     const err = validate(parsed, e.target.value);
     setError(err);
     // UX-26: số hợp lệ báo ra ngay, nút ở chân hộp đổi theo; 800 ms chỉ còn để định dạng lại chữ trong ô.
-    if (!err && parsed !== lastCommittedRef.current) {
+    if (!commitOnBlur && !err && parsed !== lastCommittedRef.current) {
       lastCommittedRef.current = parsed;
       setOwnCommit(parsed);
       onChange?.(parsed);

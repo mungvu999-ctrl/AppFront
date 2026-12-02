@@ -70,7 +70,6 @@ import {
   type NormalizedSpatial,
   type SpatialEntity,
 } from '@/domain/spatial/normalize';
-import type { EntityKind } from '@/domain/spatial/ids';
 import type { Furniture, Level, LevelId, SpatialGraph } from '@/domain/spatial/types';
 import { MAX_WALL_THICKNESS_MM, MIN_WALL_THICKNESS_MM } from '@/domain/walls/types';
 import { can } from '@/lib/auth/permissions';
@@ -90,6 +89,7 @@ import { formatNumber } from '@/lib/format/number';
 import { queryKeys } from '@/lib/query/queryKeys';
 import type { TelemetryOutcome } from '@/lib/telemetry/events';
 import type { TelemetrySender } from '@/lib/telemetry/sender';
+import { unreviewedTallyOf } from '@/lib/viewmodel/reviewProgress';
 import { ROUTES } from '@/routes/paths';
 import type { ProjectRole } from '@/types/project';
 
@@ -322,7 +322,7 @@ export function floorStateOf(
   if (level.reviewed) {
     return 'approved';
   }
-  if (graph === null || collectUnreviewed(graph, [level]).count > 0) {
+  if (graph === null || unreviewedTallyOf(graph, [level.id]).count > 0) {
     return 'pending';
   }
   return reviewReasonsOf(meta, level, false).includes('scaleUnresolved') ? 'scaleOnly' : 'stepOnly';
@@ -382,7 +382,7 @@ export function buildPreflightRows(input: PreflightInput): readonly PreflightRow
   const isEmptyLevel = (level: Level): boolean => graph !== null && idsOnLevel(graph, level.id).length === 0;
   const emptyLevels = levels.filter(isEmptyLevel);
   const unapprovedLevels = levels.filter((level) => !level.reviewed && !isEmptyLevel(level));
-  const unreviewed = collectUnreviewed(graph, levels);
+  const unreviewed = unreviewedTallyOf(graph, levels.map((level) => level.id));
   const violationCount = violations.length;
   const ruleCounts = ruleCountsBySeverity(violations);
   const ruleParts = [
@@ -422,7 +422,7 @@ export function buildPreflightRows(input: PreflightInput): readonly PreflightRow
       label:
         unreviewed.count === 0
           ? 'Mọi đối tượng trên các tầng đã chọn đều đã duyệt.'
-          : `Còn ${formatNumber(unreviewed.count)} mục chưa duyệt (${unreviewed.breakdown}).`,
+          : `Còn ${formatNumber(unreviewed.count)} đối tượng chưa duyệt (${unreviewed.breakdown}).`,
       tone: unreviewed.count === 0 ? 'ok' : 'attention',
       fixHref:
         unreviewed.levelId === null
@@ -460,38 +460,17 @@ export function buildPreflightRows(input: PreflightInput): readonly PreflightRow
  */
 export function exportPendingNote(input: PreflightInput): string | null {
   const { graph, levels, floorMeta } = input;
-  const unreviewed = collectUnreviewed(graph, levels);
+  const unreviewed = unreviewedTallyOf(graph, levels.map((level) => level.id));
   const provisional = levels.some((level) => {
     const isEmpty = graph !== null && idsOnLevel(graph, level.id).length === 0;
     return !isEmpty && reviewReasonsOf(floorMeta?.[level.id], level, isEmpty).includes('scaleUnresolved');
   });
   const parts = [
-    unreviewed.count > 0 ? `Còn ${formatNumber(unreviewed.count)} mục chưa duyệt.` : null,
+    unreviewed.count > 0 ? `Còn ${formatNumber(unreviewed.count)} đối tượng chưa duyệt.` : null,
     provisional ? 'Tỷ lệ chưa xác nhận - diện tích là số tạm.' : null,
   ].filter((part): part is string => part !== null);
   return parts.length === 0 ? null : parts.join(' ');
 }
-
-interface UnreviewedTally {
-  readonly count: number;
-  /** Tầng của đối tượng chưa duyệt đầu tiên — nơi liên kết "đi sửa" dẫn tới. */
-  readonly levelId: LevelId | null;
-  /** "80 tường, 8 cửa, 2 phòng" — mục chưa duyệt theo loại, loại nhiều nhất trước. */
-  readonly breakdown: string;
-}
-
-const NO_UNREVIEWED: UnreviewedTally = Object.freeze({ count: 0, levelId: null, breakdown: '' });
-
-const KIND_NOUN: Readonly<Record<EntityKind, string>> = {
-  level: 'tầng',
-  wall: 'tường',
-  opening: 'cửa',
-  furniture: 'nội thất',
-  room: 'phòng',
-  axis: 'trục',
-  dimension: 'kích thước',
-  roof: 'mái',
-};
 
 /** Số luật theo mức nặng nhất của từng luật (cùng cách đếm với báo cáo Quy chuẩn). */
 function ruleCountsBySeverity(violations: readonly Violation[]): Record<'critical' | 'warning' | 'suggestion', number> {
@@ -513,42 +492,6 @@ function ruleCountsBySeverity(violations: readonly Violation[]): Record<'critica
   }
 
   return counts;
-}
-
-function collectUnreviewed(
-  graph: NormalizedSpatial | null,
-  levels: readonly Level[],
-): UnreviewedTally {
-  if (graph === null || levels.length === 0) {
-    return NO_UNREVIEWED;
-  }
-
-  let count = 0;
-  let levelId: LevelId | null = null;
-  const byKind = new Map<EntityKind, number>();
-
-  for (const level of levels) {
-    for (const id of idsOnLevel(graph, level.id)) {
-      const entity = graph.byId[id];
-
-      if (entity !== undefined && !entity.reviewed) {
-        count += 1;
-        levelId ??= level.id;
-        const kind = (Object.keys(KIND_NOUN) as EntityKind[]).find((candidate) => isEntityOfKind(candidate, entity));
-
-        if (kind !== undefined) {
-          byKind.set(kind, (byKind.get(kind) ?? 0) + 1);
-        }
-      }
-    }
-  }
-
-  const breakdown = [...byKind]
-    .sort((left, right) => right[1] - left[1])
-    .map(([kind, n]) => `${formatNumber(n)} ${KIND_NOUN[kind]}`)
-    .join(', ');
-
-  return { count, levelId, breakdown };
 }
 
 /* -------------------------------------------------------------------------- */

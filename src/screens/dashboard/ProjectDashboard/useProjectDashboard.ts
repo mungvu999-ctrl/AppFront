@@ -70,6 +70,8 @@ import {
   type DashboardProjectList,
   type DashboardProjectMember,
   type DashboardProjectsGateway,
+  projectStatusLabelOf,
+  projectStatusOf,
 } from './projectsGateway';
 
 /* -------------------------------------------------------------------------- */
@@ -217,11 +219,7 @@ export interface UseProjectDashboardOptions {
 /** Stable across renders, so a memo keyed on `allProjects` does not churn while `listQuery.data` is undefined. */
 const EMPTY_PROJECTS: readonly DashboardProject[] = [];
 
-function derivedStatusOf(project: DashboardProject): TelemetryPipelineStatus {
-  const isFullyReviewed = project.wallsTotalCount > 0 && project.wallsReviewedCount >= project.wallsTotalCount;
-  if (isFullyReviewed) return 'done';
-  return project.status === 'processing' ? 'processing' : 'qc';
-}
+const derivedStatusOf = projectStatusOf;
 
 /** Khoá lọc/đếm: dự án chưa có tường nào và chưa xong bước xử lý là "chưa có bản vẽ", không phải "đang xử lý". */
 function filterKeyOf(project: DashboardProject): ProjectStatusFilter {
@@ -398,8 +396,7 @@ export function useProjectDashboard(
         const statusVariant = status === 'done' ? 'verified' : status === 'processing' ? 'neutral' : 'attention';
         const hasPlan = project.wallsTotalCount > 0;
         const running = project.jobActive === true;
-        // Chưa có bản vẽ nào thì chưa có gì để xử lý: không gắn "Đang xử lý" (G1-17, G3-02).
-        const statusLabel = !hasPlan && !running && status === 'processing' ? 'Chưa có bản vẽ' : status === 'done' ? 'Hoàn thành' : status === 'processing' ? 'Đang xử lý' : 'Cần duyệt';
+        const statusLabel = projectStatusLabelOf(project, status);
         const reviewed = formatNumber(project.wallsReviewedCount, { grouping: false });
         const total = formatNumber(project.wallsTotalCount, { grouping: false });
         const progressRatio = project.wallsTotalCount > 0 ? project.wallsReviewedCount / project.wallsTotalCount : 0;

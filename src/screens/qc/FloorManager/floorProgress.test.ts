@@ -7,25 +7,16 @@ import { THICKNESS_FIXTURE_LEVELS, THICKNESS_FIXTURE_WALLS } from '../ThicknessS
 import { thicknessGraphOf } from '../ThicknessStandardization/thicknessStandardizationGateway';
 
 import { FLOOR_MANAGER_FIXTURE_ROWS } from './floorManagerFixture';
-import { elevationSignedText, floorStepOf, heightDraftFromMm, heightMmText, nextTaskOf } from './floorProgress';
-import { draftToMillimetres, floorScaleMissingOf, hasNoSharedAxes } from './useFloorManager';
+import { elevationSignedText, floorStepOf, heightText, nextTaskOf } from './floorProgress';
+import { floorScaleMissingOf, hasNoSharedAxes } from './useFloorManager';
 
-describe('cao độ và chiều cao kiểu bản vẽ (S-19 bản Z)', () => {
-  it('cao độ có dấu, 3 chữ số; chiều cao mm tách nghìn', () => {
-    expect(elevationSignedText(0)).toBe('±0.000');
-    expect(elevationSignedText(3000)).toBe('+3.000');
-    expect(elevationSignedText(-3000)).toBe('−3.000');
-    expect(elevationSignedText(500)).toBe('+0.500');
-    expect(heightMmText(3600)).toBe('3.600');
-  });
-});
-
-describe('ô chiều cao nhập mm, nháp của hook tính bằng mét', () => {
-  it('3600 mm đi vòng qua nháp mét rồi đọc lại đúng 3600 mm', () => {
-    for (const mm of [3000, 3600, 2850, 12500]) {
-      expect(draftToMillimetres(heightDraftFromMm(mm))).toBe(mm);
-    }
-    expect(heightDraftFromMm(undefined)).toBe('');
+describe('cao độ và chiều cao bằng mét, dấu phẩy (BUG-07)', () => {
+  it('cao độ có dấu, chiều cao không dấu, cùng hai chữ số thập phân', () => {
+    expect(elevationSignedText(0)).toBe('±0,00 m');
+    expect(elevationSignedText(3000)).toBe('+3,00 m');
+    expect(elevationSignedText(-3000)).toBe('−3,00 m');
+    expect(elevationSignedText(500)).toBe('+0,50 m');
+    expect(heightText(3600)).toBe('3,60 m');
   });
 });
 
@@ -117,5 +108,38 @@ describe('[UX-46] người chỉ xem không được mời duyệt', () => {
     const task = nextTaskOf(rows, false);
     expect(task?.actionLabel.startsWith('Xem tường')).toBe(true);
     expect(task?.title).not.toContain('Duyệt');
+  });
+});
+
+describe('việc tiếp theo phần còn chưa duyệt (BUG-28/62)', () => {
+  const drawn = FLOOR_MANAGER_FIXTURE_ROWS.filter((row) => row.hasDrawing);
+
+  it('tầng còn kích thước, nội thất chưa duyệt: nói đúng phần ấy', () => {
+    const step = floorStepOf({ ...drawn[0]!, pendingReviewText: '5 kích thước, 2 nội thất' });
+
+    expect(step.label).toBe('Đã có bản vẽ');
+    expect(step.nextText).toBe('duyệt 5 kích thước, 2 nội thất');
+  });
+
+  it('tầng đã duyệt hết: không còn đòi duyệt tường, phòng', () => {
+    const step = floorStepOf({ ...drawn[0]!, pendingReviewText: null });
+
+    expect(step.label).toBe('Đã duyệt xong');
+    expect(step.nextText).toBe('sang Mô hình 3D');
+  });
+
+  it('mọi tầng đã duyệt hết: khối "Việc tiếp" nói xong, không mời duyệt', () => {
+    const task = nextTaskOf(drawn.map((row) => ({ ...row, pendingReviewText: null })));
+
+    expect(task?.title).toBe('Mọi tầng đã duyệt xong');
+    expect(task?.doneCount).toBe(drawn.length);
+  });
+
+  it('còn một tầng dở: trỏ đúng tầng ấy và kể phần còn lại', () => {
+    const rows = drawn.map((row, index) => ({ ...row, pendingReviewText: index === 1 ? '3 phòng' : null }));
+    const task = nextTaskOf(rows);
+
+    expect(task?.floorId).toBe(drawn[1]!.id);
+    expect(task?.conditions).toEqual([`${drawn[1]!.name}: duyệt 3 phòng`]);
   });
 });

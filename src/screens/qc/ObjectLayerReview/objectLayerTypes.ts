@@ -481,7 +481,7 @@ export interface ObjectInspectorViewModel {
   /** `true` khi {@link isOrphanObject} — điều khiển hiện badge + hành động "Gắn vào tường gần nhất". */
   readonly isOrphan: boolean;
   readonly reviewed: boolean;
-  /** Rộng × sâu (mm, đã làm tròn) cho hai ô số của nội thất đứng tự do; vắng ở lỗ mở. */
+  /** Hai ô số (mm, đã làm tròn): rộng × sâu của nội thất đứng tự do, rộng × cao của lỗ mở (BUG-51). */
   readonly footprintMm?: { readonly widthMm: number; readonly depthMm: number };
   /** Gợi ý của máy chưa được nhận (B3). */
   readonly isSuggested?: boolean;

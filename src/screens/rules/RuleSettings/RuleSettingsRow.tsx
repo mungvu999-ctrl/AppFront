@@ -110,6 +110,8 @@ function ThresholdField({ threshold, canEdit, onChange }: ThresholdFieldProps) {
       step={threshold.step}
       error={threshold.error}
       isReadOnly={!canEdit}
+      // BUG-37: lưu khi rời ô hoặc Enter, không lưu từng phím.
+      commitOnBlur
       onChange={(value) => {
         if (value !== undefined) {
           onChange(value);

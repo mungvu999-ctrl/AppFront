@@ -9,25 +9,15 @@
  * File `.ts` (không phải view) nên được định dạng số qua `src/lib/format` (A15).
  */
 
-import { millimetres, millimetresToMetres } from '@/domain/units/types';
 import { formatNumber } from '@/lib/format/number';
 import { SCALE_MEASURE_SUFFIX, SCALE_STATE_VIEWS } from '@/lib/viewmodel/provisionalScale';
 
 import type { FloorRowVm } from './floorManagerTypes';
-import { elevationSignedText, heightMmText } from './floorFormat';
-import { draftToMillimetres } from './useFloorManager';
+import { elevationSignedText, heightText } from './floorFormat';
 
 const MAX_CONDITIONS = 3;
 
-export { elevationSignedText, heightMmText };
-
-/** Số mm đang có trong nháp chiều cao (nháp của hook tính bằng mét). */
-export const heightDraftMm = (row: FloorRowVm): number | undefined =>
-  draftToMillimetres(row.draft.height) ?? undefined;
-
-/** Ô chiều cao nhập mm; hook nhận nháp bằng mét — đổi đơn vị ở đây, không ở view. */
-export const heightDraftFromMm = (valueMm: number | undefined): string =>
-  valueMm === undefined ? '' : formatNumber(millimetresToMetres(millimetres(valueMm)), { fractionDigits: 3, grouping: false });
+export { elevationSignedText, heightText };
 
 export type FloorStepTone = 'attention' | 'neutral' | 'violation';
 
@@ -61,18 +51,22 @@ export function floorStepOf(row: FloorRowVm): FloorStepVm {
     return {
       label: view.name,
       tone: 'attention',
-      nextText: `${(view.action ?? '').toLowerCase()}, rồi duyệt tường, phòng`,
+      nextText: `${(view.action ?? '').toLowerCase()}${row.pendingReviewText === null ? '' : `, rồi duyệt ${row.pendingReviewText}`}`,
       summaryText: `${row.wallCountText} tường, ${row.roomCountText} phòng, ≈ ${row.areaText}${suffix}`,
     };
   }
 
-  return {
-    label: 'Đã có bản vẽ',
-    tone: 'neutral',
-    nextText: 'duyệt tường, phòng',
-    summaryText: `${row.wallCountText} tường, ${row.roomCountText} phòng, ${row.areaText}`,
-  };
+  const summaryText = `${row.wallCountText} tường, ${row.roomCountText} phòng, ${row.areaText}`;
+
+  // BUG-28/62: "việc tiếp" nói đúng phần còn chưa duyệt (cùng cách đếm với trang Xuất), không đòi duyệt lại tầng đã xong.
+  if (row.pendingReviewText === null) {
+    return { label: DONE_LABEL, tone: 'neutral', nextText: 'sang Mô hình 3D', summaryText };
+  }
+
+  return { label: 'Đã có bản vẽ', tone: 'neutral', nextText: `duyệt ${row.pendingReviewText}`, summaryText };
 }
+
+const DONE_LABEL = 'Đã duyệt xong';
 
 export interface NextTaskVm {
   readonly floorId: string;
@@ -150,20 +144,39 @@ export function nextTaskOf(rows: readonly FloorRowVm[], canEdit = true): NextTas
     };
   }
 
+  const pending = rows.filter((row) => row.pendingReviewText !== null);
+  const reviewTarget = pending[0];
+  const reviewedCount = rows.length - pending.length;
+  const reviewMeterText = `${formatNumber(reviewedCount, { fractionDigits: 0 })}/${formatNumber(rows.length, { fractionDigits: 0 })} tầng đã duyệt xong`;
+
+  if (reviewTarget === undefined) {
+    return {
+      floorId: first.id,
+      kind: 'review',
+      title: 'Mọi tầng đã duyệt xong',
+      reason: 'Không còn đối tượng nào chưa duyệt. Sang Mô hình 3D để xem lại và xuất.',
+      conditions: [],
+      actionLabel: `Xem lại ${first.name}`,
+      doneCount: rows.length,
+      totalCount: rows.length,
+      meterText: reviewMeterText,
+    };
+  }
+
   return {
-    floorId: first.id,
+    floorId: reviewTarget.id,
     kind: 'review',
     title: 'Duyệt tường, phòng từng tầng',
-    reason: 'Mọi tầng đã có bản vẽ. Duyệt tường, phòng AI đọc được trước khi sang Mô hình 3D.',
-    conditions: [],
-    actionLabel: `Duyệt tường ${first.name}`,
-    doneCount,
+    reason: 'Mọi tầng đã có bản vẽ. Duyệt những gì AI đọc được trước khi sang Mô hình 3D.',
+    conditions: pending.slice(0, MAX_CONDITIONS).map((row) => `${row.name}: duyệt ${row.pendingReviewText ?? ''}`),
+    actionLabel: `Duyệt tường ${reviewTarget.name}`,
+    doneCount: reviewedCount,
     totalCount: rows.length,
-    meterText,
+    meterText: reviewMeterText,
   };
 }
 
-/** Câu trạng thái dưới tiêu đề, ví dụ "4 tầng, từ cao độ −3.000 đến +10.200, cao tổng 13.200 mm." */
+/** Câu trạng thái dưới tiêu đề, ví dụ "4 tầng, từ cao độ −3,00 m đến +10,20 m, cao tổng 13,20 m." */
 export function stackSummaryText(rows: readonly FloorRowVm[]): string | null {
   if (rows.length === 0) {
     return null;
@@ -172,5 +185,5 @@ export function stackSummaryText(rows: readonly FloorRowVm[]): string | null {
   const bottom = Math.min(...rows.map((row) => row.elevationMm));
   const top = Math.max(...rows.map((row) => row.elevationMm + row.heightMm));
 
-  return `${formatNumber(rows.length, { fractionDigits: 0 })} tầng, từ cao độ ${elevationSignedText(bottom)} đến ${elevationSignedText(top)}, cao tổng ${heightMmText(top - bottom)} mm.`;
+  return `${formatNumber(rows.length, { fractionDigits: 0 })} tầng, từ cao độ ${elevationSignedText(bottom)} đến ${elevationSignedText(top)}, cao tổng ${heightText(top - bottom)}.`;
 }

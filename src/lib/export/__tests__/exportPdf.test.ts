@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Violation } from '@/domain/rules/registry';
+import { BUILT_IN_RULES, type Violation } from '@/domain/rules/registry';
 import {
   SAMPLE_BUILDING,
   SAMPLE_ROOM_COUNT,
@@ -207,7 +207,7 @@ describe('buildCoverPage', () => {
     expect(coverField(document, 'Phiên bản dữ liệu')).toBe(DATA_VERSION);
     expect(coverField(document, 'Tổng diện tích')).toBe('248,60 m²');
     expect(coverField(document, 'Điểm chất lượng')).toBe('80/100');
-    expect(coverField(document, 'Tổng vi phạm')).toBe('4');
+    expect(coverField(document, 'Tổng vi phạm')).toBe('4 chỗ, thuộc 4 luật');
     expect(cover.preparerNoteText).toBe(PREPARER_NOTE);
   });
 
@@ -266,6 +266,14 @@ describe('buildRoomAreasPage', () => {
     expect(page.rows.every((row) => row.statusCode === 'verified')).toBe(true);
   });
 
+  it('BUG-61: phòng có diện tích thông thuỷ vẫn in số, không ra "—"', () => {
+    const input = baseInput();
+    const rooms = input.graph.rooms.map((room, index) => (index === 0 ? { ...room, clearAreaM2: 15.5 } : room));
+    const page = pageOf(buildPdfDocument({ ...input, graph: { ...input.graph, rooms } }), 'roomAreas');
+
+    expect(page.rows[0]?.cells[3]).toBe('15,50 m²');
+  });
+
   it('UX-23: mọi tầng chưa xác nhận tỷ lệ thì mọi diện tích ghi "(tạm)"', () => {
     const everyLevelId = SAMPLE_BUILDING.levels.map((level) => String(level.id));
     const page = pageOf(buildPdfDocument({ ...baseInput(), provisionalLevelIds: everyLevelId }), 'roomAreas');
@@ -317,12 +325,15 @@ describe('buildViolationsPage', () => {
   it('sorts worst first and prints level names, not level ids', () => {
     const page = pageOf(buildPdfDocument(baseInput()), 'violations');
 
-    expect(page.rows.map((row) => row.cells[0])).toEqual([
-      'WALL-THICKNESS',
-      'LEVEL-ORDER',
-      'DOOR-WIDTH',
-      'ROOM-NAME',
-    ]);
+    // BUG-61: tên luật tiếng Việt như màn Quy chuẩn, không mã tiếng Anh.
+    const nameOf = (code: string): string => {
+      const name = BUILT_IN_RULES.find((rule) => rule.code === code)?.name ?? code;
+      return `${name.charAt(0).toLocaleUpperCase('vi')}${name.slice(1)}`;
+    };
+    expect(page.rows.map((row) => row.cells[0])).toEqual(
+      ['WALL-THICKNESS', 'LEVEL-ORDER', 'DOOR-WIDTH', 'ROOM-NAME'].map(nameOf),
+    );
+    expect(page.rows[0]?.cells[0]).not.toBe('WALL-THICKNESS');
     expect(page.rows.map((row) => row.cells[1])).toEqual([
       'Nghiêm trọng',
       'Nghiêm trọng',

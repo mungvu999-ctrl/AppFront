@@ -139,6 +139,28 @@ export function formatLength(valueMm: MaybeNumber, options: LengthFormatOptions 
 }
 
 /**
+ * Write an elevation held in millimetres: signed metres, two decimals, comma
+ * (BUG-07). One way for the floors table, the section, the create-project
+ * wizard and the 3D editor — the drawing habit `+3.000` reads as three
+ * thousand in vi-VN, so it is not used on screen.
+ *
+ * @example
+ * formatElevation(3000)   // "+3,00 m"
+ * formatElevation(-3000)  // "−3,00 m"
+ * formatElevation(2)      // "±0,00 m"
+ * formatElevation(null)   // "—"
+ */
+export function formatElevation(valueMm: MaybeNumber): string {
+  if (!isFormattable(valueMm)) {
+    return MISSING_VALUE;
+  }
+  // Sign from the value as shown, so 2 mm does not read "+0,00 m".
+  const centimetres = Math.round(valueMm / MILLIMETRES_PER_CENTIMETRE);
+  const sign = centimetres === 0 ? '±' : centimetres > 0 ? '+' : '−';
+  return `${sign}${formatLength(Math.abs(valueMm), { unit: 'm' })}`;
+}
+
+/**
  * Write an area held in square metres, to two decimals.
  *
  * @example
