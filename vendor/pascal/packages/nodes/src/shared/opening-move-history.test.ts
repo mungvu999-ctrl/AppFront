@@ -305,23 +305,24 @@ describe('opening move history session', () => {
     expect(useScene.temporal.getState().isTracking).toBe(true)
   })
 
-  test('REGRESSION the raw temporal.pause() the session replaces leaked undo entries', () => {
+  test('REGRESSION a raw temporal.pause() no longer leaks undo entries through a cooperating pair', () => {
     const cooperating = attachCooperatingSubscriber()
     try {
-      // The old tool pattern: a raw pause, invisible to the refcount.
+      // The old tool pattern (the item tool still uses it): a raw pause, invisible to the refcount.
       useScene.temporal.getState().pause()
       expect(getSceneHistoryPauseDepth()).toBe(0)
+      const before = pastLength()
 
       writeMidDragSequence()
 
-      // The cooperating subscriber saw depth 0, ran its balanced
-      // pause/resume pair, and RESUMED tracking out from under the raw
-      // pause — zundo reads isTracking after subscribers, so the mid-drag
-      // writes themselves were recorded as undo entries (transient states:
-      // door hidden / reparented mid-drag), none of them the baseline.
+      // The cooperating subscriber saw depth 0 and ran its balanced
+      // pause/resume pair. That pair used to RESUME tracking out from under
+      // the raw pause, recording the mid-drag writes as undo entries. The
+      // outermost counted pause now remembers that zundo was already paused
+      // and leaves it paused.
       expect(cooperating.ranTimes()).toBeGreaterThan(0)
-      expect(useScene.temporal.getState().isTracking).toBe(true)
-      expect(pastLength()).toBeGreaterThan(1)
+      expect(useScene.temporal.getState().isTracking).toBe(false)
+      expect(pastLength()).toBe(before)
     } finally {
       cooperating.unsubscribe()
       useScene.temporal.getState().resume()

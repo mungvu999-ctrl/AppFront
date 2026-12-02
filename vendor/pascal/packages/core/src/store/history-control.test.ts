@@ -50,4 +50,29 @@ describe('scene history pause ownership', () => {
     expect(resume).toHaveBeenCalledTimes(1)
     expect(pause).toHaveBeenCalledTimes(1)
   })
+
+  test('does not resume a history that was already paused raw (item tool armed)', () => {
+    const pause = mock(() => {})
+    const resume = mock(() => {})
+    const store = { temporal: { getState: () => ({ pause, resume, isTracking: false }) } }
+
+    pauseSceneHistory(store)
+    resumeSceneHistory(store)
+    const release = acquireSceneHistoryPause(store)
+    release()
+
+    expect(getSceneHistoryPauseDepth()).toBe(0)
+    expect(resume).toHaveBeenCalledTimes(0)
+  })
+
+  test('still resumes a history that was tracking before the outermost pause', () => {
+    const pause = mock(() => {})
+    const resume = mock(() => {})
+    const store = { temporal: { getState: () => ({ pause, resume, isTracking: true }) } }
+
+    pauseSceneHistory(store)
+    resumeSceneHistory(store)
+
+    expect(resume).toHaveBeenCalledTimes(1)
+  })
 })

@@ -32,6 +32,17 @@ describe('nodeChangesTo — đặt lại cảnh bằng phần chênh, không set
     expect(isEmptyChange(changes)).toBe(true);
   });
 
+  it('bóng xem trước của công cụ đặt đồ (isTransient) được giữ khi tự lưu dựng lại cảnh lúc đang cầm đồ', () => {
+    const ghost = { id: 'item_ghost', type: 'item', parentId: 'level_1', metadata: { isTransient: true } };
+    const changes = nodeChangesTo(
+      { level_1: { ...level, children: ['wall_1', 'door_1', 'item_ghost'] }, wall_1: wall, door_1: door, item_ghost: ghost },
+      { level_1: level, wall_1: wall, door_1: door },
+    );
+
+    expect(changes.delete).toEqual([]);
+    expect(isEmptyChange(changes)).toBe(true);
+  });
+
   it('node sửa ma được trả về; node lạ bị xoá, chỉ gốc của cành (vendor xoá kéo theo con)', () => {
     const extraParent = { id: 'slab_x', type: 'slab', parentId: 'level_1', children: ['item_y'] };
     const extraChild = { id: 'item_y', type: 'item', parentId: 'slab_x' };
