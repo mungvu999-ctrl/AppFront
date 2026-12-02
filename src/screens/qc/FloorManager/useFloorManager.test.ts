@@ -1544,6 +1544,32 @@ describe('vé hoàn tác của bốn thao tác còn lại (A8)', () => {
     expect(descriptionsOf(mounted.notifications)).toContain(FLOOR_MANAGER_TEXT.undoNotLatest);
   });
 
+  it('BUG-36: 409 VERSION_CONFLICT → dải xung đột gọi đúng thay đổi; không ghi đè, không thử lại; "Tải lại" đọc lại', async () => {
+    const { gateway, patch } = spiedGateway();
+    const read = vi.spyOn(gateway, 'readFloorList');
+    const mounted = await mountSettled({ gateway });
+    const before = levelIn(storeGraph(), ROOF_ID).heightMm;
+
+    patch.mockImplementation(() => wireFailure(409, 'VERSION_CONFLICT'));
+    await commitField(mounted, ROOF_ID, 'height', '4,2');
+    await waitFor(() => {
+      expect(mounted.result.current.versionConflict?.message).toMatch(/^Tầng này vừa được đổi ở tab khác hoặc bởi người khác, nên thay đổi của bạn chưa được lưu: Đổi chiều cao/u);
+    });
+
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(levelIn(storeGraph(), ROOF_ID).heightMm).toBe(before);
+    expect(mounted.notifications.list().some((entry) => entry.type === FLOOR_PERSIST_FAILED_NOTIFICATION_TYPE || entry.undoTicket !== undefined)).toBe(false);
+    const reads = read.mock.calls.length;
+    act(() => {
+      mounted.result.current.versionConflict?.onReload();
+    });
+    await waitFor(() => {
+      expect(read.mock.calls.length).toBeGreaterThan(reads);
+    });
+    expect(read.mock.calls.at(-1)?.[0].isMountRead).toBe(true);
+    expect(mounted.result.current.versionConflict).toBeNull();
+  });
+
   it('BUG-53: lưu chiều cao hỏng thì rút vé "Đã đổi…", chỉ còn câu lỗi', async () => {
     const { gateway, patch } = spiedGateway();
     const mounted = await mountSettled({ gateway });

@@ -160,6 +160,7 @@ import type { Command, EntityChange } from '@/lib/commands/types';
 import { formatLength } from '@/lib/format/measure';
 import { formatNumber } from '@/lib/format/number';
 import { createUndoTicket, UNDO_WINDOW_MS, type UndoTicket } from '@/lib/mutations/undoTicket';
+import { rememberProjectFloorVersions } from '@/lib/versioning/floorVersions';
 import { applyRollbackPatches, commit } from '@/store/commit';
 import { useStore } from '@/store';
 
@@ -608,11 +609,7 @@ export const removeFloorDescription = (name: string, entityCount: number): strin
 export const renameFloorDescription = (before: string, after: string): string =>
   `Đổi tên tầng "${before}" thành "${after}".`;
 
-export const changeFloorHeightDescription = (
-  name: string,
-  beforeMm: number,
-  afterMm: number,
-): string =>
+export const changeFloorHeightDescription = (name: string, beforeMm: number, afterMm: number): string =>
   `Đổi chiều cao tầng "${name}" từ ${formatMetres(beforeMm)} sang ${formatMetres(afterMm)}.`;
 
 /** Câu trên toast hoàn tác sau khi xoá một tầng. */
@@ -1343,7 +1340,9 @@ export function createFloorManagerGateway(
     },
 
     readFloorList: async (input) => {
+      let versions: ReadonlyMap<string, number> = new Map();
       const result = await api.floors.list({
+        onVersions: (read) => (versions = read),
         projectId: input.projectId,
         ...(input.signal === undefined ? {} : { signal: input.signal }),
       });
@@ -1359,6 +1358,7 @@ export function createFloorManagerGateway(
       if (stored !== null) {
         return { floorRevisions: {}, floors: result.data, fromStore: true, graph: stored };
       }
+      rememberProjectFloorVersions(input.projectId, versions); // BUG-36: màn dựng lại từ lượt đọc này nên giữ số của nó
 
       const read = await readProjectLayerRead(api.spatial, {
         floorIds: result.data.map((floor) => floor.id),

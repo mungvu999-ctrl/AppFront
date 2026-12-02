@@ -366,11 +366,9 @@ export interface FloorManagerViewProps {
    * thành `InlineAlert level="violation"` có `role="status"` ngay trên bảng.
    */
   readonly duplicateElevationMessage: string | null;
-  /**
-   * Cùng nội dung ở dạng có cấu trúc, cho `aria-live` và cho bài kiểm.
-   * `null` cùng lúc với {@link FloorManagerViewProps.duplicateElevationMessage}.
-   */
+  /** Cùng nội dung có cấu trúc, cho `aria-live` và bài kiểm; `null` cùng lúc với `duplicateElevationMessage`. */
   readonly duplicateElevationViolation: DuplicateElevationViolation | null;
+  readonly versionConflict?: { readonly message: string; readonly onReload: () => void } | null; // BUG-36: dải "Tầng đã đổi ở nơi khác"
 
   /* -- Chọn và trỏ ---------------------------------------------------------- */
 

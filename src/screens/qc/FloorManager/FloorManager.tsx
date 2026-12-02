@@ -71,6 +71,7 @@ import { cn } from '@/lib/utils';
 
 import { FloorNextTask } from './FloorNextTask';
 import { useFloorRemoveConfirm } from './useFloorRemoveConfirm';
+import { RELOAD_LATEST_LABEL, VERSION_CONFLICT_TITLE } from './useFloorVersionConflict';
 import { nextTaskOf } from './floorProgress';
 import { FloorSectionCut } from './FloorSectionCut';
 import { FloorTable } from './FloorTable';
@@ -234,6 +235,17 @@ export function FloorManager(props: FloorManagerProps) {
             message={unsupportedNotices.join(' ')}
             role="status"
             title={UNSUPPORTED_NOTICES_TITLE}
+          />
+        </div>
+      )}
+
+      {props.versionConflict == null ? null : (
+        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
+          <InlineAlert
+            action={{ label: RELOAD_LATEST_LABEL, onClick: props.versionConflict.onReload, variant: 'secondary' }}
+            level="attention"
+            message={props.versionConflict.message}
+            title={VERSION_CONFLICT_TITLE}
           />
         </div>
       )}

@@ -200,6 +200,7 @@ function WiredFloorManager(props: FloorManagerContainerProps) {
       bands={result.bands}
       canEdit={result.canEdit}
       duplicateElevationMessage={result.duplicateElevationMessage}
+      versionConflict={result.versionConflict ?? null}
       duplicateElevationViolation={result.duplicateElevationViolation}
       elevationTicks={result.elevationTicks}
       emptyNotice={result.emptyNotice}

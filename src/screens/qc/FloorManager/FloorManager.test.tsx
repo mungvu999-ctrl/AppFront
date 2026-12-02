@@ -402,6 +402,19 @@ describe('[NGHIEM-4] chiều cao dải tỷ lệ với chiều cao thật', () =
 /* [NGHIEM-5] Xoá một tầng rồi hoàn tác.                                       */
 /* -------------------------------------------------------------------------- */
 
+describe('BUG-36: tầng đã đổi ở nơi khác', () => {
+  it('dải xung đột nói rõ và nút "Tải lại bản mới nhất" gọi đọc lại', () => {
+    const onReload = vi.fn();
+    const message = 'Tầng này vừa được đổi ở tab khác hoặc bởi người khác, nên thay đổi của bạn chưa được lưu.';
+
+    renderWithProviders(<FloorManager {...scenarioArgsFor('success')} versionConflict={{ message, onReload }} />);
+    expect(screen.getByText('Tầng đã đổi ở nơi khác')).toBeInTheDocument();
+    expect(screen.getByText(message)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Tải lại bản mới nhất' }));
+    expect(onReload).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('[NGHIEM-5] xoá tầng và hoàn tác', () => {
   it('tầng chưa có bản vẽ xoá ngay, không hộp thoại (BUG-48)', async () => {
     await mountScreen();
