@@ -96,7 +96,7 @@ export function undrawnFloors(
   graph: Pick<SpatialGraph, 'levels' | 'walls' | 'rooms'>,
 ): { readonly names: string[]; readonly levelIds: Set<string> } {
   const drawn = drawnFloorIds(graph);
-  const inScene = new Set(graph.levels.map((level) => level.id));
+  const inScene = new Set<string>(graph.levels.map((level) => level.id));
   const undrawn = floors.filter(
     (floor) => floor.isSection !== true && (floor.drawings?.length ?? 0) === 0 && !drawn.has(floor.id),
   );

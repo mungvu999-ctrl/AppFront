@@ -13,8 +13,8 @@ export function SmallScreenHint() {
       role="note"
     >
       <p className="m-0 flex-1">
-        Màn hình này hẹp nên các bảng của trình dựng 3D sẽ chen nhau. Mở trên máy tính (cửa sổ rộng từ 1024 px) để
-        sửa mô hình dễ hơn.
+        Màn hình này hẹp nên các bảng của trình dựng 3D sẽ chen nhau. Mở trên máy tính (cửa sổ rộng
+        từ 1024 px) để sửa mô hình dễ hơn.
       </p>
       <button
         className="min-h-8 shrink-0 rounded-lg border border-[var(--pa-border)] px-3 font-medium hover:bg-[var(--pa-sunken)]"
