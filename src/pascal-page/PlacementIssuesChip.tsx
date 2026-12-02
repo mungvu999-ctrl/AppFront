@@ -21,7 +21,7 @@ import { repairScene, sessionRepairs } from '@/lib/pascal/sceneRepair';
 import { selectViewerSpatial } from '@/screens/viewer/ViewerShell/viewerShellGateway';
 import { useStore } from '@/store';
 
-import { MENU_SUMMARY_CLASS, menuPanelClass, useMenuGroup } from './menuGroup';
+import { MENU_SUMMARY_CLASS, menuPanelClass, SECTION_TITLE_CLASS, useMenuGroup } from './menuGroup';
 import { sceneRepairStore, useSceneRepairState } from './sceneRepairStore';
 
 /** Số dòng lỗi hiện trong danh sách; phần còn lại gộp thành "và N lỗi khác". */
@@ -88,7 +88,9 @@ export function PlacementIssuesView({ issues, repairs = [], repairsEnabled = tru
         <AlertTriangle aria-hidden="true" className="h-4 w-4 shrink-0" />
         {summary}
       </summary>
-      <div className={menuPanelClass(false, 'w-80')}>
+      {/* BUG-04: panel nằm trọn trong màn hình và cuộn bên trong. */}
+      <div className={menuPanelClass(false, 'w-80 max-h-[calc(100vh-8rem)] overflow-y-auto')}>
+        {issues.length > 0 && unplaced.length > 0 ? <p className={SECTION_TITLE_CLASS}>Lỗi đặt đồ ({issues.length})</p> : null}
         {issues.length > 0 ? (
           <ul aria-label="Lỗi đặt đồ">
             {issues.slice(0, ISSUE_LINES).map((issue) => (
@@ -101,14 +103,17 @@ export function PlacementIssuesView({ issues, repairs = [], repairsEnabled = tru
             ) : null}
           </ul>
         ) : null}
+        {/* BUG-04: số trên chip chỉ đếm lỗi đặt đồ; món chưa bố trí được là nhóm riêng có số đếm riêng. */}
+        {issues.length > 0 && unplaced.length > 0 ? <p className={SECTION_TITLE_CLASS}>Chưa bố trí được ({unplaced.length})</p> : null}
         {unplaced.length > 0 ? (
           <ul aria-label="Chưa bố trí được" data-testid="unplaced-list">
             {unplaced.map((u) => (
-              <li className="flex items-center gap-1" data-testid="unplaced-item" key={u.furnitureId}>
-                <span className={`${ROW_CLASS} flex-1`}>{`Chưa bố trí được: ${capitalised(u.label)} — ${u.reason}`}</span>
+              /* Lưới chữ 1fr + nút auto: nút "Xem hộp gốc" không ép cột chữ còn một từ mỗi dòng. */
+              <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1" data-testid="unplaced-item" key={u.furnitureId}>
+                <span className={`${ROW_CLASS} py-1`}>{`Chưa bố trí được: ${capitalised(u.label)} — ${u.reason}`}</span>
                 {onToggleOutline === undefined ? null : (
                   <button
-                    className={`${BUTTON_CLASS} w-auto shrink-0`}
+                    className={`${BUTTON_CLASS.replace('w-full ', '')} whitespace-nowrap`}
                     data-testid="unplaced-outline-toggle"
                     onClick={() => onToggleOutline(u.outlineId)}
                     title={`Bật/tắt khung hộp gốc của ${u.label}`}

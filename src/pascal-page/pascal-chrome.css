@@ -3,6 +3,13 @@
  * tooltip, hộp thoại, toast. Chỉ dùng token --pa-* của pascal-theme.css. Chỉ đổi phần nhìn.
  */
 
+/* BUG-72: chữ tối thiểu 11px — nhãn thanh trái, thẻ Kết cấu/Nội thất, chữ phím tắt (B/F…) của vendor và của
+ * AppFront dùng text-[9px]/text-[10px]. Lớp đè không nằm trong @layer nên thắng tiện ích Tailwind. */
+.text-\[9px\],
+.text-\[10px\] {
+  font-size: 11px;
+}
+
 /* ---- Thanh công cụ dưới (ActionMenu) ---- */
 .fixed.bottom-6.rounded-2xl {
   background: var(--pa-surface);
@@ -134,7 +141,7 @@
   border: 1px solid var(--pa-border);
   border-radius: 4px;
   padding: 0 4px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   color: var(--pa-text-2);
 }

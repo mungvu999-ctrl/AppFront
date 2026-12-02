@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { clampShift, clearOfShift, pollLayout, unionBox } from './clamp-shift'
+import { clampShift, clearOfShift, keptLabels, pollLayout, unionBox } from './clamp-shift'
 
 describe('clampShift (G5-09)', () => {
   it('leaves a bar that fits alone', () => {
@@ -60,5 +60,16 @@ describe('pollLayout (UX-01)', () => {
     vi.advanceTimersByTime(500)
     expect(fn).toHaveBeenCalledTimes(4)
     vi.useRealTimers()
+  })
+})
+
+describe('keptLabels (BUG-11)', () => {
+  it('drops a label that overlaps one already kept, keeps the rest', () => {
+    const box = (left: number, top: number) => ({ left, right: left + 60, top, bottom: top + 30 })
+    expect(keptLabels([box(0, 0), box(30, 10), box(100, 0), box(0, 40)])).toEqual([true, false, true, true])
+  })
+
+  it('edges that only touch do not clash', () => {
+    expect(keptLabels([{ left: 0, right: 10, top: 0, bottom: 10 }, { left: 10, right: 20, top: 0, bottom: 10 }])).toEqual([true, true])
   })
 })

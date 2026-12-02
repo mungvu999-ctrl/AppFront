@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { averageFrames, jitterOffsets, quickShotFileName, snapshotFileName, withJitter } from './snapshot'
+import { averageFrames, downloadSnapshot, jitterOffsets, quickShotFileName, snapshotFileName, withJitter } from './snapshot'
 
 describe('realism snapshot HQ (R3S)', () => {
   it('jitter offsets are distinct sub-pixel shifts', () => {
@@ -54,5 +54,11 @@ describe('quickShotFileName (nút "Ảnh")', () => {
   it('names the file <project>-3d.png', () => {
     expect(quickShotFileName('Căn hộ 12A: tầng 3')).toBe('Căn hộ 12A- tầng 3-3d.png')
     expect(quickShotFileName(null)).toBe('anh-chup-3d.png')
+  })
+})
+
+describe('downloadSnapshot (BUG-09)', () => {
+  it('ảnh rỗng thì ném để trang báo lỗi thay vì im lặng', async () => {
+    await expect(downloadSnapshot(new Blob([]), 'Nhà A')).rejects.toThrow('empty snapshot')
   })
 })

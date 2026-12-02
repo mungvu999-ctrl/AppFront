@@ -20,3 +20,11 @@ export function isLevelShown({ levelMode, hasSelectedLevel, isSelected, nodeVisi
   if (!nodeVisible) return false;
   return levelMode !== 'solo' || !hasSelectedLevel || isSelected;
 }
+
+/**
+ * BUG-55: room labels are DOM drawn over the canvas, so in "Tầng: chồng" the labels of every floor land on the same
+ * spot and cover each other. Stacked mode labels only the selected floor (nothing selected: every floor, as before).
+ */
+export function isRoomLabelShown(input: LevelShownInput): boolean {
+  return isLevelShown(input) && (input.levelMode !== 'stacked' || !input.hasSelectedLevel || input.isSelected);
+}
