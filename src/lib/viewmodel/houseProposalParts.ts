@@ -173,3 +173,27 @@ export function restackWithHeights(
     return elevationMm;
   });
 }
+
+/* -------------------------------------------------------------------------- */
+/* Tên tầng máy đọc.                                                           */
+/* -------------------------------------------------------------------------- */
+
+export const UNKNOWN_STOREY_TEXT = 'Chưa rõ tầng';
+
+const STOREY_TEXTS: ReadonlyMap<string, string> = new Map([
+  ['ground', 'Tầng trệt'],
+  ['basement', 'Tầng hầm'],
+  ['mezzanine', 'Tầng lửng'],
+  ['attic', 'Tầng áp mái'],
+  ['tum', 'Tầng tum'],
+  ['roof_terrace', 'Sân thượng'],
+]);
+
+export function storeyTextOf(label: string | undefined, storeyNo: number | undefined): string {
+  if (label === 'floor') {
+    return storeyNo === undefined || storeyNo < 1
+      ? UNKNOWN_STOREY_TEXT
+      : `Tầng ${formatNumber(storeyNo, { fractionDigits: 0, grouping: false })}`;
+  }
+  return (label === undefined ? undefined : STOREY_TEXTS.get(label)) ?? UNKNOWN_STOREY_TEXT;
+}

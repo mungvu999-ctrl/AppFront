@@ -165,7 +165,7 @@ import {
   useScaleCalibrationRecord,
 } from './useScaleCalibrationRecord';
 import { useScaleShortcuts } from './useScaleShortcuts';
-import { useTypedRatioEntries } from './useTypedRatioEntries';
+import { isBadMmText, useTypedRatioEntries } from './useTypedRatioEntries';
 
 /* -------------------------------------------------------------------------- */
 /* Hằng của riêng màn.                                                          */
@@ -1175,8 +1175,8 @@ export function useScaleCalibration(
                 lengthText: sizeState.lengthText,
                 isSwapped: sizeState.isSwapped,
                 isOuter: sizeState.isOuter,
-                error:
-                  sizeEntryResult !== null && sizeEntryResult.mismatchPercent > FLAT_SIZE_MISMATCH_PERCENT
+                error: [sizeState.widthText, sizeState.lengthText].some(isBadMmText) ? COPY.sizeEntryInvalid // BUG-38
+                  : sizeEntryResult !== null && sizeEntryResult.mismatchPercent > FLAT_SIZE_MISMATCH_PERCENT
                     ? COPY.sizeEntryMismatch(formatNumber(sizeEntryResult.mismatchPercent, { fractionDigits: 1 }))
                     : null,
               },

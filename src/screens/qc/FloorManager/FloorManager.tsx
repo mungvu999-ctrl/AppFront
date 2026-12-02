@@ -70,6 +70,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { cn } from '@/lib/utils';
 
 import { FloorNextTask } from './FloorNextTask';
+import { useFloorRemoveConfirm } from './useFloorRemoveConfirm';
 import { nextTaskOf } from './floorProgress';
 import { FloorSectionCut } from './FloorSectionCut';
 import { FloorTable } from './FloorTable';
@@ -122,6 +123,7 @@ export function FloorManager(props: FloorManagerProps) {
      lát cắt trống cạnh nó là nói về những tầng chưa đọc được (BUG-060). */
   const isLoadError = state === 'error';
   const nextTask = nextTaskOf(props.rows, props.canEdit);
+  const removal = useFloorRemoveConfirm(props.rows, props.onRemoveFloor); // BUG-48: tầng có bản vẽ hỏi trước khi xoá
   const separateUnits = props.separateUnits === true;
   const unbuiltCount = props.rows.filter((row) => row.needsDrawing || row.isScaleMissing).length;
   const showSeparateUnitsSwitch =
@@ -285,7 +287,7 @@ export function FloorManager(props: FloorManagerProps) {
               onFloorFieldChange={props.onFloorFieldChange}
               onFloorFieldCommit={props.onFloorFieldCommit}
               onHoverFloor={props.onHoverFloor}
-              onRemoveFloor={props.onRemoveFloor}
+              onRemoveFloor={removal.onRemoveFloor}
               onReorderFloors={props.onReorderFloors}
               onRetry={props.onRetry}
               onSelectFloor={props.onSelectFloor}
@@ -300,6 +302,7 @@ export function FloorManager(props: FloorManagerProps) {
             />
           </div>
           {isCompact ? sectionCut : null}
+          {removal.dialog}
         </div>
       </div>
     </div>

@@ -217,6 +217,18 @@ describe('bảng đề xuất', () => {
     expect(screen.queryByRole('button', { name: acceptNameOf(row, 'height') })).toBeNull();
   });
 
+  it('BUG-05: tầng chưa có bản vẽ nói "Chưa có bản vẽ", có nút tải, không nút "Đây là mặt cắt"', () => {
+    const onUploadDrawing = vi.fn();
+    const target = PROPOSAL_SAMPLE_FLOORS[0]!;
+    const rows = toHouseProposalRows(MOCK_HOUSE_PROPOSAL, PROPOSAL_SAMPLE_FLOORS.map((floor) => ({ ...floor, hasDrawing: floor.id !== target.id })));
+
+    renderState('success', { rows, onUploadDrawing });
+    expect(screen.getByText(/^Chưa có bản vẽ\./)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: `Đánh dấu bản vẽ của ${target.name} là mặt cắt` })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: `Tải bản vẽ cho ${target.name}` }));
+    expect(onUploadDrawing).toHaveBeenCalledWith(target.id);
+  });
+
   it('tầng trên tầng thấp nhất: hiện câu đối chiếu cao độ; lệch thì có chip "Cần xem"', () => {
     const checked = SUCCESS.rows.filter((row) => row.elevationCheck !== null);
 

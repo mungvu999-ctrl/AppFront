@@ -120,7 +120,7 @@ describe('28-D-004 / 28V-D-003 — route lấy quyền thật của người xem
     await openFirstViolation(container);
 
     const gate = screen.getByTestId('flow-gate');
-    expect(within(gate).getByRole('button', { name: 'Sang Xuất' })).toBeInTheDocument();
+    expect(within(gate).getByRole('button', { name: 'Tiếp: Xuất' })).toBeInTheDocument();
     expect(within(gate).queryByRole('button', { name: 'Xem vi phạm kế' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Xem vi phạm kế' })).toBeInTheDocument();
     unmountSlot();

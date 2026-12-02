@@ -225,12 +225,11 @@ function rejectionSentence(reason: UploadRejection): string {
         `Định dạng hỗ trợ: ${reason.acceptedExtensions.join(', ')}.`
       );
     case 'tooManyPages':
-      return (
-        `Tệp có ${formatNumber(reason.pageCount, { grouping: false })} trang, vượt trần ` +
-        `${formatNumber(reason.maxPageCount, { grouping: false })} trang.`
-      );
+      return `Tệp có ${formatNumber(reason.pageCount, { grouping: false })} trang, vượt trần ${formatNumber(reason.maxPageCount, { grouping: false })} trang.`;
     case 'unreadable':
       return `Không đọc được nội dung tệp ${reason.extension === '' ? 'này' : reason.extension}.`;
+    case 'empty': return 'Tệp rỗng (0 B). Hãy chọn tệp khác.';
+    case 'typeMismatch': return `Nội dung tệp không phải ảnh PNG hay JPEG thật dù đuôi là ${reason.extension}. Hãy chọn tệp khác.`;
   }
 }
 
@@ -1316,7 +1315,7 @@ export function useFloorUploadScreen(
   /* ---------------------------------------------------------------------- */
 
   const reassignOptions = useMemo<readonly SelectOption[]>(
-    () => floors.map((floor) => ({ value: floor.id, label: floor.name })),
+    () => floors.map((floor) => ({ value: floor.id, label: `${floor.name} · ${Number.isFinite(floor.elevationMm) ? formatLength(millimetres(floor.elevationMm), { unit: 'm' }) : MISSING_VALUE}` })), // BUG-02: tên trùng phân biệt bằng cao độ
     [floors],
   );
   // Gán từ khay vào tầng đã có bản vẽ là THAY bản vẽ ấy: nói trước ngay trong lựa chọn (P01).

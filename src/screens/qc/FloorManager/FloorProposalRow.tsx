@@ -142,6 +142,7 @@ export interface FloorProposalRowProps {
   readonly accepted: ReadonlySet<string>;
   readonly onAccept: AcceptHandler;
   readonly onToggleSection: (row: HouseProposalRowVm) => void;
+  readonly onUploadDrawing?: (floorId: string) => void;
 }
 
 interface SectionToggleProps {
@@ -171,7 +172,7 @@ function SectionToggle({ row, busy, onToggle }: SectionToggleProps) {
   );
 }
 
-export function FloorProposalRow({ row, canAccept, busy, accepted, onAccept, onToggleSection }: FloorProposalRowProps) {
+export function FloorProposalRow({ row, canAccept, busy, accepted, onAccept, onToggleSection, onUploadDrawing }: FloorProposalRowProps) {
   const { floorId, floorName } = row;
   const cell = (field: FloorProposalField) => (
     <FieldCell
@@ -209,6 +210,13 @@ export function FloorProposalRow({ row, canAccept, busy, accepted, onAccept, onT
         ) : (
           <td className={`${CELL_CLASS} text-text-secondary`} colSpan={2}>
             {row.noProposalText}
+            {row.needsDrawing && canAccept && onUploadDrawing !== undefined ? (
+              <div className="mt-1">
+                <Button aria-label={`Tải bản vẽ cho ${floorName}`} onClick={() => onUploadDrawing(floorId)} size="sm" variant="secondary">
+                  Tải bản vẽ
+                </Button>
+              </div>
+            ) : null}
           </td>
         )}
       </tr>

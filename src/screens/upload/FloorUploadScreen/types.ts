@@ -51,7 +51,7 @@ export type FloorUploadErrorKind =
   | 'tooLarge'
   | 'unsupportedFormat'
   | 'tooManyPages'
-  | 'unreadable'
+  | 'unreadable' | 'empty' | 'typeMismatch'
   | 'transfer';
 
 /** Một lời từ chối, đã thành câu. Hiện trong đúng thẻ của tệp, không bao giờ là hộp thoại. */

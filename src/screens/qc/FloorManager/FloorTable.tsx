@@ -36,6 +36,7 @@ import { Button } from '@/components/ui/Button';
 import { Table } from '@/components/ui/Table';
 import { Toggle } from '@/components/ui/Toggle';
 import { useContextMenu } from '@/hooks/useContextMenu';
+import { MISSING_VALUE } from '@/lib/format/number';
 
 import { CELL, FloorTableRow } from './FloorTableRow';
 import {
@@ -216,7 +217,7 @@ export function FloorTable({
           },
         ],
       },
-      // Việc phá huỷ tách thành nhóm riêng, có vạch ngăn với "Ẩn khỏi mô hình 3D". Xoá có hoàn tác (Z), không hỏi lại.
+      // Việc phá huỷ tách thành nhóm riêng, có vạch ngăn với "Ẩn khỏi mô hình 3D". Xoá có hoàn tác (Z); tầng có bản vẽ thì `useFloorRemoveConfirm` hỏi trước (BUG-48).
       {
         id: 'row-danger',
         items: [
@@ -404,7 +405,7 @@ export function FloorTable({
 
       {state !== 'loading' && separateUnits && (
         <p className="border-t border-border-default px-5 py-3 text-[12px] text-text-secondary">
-          {footer.floorCountText} · {footer.totalAreaText}
+          {footer.floorCountText}{footer.totalAreaText === MISSING_VALUE ? '' : ` · ${footer.totalAreaText}`}
         </p>
       )}
       {state !== 'loading' && !separateUnits && (
@@ -414,7 +415,7 @@ export function FloorTable({
             {!isAutoElevation && rows.some((row) => row.isElevationOverridden) && ` ${CAPTION_OVERRIDE}`}
           </span>{' '}
           {canReorder && `${CAPTION_REORDER} `}
-          {footer.floorCountText} · tổng cao {footer.totalHeightText} · {footer.totalAreaText}
+          {footer.floorCountText} · tổng cao {footer.totalHeightText}{footer.totalAreaText === MISSING_VALUE ? '' : ` · ${footer.totalAreaText}`}
         </p>
       )}
 

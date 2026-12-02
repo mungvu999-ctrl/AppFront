@@ -193,7 +193,7 @@ function WiredFloorManager(props: FloorManagerContainerProps) {
 
   return (
     <FloorManager
-      {...(proposals.hidden ? {} : { proposalPanel: <FloorProposalPanel {...proposals.panel} /> })}
+      {...(proposals.hidden ? {} : { proposalPanel: <FloorProposalPanel {...proposals.panel} onUploadDrawing={result.onUploadDrawing} /> })}
       {...(showDrawingSetEntry && props.onNavigateToDrawingSets !== undefined
         ? { drawingSetEntry: <FloorDrawingSetEntry onOpen={props.onNavigateToDrawingSets} /> }
         : {})}

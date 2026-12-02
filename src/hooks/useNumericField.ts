@@ -27,9 +27,14 @@ export interface UseNumericFieldProps {
   resetKey?: number | undefined;
   /** Pad to exactly this many decimals ("4,0"), so the box reads like a table cell beside it (BUG-306). */
   fractionDigits?: number | undefined;
+  /**
+   * `false`: report only on commit (Enter, blur, 800 ms pause), not on every valid keystroke. For a field
+   * whose `onChange` saves to the server: typing "3600" must not save 3, 36, 360 first (BUG-33).
+   */
+  reportWhileTyping?: boolean | undefined;
 }
 
-export function useNumericField({ value, onChange, min, max, unit, resetKey, fractionDigits }: UseNumericFieldProps) {
+export function useNumericField({ value, onChange, min, max, unit, resetKey, fractionDigits, reportWhileTyping = true }: UseNumericFieldProps) {
   const [localValue, setLocalValue] = useState<string>('');
   const [isFocused, setIsFocused] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -127,7 +132,7 @@ export function useNumericField({ value, onChange, min, max, unit, resetKey, fra
     const err = validate(parsed, e.target.value);
     setError(err);
     // UX-26: số hợp lệ báo ra ngay, nút ở chân hộp đổi theo; 800 ms chỉ còn để định dạng lại chữ trong ô.
-    if (!err && parsed !== lastCommittedRef.current) {
+    if (reportWhileTyping && !err && parsed !== lastCommittedRef.current) {
       lastCommittedRef.current = parsed;
       setOwnCommit(parsed);
       onChange?.(parsed);

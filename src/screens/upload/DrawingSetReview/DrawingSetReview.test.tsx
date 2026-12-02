@@ -22,7 +22,7 @@ const OCCUPIED_FLOOR = 'L-00000000L1';
 
 const pdf = (name: string, pages: number): File =>
   new File([`%PDF-1.4\n${'<< /Type /Page >>\n'.repeat(pages)}`], name, { type: 'application/pdf' });
-const png = (name: string): File => new File([new Uint8Array(8)], name, { type: 'image/png' });
+const png = (name: string): File => new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0])], name, { type: 'image/png' });
 
 function gatewayOf(options: MockDrawingSetOptions & { projectId?: string } = {}): { gateway: DrawingSetGateway; sets: DrawingSetClient } {
   const sets = createMockDrawingSetClient({ occupiedFloorIds: [OCCUPIED_FLOOR], ...options });
@@ -184,7 +184,9 @@ describe('duyệt bộ hồ sơ', () => {
     expect(screen.getByText(/đề xuất của máy, chưa có người duyệt/u)).toBeTruthy();
     expect(container.querySelector('.bg-state-verified-tint')).toBeNull();
     await waitFor(() => expect((screen.getByRole('button', { name: 'Xác nhận và dựng' }) as HTMLButtonElement).disabled).toBe(true));
-    expect(screen.getByText(/Chọn tầng cho ít nhất một hình mặt bằng/u)).toBeTruthy();
+    expect(screen.getAllByText(/Chọn tầng cho ít nhất một hình mặt bằng/u).length).toBeGreaterThan(0);
+    // BUG-31: nút khoá tự nói lý do ngay cạnh nó.
+    expect(screen.getByRole('button', { name: 'Xác nhận và dựng' })).toHaveAccessibleDescription(/^Chưa dựng được: /u);
   });
 
   it('K-65: số bản vẽ hiện cạnh hình, khung "Thông tin hồ sơ" hiện trường đọc được và gợi ý tên bộ', async () => {
@@ -528,7 +530,7 @@ describe('khối "Ngôi nhà" (NHA-08a, 08b): đề xuất của máy và quyế
     for (const card of cards.slice(0, 3)) {
       await chooseNewFloor(ui, card);
     }
-    expect(await screen.findByText(/Khối “Ngôi nhà” còn 2 cảnh báo chưa xem\./u)).toBeTruthy();
+    expect(await screen.findByText(/^Khối “Ngôi nhà” còn 2 cảnh báo chưa xem\./u)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Xác nhận và dựng' }) as HTMLButtonElement).disabled).toBe(true);
     await waitFor(() => expect(screen.getByText('Đã lưu bản duyệt')).toBeTruthy());
     // Chưa đụng vào khối thì không gửi `building`: bộ cũ xác nhận như trước.
@@ -566,7 +568,7 @@ describe('khối "Ngôi nhà" (NHA-08a, 08b): đề xuất của máy và quyế
     for (const card of cards.slice(0, 3)) {
       await chooseNewFloor(ui, card);
     }
-    expect(await screen.findByText(/Khối “Ngôi nhà” còn 1 lỗi\. Hãy sửa cốt, chiều cao hoặc mái\./u)).toBeTruthy();
+    expect(await screen.findByText(/^Khối “Ngôi nhà” còn 1 lỗi\. Hãy sửa cốt, chiều cao hoặc mái\./u)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Xác nhận và dựng' }) as HTMLButtonElement).disabled).toBe(true);
   });
 

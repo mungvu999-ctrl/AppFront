@@ -62,7 +62,8 @@ export function floorStepOf(row: FloorRowVm): FloorStepVm {
       label: view.name,
       tone: 'attention',
       nextText: `${(view.action ?? '').toLowerCase()}, rồi duyệt tường, phòng`,
-      summaryText: `${row.wallCountText} tường, ${row.roomCountText} phòng, ≈ ${row.areaText}${suffix}`,
+      // `areaText` đã mang "≈ … (tạm)" từ `measureTextOfState` — ghép lại là lặp chữ (BUG-32).
+      summaryText: `${row.wallCountText} tường, ${row.roomCountText} phòng, ${row.areaText}`,
     };
   }
 

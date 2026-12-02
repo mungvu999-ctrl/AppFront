@@ -55,6 +55,7 @@ import {
   FLOOR_MANAGER_SAMPLE_ROOF_ID,
   FLOOR_MANAGER_SAMPLE_SECOND_ID,
   FLOOR_MANAGER_UNSUPPORTED_NOTICES,
+  FLOOR_PERSIST_FAILED_NOTIFICATION_TYPE,
   levelsOf,
   roomsOfLevel,
   type FloorManagerGateway,
@@ -432,6 +433,7 @@ describe('chặn trùng cao độ', () => {
     expect(row.draft).toEqual({ name: roof.name, elevation: typed, height: metreDraftText(roof.heightMm) });
     expect(row.isElevationRefused).toBe(true);
     expect(mounted.result.current.rows.filter((candidate) => candidate.isElevationRefused)).toHaveLength(1);
+    expect(row.elevationRefusedLabel).toBe(`Vướng ${second.name}`); // BUG-47: gọi tên tầng vướng
   });
 
   it('bắt cả hai tầng KHÔNG liền kề đứng cùng một cao độ', () => {
@@ -1452,7 +1454,7 @@ describe('hoàn tác gọi máy chủ', () => {
     expect(useStore.temporal.getState().pastStates.length).toBe(pastBefore + 1);
   });
 
-  it('#11 hỏng rồi bấm vé (lịch sử đã rỗng) thì vé nói ra, không im lặng', async () => {
+  it('#11 hỏng thì vé "Đã xoá…" bị rút: chỉ còn câu lỗi, không còn nút hoàn tác một bước đã lùi (BUG-53)', async () => {
     const { gateway, remove } = spiedGateway();
     const mounted = await mountSettled({ gateway });
 
@@ -1467,14 +1469,7 @@ describe('hoàn tác gọi máy chủ', () => {
     });
 
     expect(mounted.result.current.historyStepCount()).toBe(0);
-
-    const ticket = mounted.notifications.list().find((entry) => entry.undoTicket !== undefined)
-      ?.undoTicket;
-
-    ticket?.undo();
-    await sleep();
-
-    expect(descriptionsOf(mounted.notifications)).toContain(FLOOR_MANAGER_TEXT.undoNotLatest);
+    expect(mounted.notifications.list().some((entry) => entry.undoTicket !== undefined)).toBe(false);
   });
 });
 
@@ -1547,6 +1542,21 @@ describe('vé hoàn tác của bốn thao tác còn lại (A8)', () => {
     expect(levelIn(storeGraph(), ROOF_ID).name).toBe('Mái mới');
     expect(levelIn(storeGraph(), GROUND_ID).name).toBe('Trệt mới');
     expect(descriptionsOf(mounted.notifications)).toContain(FLOOR_MANAGER_TEXT.undoNotLatest);
+  });
+
+  it('BUG-53: lưu chiều cao hỏng thì rút vé "Đã đổi…", chỉ còn câu lỗi', async () => {
+    const { gateway, patch } = spiedGateway();
+    const mounted = await mountSettled({ gateway });
+    const before = levelIn(storeGraph(), ROOF_ID).heightMm;
+
+    patch.mockImplementation(() => wireFailure(503, 'UNAVAILABLE'));
+    await commitField(mounted, ROOF_ID, 'height', '4,2');
+    await waitFor(() => {
+      expect(mounted.notifications.list().some((entry) => entry.type === FLOOR_PERSIST_FAILED_NOTIFICATION_TYPE)).toBe(true);
+    });
+
+    expect(mounted.notifications.list().some((entry) => entry.undoTicket !== undefined)).toBe(false);
+    expect(levelIn(storeGraph(), ROOF_ID).heightMm).toBe(before);
   });
 });
 

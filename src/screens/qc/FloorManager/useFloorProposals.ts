@@ -154,9 +154,17 @@ export function useFloorProposals(
   const [busy, setBusy] = useState(false);
 
   // Chỉ các trường viewmodel đọc: chọn/rê chuột ở bảng tầng không dựng lại dòng (C F8).
-  const floorsKey = floors.map((f) => `${f.id}\u0000${f.name}\u0000${f.elevationMm}\u0000${f.heightMm}`).join('\u0001');
+  const floorsKey = floors.map((f) => `${f.id}\u0000${f.name}\u0000${f.elevationMm}\u0000${f.heightMm}\u0000${String(f.hasDrawing)}`).join('\u0001');
   const stableFloors = useMemo(
-    () => floors.map((floor, order) => ({ id: floor.id, name: floor.name, order, elevationMm: floor.elevationMm, heightMm: floor.heightMm })),
+    () =>
+      floors.map((floor, order) => ({
+        id: floor.id,
+        name: floor.name,
+        order,
+        elevationMm: floor.elevationMm,
+        heightMm: floor.heightMm,
+        ...(floor.hasDrawing === undefined ? {} : { hasDrawing: floor.hasDrawing }),
+      })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- khoá theo nội dung, không theo danh tính mảng.
     [floorsKey],
   );

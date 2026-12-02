@@ -161,4 +161,16 @@ describe('NumericField', () => {
 
     await waitFor(() => expect(field).toHaveValue('2.777'), { timeout: 2000 });
   });
+
+  it('reportWhileTyping={false}: no report per keystroke, one report on Enter (BUG-33)', () => {
+    const reported: (number | undefined)[] = [];
+    render(<NumericField aria-label="Chiều cao" onChange={(v) => reported.push(v)} reportWhileTyping={false} unit="mm" value={3000} />);
+    const field = screen.getByRole('textbox', { name: 'Chiều cao' });
+
+    fireEvent.focus(field);
+    for (const text of ['3', '36', '360', '3600']) fireEvent.change(field, { target: { value: text } });
+    expect(reported).toEqual([]);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(reported).toEqual([3600]);
+  });
 });

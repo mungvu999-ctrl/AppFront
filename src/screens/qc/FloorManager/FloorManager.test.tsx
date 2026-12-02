@@ -403,7 +403,23 @@ describe('[NGHIEM-4] chiều cao dải tỷ lệ với chiều cao thật', () =
 /* -------------------------------------------------------------------------- */
 
 describe('[NGHIEM-5] xoá tầng và hoàn tác', () => {
-  it('xoá ngay KHÔNG hộp thoại, rồi một lần Ctrl+Z trả thứ tự và cao độ về nguyên trạng', async () => {
+  it('tầng chưa có bản vẽ xoá ngay, không hộp thoại (BUG-48)', async () => {
+    await mountScreen();
+    const empty = FLOOR_MANAGER_SAMPLE_LEVELS.find((level) => level.drawingCount === 0);
+
+    fireEvent.click(screen.getByLabelText(`Thao tác khác cho tầng ${empty?.name ?? ''}`));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('menuitem', { name: REMOVE_FLOOR_MENU_ITEM }));
+      await Promise.resolve();
+    });
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(floorTableReadings()).toHaveLength(FLOOR_MANAGER_SAMPLE_LEVELS.length - 1);
+    });
+  });
+
+  it('tầng có bản vẽ hỏi lại một lần (BUG-48), rồi một lần Ctrl+Z trả thứ tự và cao độ về nguyên trạng', async () => {
     const { registry } = await mountScreen();
 
     const before = floorTableReadings();
@@ -420,11 +436,15 @@ describe('[NGHIEM-5] xoá tầng và hoàn tác', () => {
 
     const removeItem = screen.getByRole('menuitem', { name: REMOVE_FLOOR_MENU_ITEM });
 
-    /* CẤM TUYỆT ĐỐI: xoá tầng không được hỏi bằng hộp thoại. */
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(removeItem);
+
+    /* BUG-48: tầng đã có bản vẽ — hỏi trước, chưa xoá gì. */
+    const dialog = screen.getByRole('dialog', { name: 'Xoá tầng?' });
+    expect(floorTableReadings()).toHaveLength(FLOOR_MANAGER_SAMPLE_LEVELS.length);
 
     await act(async () => {
-      fireEvent.click(removeItem);
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Xoá tầng' }));
       await Promise.resolve();
     });
 

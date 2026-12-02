@@ -74,7 +74,7 @@ test('có bơm kho: bảng luật hiện bốn con số nguyên, chạy lại kh
   const gate = page.getByTestId('flow-gate');
   // UX 26/10: "Xem vi phạm kế" nằm trong thân màn; cổng luôn có "Sang Xuất".
   await expect(page.getByRole('button', { name: 'Xem vi phạm kế' })).toBeVisible();
-  await expect(gate.getByRole('button', { name: 'Sang Xuất' })).toBeVisible();
+  await expect(gate.getByRole('button', { name: 'Tiếp: Xuất' })).toBeVisible();
 
   await rerun.click();
   await expect(page.getByRole('heading', { name: EMPTY_TITLE })).toHaveCount(0);

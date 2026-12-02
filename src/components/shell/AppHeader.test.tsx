@@ -51,13 +51,13 @@ describe('AppHeader', () => {
     expect(screen.queryByRole('link', { name: /^Tiếp:/ })).toBeNull();
   });
 
-  it('màn ngoài sáu bước: "Tiếp tục: <bước đầu chưa xong>", không còn "Về quản lý tầng"', () => {
+  it('màn ngoài sáu bước: "Tiếp: <bước đầu chưa xong>" (cùng mẫu nhãn, BUG-67), không còn "Về quản lý tầng"', () => {
     const { unmount } = renderHeader({ project: { id: 'p1', name: null, stepIndex: -1, stepStates: ['done', 'done', 'todo', 'todo', 'todo', 'todo'] } });
-    expect(screen.getByRole('link', { name: /Tiếp tục: Duyệt tầng/ })).toHaveAttribute('href', ROUTES.project.floors('p1'));
+    expect(screen.getByRole('link', { name: /Tiếp: Duyệt tầng/ })).toHaveAttribute('href', ROUTES.project.floors('p1'));
     expect(screen.queryByRole('link', { name: 'Về quản lý tầng' })).toBeNull();
     unmount();
     renderHeader({ project: { id: 'p1', name: null, stepIndex: -1, lastFloorPath: ROUTES.project.rooms('p1', 'f1'), stepStates: ['done', 'done', 'todo', 'todo', 'todo', 'todo'] } });
-    expect(screen.getByRole('link', { name: /Tiếp tục: Duyệt tầng/ })).toHaveAttribute('href', ROUTES.project.rooms('p1', 'f1'));
+    expect(screen.getByRole('link', { name: /Tiếp: Duyệt tầng/ })).toHaveAttribute('href', ROUTES.project.rooms('p1', 'f1'));
   });
 
   it('thanh bước nói trạng thái từng bước; màn Tải bản vẽ dùng nút đi tiếp kiểu phụ', () => {

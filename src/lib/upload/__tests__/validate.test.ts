@@ -175,10 +175,12 @@ describe('validateUploadFile', () => {
     });
   });
 
-  it('refuses an empty PDF', async () => {
-    const check = await validateUploadFile(candidate('rong.pdf', ''));
+  it('refuses a 0-byte file as empty, whatever its extension (BUG-35)', async () => {
+    for (const name of ['rong.pdf', 'empty.jpg']) {
+      const check = await validateUploadFile(candidate(name, ''));
 
-    expect(check.ok ? null : check.reason.kind).toBe('unreadable');
+      expect(check.ok ? null : check.reason.kind).toBe('empty');
+    }
   });
 
   it('accepts a PDF whose page tree it cannot see, and says nothing about pages', async () => {

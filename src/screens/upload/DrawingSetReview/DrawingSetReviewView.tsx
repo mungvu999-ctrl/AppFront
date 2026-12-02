@@ -75,6 +75,12 @@ export function DrawingSetReviewView(props: DrawingSetReviewViewProps) {
   const generalProblems = check.problems.filter((problem) => problem.viewId === undefined);
   const infoRows = titleBlockRowsOf(props.titleBlock);
   const saveLabel = props.saveState === 'idle' ? null : TEXT.saveLabel[props.saveState];
+  // BUG-31: nút khoá thì nói ngay cạnh nó việc còn thiếu, không chỉ ở khung vàng phía dưới.
+  const [firstProblem] = check.problems;
+  const blockedHint =
+    firstProblem === undefined
+      ? null
+      : `Chưa dựng được: ${firstProblem.text}${check.problems.length > 1 ? ` Còn ${String(check.problems.length - 1)} việc khác, xem các mục đánh dấu bên dưới.` : ''}`;
 
   return (
     <div className="flex flex-col gap-4">
@@ -93,12 +99,22 @@ export function DrawingSetReviewView(props: DrawingSetReviewViewProps) {
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button disabled={!check.canConfirm || floors === null} onClick={actions.openConfirm} variant="primary">
+        <Button
+          aria-describedby={blockedHint === null ? undefined : 'drawing-set-confirm-hint'}
+          disabled={!check.canConfirm || floors === null}
+          onClick={actions.openConfirm}
+          variant="primary"
+        >
           {TEXT.confirm}
         </Button>
         <Button onClick={actions.openRemove} variant="ghost">
           {TEXT.remove}
         </Button>
+        {blockedHint === null ? null : (
+          <p className="basis-full text-[13px] text-text-secondary" id="drawing-set-confirm-hint">
+            {blockedHint}
+          </p>
+        )}
         {saveLabel === null ? null : (
           <div aria-live="polite" className="ml-auto" role="status">
             <SaveIndicator label={props.saveSentence ?? saveLabel} saveState={props.saveState} />

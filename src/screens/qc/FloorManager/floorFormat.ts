@@ -25,3 +25,7 @@ export function elevationSignedText(valueMm: number): string {
 
 /** Chiều cao tầng bằng mm, tách nghìn: 3600 → "3.600". */
 export const heightMmText = (valueMm: number): string => formatNumber(Math.round(valueMm), { fractionDigits: 0 });
+
+/** BUG-47: ô cao độ bị chặn gọi tên tầng vướng (trùng hay chạm); câu đầy đủ nằm ở dải báo trên bảng. */
+export const elevationRefusedLabelOf = (violation: { readonly firstFloorName: string; readonly secondFloorName: string }): { readonly elevationRefusedLabel?: string } =>
+  violation.secondFloorName === violation.firstFloorName ? {} : { elevationRefusedLabel: `Vướng ${violation.secondFloorName}` };

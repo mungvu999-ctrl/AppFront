@@ -106,6 +106,10 @@ export function rejectionSentence(fileName: string, reason: UploadRejection): st
       return `${fileName}: ${count(reason.pageCount)} trang, mỗi PDF tối đa ${count(reason.maxPageCount)} trang.`;
     case 'unreadable':
       return `${fileName}: không đọc được tệp này.`;
+    case 'empty':
+      return `${fileName}: tệp rỗng (0 B). Hãy bỏ tệp này hoặc chọn tệp khác.`;
+    case 'typeMismatch':
+      return `${fileName}: nội dung không phải ảnh PNG hay JPEG thật dù đuôi là ${reason.extension}. Hãy bỏ tệp này.`;
   }
 }
 
