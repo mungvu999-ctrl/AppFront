@@ -34,4 +34,13 @@ describe('PlacementIssuesView vòng 18', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Chọn món đồ: Đã dời: Dời 0,17 m/ }));
     expect(onPick).toHaveBeenCalledWith('F-2');
   });
+
+  it('BUG-04: có cả lỗi lẫn món chưa bố trí được — hai nhóm, mỗi nhóm số đếm riêng khớp số dòng', () => {
+    const issue = { kind: 'overlap', furnitureIds: ['F-3'], message: 'Giường chồng lên ghế' } as unknown as Parameters<typeof PlacementIssuesView>[0]['issues'][number];
+    render(<PlacementIssuesView issues={[issue]} unplaced={UNPLACED} />);
+    expect(screen.getByLabelText('1 lỗi đặt đồ — mở danh sách')).not.toBeNull();
+    expect(screen.getByText('Lỗi đặt đồ (1)')).not.toBeNull();
+    expect(screen.getByText('Chưa bố trí được (1)')).not.toBeNull();
+    expect(screen.getByRole('list', { name: 'Lỗi đặt đồ' }).children).toHaveLength(1);
+  });
 });

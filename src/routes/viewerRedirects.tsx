@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { Navigate, useLocation, useParams } from 'react-router-dom';
 
-import { editor3dHref, ROUTE_PATTERNS } from './paths';
+import { editor3dHref, ROUTE_PATTERNS, ROUTES } from './paths';
 import { PendingShell } from './SessionBootstrap';
 
 /**
@@ -75,4 +75,11 @@ export function Pascal3dPage() {
 
   // Trang mới nạp cả tài liệu, mất vài giây: có chữ chờ thay cho màn trắng (P05 · G5-02, G5-42).
   return <PendingShell label="Đang mở mô hình 3D" />;
+}
+
+/** `/projects/:projectId` — a link cut short or typed by hand — opens the project at "Duyệt tầng", not a 404 (BUG-24). */
+export function ProjectRootRedirect() {
+  const { projectId } = useParams<{ projectId: string }>();
+
+  return <Navigate replace to={ROUTES.project.floors(projectId ?? '')} />;
 }

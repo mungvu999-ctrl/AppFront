@@ -107,4 +107,32 @@ export const EDITOR_EXTRA7_VI = {
   'editor/src/components/ui/sidebar/panels/settings-panel/index.tsx': [
     ['  const handleResetToDefault = () => {\n    clearScene()', `  const handleResetToDefault = () => {\n    ${RESET_CONFIRM}\n    clearScene()`],
   ],
+  // BUG-45: tên đọc (aria-label/title/alt) của nút camera và biểu tượng chuột. Chỉ đổi `label`/`alt`;
+  // khoá phím (`value: 'Left click'`) giữ nguyên vì Pascal tra biểu tượng theo nó.
+  'editor/src/components/ui/action-menu/camera-actions.tsx': [
+    ['"Orbit Left"', '"Xoay sang trái"'],
+    ['"Orbit Right"', '"Xoay sang phải"'],
+    ['"Top View"', '"Nhìn từ trên"'],
+  ],
+  'editor/src/components/ui/primitives/shortcut-token.tsx': [
+    ["label: 'Left click'", "label: 'Chuột trái'"],
+    ["label: 'Middle click'", "label: 'Chuột giữa'"],
+    ["label: 'Right click'", "label: 'Chuột phải'"],
+    ["label: 'Scroll',", "label: 'Cuộn chuột',"],
+  ],
+  'editor/src/components/editor/index.tsx': [
+    ["label: 'Left click'", "label: 'Chuột trái'"],
+    ["label: 'Middle click'", "label: 'Chuột giữa'"],
+    ["label: 'Right click'", "label: 'Chuột phải'"],
+    ["label: 'Scroll wheel'", "label: 'Con lăn chuột'"],
+    ["label: 'Space'", "label: 'Phím cách'"],
+  ],
+  // BUG-79: máy không dựng được WebGPU/WebGL — câu tiếng Việt, không lộ tên thư viện "Pascal".
+  'viewer/src/components/viewer/unsupported-gpu-fallback.tsx': [
+    ['>3D viewer unavailable<', '>Không mở được mô hình 3D trên máy này<'],
+    [
+      'This browser or environment could not initialize WebGPU or WebGL, so Pascal cannot render\n          the 3D scene here. Try opening the editor in a browser with hardware acceleration enabled.',
+      'Trình duyệt này không khởi động được đồ hoạ 3D (WebGPU hoặc WebGL). Hãy bật "Tăng tốc phần cứng"\n          trong cài đặt trình duyệt, hoặc mở bằng Chrome hay Edge bản mới rồi tải lại trang.',
+    ],
+  ],
 };

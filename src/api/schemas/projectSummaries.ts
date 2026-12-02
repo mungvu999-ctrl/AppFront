@@ -74,6 +74,8 @@ export const ProjectSummarySchema = z
     members: z.array(ProjectSummaryMemberSchema),
     name: projectNameSchema,
     status: z.enum(PROJECT_SUMMARY_STATUSES),
+    // BUG-29: mọi đối tượng chưa duyệt của dự án (tường, cửa, phòng, kích thước…). Vắng = máy chủ cũ.
+    unreviewedCount: countSchema.optional(),
     updatedAt: isoInstantSchema,
     wallsReviewedCount: countSchema,
     wallsTotalCount: countSchema,
@@ -111,6 +113,7 @@ export const ProjectSummarySchema = z
     members: wireSummary.members,
     name: wireSummary.name,
     status: wireSummary.status,
+    ...(wireSummary.unreviewedCount !== undefined ? { unreviewedCount: wireSummary.unreviewedCount } : {}),
     updatedAt: wireSummary.updatedAt,
     wallsReviewedCount: wireSummary.wallsReviewedCount,
     wallsTotalCount: wireSummary.wallsTotalCount,

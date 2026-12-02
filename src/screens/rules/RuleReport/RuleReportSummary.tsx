@@ -64,8 +64,16 @@ function SummaryStat({ value, label, toneClassName, filter }: SummaryStatProps) 
 
   // KPI chỉ khi bấm được để lọc (NGUYEN-TAC-BO-CUC §2): số là một nút bật lọc mức tương ứng.
   // Màu nằm ở `dd` (không ở nút) để mọi chỗ mang màu vi phạm vẫn chỉ là chữ số, chip hoặc chấm.
+  // BUG-73: ô lọc là một thẻ có viền và nền, cả thẻ bấm được (nút phủ cả thẻ qua `after:`), đang chọn
+  // thì viền màu nhấn — không còn viền mảnh ôm sát con số trông như lỗi focus.
   return (
-    <div className="flex flex-col-reverse gap-1">
+    <div
+      className={cn(
+        'flex flex-col-reverse gap-1',
+        filter !== undefined && 'relative rounded-lg border px-3 py-2 transition-colors duration-fast hover:bg-bg-hover',
+        filter !== undefined && (filter.isActive ? 'border-accent bg-bg-selected' : 'border-border-default bg-bg-surface'),
+      )}
+    >
       <dt className="text-sm text-text-secondary">{label}</dt>
       <dd className={cn('text-3xl tabular-nums', tone)}>
         {filter === undefined ? (
@@ -76,11 +84,7 @@ function SummaryStat({ value, label, toneClassName, filter }: SummaryStatProps) 
             aria-pressed={filter.isActive}
             aria-label={`${label}: ${text}`}
             onClick={filter.onClick}
-            className={cn(
-              '-mx-2 min-h-6 min-w-6 rounded-md px-2 transition-colors duration-fast hover:bg-bg-hover coarse:min-h-11 coarse:min-w-11',
-              filter.isActive && 'bg-bg-selected ring-1 ring-accent',
-              FOCUS_RING,
-            )}
+            className={cn('rounded-md after:absolute after:inset-0 after:rounded-lg coarse:min-h-11', FOCUS_RING)}
           >
             {text}
           </button>

@@ -48,7 +48,7 @@ describe('chiều cao', () => {
   it('nguồn đọc, khác, trong khoảng, không phải tầng hầm → nhận được, kèm danh sách tầng trên sẽ dời', () => {
     const row = rowOf('F1', STACK, entry('F1', { storeyNo: 1, heightMm: 3300, heightSource: 'dims', heightConfidence: 0.8 }));
 
-    expect(row.height).toMatchObject({ acceptable: true, proposedText: '3.300 mm', currentText: '3.600 mm', deltaText: '−300 mm' });
+    expect(row.height).toMatchObject({ acceptable: true, proposedText: '3,30 m', currentText: '3,60 m', deltaText: '−300 mm' });
     expect(row.cascade.map((c) => [c.floorName, c.shiftMm])).toEqual([['Tầng 2', -300], ['Tầng 3', -300]]);
     expect(row.height.effectText).toBe('Nhận sẽ dời cao độ Tầng 2, Tầng 3 (−300 mm).');
   });
@@ -99,7 +99,7 @@ describe('chiều cao', () => {
 describe('cao độ', () => {
   it('tầng thấp nhất: nguồn đọc, khác, không chạm tầng trên → nhận được; hạ xuống thì báo tầng trên thành Ghi đè', () => {
     const row = rowOf('F1', STACK, entry('F1', { storeyNo: 1, elevationMm: -300, elevationSource: 'section' }));
-    expect(row.elevation).toMatchObject({ acceptable: true, proposedText: '−0.300 m', deltaText: '−0.300 m' });
+    expect(row.elevation).toMatchObject({ acceptable: true, proposedText: '−0,30 m', deltaText: '−0,30 m' });
     expect(row.elevation.effectText).toBe('Nhận sẽ để hở 300 mm dưới Tầng 2; tầng đó thành "Ghi đè".');
     expect(row.elevationCheck).toBeNull();
   });
@@ -114,7 +114,7 @@ describe('cao độ', () => {
     const t1 = entry('F1', { storeyNo: 1, heightMm: 3300, heightSource: 'plan' });
     const agree = rowOf('F2', STACK, t1, entry('F2', { elevationMm: 3320, elevationSource: 'plan' }));
     expect(agree.elevation).toMatchObject({ acceptable: false, blockedReason: null, differs: true });
-    expect(agree.elevationCheck).toMatchObject({ stackedMm: 3300, stackedText: '+3.300 m', agrees: true, differenceMm: 20 });
+    expect(agree.elevationCheck).toMatchObject({ stackedMm: 3300, stackedText: '+3,30 m', agrees: true, differenceMm: 20 });
     expect(agree.elevationCheck?.text).toBe('Khớp với cộng dồn chiều cao nếu nhận chiều cao đề xuất của các tầng dưới.');
 
     const differ = rowOf('F2', STACK, t1, entry('F2', { elevationMm: 3600, elevationSource: 'plan' }));

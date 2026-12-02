@@ -12,7 +12,7 @@
  * `<h1>`: h1 duy nhất của màn là tên biểu mẫu (BUG-047).
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 /* Nhập THEO TÊN, không default: default export của `vi.json` là một object literal liền
    khối nên Rollup phải giữ cả cuốn từ điển trong chunk vào. Đừng "dọn" về default. */
@@ -48,6 +48,10 @@ function usePlanSvg(): string | null {
 
 export function ValuePanel() {
   const plan = usePlanSvg();
+  // One object for the life of the plan: React 19 rewrites innerHTML whenever the `dangerouslySetInnerHTML` object
+  // changes, so a fresh one per render restarted the ink animation on every parent tick (the forgot-password
+  // resend countdown) and the plan never finished drawing (BUG-23).
+  const art = useMemo(() => (plan === null ? null : { __html: plan }), [plan]);
 
   return (
     <section className="auth-art-panel relative flex shrink-0 items-center gap-6 border-b px-6 py-4 sm:px-12 lg:w-[45%] lg:flex-col lg:items-stretch lg:justify-between lg:gap-8 lg:border-b-0 lg:border-r lg:px-12 lg:py-10">
@@ -61,10 +65,10 @@ export function ValuePanel() {
           sáng lên màu mực xanh rồi lắng xuống (`auth.css`, `.auth-plan-*`). Giảm chuyển động: hình tĩnh.
         */}
         <div aria-hidden="true" className="auth-plan-art">
-          {plan !== null && (
+          {art !== null && (
             <>
-              <div className="auth-plan-draw" dangerouslySetInnerHTML={{ __html: plan }} />
-              <div className="auth-plan-scan" dangerouslySetInnerHTML={{ __html: plan }} />
+              <div className="auth-plan-draw" dangerouslySetInnerHTML={art} />
+              <div className="auth-plan-scan" dangerouslySetInnerHTML={art} />
               <span className="auth-plan-beam" />
             </>
           )}

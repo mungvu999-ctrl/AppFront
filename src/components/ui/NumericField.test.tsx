@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { NumericField } from './NumericField';
 import { expectAccessible } from '../../lib/testing/expectAccessible';
 import { expectSentenceCase } from '../../lib/testing/expectSentenceCase';
@@ -51,6 +51,28 @@ describe('NumericField', () => {
     fireEvent.change(field, { target: { value: '1,5' } });
     fireEvent.blur(field);
     expect(screen.getByRole('alert')).toHaveTextContent('Giá trị không nhỏ hơn 2 m.');
+  });
+
+  it('commitOnBlur reports only the final value on blur, not each keystroke (BUG-37)', () => {
+    vi.useFakeTimers();
+    try {
+      const onChange = vi.fn();
+      render(<NumericField value={60} unit="mm" aria-label="Bề dày" commitOnBlur onChange={onChange} />);
+      const field = screen.getByRole('textbox', { name: 'Bề dày' });
+
+      fireEvent.focus(field);
+      fireEvent.change(field, { target: { value: '9' } });
+      fireEvent.change(field, { target: { value: '90' } });
+      vi.advanceTimersByTime(2000);
+      fireEvent.change(field, { target: { value: '900' } });
+      expect(onChange).not.toHaveBeenCalled();
+
+      fireEvent.blur(field);
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(900);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('refuses non-numeric text with a message (G61)', () => {

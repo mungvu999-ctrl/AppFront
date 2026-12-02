@@ -103,7 +103,6 @@ import {
   buildDeleteOpeningCommand,
   buildMoveFurnitureCommand,
   buildMoveOpeningCommand,
-  buildResizeFurnitureCommand,
   buildRotateFurnitureCommand,
   commandContextOf,
   confidenceLegendOf,
@@ -125,7 +124,6 @@ import {
   rejectedSuggestionsToast,
   drawnFurnitureInputOf,
   drawnOpeningProposalOf,
-  evenMillimetres,
   graphWallsOf,
   isLowConfidenceObject,
   OBJECT_LAYER_CONFIDENCE_THRESHOLD,
@@ -163,6 +161,7 @@ import {
   type ObjectLayerGraphPort,
   type ObjectLayerReviewGateway,
 } from './objectLayerReviewGateway';
+import { buildResizeObjectCommand } from './objectLayerResize';
 import {
   OBJECT_SUBTYPES,
   OBJECT_SUBTYPE_LAYER,
@@ -1336,20 +1335,17 @@ export function useObjectLayerReview(
     setKindPickerId(drawn.id);
   }, [drawnEntityId, objects, onSelect]);
 
-  /* Đổi cỡ / xoay nội thất (B3) — `furniture.resize` / `furniture.rotate`, mỗi lượt một bước hoàn tác. */
+  /* Đổi cỡ nội thất / lỗ mở (B3, BUG-51) và xoay nội thất, mỗi lượt một bước hoàn tác. */
   const onResize = useCallback(
     (objectId: string, size: { readonly widthMm: number; readonly depthMm: number }) => {
       const object = objectById(objectId);
 
-      if (object === null || object.layer !== 'furniture') {
+      if (object === null) {
         return;
       }
 
       void runBlock(object.id, object.layer, (context) => {
-        const built = buildResizeFurnitureCommand(
-          { furnitureId: object.entityId as never, widthMm: evenMillimetres(size.widthMm), depthMm: evenMillimetres(size.depthMm) },
-          context,
-        );
+        const built = buildResizeObjectCommand(object, size, context);
 
         if (!built.ok) {
           refuse(built.error.reasons.join(' '));

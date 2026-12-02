@@ -16,8 +16,30 @@ import type { ApiClient } from '@/api/client';
 import type { ProjectSummary } from '@/api/schemas/projectSummaries';
 import { readWireError } from '@/lib/errors/wireError';
 import { initialsOf } from '@/lib/format/initials';
+import { formatNumber } from '@/lib/format/number';
 
 export type ProjectPipelineStatus = 'processing' | 'qc' | 'done';
+
+const isWallsDone = (project: DashboardProject): boolean =>
+  project.wallsTotalCount > 0 && project.wallsReviewedCount >= project.wallsTotalCount;
+
+/**
+ * BUG-29: "done" only when every wall AND every other object is reviewed (`unreviewedCount` 0). An older
+ * server without the count falls back to walls only, and {@link projectStatusLabelOf} says so.
+ */
+export function projectStatusOf(project: DashboardProject): ProjectPipelineStatus {
+  if (isWallsDone(project) && (project.unreviewedCount ?? 0) === 0) return 'done';
+  return project.status === 'processing' && !isWallsDone(project) ? 'processing' : 'qc';
+}
+
+/** The card's status chip for {@link projectStatusOf}'s verdict. */
+export function projectStatusLabelOf(project: DashboardProject, status: ProjectPipelineStatus): string {
+  // Chưa có bản vẽ nào thì chưa có gì để xử lý: không gắn "Đang xử lý" (G1-17, G3-02).
+  if (status === 'processing') return project.wallsTotalCount === 0 && project.jobActive !== true ? 'Chưa có bản vẽ' : 'Đang xử lý';
+  if (status === 'done') return project.unreviewedCount === undefined ? 'Đã duyệt tường' : 'Hoàn thành';
+  const left = project.unreviewedCount ?? 0;
+  return left > 0 ? `Còn ${formatNumber(left, { fractionDigits: 0 })} mục chưa duyệt` : 'Cần duyệt';
+}
 
 export interface DashboardProjectMember {
   readonly id: string;
@@ -37,6 +59,8 @@ export interface DashboardProject {
   /** How many walls a person has reviewed, out of `wallsTotalCount`. */
   readonly wallsReviewedCount: number;
   readonly wallsTotalCount: number;
+  /** BUG-29: every unreviewed object of the project (N1 `unreviewedCount`). Absent = older server. */
+  readonly unreviewedCount?: number;
   /** Epoch milliseconds of the last change. */
   readonly updatedAtMs: number;
   readonly members: readonly DashboardProjectMember[];
@@ -83,6 +107,7 @@ function toDashboardProject(summary: ProjectSummary): DashboardProject {
     status: summary.status,
     wallsReviewedCount: summary.wallsReviewedCount,
     wallsTotalCount: summary.wallsTotalCount,
+    ...(summary.unreviewedCount !== undefined ? { unreviewedCount: summary.unreviewedCount } : {}),
     updatedAtMs: Date.parse(summary.updatedAt),
     members: summary.members.map((member) => ({ id: member.id, initials: initialsOf(member.name) })),
     planVariant: planVariantOf(summary.id),

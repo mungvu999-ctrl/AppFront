@@ -194,8 +194,9 @@ export function InputQualityGateView({ actions, model }: InputQualityGateViewPro
             />
           </Section>
           {/* Dưới 1024px khung kết quả xếp dưới bản vẽ, trong dòng chảy trang (BUG-291). */}
-          <Section className="lg:sticky lg:top-6 lg:w-[360px] lg:shrink-0" flush title={summary.sideTitle}>
-            <div className="max-h-[560px] overflow-y-auto p-5">
+          {/* Rộng hơn và cao theo khung nhìn, không cuộn trong ô 560 px (BUG-66). */}
+          <Section className="lg:sticky lg:top-6 lg:w-[420px] lg:shrink-0" flush title={summary.sideTitle}>
+            <div className="p-5 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
               <InputQualityGateReportPanel
                 actions={{
                   onHoverFinding: actions.onHoverFinding,

@@ -115,6 +115,7 @@ import { cachedProjectName } from '@/lib/query/cachedProjectName';
 import { queryKeys } from '@/lib/query/queryKeys';
 import type { FloorMeasureRef, ScaleState } from '@/lib/viewmodel/provisionalScale';
 import { measureTextOfState, totalMeasureTextOf } from '@/lib/viewmodel/provisionalScale';
+import { pendingReviewTextOf } from '@/lib/viewmodel/reviewProgress';
 import type { ApiResult } from '@/api/client';
 
 import { appNotificationBus } from '@/hooks/useNotifications';
@@ -183,7 +184,7 @@ import type {
   UseFloorManagerResult,
 } from './floorManagerTypes';
 import { QC_NOT_GRADED } from './floorManagerTypes';
-import { bandLabel, countText, elevationRefusedLabelOf, elevationSignedText, floorCountText, heightMmText } from './floorFormat';
+import { bandLabel, countText, elevationRefusedLabelOf, elevationSignedText, floorCountText, heightText } from './floorFormat';
 import { useFloorVersionConflict } from './useFloorVersionConflict';
 
 /* -------------------------------------------------------------------------- */
@@ -252,9 +253,8 @@ export function floorErrorSentence(error: unknown): string {
 /** Chiều cao tầng tối thiểu, cùng ngưỡng với hộp thoại tạo dự án. */
 const MIN_FLOOR_HEIGHT_MM = 2000;
 
-/** Đơn vị của cột "Cao độ (m)" và "Chiều cao (m)": một chữ số sau dấu phẩy. */
-const METRE_FRACTION_DIGITS = 1;
-
+/** Đơn vị của cột "Cao độ" và "Chiều cao": mét, hai chữ số sau dấu phẩy (BUG-07, cùng `formatElevation`). */
+const METRE_FRACTION_DIGITS = 2;
 /** Danh sách rỗng dùng chung, để `useMemo` không sinh mảng mới mỗi lượt vẽ. */
 const NO_ROWS: readonly FloorRowVm[] = Object.freeze([]);
 const NO_BANDS: readonly SectionBandVm[] = Object.freeze([]);
@@ -814,12 +814,8 @@ export function useFloorManager(
     format: { fractionDigits: METRE_FRACTION_DIGITS },
   });
 
-  /*
-   * Đọc `value` chứ không `text`: `text` của `useCountUp` là `formatNumber`
-   * trần, còn cột này cần chuỗi CÓ đơn vị mét. `formatLength` là chính hàm
-   * `text` gọi bên dưới, nên mọi khung hình vẫn là một con số đúng định dạng.
-   */
-  const totalHeightText = `${heightMmText(totalHeightRun.value)} mm`;
+  /* Đọc `value`, không `text`: `text` của `useCountUp` là số trần, cột này cần đơn vị mét (`heightText`). */
+  const totalHeightText = heightText(totalHeightRun.value);
 
   /* ---------------------------------------------------------------------- */
   /* Tiến độ QC — điểm sức khoẻ theo tầng (thay cho "P-03" không tồn tại).    */
@@ -1806,6 +1802,7 @@ export function useFloorManager(
         needsDrawing: !hasDrawing,
         isScaleMissing: scaleState === 'missing',
         scaleState,
+        pendingReviewText: hasDrawing ? pendingReviewTextOf(graph, level.id) : null,
         isHiddenIn3d: hiddenFloorIds.includes(id),
         isSection: floorsById.get(id)?.isSection === true,
         isElevationRefused: duplicateElevation?.floorId === id, ...(duplicateElevation?.floorId === id ? elevationRefusedLabelOf(duplicateElevation.violation) : {}),

@@ -6,6 +6,7 @@ import { toAppError } from '@/lib/errors';
 
 import {
   describeSaveFailure,
+  fieldSentenceOf,
   isTransientSettingsError,
   partialSaveSentence,
   problemKeyOfError,
@@ -107,5 +108,16 @@ describe('câu chữ', () => {
 
     expect(text).toBe(describeSaveFailure(toAppError(httpError(418, 'TEAPOT_BREWING'))));
     expect(text).not.toContain('TEAPOT');
+  });
+});
+
+describe('PROJECT_CODE_TAKEN (BUG-46)', () => {
+  it('một mã trùng là lời từ chối ô "Mã dự án", có câu riêng, không phải xung đột phiên bản', () => {
+    const taken = httpError(409, 'PROJECT_CODE_TAKEN', { field: 'code' });
+
+    expect(rejectionOf(taken)).toBe('validation');
+    expect(problemKeyOfError(taken)).toBe('code');
+    expect(fieldSentenceOf(taken)).toBe('Mã dự án đã được dùng cho một dự án khác. Đổi mã rồi thử lại.');
+    expect(rejectionOf(versionConflict())).toBe('conflict');
   });
 });

@@ -34,7 +34,7 @@ import { Toggle } from '@/components/ui/Toggle';
 import { formatNumber, parseNumber } from '@/lib/format/number';
 import { cn } from '@/lib/utils';
 
-import { elevationSignedText, floorStepOf, heightDraftFromMm, heightDraftMm, heightMmText } from './floorProgress';
+import { elevationSignedText, floorStepOf, heightText } from './floorProgress';
 import { FloorActionsCell, FloorNameCell, FloorProgressCell, InlineNumber } from './FloorTableRowCells';
 import { type FloorEditableField, type FloorManagerViewProps, type FloorRowVm } from './floorManagerTypes';
 
@@ -55,7 +55,7 @@ type FloorRowHandlers = Pick<
 const NEEDS_DRAWING_ROW_SUFFIX = 'chưa có bản vẽ';
 const COPY_FURNITURE_LABEL = 'Sao chép nội thất sang tầng mới';
 /** Ô nhập mét đọc như ô bảng bên cạnh, "4,0" chứ không "4" (BUG-306; `metreText` của hook). */
-const METRE_FRACTION_DIGITS = 1;
+const METRE_FRACTION_DIGITS = 2;
 
 
 /** Đệm ô 8px thay vì 12px của `Table.Cell`. */
@@ -309,26 +309,22 @@ export function FloorTableRow({
             label={`chiều cao tầng ${row.name}`}
             onClose={closeField}
             onOpen={() => setOpenField('height')}
-            text={heightMmText(row.heightMm)}
+            text={heightText(row.heightMm)}
           >
           <NumericField
             aria-label={`Chiều cao tầng ${row.name}`}
             autoFocus
             className="w-20 text-[13px]"
-            onChange={(value) => {
-              /* Ô nhập mm; nháp của hook tính bằng mét — đổi ở `floorProgress.ts`. */
-              onFloorFieldChange(row.id, 'height', heightDraftFromMm(value));
-              onFloorFieldCommit(row.id, 'height');
-            }}
+            onChange={(value) => commitNumericField(row.id, 'height', value, onFloorFieldChange, onFloorFieldCommit)}
             onClick={(event) => event.stopPropagation()}
-            fractionDigits={0}
+            fractionDigits={METRE_FRACTION_DIGITS}
             reportWhileTyping={false}
-            unit="mm"
-            value={heightDraftMm(row)}
+            unit="m"
+            value={parseNumber(row.draft.height)}
           />
           </InlineNumber>
         ) : (
-          <span className="text-[13px] text-text-primary">{heightMmText(row.heightMm)}</span>
+          <span className="text-[13px] text-text-primary">{heightText(row.heightMm)}</span>
         )}
       </Table.Cell>
 

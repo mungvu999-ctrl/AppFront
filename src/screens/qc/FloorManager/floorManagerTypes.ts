@@ -73,7 +73,7 @@ export interface FloorRowVm {
   /** Tên tầng người dùng đặt, ví dụ `"Tầng trệt"`. Không phải mã. */
   readonly name: string;
 
-  /** Ví dụ `"-3,0 m"`. `formatLength(elevationMm, { unit: 'm', fractionDigits: 1 })`. */
+  /** Ví dụ `"-3,00 m"`. `formatLength(elevationMm, { unit: 'm', fractionDigits: 2 })`. */
   readonly elevationText: string;
   /** Số thô: để so trùng cao độ, để sắp thứ tự, để đặt dải lát cắt. Không vẽ ra chữ. */
   readonly elevationMm: Millimetres;
@@ -119,13 +119,12 @@ export interface FloorRowVm {
   readonly isHovered: boolean;
   /** `true` ⟺ `hasDrawing === false`. Chấm cần chú ý + liên kết "tải lên" trong dòng. */
   readonly needsDrawing: boolean;
-  /**
-   * Tầng chưa có tỷ lệ đúng — máy không đo được hoặc đo ra hình vô lý (`floorScaleMissingOf`): nhãn đỏ
-   * "Chưa có tỷ lệ", và "Việc tiếp" đòi đặt tỷ lệ trước khi duyệt tường (UX-R1 K06/K12).
-   */
+  /** Tầng chưa có tỷ lệ đúng (`floorScaleMissingOf`): nhãn đỏ "Chưa có tỷ lệ", "Việc tiếp" đòi đặt tỷ lệ trước (UX-R1 K06/K12). */
   readonly isScaleMissing: boolean;
   /** Trạng thái tỷ lệ chung (`SCALE_STATE_VIEWS`): `missing` đỏ, `check` vàng, `confirmed` (UX-R2 K46). */
   readonly scaleState: ScaleState;
+  /** Phần chưa duyệt theo loại ("5 kích thước"), cùng cách đếm với trang Xuất (BUG-28/62); `null` khi hết hoặc chưa có bản vẽ. */
+  readonly pendingReviewText: string | null;
   /** Tầng bị ẩn khỏi mô hình 3D. Dòng mờ đi; tầng vẫn còn trong bảng và trong lát cắt. */
   readonly isHiddenIn3d: boolean;
   /** NO-482: dòng này là mặt cắt, không phải tầng — mang nhãn "Mặt cắt", không tính vào tổng số tầng và dải lát cắt. */
@@ -486,8 +485,8 @@ export interface UseFloorManagerResult extends FloorManagerViewProps {
 export const FLOOR_COLUMN_LABELS = {
   handle: 'Đổi thứ tự',
   name: 'Tầng',
-  elevation: 'Cao độ (m)',
-  height: 'Chiều cao (mm)',
+  elevation: 'Cao độ',
+  height: 'Chiều cao',
   progress: 'Tiến độ',
   /* Bản Z: không còn cột riêng — điểm luật đi trong dòng phụ dưới tên tầng. */
   qc: 'Điểm luật',

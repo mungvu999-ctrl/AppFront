@@ -134,7 +134,7 @@ export const STRINGS = Object.freeze({
   step1Sentence: 'Khai báo tên công trình và danh sách tầng.',
   step1Action: 'Tạo dự án',
   step2Title: 'Tải bản vẽ theo từng tầng',
-  step2Sentence: 'Kéo ảnh quét hoặc tệp CAD vào từng tầng.',
+  step2Sentence: 'Kéo ảnh quét hoặc tệp PDF vào từng tầng.',
   step2Action: 'Tải bản vẽ',
   step2Locked: 'Cần tạo dự án trước.',
   step3Title: 'Duyệt kết quả và dựng 3D',

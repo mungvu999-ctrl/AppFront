@@ -230,9 +230,9 @@ export const ROOM_AREAS_COLUMNS: readonly PdfTableColumn[] = [
   { key: 'area', label: 'Diện tích', alignment: 'right' },
 ];
 
-/** Mã luật · Mức độ · Đối tượng · Tầng · Mô tả · Đề xuất. */
+/** Luật · Mức độ · Đối tượng · Tầng · Mô tả · Đề xuất. */
 export const VIOLATIONS_COLUMNS: readonly PdfTableColumn[] = [
-  { key: 'ruleCode', label: 'Mã luật', alignment: 'left' },
+  { key: 'ruleCode', label: 'Luật', alignment: 'left' },
   { key: 'severity', label: 'Mức độ', alignment: 'left' },
   { key: 'entityId', label: 'Đối tượng', alignment: 'left' },
   { key: 'levelName', label: 'Tầng', alignment: 'left' },

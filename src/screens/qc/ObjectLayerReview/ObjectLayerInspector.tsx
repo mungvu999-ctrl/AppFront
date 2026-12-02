@@ -63,6 +63,7 @@ import type { FurnitureKind, FurnitureVariant } from '@/domain/spatial/types';
 
 import { QcInspectorSection } from '../shared/QcInspectorSection';
 import { ObjectLayerFootprintField } from './ObjectLayerFootprintField';
+import { OPENING_SIZE_LABELS } from './objectLayerResize';
 import { ObjectLayerPositionField } from './ObjectLayerPositionField';
 import { ObjectLayerSwingField } from './ObjectLayerSwingField';
 import { ObjectSubtypeIcon } from './objectLayerSubtypeIcons';
@@ -275,6 +276,7 @@ function ObjectInspectorBody({
       <QcInspectorSection title={SIZE_SECTION}>
         {isFurniture &&
         !isViewerRole &&
+        furnitureKind !== null &&
         footprintMm !== undefined &&
         onResize !== undefined &&
         onRotate !== undefined ? (
@@ -293,11 +295,22 @@ function ObjectInspectorBody({
           </FieldRow>
         ) : (
           <>
-            <FieldRow label={WIDTH_LABEL}>
-              <span className="flex h-9 items-center font-mono text-[14px] text-text-primary">
-                {inspector.widthLabel}
-              </span>
-            </FieldRow>
+            {!isViewerRole && footprintMm !== undefined && onResize !== undefined ? (
+              /* BUG-51: rộng × cao của lỗ mở sửa được tại chỗ, để xử lý vi phạm "Cửa đi đủ rộng". */
+              <ObjectLayerFootprintField
+                depthMm={footprintMm.depthMm}
+                labels={OPENING_SIZE_LABELS}
+                objectId={inspector.id}
+                onResize={onResize}
+                widthMm={footprintMm.widthMm}
+              />
+            ) : (
+              <FieldRow label={WIDTH_LABEL}>
+                <span className="flex h-9 items-center font-mono text-[14px] text-text-primary">
+                  {inspector.widthLabel}
+                </span>
+              </FieldRow>
+            )}
             {inspector.sizeWarning == null ? null : (
               <Badge
                 className="mb-2 self-start"
@@ -307,11 +320,13 @@ function ObjectInspectorBody({
                 {inspector.sizeWarning}
               </Badge>
             )}
-            <FieldRow label={HEIGHT_LABEL}>
-              <span className="flex h-9 items-center font-mono text-[14px] text-text-primary">
-                {inspector.heightLabel}
-              </span>
-            </FieldRow>
+            {!isViewerRole && footprintMm !== undefined && onResize !== undefined ? null : (
+              <FieldRow label={HEIGHT_LABEL}>
+                <span className="flex h-9 items-center font-mono text-[14px] text-text-primary">
+                  {inspector.heightLabel}
+                </span>
+              </FieldRow>
+            )}
           </>
         )}
       </QcInspectorSection>
