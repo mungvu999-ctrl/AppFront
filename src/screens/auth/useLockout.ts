@@ -13,9 +13,12 @@ const COUNTDOWN_TICK_MS = 1000;
 export function useLockout(): {
   readonly isLocked: boolean;
   readonly secondsLeft: number;
-  readonly lock: (seconds: number) => void;
+  /** What the lock is for (the sign-in email); '' when the caller locks without a key. */
+  readonly lockedKey: string;
+  readonly lock: (seconds: number, key?: string) => void;
 } {
   const [secondsLeft, setSecondsLeft] = useState(0);
+  const [lockedKey, setLockedKey] = useState('');
 
   useEffect(() => {
     if (secondsLeft <= 0) {
@@ -31,9 +34,10 @@ export function useLockout(): {
     };
   }, [secondsLeft]);
 
-  const lock = useCallback((seconds: number) => {
+  const lock = useCallback((seconds: number, key = '') => {
     setSecondsLeft(seconds);
+    setLockedKey(key);
   }, []);
 
-  return { isLocked: secondsLeft > 0, secondsLeft, lock };
+  return { isLocked: secondsLeft > 0, secondsLeft, lockedKey, lock };
 }

@@ -777,6 +777,24 @@ describe('AuthScreen — submitting', () => {
     expect(submitButton()).toBeDisabled();
   });
 
+  it('BUG-10: locks only the address that hit the 429, not another account in the same form', async () => {
+    const { gateway } = stubGateway(httpFailure(TOO_MANY_REQUESTS_STATUS));
+    renderScreen({ gateway });
+
+    type(emailField(), EMAIL);
+    type(passwordField(), PASSWORD);
+    fireEvent.keyDown(passwordField(), { key: 'Enter' });
+    await screen.findByText(AUTH_MESSAGES.errors.tooManyAttempts.description);
+    expect(submitButton()).toBeDisabled();
+
+    type(emailField(), 'nguoi.khac@vidu.vn');
+    expect(submitButton()).toBeEnabled();
+    expect(screen.queryByText(AUTH_MESSAGES.errors.tooManyAttempts.description)).toBeNull();
+
+    type(emailField(), ` ${EMAIL.toUpperCase()} `);
+    expect(submitButton()).toBeDisabled();
+  });
+
   it('moves to the forbidden state when the account is disabled', async () => {
     const { gateway } = stubGateway(httpFailure(FORBIDDEN_STATUS, 'ACCOUNT_DISABLED'));
     const { container } = renderScreen({ gateway });
