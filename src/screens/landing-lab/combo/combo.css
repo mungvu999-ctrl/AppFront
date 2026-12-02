@@ -107,3 +107,8 @@
 .cb[data-end]:not([data-live]) .cb-live-btn { opacity: 1; visibility: visible; }
 .cb-live-wait, .cb[data-live-loading] .cb-live-go { display: none; }
 .cb[data-live-loading] .cb-live-wait { display: inline; }
+
+/* Touch: 44 px targets and 14 px link text, as the app's `min-h-11 fine:min-h-6` rule (BUG-77). */
+@media (pointer: coarse) {
+  .cb .bp-run a, .cb .cb-top a, .cb .bp-quiet { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; }
+}

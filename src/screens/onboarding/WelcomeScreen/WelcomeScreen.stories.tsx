@@ -81,7 +81,7 @@ function stepTwo(state: OnboardingStepCard['state'], isPrimary: boolean): Onboar
     id: 'uploadDrawings',
     ordinal: '2',
     title: 'Tải bản vẽ theo từng tầng',
-    sentence: 'Kéo ảnh quét hoặc tệp CAD vào từng tầng.',
+    sentence: 'Kéo ảnh quét hoặc tệp PDF vào từng tầng.',
     actionLabel: 'Tải bản vẽ',
     state,
     isPrimary,

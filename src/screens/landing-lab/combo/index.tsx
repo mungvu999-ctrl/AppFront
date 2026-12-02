@@ -6,6 +6,8 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 
+import { useSession } from '@/hooks/useSession';
+import { hadDeviceSession } from '@/lib/auth/state';
 import { ALL_COUNTS } from '@/lib/landing-lab/combo/sheet';
 import { TRACK_VH } from '@/lib/landing-lab/combo/timeline';
 
@@ -52,6 +54,10 @@ export default function Combo() {
   const liveRef = useRef<HTMLCanvasElement>(null);
   const liveButtonRef = useRef<HTMLButtonElement>(null);
   useCombo(rootRef, trackRef, canvasRef, liveRef, liveButtonRef);
+  // /welcome does not probe the server, so a fresh load only knows this device had a session; "/" sends an expired one to /login (BUG-15).
+  const signedIn = useSession().status === 'authenticated' || hadDeviceSession();
+  const entryTo = signedIn ? '/' : '/login';
+  const entryLabel = signedIn ? 'Vào dự án' : 'Đăng nhập';
 
   // `<main>`: từ 24-10 đây là trang `/welcome` thật (ngoài `AppLayout`, tự mang landmark của mình).
   return (
@@ -79,15 +85,15 @@ export default function Combo() {
               <span className="bp-brand">AppFront</span>
               <span>Bản vẽ thành nhà · một cuốn sách nhỏ về mặt bằng</span>
               <nav>
-                <Link to="/login">Đăng nhập</Link>
+                <Link to={entryTo}>{entryLabel}</Link>
               </nav>
             </header>
             <div className="cb-top" data-win="0.35,0.37,2,2">
               <span className="bp-brand" data-rest="">
                 AppFront
               </span>
-              <Link to="/login" data-rest="">
-                Đăng nhập
+              <Link to={entryTo} data-rest="">
+                {entryLabel}
               </Link>
             </div>
 
@@ -100,11 +106,11 @@ export default function Combo() {
                 Tải lên mặt bằng 2D, AI nhận ra tường, cửa và phòng; bạn chỉnh lại, rồi có mô hình 3D nhiều tầng để xem và xuất.
               </p>
               <div className="bp-actions" data-rest="">
-                <Link className="bp-cta" to="/login">
+                <Link className="bp-cta" to={entryTo}>
                   Bắt đầu dự án
                 </Link>
-                <Link className="bp-quiet" to="/login">
-                  Đăng nhập
+                <Link className="bp-quiet" to={entryTo}>
+                  {entryLabel}
                 </Link>
               </div>
             </section>
@@ -118,7 +124,7 @@ export default function Combo() {
                 {n.num === '02' && (
                   <p className="cb-tally" data-rest="">
                     <b data-count={`${String(ALL_COUNTS.walls)},0.11,0.18`}>0</b> tường · <b data-count={`${String(ALL_COUNTS.doors)},0.12,0.185`}>0</b> cửa ·{' '}
-                    <b data-count={`${String(ALL_COUNTS.rooms)},0.13,0.19`}>0</b> phòng · 3 tầng
+                    <b data-count={`${String(ALL_COUNTS.rooms)},0.13,0.19`}>0</b> phòng trên cả 3 tầng
                   </p>
                 )}
               </section>
@@ -130,11 +136,11 @@ export default function Combo() {
                 Mở dự án đầu tiên với chính bản vẽ của bạn.
               </p>
               <div className="bp-actions" data-rest="">
-                <Link className="bp-cta" to="/login">
+                <Link className="bp-cta" to={entryTo}>
                   Bắt đầu dự án
                 </Link>
-                <Link className="bp-quiet" to="/login">
-                  Đăng nhập
+                <Link className="bp-quiet" to={entryTo}>
+                  {entryLabel}
                 </Link>
               </div>
               <ul className="cb-chips" data-rest="" aria-label="Định dạng xuất">

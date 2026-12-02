@@ -632,7 +632,7 @@
     },
     "step2": {
       "title": "Tải bản vẽ theo từng tầng",
-      "sentence": "Kéo ảnh quét hoặc tệp CAD vào từng tầng.",
+      "sentence": "Kéo ảnh quét hoặc tệp PDF vào từng tầng.",
       "action": "Tải bản vẽ",
       "locked": "Cần tạo dự án trước."
     },
