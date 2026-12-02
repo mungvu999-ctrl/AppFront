@@ -219,7 +219,8 @@ export function ExportPanelFormats({
                 onClick={onOpenData}
                 className={cn('self-start rounded-sm px-4 min-h-6 coarse:min-h-11 text-[13px] font-medium text-accent hover:underline', FOCUS_RING)}
               >
-                Xem trước nội dung
+                {/* Nói rõ là xem tệp JSON, kẻo chọn PDF rồi bấm lại ra JSON (BUG-49). */}
+                Xem trước dữ liệu JSON
               </button>
             )}
           </div>

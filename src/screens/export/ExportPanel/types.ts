@@ -9,6 +9,7 @@
  * không có, {@link ExportCapabilities} nói thẳng ra thay vì bịa.
  */
 
+import type { BreadcrumbItem } from '@/components/shell/Breadcrumb';
 import type { SevenState } from '@/lib/testing/sevenStateScenarios';
 
 /* -------------------------------------------------------------------------- */
@@ -255,6 +256,8 @@ export interface ExportErrorView {
 /* -------------------------------------------------------------------------- */
 
 export interface ExportPanelProps {
+  /** BUG-68: "Dự án › <tên> › Xuất", như các màn dự án khác; vắng thì không vẽ. */
+  readonly breadcrumb?: readonly BreadcrumbItem[];
   /** Bảy trạng thái của A11, dùng đúng tên trong `SEVEN_STATES`. */
   readonly status: SevenState;
   readonly capabilities: ExportCapabilities;

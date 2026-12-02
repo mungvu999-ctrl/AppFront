@@ -437,8 +437,8 @@ export const ROOM_USAGE_LABELS: Readonly<Record<RoomUsage, string>> = {
   stairwell: 'buồng thang',
   utility: 'phòng kỹ thuật',
   loggia: 'lô gia',
-  // Không ghi "phòng khác": đọc lướt dễ thành "phòng khách" thiếu một chữ.
-  other: 'phòng chưa rõ tên',
+  // Không "phòng khác" (đọc lướt thành "phòng khách"), không "chưa rõ tên" (sai với phòng tên "Kho", BUG-61).
+  other: 'chưa rõ công năng',
 };
 
 /* -------------------------------------------------------------------------- */

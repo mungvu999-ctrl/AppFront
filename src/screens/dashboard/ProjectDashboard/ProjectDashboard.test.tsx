@@ -440,7 +440,7 @@ describe('ProjectDashboardView, seven states', () => {
     render(<ProjectDashboardView {...PROPS_BY_STATE.success()} canCreate={false} totalProjects={5} statusCounts={counts} />);
 
     expect(screen.queryByText(/cần duyệt$/u)).not.toBeInTheDocument();
-    expect(screen.queryByText('Mọi dự án đã duyệt xong')).not.toBeInTheDocument();
+    expect(screen.queryByText('Mọi dự án đã duyệt hết tường')).not.toBeInTheDocument();
     expect(screen.getByText('5 dự án')).toBeInTheDocument();
   });
 

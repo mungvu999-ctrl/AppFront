@@ -1961,10 +1961,9 @@ export function toObjectInspector(
     confidence: object.confidence,
     isOrphan,
     reviewed: object.reviewed,
-    /* Ô số chỉ cho nội thất đứng tự do: hộp của nó là `boundingBox` thật, lệnh resize đổi đúng hộp ấy. */
-    ...('furnitureKind' in object
-      ? { footprintMm: { widthMm: Math.round(object.widthMm), depthMm: Math.round(object.heightMm) } }
-      : {}),
+    /* Ô số: nội thất là rộng × sâu (`furniture.resize`), lỗ mở là rộng × cao (`opening.resize`) — BUG-51:
+       vi phạm "Cửa đi đủ rộng" phải sửa được ngay trong app. */
+    footprintMm: { widthMm: Math.round(object.widthMm), depthMm: Math.round(object.heightMm) },
     ...(object.suggested === true ? { isSuggested: true } : {}),
   };
 }

@@ -40,8 +40,9 @@ export function InputQualityGateFooter({ actions, footer, summary }: InputQualit
   return (
     // Đứng ở đầu trang (PageHead `next`). Ảnh kém (có câu đồng ý): nút chính là "Tải ảnh nét hơn",
     // "Vẫn xử lý" là nút phụ; ảnh đạt: nút chính là "Bắt đầu xử lý".
-    <footer aria-label="Hành động tiếp theo" className="flex flex-wrap items-start justify-end gap-2">
-      <div className="flex max-w-[260px] flex-col items-end gap-1.5">
+    // Câu cảnh báo là một dòng dưới CẢ HAI nút, không bị ép vào cột 260 px dưới một nút (BUG-66).
+    <footer aria-label="Hành động tiếp theo" className="flex flex-col items-end gap-1.5">
+      <div className="flex flex-wrap justify-end gap-2">
         <Button
           {...(note !== null ? { 'aria-describedby': CONTINUE_NOTE_ID } : {})}
           {...(isDisabled ? { 'aria-disabled': true } : {})}
@@ -51,20 +52,20 @@ export function InputQualityGateFooter({ actions, footer, summary }: InputQualit
         >
           {summary.primaryLabel}
         </Button>
-        {note !== null && (
-          <p className="flex items-start gap-1.5 text-[13px] text-text-secondary" id={CONTINUE_NOTE_ID}>
-            <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-state-attention-text" />
-            <span>{note}</span>
-          </p>
-        )}
+        <Button
+          iconBefore={<Upload aria-hidden="true" />}
+          onClick={actions.onUploadAnother}
+          variant={warns ? 'primary' : 'secondary'}
+        >
+          {summary.secondaryLabel}
+        </Button>
       </div>
-      <Button
-        iconBefore={<Upload aria-hidden="true" />}
-        onClick={actions.onUploadAnother}
-        variant={warns ? 'primary' : 'secondary'}
-      >
-        {summary.secondaryLabel}
-      </Button>
+      {note !== null && (
+        <p className="flex items-start gap-1.5 text-[13px] text-text-secondary" id={CONTINUE_NOTE_ID}>
+          <TriangleAlert aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-state-attention-text" />
+          <span>{note}</span>
+        </p>
+      )}
     </footer>
   );
 }

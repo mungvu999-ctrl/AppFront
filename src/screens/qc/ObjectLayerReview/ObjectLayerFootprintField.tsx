@@ -1,6 +1,6 @@
 /**
  * Rộng × sâu của nội thất đứng tự do (B3): hai ô số (mm) gọi `furniture.resize`, nút "Xoay 90°"
- * gọi `furniture.rotate`. Ghi khi rời ô hoặc Enter; số không hợp lệ thì trả về số cũ, lệnh
+ * gọi `furniture.rotate`. Lỗ mở dùng cùng hai ô cho rộng × cao, không nút xoay (BUG-51). Ghi khi rời ô hoặc Enter; số không hợp lệ thì trả về số cũ, lệnh
  * vẫn là nơi phán quyết (lý do từ chối tới qua toast của hook).
  */
 
@@ -10,10 +10,15 @@ import { useEffect, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { FieldRow } from '@/components/ui/FieldRow';
 
-const FOOTPRINT_LABEL = 'Rộng × Sâu (mm)';
-const WIDTH_INPUT_LABEL = 'Chiều rộng (mm)';
-const DEPTH_INPUT_LABEL = 'Chiều sâu (mm)';
+import type { FootprintLabels } from './objectLayerResize';
+
 const ROTATE_LABEL = 'Xoay 90°';
+
+const FURNITURE_SIZE_LABELS: FootprintLabels = {
+  field: 'Rộng × Sâu (mm)',
+  first: 'Chiều rộng (mm)',
+  second: 'Chiều sâu (mm)',
+};
 
 export interface ObjectLayerFootprintFieldProps {
   readonly objectId: string;
@@ -23,7 +28,9 @@ export interface ObjectLayerFootprintFieldProps {
     objectId: string,
     size: { readonly widthMm: number; readonly depthMm: number },
   ) => void;
-  readonly onRotate: (objectId: string) => void;
+  /** Vắng thì không có nút xoay (lỗ mở). */
+  readonly onRotate?: ((objectId: string) => void) | undefined;
+  readonly labels?: FootprintLabels;
 }
 
 const INPUT_CLASSES =
@@ -35,6 +42,7 @@ export function ObjectLayerFootprintField({
   depthMm,
   onResize,
   onRotate,
+  labels = FURNITURE_SIZE_LABELS,
 }: ObjectLayerFootprintFieldProps) {
   const [width, setWidth] = useState(String(widthMm));
   const [depth, setDepth] = useState(String(depthMm));
@@ -68,11 +76,11 @@ export function ObjectLayerFootprintField({
 
   return (
     /* Xếp chồng: cột giá trị 344px không đủ chỗ cho hai ô số và nút xoay trên một hàng. */
-    <FieldRow isStacked label={FOOTPRINT_LABEL}>
+    <FieldRow isStacked label={labels.field}>
       <div className="flex flex-col items-start gap-2">
         <div className="flex items-center gap-1.5">
           <input
-            aria-label={WIDTH_INPUT_LABEL}
+            aria-label={labels.first}
             className={INPUT_CLASSES}
             inputMode="numeric"
             min={1}
@@ -86,7 +94,7 @@ export function ObjectLayerFootprintField({
             ×
           </span>
           <input
-            aria-label={DEPTH_INPUT_LABEL}
+            aria-label={labels.second}
             className={INPUT_CLASSES}
             inputMode="numeric"
             min={1}
@@ -97,14 +105,16 @@ export function ObjectLayerFootprintField({
             value={depth}
           />
         </div>
-        <Button
-          iconBefore={<RotateCw aria-hidden="true" className="h-4 w-4" />}
-          onClick={() => onRotate(objectId)}
-          size="sm"
-          variant="secondary"
-        >
-          {ROTATE_LABEL}
-        </Button>
+        {onRotate === undefined ? null : (
+          <Button
+            iconBefore={<RotateCw aria-hidden="true" className="h-4 w-4" />}
+            onClick={() => onRotate(objectId)}
+            size="sm"
+            variant="secondary"
+          >
+            {ROTATE_LABEL}
+          </Button>
+        )}
       </div>
     </FieldRow>
   );

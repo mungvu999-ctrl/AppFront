@@ -84,7 +84,7 @@ export const PROJECT_STATUS_FILTER_OPTIONS: ReadonlyArray<{ value: ProjectStatus
   { value: 'noplan', label: 'Chưa có bản vẽ' },
   { value: 'processing', label: 'Đang xử lý' },
   { value: 'qc', label: 'Cần duyệt' },
-  { value: 'done', label: 'Hoàn thành' },
+  { value: 'done', label: 'Đã duyệt tường' }, // BUG-29: N1 chỉ đếm tường, nên không gọi là "Hoàn thành".
 ];
 
 export const PROJECT_SORT_OPTIONS: ReadonlyArray<{ value: ProjectSortOption; label: string }> = [
@@ -440,7 +440,7 @@ export function useProjectDashboard(
         const hasPlan = project.wallsTotalCount > 0;
         const running = project.jobActive === true;
         // Chưa có bản vẽ nào thì chưa có gì để xử lý: không gắn "Đang xử lý" (G1-17, G3-02).
-        const statusLabel = !hasPlan && !running && status === 'processing' ? 'Chưa có bản vẽ' : status === 'done' ? 'Hoàn thành' : status === 'processing' ? 'Đang xử lý' : 'Cần duyệt';
+        const statusLabel = !hasPlan && !running && status === 'processing' ? 'Chưa có bản vẽ' : status === 'done' ? 'Đã duyệt tường' : status === 'processing' ? 'Đang xử lý' : 'Cần duyệt';
         const reviewed = formatNumber(project.wallsReviewedCount, { grouping: false });
         const total = formatNumber(project.wallsTotalCount, { grouping: false });
         const progressRatio = project.wallsTotalCount > 0 ? project.wallsReviewedCount / project.wallsTotalCount : 0;

@@ -259,7 +259,10 @@ export function deriveProcessingGate(props: ProcessingScreenProps): ProcessingGa
       kind: 'needs-review',
       chipLabel: 'Xong · cần xem lại',
       chipVariant: 'attention',
-      title: rows.length === 1 ? 'Còn 1 việc cần xem lại' : `Còn ${String(rows.length)} việc cần xem lại`,
+      // Tiêu đề đếm đúng các dòng liệt kê bên dưới, mỗi loại một nhãn riêng (BUG-06).
+      title: `Còn ${String(rows.length)} việc cần xem lại${
+        noticeRows === undefined ? '' : ` · ${String(noticeRows.length)} lưu ý`
+      }`,
       scaleValue: stateLabel ?? (isScaleUnresolved ? 'Cần kiểm' : SCALE_PROPOSED_LABEL),
       ...(scaleNote !== undefined ? { scaleNote } : {}),
       isScaleOk: !isScaleUnresolved,

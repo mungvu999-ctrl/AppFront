@@ -140,6 +140,7 @@ function WiredExportPanel(props: WiredExportPanelProps) {
   const storeRoles = useStore((state) => state.userRoles);
   const roles: readonly ProjectRole[] = storeRoles.length > 0 ? storeRoles : session.roles;
 
+  const projectName = useStore((state) => (state.project?.id === props.projectId ? state.project.name : null));
   const location = useLocation();
   // "Gửi người nhà" ở màn 3D mở Xuất với `?share=1` để vào thẳng hộp Chia sẻ.
   const [isShareOpen, setShareOpen] = useState(() => new URLSearchParams(location.search).get('share') === '1');
@@ -165,6 +166,11 @@ function WiredExportPanel(props: WiredExportPanelProps) {
     <>
       <ExportPanel
         {...viewProps}
+        breadcrumb={[
+          { id: 'projects', label: 'Dự án', onClick: () => void navigate(ROUTES.dashboard) },
+          ...(projectName !== null ? [{ id: 'project', label: projectName }] : []),
+          { id: 'current', label: 'Xuất' },
+        ]}
         onBackToProject={() => {
           void navigate(ROUTES.project.floors(props.projectId));
         }}

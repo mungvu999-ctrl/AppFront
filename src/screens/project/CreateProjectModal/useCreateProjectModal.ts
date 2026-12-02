@@ -59,6 +59,7 @@ import { readWireError } from '@/lib/errors/wireError';
 import { can } from '@/lib/auth/permissions';
 import { createUuid } from '@/lib/http/ids';
 import type { Result } from '@/lib/http';
+import { formatElevation } from '@/lib/format/measure';
 import { formatNumber } from '@/lib/format/number';
 import type { SevenState } from '@/lib/testing/sevenStateScenarios';
 import type { ProjectRole } from '@/types/project';
@@ -140,10 +141,6 @@ function elevationProblemFor(elevationMm: Millimetres): string | null {
     );
   }
   return null;
-}
-
-function formatElevationLabel(elevationMm: Millimetres): string {
-  return `${formatNumber(millimetresToMetres(elevationMm), { fractionDigits: 1 })} m`;
 }
 
 /**
@@ -387,7 +384,7 @@ function computeFloorStack(rows: readonly DraftFloorRow[]): FloorStack {
     };
     plans.push(plan);
     previousCeilingMm = ceilingElevationMm(plan);
-    elevationLabelById.set(row.id, formatElevationLabel(floorElevationMm));
+    elevationLabelById.set(row.id, formatElevation(floorElevationMm));
   });
 
   if (basement !== null) {
@@ -412,7 +409,7 @@ function computeFloorStack(rows: readonly DraftFloorRow[]): FloorStack {
           clearHeightMm,
           axes: [],
         });
-        elevationLabelById.set(basement.id, formatElevationLabel(floorElevationMm));
+        elevationLabelById.set(basement.id, formatElevation(floorElevationMm));
       }
     }
   }

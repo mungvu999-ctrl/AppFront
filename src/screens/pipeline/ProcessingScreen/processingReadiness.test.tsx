@@ -252,6 +252,8 @@ describe('NO-488: readiness.notices (nhắc mức nhẹ, không chặn)', () => 
 
     expect(gate.kind).toBe('needs-review');
     expect(gate.noticeRows).toHaveLength(1);
+    // BUG-06: tiêu đề đếm cả dòng nhắc, mỗi loại một nhãn, khớp số dòng liệt kê.
+    expect(gate.title).toBe('Còn 1 việc cần xem lại · 1 lưu ý');
   });
 
   it('toExtractionSummary giữ readiness.notices tới hook', () => {

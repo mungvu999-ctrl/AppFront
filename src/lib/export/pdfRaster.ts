@@ -141,7 +141,8 @@ function wrap(ctx: Ctx, value: string, px: number, maxWidth: number): string[] {
   for (const word of value.split(/\s+/)) {
     const next = line === '' ? word : `${line} ${word}`;
 
-    if (line !== '' && ctx.measureText(next).width > maxWidth) {
+    // `text` cắt theo ước lượng của `fitText`: dòng phải vừa cả phép đo lẫn ước lượng, kẻo bị cắt "…" lần nữa.
+    if (line !== '' && (ctx.measureText(next).width > maxWidth || fitText(next, px, maxWidth) !== next)) {
       lines.push(line);
       line = word;
     } else {
@@ -158,37 +159,46 @@ function wrap(ctx: Ctx, value: string, px: number, maxWidth: number): string[] {
 function drawTable(ctx: Ctx, columns: readonly PdfTableColumn[], rows: readonly PdfTableRow[], top: number): number {
   const width = PAGE_WIDTH_PX - MARGIN_PX * 2;
   const columnWidth = width / Math.max(columns.length, 1);
-  const rowHeight = lineHeightOf(BODY_PX) + 10;
+  const cellWidth = columnWidth - 12;
+  const lineHeight = lineHeightOf(BODY_PX);
   const bottom = PAGE_HEIGHT_PX - FOOTER_RESERVE_PX;
   let y = top;
 
-  const drawRow = (cells: readonly string[], bold: boolean): void => {
+  // BUG-61: ô dài xuống dòng thay vì cắt "…" (tiêu đề "Điểm chất lượng", mô tả vi phạm); dòng cao theo ô nhiều dòng nhất.
+  const linesOf = (cells: readonly string[]): string[][] =>
+    columns.map((_, index) => wrap(ctx, cells[index] ?? '', BODY_PX, cellWidth));
+  const heightOf = (lines: readonly string[][]): number => Math.max(1, ...lines.map((cell) => cell.length)) * lineHeight + 10;
+
+  const drawRow = (lines: readonly string[][], bold: boolean): void => {
     columns.forEach((column, index) => {
       const right = column.alignment === 'right';
       const x = MARGIN_PX + columnWidth * index + (right ? columnWidth - 8 : 0);
-      text(ctx, cells[index] ?? '', x, y + BODY_PX, BODY_PX, columnWidth - 12, {
-        bold,
-        align: right ? 'right' : 'left',
+      (lines[index] ?? []).forEach((line, lineIndex) => {
+        text(ctx, line, x, y + BODY_PX + lineIndex * lineHeight, BODY_PX, cellWidth, {
+          bold,
+          align: right ? 'right' : 'left',
+        });
       });
     });
-    y += rowHeight;
+    y += heightOf(lines);
     ctx.fillStyle = RULE;
     ctx.fillRect(MARGIN_PX, y - 6, width, 1);
   };
 
   drawRow(
-    columns.map((column) => column.label),
+    linesOf(columns.map((column) => column.label)),
     true,
   );
   for (const [index, row] of rows.entries()) {
-    if (y + rowHeight > bottom) {
+    const lines = linesOf(row.cells);
+    if (y + heightOf(lines) > bottom) {
       // ponytail: bảng dài hơn một trang bị cắt kèm câu báo; tách trang khi hồ sơ thật cần.
       const rest = `… còn ${String(rows.length - index)} dòng không vừa trang`;
       text(ctx, rest, MARGIN_PX, y + BODY_PX, SMALL_PX, width, { color: MUTED });
-      y += rowHeight;
+      y += lineHeight + 10;
       break;
     }
-    drawRow(row.cells, false);
+    drawRow(lines, false);
   }
 
   return y;

@@ -583,7 +583,7 @@ describe('khối "Ngôi nhà" (NHA-08a, 08b): đề xuất của máy và quyế
     await ui.click(within(table).getAllByRole('button', { name: /^Sửa chiều cao của /u }).at(-1) as HTMLElement);
     await ui.type(within(table).getByRole('textbox'), '3600{Enter}');
     expect(await within(table).findByText('Người duyệt nhập')).toBeTruthy();
-    expect(within(table).getByText('3.600 mm')).toBeTruthy();
+    expect(within(table).getByText('3,60 m')).toBeTruthy();
     await waitFor(() => expect(within(within(block).getByRole('list', { name: 'Cảnh báo' })).getAllByRole('listitem')).toHaveLength(1));
   });
 

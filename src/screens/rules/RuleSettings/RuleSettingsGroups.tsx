@@ -130,6 +130,7 @@ export function RuleSettingsGeneralThresholdsCard({
               step={threshold.step}
               error={threshold.error}
               isReadOnly={!canEdit}
+              commitOnBlur
               onChange={(value) => {
                 if (value !== undefined) {
                   onChangeGeneralThreshold(threshold.key, value);

@@ -250,8 +250,8 @@ describe('[NGHIEM-2] tổng số đối tượng trên màn đã ráp', () => {
 
     fireEvent.click(within(list).getAllByRole('option')[0] as HTMLElement);
 
-    expect(await screen.findByText('Chiều rộng')).toBeInTheDocument();
-    expect(screen.queryByText('chiều rộng')).toBeNull();
+    expect(await screen.findByText('Rộng × Cao (mm)')).toBeInTheDocument();
+    expect(screen.queryByText('rộng × cao (mm)')).toBeNull();
   });
 
   it('[BUG-640] hai số của "Vị trí trên tường" nói rõ đầu nào của tường', async () => {

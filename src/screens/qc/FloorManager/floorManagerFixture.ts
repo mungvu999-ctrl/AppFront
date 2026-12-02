@@ -173,6 +173,7 @@ function buildRow(seed: FloorSeed): FloorRowVm {
     needsDrawing: !hasDrawing,
     isScaleMissing: false,
     scaleState: 'confirmed',
+    pendingReviewText: hasDrawing ? `${formatNumber(seed.wallCount ?? 0)} tường` : null,
     isHiddenIn3d: false,
     isSection: false,
     isElevationRefused: false,

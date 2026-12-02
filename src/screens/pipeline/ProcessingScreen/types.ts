@@ -181,6 +181,8 @@ export interface ProcessingSummaryViewModel {
   readonly metricLabels: readonly string[];
   /** Cả câu, đã ghép số — ví dụ `"Có 9 đối tượng có độ tin cậy dưới 0,75 cần bạn xem lại."`. */
   readonly lowConfidenceSentence?: string;
+  /** `true` khi không còn chỗ nào máy chưa chắc: câu trên là tin tốt, không mang dấu cảnh báo (BUG-75). */
+  readonly isLowConfidenceClear?: boolean;
   /** Không đọc được chuỗi kích thước nào: câu hệ quả (phải tự đặt tỷ lệ). Vắng khi có ít nhất một chuỗi. */
   readonly noDimensionSentence?: string;
   /**

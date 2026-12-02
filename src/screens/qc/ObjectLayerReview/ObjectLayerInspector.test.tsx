@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createSampleBuilding, sampleFurnitureId, sampleLevelId } from '@/domain/spatial/__fixtures__/sampleBuilding';
+import { createSampleBuilding, sampleDoorId, sampleFurnitureId, sampleLevelId } from '@/domain/spatial/__fixtures__/sampleBuilding';
 import { normalizeSpatial } from '@/domain/spatial/normalize';
 
 import { ObjectLayerInspector } from './ObjectLayerInspector';
@@ -125,5 +125,42 @@ describe('ObjectLayerInspector Sofa + ô "Kiểu" (D3)', () => {
     fireEvent.click(screen.getByRole('combobox', { name: 'Đổi kiểu nội thất' }));
     fireEvent.click(screen.getByRole('option', { name: 'Lavabo' }));
     expect(spy).toHaveBeenCalledWith(expect.any(String), 'sanitaryFixture', 'basin');
+  });
+});
+
+describe('ObjectLayerInspector rộng × cao của cửa (BUG-51)', () => {
+  it('cửa có hai ô số sửa được; rời ô thì gửi kích thước mới, không có nút xoay', () => {
+    const noop = () => undefined;
+    const onResize = vi.fn();
+    const graph = normalizeSpatial(createSampleBuilding());
+    const object = objectsOf(graph, levelOfGraph(graph, sampleLevelId(0)), []).find(
+      (candidate) => candidate.entityId === sampleDoorId(0),
+    )!;
+    const inspector = toObjectInspector(object, null);
+
+    render(
+      <ObjectLayerInspector
+        inspector={inspector}
+        isViewerRole={false}
+        onApprove={noop}
+        onAttachToNearestWall={noop}
+        onChangeFurnitureKind={noop}
+        onChangeSubtype={noop}
+        onChangeSwing={noop}
+        onDelete={noop}
+        onDragPosition={noop}
+        onResize={onResize}
+        onSelectHostWall={noop}
+      />,
+    );
+
+    const width = screen.getByRole('spinbutton', { name: 'Chiều rộng (mm)' });
+    expect(screen.getByRole('spinbutton', { name: 'Chiều cao (mm)' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Xoay 90°' })).toBeNull();
+
+    fireEvent.change(width, { target: { value: '750' } });
+    fireEvent.blur(width);
+
+    expect(onResize).toHaveBeenCalledWith(inspector.id, { widthMm: 750, depthMm: inspector.footprintMm?.depthMm });
   });
 });

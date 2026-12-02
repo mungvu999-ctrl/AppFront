@@ -100,8 +100,8 @@ const GROUND_FLOOR = FLOOR_MANAGER_SAMPLE_LEVELS[1];
 const SECOND_FLOOR = FLOOR_MANAGER_SAMPLE_LEVELS[2];
 
 /** Chiều cao mới của Tầng trệt, ở đúng dạng người dùng gõ (A15: dấu phẩy). */
-/* Ô chiều cao nhập mm (bản Z): 4200 mm = 4,2 m. */
-const NEW_GROUND_HEIGHT_DRAFT = '4200';
+/* Ô chiều cao nhập mét như ô cao độ (BUG-07). */
+const NEW_GROUND_HEIGHT_DRAFT = '4,2';
 
 /**
  * Nhịp chốt của `NumericField`, milimét giây.
@@ -346,12 +346,12 @@ describe('[NGHIEM-3] đổi chiều cao một tầng kéo cao độ tầng trên
     const secondAfter = after.find((line) => line.startsWith(secondName)) ?? '';
 
     /* Tầng trệt CAO lên 4,2 m; Tầng 2 đứng ở CAO ĐỘ 4,2 m — hai chuyện khác nhau. */
-    expect(groundAfter).toContain('cao 4,2 m');
-    expect(secondAfter).toContain('cao độ 4,2 m');
+    expect(groundAfter).toContain('cao 4,20 m');
+    expect(secondAfter).toContain('cao độ 4,20 m');
 
     /* Và trước đó nó đúng là cảnh đặc tả tả: 3,9 m và cao độ 3,9 m. */
-    expect(before.find((line) => line.startsWith(groundName)) ?? '').toContain('cao 3,9 m');
-    expect(before.find((line) => line.startsWith(secondName)) ?? '').toContain('cao độ 3,9 m');
+    expect(before.find((line) => line.startsWith(groundName)) ?? '').toContain('cao 3,90 m');
+    expect(before.find((line) => line.startsWith(secondName)) ?? '').toContain('cao độ 3,90 m');
   });
 });
 
