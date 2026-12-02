@@ -35,7 +35,9 @@ import {
   savePascalNow,
   SESSION_LOST,
   SESSION_LOST_UNSAVED,
-  undrawnFloorNames,
+  undrawnFloors,
+  markUndrawn,
+  UNDRAWN_KEY,
   unsavedNoticeOf,
   usePascalProjectBridge,
   withoutFloorContents,
@@ -949,27 +951,54 @@ describe('withoutFloorContents', () => {
   });
 });
 
-describe('undrawnFloorNames (U52)', () => {
-  it('chỉ lấy tầng chưa có trong đồ thị, tầng cao ở trên', () => {
+describe('undrawnFloors (U52, BUG-03)', () => {
+  const graph = (levels: string[], walls: string[] = []) =>
+    ({ levels: levels.map((id) => ({ id })), walls: walls.map((levelId) => ({ levelId })), rooms: [] }) as unknown as Parameters<
+      typeof undrawnFloors
+    >[1];
+
+  it('dòng thêm chỉ cho tầng không có trong cảnh, tầng cao ở trên', () => {
     const floors = [
       { id: 'a', name: 'Tầng 1', order: 0 },
       { id: 'b', name: 'Tầng 2', order: 1 },
       { id: 'c', name: 'Tầng 3', order: 2 },
     ];
-    expect(undrawnFloorNames(floors, new Set(['a']))).toEqual(['Tầng 3', 'Tầng 2']);
-    expect(undrawnFloorNames(floors, new Set(['a', 'b', 'c']))).toEqual([]);
+    expect(undrawnFloors(floors, graph(['a'], ['a']))).toEqual({ names: ['Tầng 3', 'Tầng 2'], levelIds: new Set() });
+    expect(undrawnFloors(floors, graph(['a', 'b', 'c'], ['a', 'b', 'c'])).names).toEqual([]);
   });
-});
 
-describe('undrawnFloorNames (NO-482)', () => {
-  it('bỏ dòng mặt cắt: dự án 3 tầng + 1 mặt cắt chỉ có 3 tầng', () => {
+  it('ghép theo id: tầng trùng tên không đánh dấu lẫn, tầng trống trong cảnh không thành dòng thứ hai', () => {
+    const floors = [
+      { id: 'g', name: 'Tầng trệt', order: 0, drawings: [{}] },
+      { id: 'g2', name: 'Tầng trệt', order: 1, drawings: [] },
+      { id: 'h', name: 'Tầng hầm', order: -1, drawings: [] },
+    ];
+    // `g` có tường; `h` có trong cảnh nhưng trống; `g2` không có trong cảnh.
+    const result = undrawnFloors(floors, graph(['g', 'h'], ['g']));
+    expect(result.names).toEqual(['Tầng trệt']);
+    expect([...result.levelIds]).toEqual(['h']);
+  });
+
+  it('tầng đã tải bản vẽ (cùng nguồn bước Tải bản vẽ) không ghi "Chưa có bản vẽ" dù chưa có tường', () => {
+    const floors = [{ id: 'a', name: 'Tầng 1', order: 0, drawings: [{}] }];
+    expect(undrawnFloors(floors, graph(['a']))).toEqual({ names: [], levelIds: new Set() });
+  });
+
+  it('NO-482: bỏ dòng mặt cắt', () => {
     const floors = [
       { id: 'a', name: 'Tầng 1', order: 0 },
-      { id: 'b', name: 'Tầng 2', order: 1 },
-      { id: 'c', name: 'Tầng 3', order: 2 },
       { id: 's', isSection: true, name: 'Mặt cắt A-A', order: 3 },
     ];
-    expect(undrawnFloorNames(floors, new Set())).toEqual(['Tầng 3', 'Tầng 2', 'Tầng 1']);
+    expect(undrawnFloors(floors, graph([])).names).toEqual(['Tầng 1']);
+  });
+
+  it('markUndrawn gắn dấu lên node tầng theo id', () => {
+    const scene = { nodes: { level_h: { id: 'level_h', type: 'level', metadata: {} } }, rootNodeIds: [] } as unknown as Parameters<
+      typeof markUndrawn
+    >[0];
+    const marked = markUndrawn(scene, new Set(['h']));
+    expect((marked.nodes['level_h' as never] as { metadata: Record<string, unknown> }).metadata[UNDRAWN_KEY]).toBe(true);
+    expect(markUndrawn(scene, new Set())).toBe(scene);
   });
 });
 
