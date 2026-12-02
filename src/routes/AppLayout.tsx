@@ -54,6 +54,15 @@ function readLastProject(): { readonly id: string; readonly name: string } | nul
   }
 }
 
+/** #24 (project detail), loaded lazily so the shell chunk does not carry the API client. */
+async function fetchProjectDetail(projectId: string, signal: AbortSignal) {
+  const [{ readProjectDetail }, { createAppApiClient }] = await Promise.all([
+    import('@/api/floorLayerGraph'),
+    import('@/api/appClient'),
+  ]);
+  return readProjectDetail(createAppApiClient().projects, { projectId, signal });
+}
+
 const LazyNotificationBell = lazy(() =>
   import('@/screens/system/NotificationCenter').then((m) => ({ default: m.NotificationBellContainer })),
 );
@@ -108,16 +117,7 @@ export function AppLayout() {
   }>({
     queryKey: queryKeys.project.detail(projectId),
     // Tự nạp chi tiết khi đang trong dự án, để tên có ở mọi màn (cùng khóa nên dùng chung bộ đệm với màn con).
-    queryFn:
-      projectId === ''
-        ? skipToken
-        : async ({ signal }) => {
-            const [{ readProjectDetail }, { createAppApiClient }] = await Promise.all([
-              import('@/api/floorLayerGraph'),
-              import('@/api/appClient'),
-            ]);
-            return readProjectDetail(createAppApiClient().projects, { projectId, signal });
-          },
+    queryFn: projectId === '' ? skipToken : ({ signal }) => fetchProjectDetail(projectId, signal),
     staleTime: 60_000,
     // Dải góc phải "Đang xử lý" phải tắt ngay khi AI xong/lỗi, không đợi hết bộ đệm 60 giây.
     refetchInterval: (query) => (query.state.data?.status === 'processing' ? 5_000 : false),
@@ -139,6 +139,18 @@ export function AppLayout() {
       /* sessionStorage có thể bị chặn: lối quay về chỉ là tiện ích. */
     }
   }, [projectId, rememberedName]);
+  // BUG-70: outside a project the remembered name can predate a rename (sessionStorage survives F5), so the
+  // "Về dự án …" link asks #24 again (same key as the project screens); a project gone since (403/404) loses the link.
+  const returnId = routerLocation.pathname.startsWith('/admin') ? (lastProject?.id ?? '') : '';
+  const returnDetail = useQuery<{ readonly name?: string }>({
+    queryKey: queryKeys.project.detail(returnId),
+    queryFn: returnId === '' ? skipToken : ({ signal }) => fetchProjectDetail(returnId, signal),
+    staleTime: 60_000,
+  });
+  const returnProject =
+    lastProject === null || returnDetail.isError
+      ? null
+      : { id: lastProject.id, name: returnDetail.data?.name?.trim() || lastProject.name };
 
   // G4a-34/N4-08: nhớ màn kiểm tra tầng gần nhất của từng dự án (đường có `/floors/<tầng>/`).
   const floorPathKey = lastFloorPathKey(projectId);
@@ -244,7 +256,7 @@ export function AppLayout() {
               ? null
               : { id: location.projectId, name: projectName, stepIndex: location.stepIndex, floorId: location.floorId, layerIndex: location.layerIndex, blocker, lastFloorPath, stepStates }
           }
-          returnProject={lastProject}
+          returnProject={returnProject}
           onSignOut={handleSignOut}
         />
       )}

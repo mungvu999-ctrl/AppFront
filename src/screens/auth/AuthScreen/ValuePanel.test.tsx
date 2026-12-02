@@ -24,6 +24,18 @@ describe('ValuePanel — mặt bằng nét mực', () => {
     expect(screen.getByText('Soát bản vẽ mặt bằng trước khi sai sót kịp ra công trường.')).toBeTruthy();
   });
 
+  it('BUG-23: vẽ lại từ cha không thay nút SVG (hoạt ảnh nét mực không chạy lại từ đầu)', async () => {
+    const { container, rerender } = render(<ValuePanel />);
+    await waitFor(() => {
+      expect(container.querySelector('.auth-plan-draw svg')).not.toBeNull();
+    });
+    const before = container.querySelector('.auth-plan-draw svg');
+
+    rerender(<ValuePanel />);
+
+    expect(container.querySelector('.auth-plan-draw svg')).toBe(before);
+  });
+
   it('chuẩn bị nét để vẽ dần: pathLength 1 và trễ tăng dần theo thứ tự', () => {
     const out = drawablePlan('<svg><polygon points="0,0 1,1"/><line x1="0"/><text>a</text><circle r="1"/></svg>');
 

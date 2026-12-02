@@ -261,9 +261,10 @@ export function NotificationCenter(props: NotificationCenterProps) {
             </div>
           </div>
           <div className="mt-3">
-            {/* Below 640 px a text target is 44 px: the 36 px track left each tab 28 px tall (BUG-236). */}
+            {/* Below 640 px a text target is 44 px: the 36 px track left each tab 28 px tall (BUG-236).
+                Tabs sized to their label, one line: equal thirds of the 400-px sheet broke "Nhắc đến tôi" in two (BUG-71). */}
             <SegmentedControl
-              className="max-sm:h-[52px]"
+              className="whitespace-nowrap max-sm:h-[52px] [&>button]:flex-auto"
               aria-label={FILTER_ARIA_LABEL}
               options={FILTER_OPTIONS}
               value={filter}

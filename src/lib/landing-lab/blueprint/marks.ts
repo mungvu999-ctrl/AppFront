@@ -47,7 +47,7 @@ const MARKS: readonly Mark[] = [
     dx: 0,
     dy: -16,
     flip: { dy: 26 },
-    text: `Đã đọc: ${String(T1_COUNTS.walls)} tường, ${String(T1_COUNTS.doors)} cửa, ${String(T1_COUNTS.rooms)} phòng`,
+    text: `Tầng 1 đã đọc: ${String(T1_COUNTS.walls)} tường, ${String(T1_COUNTS.doors)} cửa, ${String(T1_COUNTS.rooms)} phòng`,
     size: 20,
     t: [0.84, 0.98],
   },

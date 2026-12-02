@@ -192,7 +192,7 @@ function cardTwo(state: OnboardingStepCard['state'], isPrimary: boolean): Onboar
     'uploadDrawings',
     '2',
     'Tải bản vẽ theo từng tầng',
-    'Kéo ảnh quét hoặc tệp CAD vào từng tầng.',
+    'Kéo ảnh quét hoặc tệp PDF vào từng tầng.',
     'Tải bản vẽ',
     state,
     isPrimary,
