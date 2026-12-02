@@ -41,6 +41,7 @@ import { type ComponentProps, type ReactNode, useCallback, useEffect, useRef } f
 import { isSeparateUnits, postPascalNotice } from '../bridge'
 import { downloadSnapshot } from '../realism/snapshot'
 import { ScaleBanner, ScaleEmptyNotice } from '../scaleBanner'
+import { SmallScreenHint } from '../SmallScreenHint'
 import { BuildTab } from './components/build-tab'
 import { CanvasHelp, MeasureClearButton } from './components/canvas-help'
 import {
@@ -436,6 +437,7 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
       <MeasureClearButton />
       {/* AppFront edit (SketchUp UX): typed wall length + snap label beside the cursor. */}
       <DraftAssist />
+      <SmallScreenHint />
     </div>
   )
 }
