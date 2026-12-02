@@ -4,6 +4,9 @@ import type { AnyNode, AnyNodeId } from '../schema/types'
 
 let sceneHistoryPauseDepth = 0
 const sceneHistoryPauseLeases = new Set<symbol>()
+// Whether zundo was tracking when the outermost counted pause began. A tool that still pauses zundo RAW
+// (the item placement tool, for its whole armed lifetime) must not be resumed by an unrelated counted pair.
+let resumeOnLastRelease = true
 
 export type SceneSnapshot = {
   nodes: Record<AnyNodeId, AnyNode>
@@ -29,6 +32,7 @@ type TemporalStoreLike = {
     getState(): {
       pause(): void
       resume(): void
+      isTracking?: boolean
     }
   }
 }
@@ -189,9 +193,20 @@ function endSceneCommitTransaction(): void {
   }
 }
 
+function beginOutermostPause(sceneStore: TemporalStoreLike): void {
+  const temporal = sceneStore.temporal.getState()
+  resumeOnLastRelease = temporal.isTracking !== false
+  temporal.pause()
+}
+
+function endOutermostPause(sceneStore: TemporalStoreLike): void {
+  if (resumeOnLastRelease) sceneStore.temporal.getState().resume()
+  resumeOnLastRelease = true
+}
+
 export function pauseSceneHistory(sceneStore: TemporalStoreLike): void {
   if (getSceneHistoryPauseDepth() === 0) {
-    sceneStore.temporal.getState().pause()
+    beginOutermostPause(sceneStore)
   }
   sceneHistoryPauseDepth += 1
 }
@@ -203,13 +218,13 @@ export function resumeSceneHistory(sceneStore: TemporalStoreLike): void {
 
   sceneHistoryPauseDepth -= 1
   if (getSceneHistoryPauseDepth() === 0) {
-    sceneStore.temporal.getState().resume()
+    endOutermostPause(sceneStore)
   }
 }
 
 export function acquireSceneHistoryPause(sceneStore: TemporalStoreLike): () => void {
   if (getSceneHistoryPauseDepth() === 0) {
-    sceneStore.temporal.getState().pause()
+    beginOutermostPause(sceneStore)
   }
   const lease = Symbol('scene-history-pause')
   sceneHistoryPauseLeases.add(lease)
@@ -219,7 +234,7 @@ export function acquireSceneHistoryPause(sceneStore: TemporalStoreLike): () => v
     released = true
     sceneHistoryPauseLeases.delete(lease)
     if (getSceneHistoryPauseDepth() === 0) {
-      sceneStore.temporal.getState().resume()
+      endOutermostPause(sceneStore)
     }
   }
 }
@@ -231,6 +246,7 @@ export function getSceneHistoryPauseDepth(): number {
 export function resetSceneHistoryPauseDepth(): void {
   sceneHistoryPauseDepth = 0
   sceneHistoryPauseLeases.clear()
+  resumeOnLastRelease = true
 }
 
 function retainedPastStateCount<TPastState>(before: TPastState[], after: TPastState[]): number {
