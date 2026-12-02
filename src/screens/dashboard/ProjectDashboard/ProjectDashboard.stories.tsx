@@ -98,6 +98,7 @@ const base: ProjectDashboardViewProps = {
   rows: [hqRenovation, sunriseBlockB, bacNinhFactory],
   renamingId: null,
   renameDraft: '',
+  renameError: null,
   pendingDeleteId: null,
   pendingDeleteName: null,
   deleteErrorMessage: null,

@@ -484,7 +484,8 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
   const [failure, setFailure] = useState<AuthFailure | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [isCollapsed, setCollapsedState] = useState(false);
-  const { isLocked: isLockedOut, lock } = useLockout();
+  const { isLocked, lockedKey, lock } = useLockout();
+  const isLockedOut = isLocked && lockedKey === values.email.trim().toLowerCase(); // AppBack locks per (email, IP): another account is free (BUG-10)
 
   /**
    * Guards the double submit.
@@ -528,9 +529,7 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
 
   /** The lockout is over the moment the count reaches zero; the strip goes with it. */
   useEffect(() => {
-    if (!isLockedOut) {
-      setFailure((current) => (current?.kind === 'tooManyAttempts' ? null : current));
-    }
+    if (!isLockedOut) setFailure((current) => (current?.kind === 'tooManyAttempts' ? null : current));
   }, [isLockedOut]);
 
   /* ---- editing ------------------------------------------------------------ */
@@ -694,7 +693,7 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
         }
 
         if (classified.kind === 'tooManyAttempts') {
-          lock(LOCKOUT_SECONDS);
+          lock(LOCKOUT_SECONDS, current.email.trim().toLowerCase());
         }
       })
       .catch((thrown: unknown) => {

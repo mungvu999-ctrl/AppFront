@@ -362,7 +362,10 @@ export function UserManagementTable({
                   >
                     {row.name}
                   </button>
-                  <span className="text-[13px] text-text-secondary wrap-anywhere xl:whitespace-nowrap">{row.email}</span>
+                  {/* ≥ 1280: one line cut at 240 px, full address on hover; a long email pushed "Hành động" out of a 1456-px window (BUG-21). */}
+                  <span className="text-[13px] text-text-secondary wrap-anywhere xl:max-w-[240px] xl:truncate" title={row.email}>
+                    {row.email}
+                  </span>
                   {!withSecondary && (
                     <div className="pt-1">
                       <StatusCell row={row} />

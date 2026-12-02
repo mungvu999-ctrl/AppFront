@@ -33,3 +33,12 @@ export function normalizeHumanText(raw: string): NormalizeHumanTextResult {
   }
   return { ok: true, value };
 }
+
+/**
+ * The form two human-typed names are compared in for "already used" (BUG-02, BUG-46):
+ * trimmed, NFC, inner whitespace collapsed, case folded. Diacritics stay — "Tầng 1"
+ * and "Tang 1" are different names.
+ */
+export function humanTextKey(raw: string): string {
+  return raw.trim().normalize('NFC').replace(/\s+/gu, ' ').toLocaleLowerCase('vi');
+}

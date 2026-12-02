@@ -46,6 +46,8 @@ export const REDIRECT_PATHS: readonly string[] = [
   ROUTE_PATTERNS.projectMeasure,
   /* `/projects` → `/` (danh sách dự án). */
   '/projects',
+  /* `/projects/:projectId` → bước Duyệt tầng (BUG-24). */
+  '/projects/:projectId',
 ];
 
 /* Phẳng hoá cây route để lấy lại từng route lá cùng với nhóm `<ScreenMain>` bọc nó (nếu có).

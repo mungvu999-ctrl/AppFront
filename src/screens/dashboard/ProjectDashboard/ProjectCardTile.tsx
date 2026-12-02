@@ -24,6 +24,9 @@ import { cn } from '@/lib/utils';
 import { PLAN_OUTLINE_SEGMENTS } from './projectsGateway';
 import type { ProjectCardModel } from './useProjectDashboard';
 
+/** The rename field's error line (BUG-27): one field is open at a time. */
+const RENAME_ERROR_ID = 'project-rename-error';
+
 const NO_PLAN_LABEL = 'Chưa có bản vẽ';
 /** U39: đang chạy AI mà chưa ra tường — không gọi là "chưa có bản vẽ" khi nút là "Xem tiến độ". */
 const PROCESSING_LABEL = 'AI đang đọc bản vẽ';
@@ -93,6 +96,7 @@ export interface ProjectCardTileProps {
   readonly shouldStagger: boolean;
   readonly renamingId: string | null;
   readonly renameDraft: string;
+  readonly renameError: string | null;
   readonly onOpen: (id: string) => void;
   readonly onMenu: (project: ProjectCardModel, x: number, y: number) => void;
   readonly onRenameChange: (value: string) => void;
@@ -104,6 +108,7 @@ export function ProjectCardTile({
   project,
   renamingId,
   renameDraft,
+  renameError,
   onOpen,
   onMenu,
   onRenameChange,
@@ -113,6 +118,7 @@ export function ProjectCardTile({
   // Title and rename field share one box — 44 px on a touch screen (the field's touch size, BUG-156), 24 px with a mouse —
   // so swapping one for the other no longer pushes the tile down (BUG-199).
   const titleClassName = 'h-11 text-[15px] font-semibold text-text-primary fine:h-6';
+  const secondaryLine = project.hasPlan ? `${project.statsLabel}, sửa ${project.updatedLabel}` : `Sửa ${project.updatedLabel}`;
 
   return (
     <motion.article
@@ -150,6 +156,8 @@ export function ProjectCardTile({
             <input
               autoFocus
               aria-label={`Đổi tên ${project.name}`}
+              aria-invalid={renameError !== null || undefined}
+              aria-describedby={renameError !== null ? RENAME_ERROR_ID : undefined}
               value={renameDraft}
               onChange={(event) => onRenameChange(event.target.value)}
               onBlur={onRenameCommit}
@@ -159,15 +167,21 @@ export function ProjectCardTile({
                 if (event.key === 'Enter') onRenameCommit();
                 if (event.key === 'Escape') onRenameCancel();
               }}
-              className={cn(titleClassName, 'rounded-sm border border-accent bg-bg-surface px-1 outline-hidden')}
+              className={cn(titleClassName, 'rounded-sm border bg-bg-surface px-1 outline-hidden', renameError !== null ? 'border-state-violation' : 'border-accent')}
             />
           ) : (
             <h3 title={project.name} className={cn(titleClassName, 'truncate leading-[44px] fine:leading-6')}>
               {project.name}
             </h3>
           )}
-          <p className="truncate text-body-sm text-text-secondary">
-            {project.hasPlan ? `${project.statsLabel}, sửa ${project.updatedLabel}` : `Sửa ${project.updatedLabel}`}
+          {renamingId === project.id && renameError !== null && (
+            <p id={RENAME_ERROR_ID} role="alert" className="text-body-sm text-state-violation-text">
+              {renameError}
+            </p>
+          )}
+          {/* `title`: the line is cut with "…" on a narrow tile; hovering shows all of it (BUG-76). */}
+          <p title={secondaryLine} className="truncate text-body-sm text-text-secondary">
+            {secondaryLine}
           </p>
         </div>
         <ProjectMenuButton project={project} onMenu={onMenu} />

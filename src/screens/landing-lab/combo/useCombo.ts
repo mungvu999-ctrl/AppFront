@@ -26,6 +26,15 @@ const SAMPLE = 'Bản vẽ ữ ạ ẻ ờ đ';
  * detail; at 2x density (3860x1690) every frame filled 6.5 MP and Intel UHD went to p95 35 ms (7 % of frames > 33 ms).
  */
 const MAX_CANVAS_PX = 1920 * 1080 * 1.2;
+/**
+ * Knob: canvas width (device px) from which the 1920-wide frame set is loaded; narrower canvases get the 1280 set
+ * (half the bytes; upscaled at most 1.5x). At 1500 a 1456-px window at 125 % pulled the 1920 set, 17 MB (BUG-12/54).
+ */
+const WIDE_SET_FROM_PX = 1920;
+
+/** Canvas density: the screen's, capped at 2x and at MAX_CANVAS_PX for the whole canvas. */
+const canvasDpr = (w: number, h: number): number =>
+  Math.min(2, devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PX / Math.max(1, w * h)));
 
 declare global {
   interface Window {
@@ -97,7 +106,7 @@ export function useCombo(
       if (parts === null) return;
       const W = canvas.clientWidth;
       const H = canvas.clientHeight;
-      const dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(MAX_CANVAS_PX / Math.max(1, W * H)));
+      const dpr = canvasDpr(W, H);
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
       layer.canvas.width = canvas.width;
@@ -155,7 +164,7 @@ export function useCombo(
 
     const ready = (async (): Promise<void> => {
       const http = requirePlatformFetch('combo: fetch unavailable');
-      const wide = canvas.clientWidth * Math.min(2, devicePixelRatio || 1) > 1500;
+      const wide = canvas.clientWidth * canvasDpr(canvas.clientWidth, canvas.clientHeight) >= WIDE_SET_FROM_PX;
       const [img, a, b, reg] = await Promise.all([
         loadImage('/landing-lab/blueprint/paper.webp'),
         openSeq(http, 'a', wide, onFrame),
