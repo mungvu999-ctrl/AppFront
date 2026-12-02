@@ -48,7 +48,7 @@ function StatusBadge({ counts, canReview, onShowQc }: { readonly counts: Project
   if (counts.processing > 0) return <Badge variant="neutral">{`${String(counts.processing)} dự án AI đang xử lý`}</Badge>;
   if (counts.noplan > 0) return <Badge variant="neutral">{`${String(counts.noplan)} dự án chưa có bản vẽ`}</Badge>;
   // A5: `done` chỉ đếm dự án mà người duyệt đã duyệt hết tường (`derivedStatusOf`), nên xanh ở đây là việc người.
-  return counts.done > 0 ? <Badge variant="verified">Mọi dự án đã duyệt hết tường</Badge> : null;
+  return counts.done > 0 ? <Badge variant="verified">Mọi dự án đã duyệt xong</Badge> : null;
 }
 
 function HeadStatus({ state, statusCounts, totalProjects, visibleCount, isFiltering, hasUnread, canCreate, onShowQc }: DashboardHeadProps) {

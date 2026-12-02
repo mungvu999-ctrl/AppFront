@@ -5,7 +5,7 @@ import { ProjectSummarySchema, type ProjectSummary } from '@/api/schemas/project
 import { createApiClient } from '@/api/client';
 import type { HttpClient, HttpError } from '@/lib/http';
 
-import { createProjectsGateway, planSketchOf, planVariantOf } from './projectsGateway';
+import { createProjectsGateway, planSketchOf, planVariantOf, projectStatusLabelOf, projectStatusOf, type DashboardProject } from './projectsGateway';
 
 const ID_A = `prj_${'0'.repeat(25)}A`;
 const ID_B = `prj_${'0'.repeat(25)}B`;
@@ -213,5 +213,46 @@ describe('planSketchOf', () => {
       for (const x of [x1, x2]) expect(x >= 0 && x <= 160).toBe(true);
       for (const y of [y1, y2]) expect(y >= 0 && y <= 96).toBe(true);
     }
+  });
+});
+
+describe('BUG-29: unreviewedCount decides "Hoàn thành"', () => {
+  const base: DashboardProject = {
+    id: ID_A,
+    name: 'Căn hộ',
+    floorCount: 1,
+    areaM2: 70,
+    status: 'done',
+    wallsReviewedCount: 15,
+    wallsTotalCount: 15,
+    updatedAtMs: 0,
+    members: [],
+    planVariant: 0,
+  };
+  const verdict = (project: DashboardProject): [string, string] => {
+    const status = projectStatusOf(project);
+    return [status, projectStatusLabelOf(project, status)];
+  };
+
+  it('the strict schema accepts the new key and keeps it', () => {
+    const wire = { ...summary(ID_A, 'Căn hộ', '2026-12-01T00:00:00.000Z'), unreviewedCount: 7 };
+    expect(ProjectSummarySchema.parse(wire).unreviewedCount).toBe(7);
+  });
+
+  it('walls done but 7 items left: not done, says how many', () => {
+    expect(verdict({ ...base, unreviewedCount: 7 })).toEqual(['qc', 'Còn 7 mục chưa duyệt']);
+  });
+
+  it('walls done and nothing left: Hoàn thành', () => {
+    expect(verdict({ ...base, unreviewedCount: 0 })).toEqual(['done', 'Hoàn thành']);
+  });
+
+  it('older server without the count: walls-only fallback, never "Hoàn thành"', () => {
+    expect(verdict(base)).toEqual(['done', 'Đã duyệt tường']);
+  });
+
+  it('walls not done: unchanged rules', () => {
+    expect(verdict({ ...base, status: 'qc', wallsReviewedCount: 3, unreviewedCount: 20 })).toEqual(['qc', 'Còn 20 mục chưa duyệt']);
+    expect(verdict({ ...base, status: 'processing', wallsReviewedCount: 0, wallsTotalCount: 0 })).toEqual(['processing', 'Chưa có bản vẽ']);
   });
 });
