@@ -165,6 +165,16 @@ describe('useProjectDashboard states', () => {
     expect(names()).toHaveLength(1);
   });
 
+  // BUG-42: typed without diacritics, as most people type Vietnamese, the query still finds the name.
+  it.each([['nha'], ['NHA PHO'], ['tang'], ['dong']])('finds "Nhà phố 4 tầng Đông" for "%s"', async (query) => {
+    mount({ gateway: fakeServer([project({ name: 'Nhà phố 4 tầng Đông' }), project({ id: 'prj-2', name: 'Kho' })]).gateway });
+    await waitFor(() => expect(names()).toHaveLength(2));
+
+    act(() => dash().actions.setSearchQuery(query));
+
+    expect(names()).toEqual(['Nhà phố 4 tầng Đông']);
+  });
+
   it('is partial with a notice when rows were dropped', async () => {
     mount({ gateway: fakeServer([project()], 2).gateway });
 
@@ -216,18 +226,21 @@ describe('useProjectDashboard states', () => {
       dash().actions.setSearchQuery('HQ');
       dash().actions.setStatusFilter('qc');
       dash().actions.setSortBy('name');
+      dash().actions.setViewMode('table');
     });
     first.unmount();
 
     mount({ gateway: server.gateway });
     expect([dash().model.searchQuery, dash().model.statusFilter, dash().model.sortBy]).toEqual(['HQ', 'qc', 'name']);
+    // BUG-16: "Bảng" survives a reload too, the same way the filter does.
+    expect(dash().model.viewMode).toBe('table');
   });
 
   it('U23: a broken or unknown saved state starts empty', () => {
     window.sessionStorage.setItem(DASHBOARD_LIST_STATE_KEY, '{"statusFilter":"bogus","sortBy":3');
-    expect(readListState()).toEqual({ searchQuery: '', statusFilter: 'all', sortBy: 'updated' });
+    expect(readListState()).toEqual({ viewMode: 'grid', searchQuery: '', statusFilter: 'all', sortBy: 'updated' });
     window.sessionStorage.setItem(DASHBOARD_LIST_STATE_KEY, '{"searchQuery":"a","statusFilter":"bogus"}');
-    expect(readListState()).toEqual({ searchQuery: 'a', statusFilter: 'all', sortBy: 'updated' });
+    expect(readListState()).toEqual({ viewMode: 'grid', searchQuery: 'a', statusFilter: 'all', sortBy: 'updated' });
   });
 
   it('U33: "Chia sẻ" opens the share dialog where one is wired, else the export page', async () => {
@@ -458,8 +471,13 @@ describe('useProjectDashboard rename', () => {
     act(() => dash().actions.commitRename());
 
     expect(server.rename).not.toHaveBeenCalled();
-    expect(onToast).toHaveBeenCalledWith({ message: 'Tên dự án cần từ 3 đến 80 ký tự.', state: 'attention' });
+    // BUG-27: the field stays open with "ab" and says why under itself; typing on clears the complaint.
+    expect(onToast).not.toHaveBeenCalled();
+    expect([dash().model.renamingId, dash().model.renameDraft]).toEqual(['prj-1', 'ab']);
+    expect(dash().model.renameError).toBe('Tên dự án cần từ 3 đến 80 ký tự.');
     expect(names()).toEqual([NAME_HQ]);
+    act(() => dash().actions.setRenameDraft('abc'));
+    expect(dash().model.renameError).toBeNull();
   });
 });
 

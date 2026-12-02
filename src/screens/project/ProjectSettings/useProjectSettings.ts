@@ -72,7 +72,7 @@ import {
   partialSaveSentence,
   problemKeyOfError,
   readSettingsError,
-  rejectionOf,
+  fieldSentenceOf, rejectionOf,
   SETTINGS_SENTENCES,
   type SettingsProblemKey,
   type SettingsRejection,
@@ -992,7 +992,7 @@ export function useProjectSettings(options: UseProjectSettingsOptions): ProjectS
       const problemKey = problemKeyOfError(failure.error);
 
       if (rejection === 'validation' && problemKey !== null) {
-        setServerProblems((previous) => ({ ...previous, [problemKey]: SETTINGS_SENTENCES.fieldRejected }));
+        setServerProblems((previous) => ({ ...previous, [problemKey]: fieldSentenceOf(failure.error) }));
       }
     }
   };

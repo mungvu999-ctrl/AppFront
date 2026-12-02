@@ -34,6 +34,7 @@ export interface ProjectTableProps {
   readonly rows: readonly ProjectCardModel[];
   readonly renamingId: string | null;
   readonly renameDraft: string;
+  readonly renameError: string | null;
   readonly onOpen: (id: string) => void;
   readonly onMenu: (project: ProjectCardModel, x: number, y: number) => void;
   readonly onRenameChange: (value: string) => void;
@@ -41,6 +42,8 @@ export interface ProjectTableProps {
   readonly onRenameCancel: () => void;
 }
 
+/** The rename field's error line (BUG-27): one field is open at a time. */
+const RENAME_ERROR_ID = 'project-rename-error';
 const NAME_CLASS = 'w-full text-[14px] font-medium text-text-primary';
 const ROW_STACKED = 'max-sm:flex max-sm:h-auto max-sm:flex-wrap max-sm:items-center max-sm:gap-y-1 max-sm:py-2';
 const CELL_STACKED = 'max-sm:h-auto';
@@ -50,7 +53,7 @@ function StackedLabel({ children }: { readonly children: string }) {
   return <span className="sr-only sm:hidden">{`${children}: `}</span>;
 }
 
-export function ProjectTable({ rows, renamingId, renameDraft, onOpen, onMenu, onRenameChange, onRenameCommit, onRenameCancel }: ProjectTableProps) {
+export function ProjectTable({ rows, renamingId, renameDraft, renameError, onOpen, onMenu, onRenameChange, onRenameCommit, onRenameCancel }: ProjectTableProps) {
   return (
     <Table.Root className="max-sm:[&_table]:block max-sm:[&_tbody]:block max-sm:[&_thead]:hidden">
       <Table.Header>
@@ -92,6 +95,8 @@ export function ProjectTable({ rows, renamingId, renameDraft, onOpen, onMenu, on
                   <input
                     autoFocus
                     aria-label={`Đổi tên ${project.name}`}
+                    aria-invalid={renameError !== null || undefined}
+                    aria-describedby={renameError !== null ? RENAME_ERROR_ID : undefined}
                     value={renameDraft}
                     onChange={(event) => onRenameChange(event.target.value)}
                     onBlur={onRenameCommit}
@@ -101,10 +106,15 @@ export function ProjectTable({ rows, renamingId, renameDraft, onOpen, onMenu, on
                       if (event.key === 'Enter') onRenameCommit();
                       if (event.key === 'Escape') onRenameCancel();
                     }}
-                    className={`${NAME_CLASS} absolute inset-0 sm:-inset-y-0.5 rounded-sm border border-accent bg-bg-surface px-1 outline-hidden`}
+                    className={`${NAME_CLASS} absolute inset-0 sm:-inset-y-0.5 rounded-sm border bg-bg-surface px-1 outline-hidden ${renameError !== null ? 'border-state-violation' : 'border-accent'}`}
                   />
                 )}
               </div>
+              {renamingId === project.id && renameError !== null && (
+                <p id={RENAME_ERROR_ID} role="alert" className="mt-1 whitespace-normal text-body-sm font-normal text-state-violation-text">
+                  {renameError}
+                </p>
+              )}
             </Table.Cell>
             <Table.Cell className={CELL_STACKED}>
               <StackedLabel>Trạng thái</StackedLabel>

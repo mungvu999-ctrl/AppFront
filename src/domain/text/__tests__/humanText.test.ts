@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { HUMAN_TEXT_MAX_LENGTH, normalizeHumanText } from '../humanText';
+import { HUMAN_TEXT_MAX_LENGTH, humanTextKey, normalizeHumanText } from '../humanText';
 
 describe('normalizeHumanText', () => {
   it('composes to NFC and trims both ends', () => {
@@ -30,4 +30,15 @@ describe('normalizeHumanText', () => {
       expect(normalizeHumanText(`a${ch}b`)).toEqual({ ok: false, reason: 'forbiddenCharacter' });
     },
   );
+});
+
+describe('humanTextKey', () => {
+  it('matches names that differ only in case, outer or repeated spaces, or NFD form (BUG-02)', () => {
+    expect(humanTextKey('  TẦNG   Trệt ')).toBe(humanTextKey('tầng trệt'));
+    expect(humanTextKey('Tầng trệt'.normalize('NFD'))).toBe(humanTextKey('Tầng trệt'));
+  });
+
+  it('keeps diacritics apart', () => {
+    expect(humanTextKey('Tầng 1')).not.toBe(humanTextKey('Tang 1'));
+  });
 });

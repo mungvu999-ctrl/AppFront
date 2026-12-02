@@ -286,7 +286,8 @@ export function CreateProjectModalView(props: CreateProjectModalViewProps) {
   }
 
   return (
-    <Modal.Root isOpen={isOpen} onClose={props.requestClose} width={MODAL_WIDTH} titleId={TITLE_ID}>
+    // Neo mép trên: thêm tầng làm hộp cao thêm mà không kéo "Thêm tầng" chạy chỗ (BUG-19).
+    <Modal.Root isOpen={isOpen} onClose={props.requestClose} width={MODAL_WIDTH} titleId={TITLE_ID} align="top">
       {/* X is locked with the footer while "Tạo dự án" runs: requestClose ignores it then (BUG-184, BUG-218). */}
       <Modal.Header className="px-4 sm:px-6 pb-3" closeDisabled={isSubmitting}>
         <Eyebrow />

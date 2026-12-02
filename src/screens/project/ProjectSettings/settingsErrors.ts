@@ -69,9 +69,10 @@ export type SettingsRejection = 'conflict' | 'validation' | 'precondition';
 
 /** 409, 422, 428: máy chủ đã đọc và từ chối; gửi lại y nguyên chỉ lặp lại lời từ chối. */
 export function rejectionOf(error: ApiError): SettingsRejection | null {
-  const { status } = readSettingsError(error);
+  const { status, code } = readSettingsError(error);
 
-  if (status === 409) return 'conflict';
+  // A code another project holds is a refusal of that field, not someone else's newer settings (BUG-46).
+  if (status === 409) return code === 'PROJECT_CODE_TAKEN' ? 'validation' : 'conflict';
   if (status === 422) return 'validation';
   if (status === 428) return 'precondition';
 
@@ -108,6 +109,7 @@ export const SETTINGS_SENTENCES = {
   conflict: 'Cài đặt dự án vừa được đổi ở nơi khác. Tải lại để xem bản mới nhất.',
   /** Câu DUY NHẤT của một 422 trỏ đúng ô (BUG-356): nói ở ô, không đổ lỗi "máy chủ". */
   fieldRejected: 'Giá trị này chưa hợp lệ nên chưa được lưu; hãy sửa lại.',
+  codeTaken: 'Mã dự án đã được dùng cho một dự án khác. Đổi mã rồi thử lại.',
   saveFallback: 'Không lưu được cài đặt dự án.',
   /** Viên chỉ báo khi lỗi nhập chặn tự lưu: không nói "chờ đồng bộ" cho thứ sẽ không đồng bộ (BUG-286). */
   unsavedProblems: 'Chưa lưu vì còn ô cần sửa',
@@ -174,4 +176,9 @@ export function partialSaveSentence(
 /** Câu dự phòng cho lỗi ghi không có nhánh riêng. */
 export function describeSaveFailure(error: ApiError): string {
   return describeError(toAppError(error)).description;
+}
+
+/** Câu nói ở ô bị từ chối: mã trùng (409 `PROJECT_CODE_TAKEN`, BUG-46) có câu riêng, còn lại là câu chung. */
+export function fieldSentenceOf(error: ApiError): string {
+  return readSettingsError(error).code === 'PROJECT_CODE_TAKEN' ? SETTINGS_SENTENCES.codeTaken : SETTINGS_SENTENCES.fieldRejected;
 }

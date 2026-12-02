@@ -30,7 +30,7 @@
  */
 
 import { useMemo } from 'react';
-import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { createAppApiClient } from '@/api/appClient';
 import { PROJECT_BUILDING_TYPES } from '@/api/schemas/projectSettings';
@@ -127,7 +127,8 @@ export function createProjectGateway(client: ApiClient, queryClient: QueryClient
     create: async (request) => {
       const result = await client.projects.create({
         body: toProjectWriteBody(request),
-        idempotencyKey: createUuid(),
+        // One per attempt, from the wizard: a retry or a repeat click replays instead of creating twice (BUG-52).
+        idempotencyKey: request.idempotencyKey,
       });
 
       if (!result.ok) {
@@ -173,6 +174,22 @@ function useCreateProjectGateway(): CreateProjectGateway {
   return useMemo(() => createProjectGateway(client, queryClient), [client, queryClient]);
 }
 
+/** Mã của các dự án đang có, để bước 1 báo trùng trước khi gửi (BUG-46). Đọc hỏng thì danh sách rỗng: máy chủ vẫn chặn bằng 409. */
+function useTakenProjectCodes(isOpen: boolean): readonly string[] {
+  const client = useMemo(() => createAppApiClient(), []);
+  const { data } = useQuery({
+    queryKey: queryKeys.project.list(),
+    queryFn: async ({ signal }) => {
+      const result = await client.projects.list({ signal });
+      if (!result.ok) throw result.error;
+      return result.data;
+    },
+    enabled: isOpen,
+  });
+
+  return useMemo(() => (data ?? []).flatMap((project) => (project.code === undefined ? [] : [project.code])), [data]);
+}
+
 /**
  * Thứ người dùng thấy thay cho hộp thoại đã sập.
  *
@@ -211,6 +228,7 @@ export interface CreateProjectModalContainerProps {
 /** `<CreateProjectModalContainer>` — the real dialog, wired. */
 export function CreateProjectModalContainer(props: CreateProjectModalContainerProps) {
   const gateway = useCreateProjectGateway();
+  const takenCodes = useTakenProjectCodes(props.isOpen);
 
   return (
     <ScreenErrorBoundary
@@ -224,6 +242,7 @@ export function CreateProjectModalContainer(props: CreateProjectModalContainerPr
         initialFloorCount={1}
         // Chung cư thường cao 3,0 m sàn–sàn: điền sẵn, vẫn sửa được (UX-20).
         initialFloorHeightM={3}
+        takenCodes={takenCodes}
         onDismiss={props.onDismiss}
         {...(props.onCreated !== undefined ? { onCreated: props.onCreated } : {})}
         {...(props.onToast !== undefined ? { onToast: props.onToast } : {})}

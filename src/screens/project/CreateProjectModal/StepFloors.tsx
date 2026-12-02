@@ -103,6 +103,58 @@ export function StepFloors(props: StepFloorsProps) {
         />
       ) : (
         <>
+          {/* Above the table, not under it: a new row grows the dialog downwards and leaves
+              "Thêm tầng" where it was, so a second quick click adds a second floor (BUG-19). */}
+          {/* Above the locked "Thêm tầng", not under it: wherever that button is in view, so is the
+              reason, never cut by the footer or faded under the body's bottom edge (BUG-231). */}
+          {props.floorCapNote !== null && (
+            <p id={FLOOR_CAP_NOTE_ID} className="text-[13px] leading-[18px] text-text-secondary">
+              {props.floorCapNote}
+            </p>
+          )}
+          {/* Both buttons line up with the apply field's box, not with its error line (BUG-230):
+              stacked below `sm`, side by side from it, each pushed down past the field's label. */}
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
+            {/* `mt-7`: the apply field's label above its box (`Input`: 20 px line + 8 px gap). */}
+            <span className={cn(FIELD_HIGH, 'sm:mt-7')}>
+              <Button
+                variant="secondary"
+                size="sm"
+                iconBefore={<Plus size={16} aria-hidden="true" />}
+                onClick={addFloor}
+                disabled={isSubmitting || !props.canAddFloor}
+                aria-describedby={props.floorCapNote !== null ? FLOOR_CAP_NOTE_ID : undefined}
+              >
+                Thêm tầng
+              </Button>
+            </span>
+            <div className="flex items-start gap-2">
+              <NumericField
+                label={<span className="whitespace-nowrap">Chiều cao áp cho mọi tầng</span>}
+                className="w-full"
+                value={props.applyHeightM ?? undefined}
+                onChange={props.setApplyHeightM}
+                min={PROJECT_LIMITS.storeyHeightMinM}
+                max={PROJECT_LIMITS.storeyHeightMaxM}
+                placeholder={HEIGHT_PLACEHOLDER}
+                unit="m"
+                disabled={isSubmitting}
+              />
+              <span className={cn(FIELD_HIGH, 'mt-7')}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    props.applyHeightToAllFloors();
+                    setApplyCount((count) => count + 1);
+                  }}
+                  disabled={isSubmitting || !props.canApplyHeight}
+                >
+                  Áp cho mọi tầng
+                </Button>
+              </span>
+            </div>
+          </div>
           {/* Fits the dialog at every width, 375 px included (BUG-110): the two fields
               take `w-full` so they shrink with their column instead of forcing the
               table wider than the dialog, the long header may wrap, and cells pad
@@ -172,56 +224,6 @@ export function StepFloors(props: StepFloorsProps) {
               ))}
             </Table.Body>
           </Table.Root>
-          {/* Above the locked "Thêm tầng", not under it: wherever that button is in view, so is the
-              reason, never cut by the footer or faded under the body's bottom edge (BUG-231). */}
-          {props.floorCapNote !== null && (
-            <p id={FLOOR_CAP_NOTE_ID} className="text-[13px] leading-[18px] text-text-secondary">
-              {props.floorCapNote}
-            </p>
-          )}
-          {/* Both buttons line up with the apply field's box, not with its error line (BUG-230):
-              stacked below `sm`, side by side from it, each pushed down past the field's label. */}
-          <div className="flex flex-col items-start gap-3 sm:flex-row sm:justify-between">
-            {/* `mt-7`: the apply field's label above its box (`Input`: 20 px line + 8 px gap). */}
-            <span className={cn(FIELD_HIGH, 'sm:mt-7')}>
-              <Button
-                variant="secondary"
-                size="sm"
-                iconBefore={<Plus size={16} aria-hidden="true" />}
-                onClick={addFloor}
-                disabled={isSubmitting || !props.canAddFloor}
-                aria-describedby={props.floorCapNote !== null ? FLOOR_CAP_NOTE_ID : undefined}
-              >
-                Thêm tầng
-              </Button>
-            </span>
-            <div className="flex items-start gap-2">
-              <NumericField
-                label={<span className="whitespace-nowrap">Chiều cao áp cho mọi tầng</span>}
-                className="w-full"
-                value={props.applyHeightM ?? undefined}
-                onChange={props.setApplyHeightM}
-                min={PROJECT_LIMITS.storeyHeightMinM}
-                max={PROJECT_LIMITS.storeyHeightMaxM}
-                placeholder={HEIGHT_PLACEHOLDER}
-                unit="m"
-                disabled={isSubmitting}
-              />
-              <span className={cn(FIELD_HIGH, 'mt-7')}>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => {
-                    props.applyHeightToAllFloors();
-                    setApplyCount((count) => count + 1);
-                  }}
-                  disabled={isSubmitting || !props.canApplyHeight}
-                >
-                  Áp cho mọi tầng
-                </Button>
-              </span>
-            </div>
-          </div>
         </>
       )}
     </div>

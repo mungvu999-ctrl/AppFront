@@ -252,3 +252,21 @@ describe('[router] /projects về danh sách dự án ở /', () => {
     expect(memoryRouter.state.location.pathname).toBe('/');
   });
 });
+
+describe('[router] /projects/:projectId mở bước Duyệt tầng (BUG-24)', () => {
+  it('chuyển hướng thay vì 404', () => {
+    const flatten = (list: readonly RouteObject[]): RouteObject[] => list.flatMap((route) => [route, ...flatten(route.children ?? [])]);
+    const redirect = flatten(routes).find((route) => route.path === '/projects/:projectId');
+
+    expect(redirect).toBeDefined();
+    const memoryRouter = createMemoryRouter(
+      [redirect!, { path: ROUTE_PATTERNS.projectFloors, element: <div>duyệt tầng</div> }],
+      { initialEntries: ['/projects/p1'] },
+    );
+
+    render(<RouterProvider router={memoryRouter} />);
+
+    expect(screen.getByText('duyệt tầng')).toBeInTheDocument();
+    expect(memoryRouter.state.location.pathname).toBe(ROUTES.project.floors('p1'));
+  });
+});

@@ -39,6 +39,8 @@ export interface ModalRootProps {
    * (tiêu điểm đã rơi về `body`) thì đóng hộp thoại vẫn về đúng nút ấy (G57).
    */
   returnFocusRef?: React.RefObject<HTMLElement | null>;
+  /** 'top': neo mép trên, chỉ giãn xuống dưới — hộp thoại đổi chiều cao khi đang bấm (thêm dòng) thì nút không chạy chỗ (BUG-19). */
+  align?: 'center' | 'top';
 }
 
 function ModalRoot({
@@ -48,6 +50,7 @@ function ModalRoot({
   width = 480,
   titleId: externalTitleId,
   returnFocusRef,
+  align = 'center',
 }: ModalRootProps) {
   const prefersReducedMotion = useReducedMotion();
   const modalRef = useRef<HTMLDivElement>(null);
@@ -121,7 +124,7 @@ function ModalRoot({
       <AnimatePresence>
         {isOpen && (
           <div
-            className="fixed inset-0 flex items-center justify-center p-4 pointer-events-none"
+            className={cn('fixed inset-0 flex justify-center p-4 pointer-events-none', align === 'top' ? 'items-start pt-[5vh]' : 'items-center')}
             style={{ zIndex: Z_INDEX.modal }}
           >
             {/* Lớp phủ */}
