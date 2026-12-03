@@ -63,7 +63,8 @@ export function getActiveBuildingPose(): BuildingPose | null {
   const live = useLiveTransforms.getState().transforms.get(buildingId as string)
   return {
     position: live?.position ?? building.position,
-    rotationY: live?.rotation ?? building.rotation[1] ?? 0,
+    // A building node without `rotation` (partial store state) must not crash snapping.
+    rotationY: live?.rotation ?? building.rotation?.[1] ?? 0,
   }
 }
 
