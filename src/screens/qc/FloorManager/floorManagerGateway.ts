@@ -81,7 +81,8 @@ import {
 } from '@/domain/axes/alignFloors';
 import { copyFloor, type CopyFloorResult, type FloorContents } from '@/domain/axes/copyFloor';
 import { applyPatch } from '@/domain/spatial/applyPatch';
-import { computeArea, totalArea } from '@/domain/rooms/area';
+import { computeArea } from '@/domain/rooms/area';
+import { type FloorAreaRoom, totalFloorArea } from '@/domain/rooms/floorArea';
 import { createId } from '@/domain/spatial/ids';
 import {
   idsOnLevel,
@@ -105,7 +106,6 @@ import type {
   WallId,
 } from '@/domain/spatial/types';
 import { humanTextKey, normalizeHumanText, type HumanTextFailureReason } from '@/domain/text/humanText';
-import type { PointMm } from '@/domain/units/compare';
 import { millimetres, roundMeasurement, type Millimetres } from '@/domain/units/types';
 
 import { createAppApiClient } from '@/api/appClient';
@@ -351,20 +351,21 @@ export function roomsOfLevel(graph: NormalizedSpatial | null, levelId: LevelId):
 }
 
 /**
- * Đường bao (mm) các phòng của một tầng — đầu vào của `totalArea`.
+ * Phòng của một tầng ở dạng `totalFloorArea` đọc: đường bao (mm) và diện tích thông thuỷ máy chủ gửi (nếu có).
  */
-export function roomOutlinesOfLevel(graph: NormalizedSpatial | null, levelId: LevelId): PointMm[][] {
-  return roomsOfLevel(graph, levelId).map((room) =>
-    room.outline.map((corner) => ({ x: millimetres(corner.x), y: millimetres(corner.y) })),
-  );
+export function roomAreasOfLevel(graph: NormalizedSpatial | null, levelId: LevelId): FloorAreaRoom[] {
+  return roomsOfLevel(graph, levelId).map((room) => ({
+    outline: room.outline.map((corner) => ({ x: millimetres(corner.x), y: millimetres(corner.y) })),
+    clearAreaM2: room.clearAreaM2,
+  }));
 }
 
 /**
- * Diện tích sàn của một tầng, mét vuông: `totalArea` cộng mm² rồi làm tròn MỘT lần, như
- * màn Phòng. Cộng `Room.areaM2` (đã làm tròn từng phòng) lệch 0,01 m² (73,91 cạnh 73,90, K5).
+ * Diện tích sàn của một tầng, mét vuông — CÙNG số màn Phòng (2D) in: thông thuỷ khi có, không thì tim tường
+ * (`totalFloorArea`, QA-25); cộng mm² rồi làm tròn MỘT lần.
  */
 export function areaOfLevel(graph: NormalizedSpatial | null, levelId: LevelId): number {
-  return totalArea(roomOutlinesOfLevel(graph, levelId));
+  return totalFloorArea(roomAreasOfLevel(graph, levelId));
 }
 
 /**

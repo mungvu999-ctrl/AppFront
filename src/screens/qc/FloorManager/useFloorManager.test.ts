@@ -323,6 +323,19 @@ describe('cao độ ghi đè (BUG-289)', () => {
   });
 });
 
+describe('[DT-04] chỉ báo tự lưu', () => {
+  it('chưa sửa gì: không câu; sửa chiều cao xong: "Đã lưu lúc hh:mm"', async () => {
+    const mounted = await mountSettled();
+    const groundId = String(FLOOR_MANAGER_SAMPLE_GROUND_ID);
+
+    expect(mounted.result.current.savedText).toBeNull();
+    await commitField(mounted, groundId, 'height', '3,6');
+    await waitFor(() => {
+      expect(mounted.result.current.savedText).toMatch(/^Đã lưu lúc \d{2}:\d{2}$/);
+    });
+  });
+});
+
 describe('đổi chiều cao giữ cao độ ghi đè (BUG-517)', () => {
   it('Tầng mái đặt tay cao hơn 1 m: đổi chiều cao Tầng trệt chỉ dịch Tầng 2, Tầng mái giữ cao độ và nhãn "Ghi đè"', async () => {
     const mounted = await mountSettled();

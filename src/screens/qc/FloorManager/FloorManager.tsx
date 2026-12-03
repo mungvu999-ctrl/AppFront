@@ -169,6 +169,10 @@ export function FloorManager(props: FloorManagerProps) {
           eyebrow={props.projectName ? `Dự án ${props.projectName} · ${SCREEN_TITLE}` : SCREEN_TITLE}
           title={state === 'empty' ? PAGE_TITLE_EMPTY : PAGE_TITLE}
         />
+        {/* A7: không nút lưu — vùng sống luôn có mặt để trình đọc màn hình nghe "Đã lưu lúc…" (DT-04). */}
+        <p className="text-[12px] text-text-secondary empty:hidden" role="status">
+          {props.savedText ?? ''}
+        </p>
         {nextTask === null || isLoadError || state === 'loading' ? null : (
           <FloorNextTask
             onAction={
@@ -178,7 +182,7 @@ export function FloorManager(props: FloorManagerProps) {
                   : undefined
                 : props.onOpenFloorScreen === undefined
                   ? undefined
-                  : () => props.onOpenFloorScreen?.(nextTask.floorId, nextTask.kind === 'scale' ? 'scale' : 'walls')
+                  : () => props.onOpenFloorScreen?.(nextTask.floorId, nextTask.screen)
             }
             task={nextTask}
           />

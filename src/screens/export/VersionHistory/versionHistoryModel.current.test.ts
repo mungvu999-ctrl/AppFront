@@ -11,7 +11,7 @@ describe('unsavedEditsNotice (HOP-DONG-MOI §5: hiện tại ⇔ khớp revision
     ]);
 
     expect(notice).toBe(
-      'Tầng đã sửa sau v2, phần sửa này chưa lưu thành phiên bản. Phục hồi về v2 sẽ bỏ phần sửa ấy.',
+      'Tầng đã sửa sau v2, phần sửa này chưa thành phiên bản riêng. Phục hồi bất kỳ bản nào cũng tự lưu phần sửa ấy thành một phiên bản trước, nên không mất.',
     );
   });
 

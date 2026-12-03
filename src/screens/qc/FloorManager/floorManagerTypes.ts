@@ -357,6 +357,8 @@ export interface FloorManagerViewProps {
   readonly onOpenViewer?: (() => void) | undefined;
   /** Tên dự án cho breadcrumb "Dự án › <tên> › Quản lý tầng" (N0-05); `null`/vắng thì bỏ cấp ấy. */
   readonly projectName?: string | null | undefined;
+  /** "Đã lưu lúc 14:32" sau lượt ghi tầng gần nhất máy chủ đã nhận (A7, DT-04); `null`/vắng khi chưa lưu gì trong phiên. */
+  readonly savedText?: string | null | undefined;
   /**
    * Câu chặn trùng cao độ của lượt sửa gần nhất, `null` khi lượt vừa rồi hợp lệ.
    *

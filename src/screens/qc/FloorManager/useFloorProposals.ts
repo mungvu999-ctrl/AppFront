@@ -52,8 +52,11 @@ export interface UseFloorProposalsResult {
   readonly panel: FloorProposalPanelProps;
 }
 
-/** Tầng theo thứ tự màn đang hiện; `order` của viewmodel lấy từ vị trí. */
-export type ProposalFloor = Omit<HouseProjectFloor, 'order'>;
+/**
+ * Tầng theo thứ tự màn đang hiện; `order` của viewmodel lấy từ vị trí. `pendingReviewText: null` (dòng bảng tầng) =
+ * tầng đã duyệt xong: máy không đề xuất cho nó (QA-13).
+ */
+export type ProposalFloor = Omit<HouseProjectFloor, 'order' | 'reviewed'> & { readonly pendingReviewText?: string | null };
 
 const FIELD_NAMES: Readonly<Record<LevelValueField, string>> = { elevation: 'cao độ', height: 'chiều cao' };
 
@@ -154,7 +157,7 @@ export function useFloorProposals(
   const [busy, setBusy] = useState(false);
 
   // Chỉ các trường viewmodel đọc: chọn/rê chuột ở bảng tầng không dựng lại dòng (C F8).
-  const floorsKey = floors.map((f) => `${f.id}\u0000${f.name}\u0000${f.elevationMm}\u0000${f.heightMm}\u0000${String(f.hasDrawing)}`).join('\u0001');
+  const floorsKey = floors.map((f) => `${f.id}\u0000${f.name}\u0000${f.elevationMm}\u0000${f.heightMm}\u0000${String(f.hasDrawing)}\u0000${String(f.pendingReviewText === null)}`).join('\u0001');
   const stableFloors = useMemo(
     () =>
       floors.map((floor, order) => ({
@@ -164,6 +167,7 @@ export function useFloorProposals(
         elevationMm: floor.elevationMm,
         heightMm: floor.heightMm,
         ...(floor.hasDrawing === undefined ? {} : { hasDrawing: floor.hasDrawing }),
+        reviewed: floor.pendingReviewText === null,
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- khoá theo nội dung, không theo danh tính mảng.
     [floorsKey],

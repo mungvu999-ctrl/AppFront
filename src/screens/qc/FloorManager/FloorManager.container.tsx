@@ -235,6 +235,7 @@ function WiredFloorManager(props: FloorManagerContainerProps) {
       unsupportedNotices={result.unsupportedNotices}
       axisMismatchNotice={result.axisMismatchNotice}
       projectName={result.projectName}
+      savedText={result.savedText}
       onOpenViewer={props.onOpenViewer}
       {...(props.separateUnits === undefined
         ? {}

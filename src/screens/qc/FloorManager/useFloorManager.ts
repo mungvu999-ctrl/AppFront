@@ -79,11 +79,10 @@ import {
 } from '@/domain/axes/alignFloors';
 import { explainHealthScore, groupViolationsByLevel, HEALTH_SCORE_MAX } from '@/domain/rules/healthScore';
 import type { Violation } from '@/domain/rules/registry';
-import { totalArea } from '@/domain/rooms/area';
+import { type FloorAreaRoom, totalFloorArea } from '@/domain/rooms/floorArea';
 import type { NormalizedSpatial } from '@/domain/spatial/normalize';
 import type { Level, LevelId } from '@/domain/spatial/types';
 import { HUMAN_TEXT_MAX_LENGTH, normalizeHumanText } from '@/domain/text/humanText';
-import type { PointMm } from '@/domain/units/compare';
 import { PROJECT_LIMITS } from '@/domain/project/limits';
 import {
   metres,
@@ -104,6 +103,7 @@ import type { CommandContext } from '@/lib/commands/business/shared';
 import { PROJECT_NOT_FOUND_DESCRIPTION } from '@/components/feedback/ProjectSpatialGate';
 import { describeError, toAppError } from '@/lib/errors';
 import { readWireError } from '@/lib/errors/wireError';
+import { formatClockTime } from '@/lib/format/datetime';
 import { formatArea, formatLength } from '@/lib/format/measure';
 import { formatNumber, formatPercent, MISSING_VALUE, parseNumber } from '@/lib/format/number';
 import { getAppAnnouncer, type Announcer } from '@/lib/input/announcer';
@@ -130,7 +130,7 @@ import { floorScaleStateOf, scaleImplausibleOf } from '../shared/floorReviewGate
 
 import {
   areaOfLevel,
-  roomOutlinesOfLevel,
+  roomAreasOfLevel,
   createAddFloorCommand,
   createChangeFloorHeightCommands,
   createChangeLevelElevationCommand,
@@ -628,6 +628,8 @@ export function useFloorManager(
   const [hasUnsavedContents, setHasUnsavedContents] = useState(false);
   const [ownCollapsed, setOwnCollapsed] = useState(options.initialCollapsed ?? false);
   const [isAutoElevation, setIsAutoElevation] = useState(false);
+  /** Giờ máy chủ nhận lượt ghi tầng gần nhất — câu "Đã lưu lúc hh:mm" (A7, DT-04). */
+  const [savedAt, setSavedAt] = useState<number | null>(null);
   const [drafts, setDrafts] = useState<Readonly<Record<string, FloorRowDraft>>>({});
 
   /*
@@ -1042,6 +1044,7 @@ export function useFloorManager(
         const failure = await sendInOrder(plan.requests);
 
         if (failure === null) {
+          setSavedAt(gateway.now());
           await plan.onSynced?.();
 
           return;
@@ -1065,7 +1068,7 @@ export function useFloorManager(
       }).catch((error: unknown) => {
         reportFailure(error);
       }),
-    [dispatchBundle, invalidate, notifications, projectId, queueKey, readContext, reportFailure, run, runAll],
+    [dispatchBundle, gateway, invalidate, notifications, projectId, queueKey, readContext, reportFailure, run, runAll],
   );
 
   /** Kế hoạch nghịch đảo của một bước, dựng SAU khi đồ thị đã lùi cục bộ. */
@@ -1740,7 +1743,7 @@ export function useFloorManager(
         readonly wallCount: number;
         readonly roomCount: number;
         readonly areaM2: number;
-        readonly roomOutlinesMm: readonly (readonly PointMm[])[];
+        readonly roomAreas: readonly FloorAreaRoom[];
       }
     >();
 
@@ -1756,7 +1759,7 @@ export function useFloorManager(
         wallCount: wallCountOfLevel(graph, level.id),
         roomCount: roomsOfLevel(graph, level.id).length,
         areaM2: areaOfLevel(graph, level.id),
-        roomOutlinesMm: roomOutlinesOfLevel(graph, level.id),
+        roomAreas: roomAreasOfLevel(graph, level.id),
       });
     }
 
@@ -1885,7 +1888,7 @@ export function useFloorManager(
 
   const footer = useMemo<FloorTableFooterVm>(() => {
     // Tổng chân bảng: mọi đường bao của các tầng đã đếm, cộng mm² rồi làm tròn MỘT lần (K5).
-    let areaOutlines: (readonly PointMm[])[] | null = null;
+    let areaOutlines: FloorAreaRoom[] | null = null;
     let wallTotal: number | null = null;
     let roomTotal: number | null = null;
 
@@ -1901,7 +1904,7 @@ export function useFloorManager(
       }
 
       countedFloors.push({ name: row.name, state: row.scaleState });
-      areaOutlines = [...(areaOutlines ?? []), ...counts.roomOutlinesMm];
+      areaOutlines = [...(areaOutlines ?? []), ...counts.roomAreas];
       wallTotal = (wallTotal ?? 0) + counts.wallCount;
       roomTotal = (roomTotal ?? 0) + counts.roomCount;
     }
@@ -1910,7 +1913,7 @@ export function useFloorManager(
       floorCountText: floorCountText(rows.filter((row) => !row.isSection).length), // NO-482: mặt cắt không phải tầng
       totalHeightText,
       totalAreaText:
-        areaOutlines === null ? MISSING_VALUE : totalMeasureTextOf(formatArea(totalArea(areaOutlines)), countedFloors),
+        areaOutlines === null ? MISSING_VALUE : totalMeasureTextOf(formatArea(totalFloorArea(areaOutlines)), countedFloors),
       totalWallCountText: countText(wallTotal),
       totalRoomCountText: countText(roomTotal),
     };
@@ -2008,5 +2011,6 @@ export function useFloorManager(
     unsupportedNotices,
     axisMismatchNotice,
     projectName,
+    savedText: savedAt === null ? null : `Đã lưu lúc ${formatClockTime(new Date(savedAt))}`,
   };
 }

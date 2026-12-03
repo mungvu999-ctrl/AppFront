@@ -22,6 +22,7 @@ import {
   signedAreaMm2,
   totalArea,
 } from '../area';
+import { totalFloorArea } from '../floorArea';
 
 /* -------------------------------------------------------------------------- */
 /* Fixtures.                                                                   */
@@ -204,6 +205,18 @@ describe('rounding once, at the end', () => {
 
   it('never hands back a negative zero', () => {
     expect(Object.is(computeArea([point(0, 0), point(1000, 0), point(2000, 0)]), 0)).toBe(true);
+  });
+});
+
+describe('the floor area every screen totals (QA-25)', () => {
+  it('reads the clear area where the server sent one, the centreline outline elsewhere', () => {
+    // 4000 × 2500 centreline = 10,00 m², but the server says 9,53 m² inside the walls.
+    const store = { outline: rectangle(4000, 2500), clearAreaM2: 9.53 };
+    const hall = { outline: rectangle(2000, 1000) };
+
+    expect(totalFloorArea([store])).toBe(9.53);
+    expect(totalFloorArea([store, hall])).toBe(11.53);
+    expect(totalFloorArea([hall, hall])).toBe(totalArea([hall.outline, hall.outline]));
   });
 });
 
