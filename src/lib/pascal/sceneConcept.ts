@@ -1,5 +1,5 @@
 import type { DesignConceptApi } from '@/api/client';
-import type { DesignAddition, DesignConcept, DesignConceptState } from '@/api/schemas/designConcept';
+import type { DesignAddition, DesignConceptState } from '@/api/schemas/designConcept';
 import { getSessionSnapshot } from '@/lib/auth/state';
 
 import { sceneStyleFromConcept } from './designStyles';
@@ -12,7 +12,7 @@ import { SCENE_STYLES, type SceneStyle } from './sceneStyles';
  * 403/404 = không có concept (im lặng), lỗi đọc/ném = dự phòng CÓ câu báo, concept chưa `done` = không áp.
  */
 
-/** Đọc concept AI (N47) hỏng: cảnh mở với phong cách cũ + tự bày đồ — báo rõ, không âm thầm. */
+/** Đọc concept AI (N47) hỏng: cảnh mở với phong cách cũ — báo rõ, không âm thầm. */
 export const CONCEPT_FALLBACK_NOTICE = 'Chưa tải được phong cách thiết kế AI, đang hiện phong cách dự phòng. Tải lại trang để thử lại.';
 
 export interface ConceptRead {
@@ -33,12 +33,6 @@ export const readConcept = async (api: Pick<DesignConceptApi, 'read'>, projectId
   }
 };
 
-/**
- * Đồ bày trong 3D: có concept AI đã xong → AI quyết (không tự bày, chỉ đồ AI bổ sung); không có
- * (Design Director tắt, chưa chạy, đọc lỗi) → tự bày phòng trống làm dự phòng.
- */
-export const furnishModeOf = (concept: DesignConcept['result']): 'on' | 'off' => (concept === undefined ? 'on' : 'off');
-
 export interface SceneConcept {
   /** Phong cách của concept đã xong; `undefined` = không có concept, nơi gọi giữ phong cách của mình. */
   readonly style: SceneStyle | undefined;
@@ -55,7 +49,9 @@ export const sceneConceptOf = ({ state, failure }: ConceptRead): SceneConcept =>
   return {
     style: concept === undefined ? undefined : sceneStyleFromConcept(concept, SCENE_STYLES[concept.baseStyle], state?.active?.styleId),
     additions: concept?.additions ?? [],
-    furnish: furnishModeOf(concept),
+    // QA-28/32: 3D hiện đúng đồ của 2D — không tự bày phòng trống (bộ mẫu 4 tầng: 21 món lưu → 153 món dựng khi bật).
+    // Concept AI đã xong vẫn thêm đồ AI bổ sung (`additions`), là thứ người dùng tự chọn chạy.
+    furnish: 'off',
     source: failure !== undefined ? `fallback:${failure}` : concept === undefined ? 'none' : 'done',
     notice: failure !== undefined ? CONCEPT_FALLBACK_NOTICE : null,
   };

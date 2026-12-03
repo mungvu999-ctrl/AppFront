@@ -60,10 +60,11 @@ describe.each([
   ['F1 (căn hộ, đồ người dùng + đồ sinh)', () => graphOf(fixtureF1({ ext: false }).doc), false],
 ])('đường dựng cảnh ngang hàng — %s', (_name, make, rulesBite) => {
   const graph = make();
-  const standard = standardSceneOf(graph);
+  // Mọi viewer thật truyền `furnish` từ `sceneConceptOf` (luôn 'off' — QA-28): mốc so sánh cũng vậy.
+  const standard = standardSceneOf(graph, { furnish: 'off' });
 
   it.runIf(rulesBite)('luật có tác dụng: cảnh chuẩn khác cảnh thô (toPascalScene) và khác `raw`', () => {
-    const raw = standardSceneOf(graph, { raw: true });
+    const raw = standardSceneOf(graph, { raw: true, furnish: 'off' });
     expect(raw.repairs).toEqual([]);
     expect(itemsOf(standard.scene)).not.toBe(itemsOf(raw.scene));
     expect(itemsOf(standard.scene)).not.toBe(itemsOf(toPascalScene(graph, { furnish: 'on' }).scene));
@@ -71,14 +72,14 @@ describe.each([
 
   it('kiểu bridge (repairs truyền sẵn từ sessionRepairs) = cảnh chuẩn', () => {
     const { graph: repaired, repairs } = sessionRepairs(createRepairSession(), graph);
-    const viaBridge = standardSceneOf(repaired, { raw: false, repairs: new Map(repairs.map((r) => [r.furnitureId, r])) });
+    const viaBridge = standardSceneOf(repaired, { furnish: 'off', raw: false, repairs: new Map(repairs.map((r) => [r.furnitureId, r])) });
     expect(itemsOf(viaBridge.scene)).toBe(itemsOf(standard.scene));
     expect(viaBridge.repairs).toEqual(standard.repairs);
   });
 
   it('lịch sử phiên bản (convertScene) = cảnh chuẩn', async () => {
     const { convertScene } = await import('@/screens/export/VersionHistory/versionHistoryScene');
-    const { scene } = convertScene(normalizeSpatial(graph));
+    const { scene } = convertScene(normalizeSpatial(graph), { furnish: 'off' });
     expect(scene).not.toBeNull();
     expect(itemsOf(scene as PascalScene)).toBe(itemsOf(standard.scene));
   });
@@ -91,7 +92,7 @@ describe.each([
 describe('raw: true tắt cả bốn luật', () => {
   it('raw = toPascalScene với `rulesOff` đủ bốn, không sửa cảnh', () => {
     const graph = graphOf(fixtureF4().doc);
-    const raw = standardSceneOf(graph, { raw: true });
+    const raw = standardSceneOf(graph, { raw: true, furnish: 'off' });
     expect(raw.repairs).toEqual([]);
     expect(raw.layer.repairs).toBe(0);
   });

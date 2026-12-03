@@ -109,7 +109,7 @@ describe('ba viewer dùng cùng thư viện', () => {
   });
 
   it('viewer di động chờ thư viện chốt rồi mới dựng; ba đường cho cùng tập món/mẫu/kích thước/hướng/vật liệu', async () => {
-    const bundled = itemsOf(standardSceneOf(graph).scene);
+    const bundled = itemsOf(standardSceneOf(graph, { furnish: 'off' }).scene);
     await mountMobile();
     await new Promise((r) => setTimeout(r, 20));
     expect(mounted).toHaveLength(0); // mã cũ: đã dựng bằng danh mục đóng gói ở đây
@@ -121,10 +121,10 @@ describe('ba viewer dùng cùng thư viện', () => {
 
     const editor = (() => {
       const { graph: repaired, repairs } = sessionRepairs(createRepairSession(), graph);
-      return itemsOf(standardSceneOf(repaired, { raw: false, repairs: new Map(repairs.map((r) => [r.furnitureId, r])) }).scene);
+      return itemsOf(standardSceneOf(repaired, { furnish: 'off', raw: false, repairs: new Map(repairs.map((r) => [r.furnitureId, r])) }).scene);
     })();
     const { convertScene } = await import('@/screens/export/VersionHistory/versionHistoryScene');
-    const history = itemsOf(convertScene(normalizeSpatial(graph)).scene as PascalScene);
+    const history = itemsOf(convertScene(normalizeSpatial(graph), { furnish: 'off' }).scene as PascalScene);
     const mobile = itemsOf(mounted[0] as PascalScene);
 
     expect(editor).not.toBe(bundled); // thư viện giả có tác dụng: không thì test này không chứng minh gì
@@ -185,7 +185,7 @@ describe('ba viewer dùng cùng thư viện', () => {
     await lib;
     expect((await loadSceneConcept('p1')).notice).toBeNull();
     conceptReply = async () => ({ ok: false, error: { kind: 'forbidden' } });
-    expect(await loadSceneConcept('p1')).toMatchObject({ source: 'none', notice: null, furnish: 'on' });
+    expect(await loadSceneConcept('p1')).toMatchObject({ source: 'none', notice: null, furnish: 'off' });
 
     conceptReply = async () => ({ ok: false, error: { kind: 'server' } });
     const notices: (string | null)[] = [];
