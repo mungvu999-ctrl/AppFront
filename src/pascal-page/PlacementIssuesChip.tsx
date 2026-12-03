@@ -8,7 +8,7 @@
  * chỗ (`layer.unplaced`) hiện "Chưa bố trí được: <món> — <lý do>" + nút "Xem hộp gốc" bật/tắt khung hộp gốc trong cảnh.
  */
 /* eslint-disable react-refresh/only-export-components -- hàm thuần đi kèm chip để test gọi thẳng. */
-import { useScene } from '@pascal-app/core';
+import { emitter, useScene } from '@pascal-app/core';
 import { AlertTriangle } from 'lucide-react';
 import { useMemo } from 'react';
 
@@ -174,14 +174,23 @@ export function PlacementIssuesChip({ useViewer, scene = useScene as unknown as 
     return { issues: [...sanitaryPlacementIssues(graph), ...scenePlacementIssues(graph)], repairs };
   }, [spatial, enabled, session]);
   // ponytail: chỉ chọn, không chuyển tầng — món ở tầng khác cần đổi tầng tay.
+  // 3D-14 (nghiệm thu 02/12): chọn xong thì phóng camera tới món (cùng sự kiện cây đối tượng của vendor dùng).
   const onPick =
     useViewer === undefined
       ? undefined
-      : (furnitureId: string) => useViewer.getState().setSelection({ selectedIds: [toPascalId('item', furnitureId)] });
+      : (furnitureId: string) => {
+          const nodeId = toPascalId('item', furnitureId);
+          useViewer.getState().setSelection({ selectedIds: [nodeId] });
+          emitter.emit('camera-controls:focus', { nodeId: nodeId as never });
+        };
   // ponytail: bật khung qua `updateNode` (một bước hoàn tác); node `DRESS-` + `unconfirmed` không lưu, không nhận nuôi.
+  // 3D-14: bật khung thì phóng tới nó — món chưa bố trí được thường nằm ngoài khung nhìn.
   const onToggleOutline = (outlineId: string): void => {
     const node = scene.getState().nodes[outlineId];
-    if (node !== undefined) scene.getState().updateNode(outlineId, { visible: node.visible === false });
+    if (node === undefined) return;
+    const showing = node.visible === false;
+    scene.getState().updateNode(outlineId, { visible: showing });
+    if (showing) emitter.emit('camera-controls:focus', { nodeId: outlineId as never });
   };
   return (
     <PlacementIssuesView
