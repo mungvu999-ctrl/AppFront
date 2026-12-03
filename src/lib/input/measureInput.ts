@@ -4,9 +4,9 @@
  * trần, và trả CÂU LỖI để ô hiện ngay dưới nó — không ô nào tự `Number(text)` rồi im lặng trả số cũ.
  */
 
-import { formatLength } from '../../lib/format/measure';
-import { parseLength, type LengthUnit } from './parse';
-import { millimetres } from './types';
+import { parseLength, type LengthUnit } from '@/domain/units/parse';
+import { millimetres } from '@/domain/units/types';
+import { formatLength } from '@/lib/format/measure';
 
 /** Trần chiều dài một đoạn tường: 100 m — dài hơn gần như chắc thừa số 0 (BUG-61: 999999 mm ≈ 1 km). */
 export const MAX_WALL_LENGTH_MM = 100_000;

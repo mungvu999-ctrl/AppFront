@@ -517,7 +517,7 @@ describe('canvas vẽ (B3)', () => {
     expect(onPick).toHaveBeenCalledWith('bed', null);
   });
 
-  it('ô số: Enter ghi rộng × sâu mới, số không hợp lệ trả về số cũ', () => {
+  it('ô số: Enter ghi rộng × sâu mới; số không hợp lệ không ghi và báo ngay dưới ô (BUG-62)', () => {
     const onResize = vi.fn();
     const onRotate = vi.fn();
 
@@ -532,7 +532,7 @@ describe('canvas vẽ (B3)', () => {
     fireEvent.change(width, { target: { value: '0' } });
     fireEvent.blur(width);
     expect(onResize).toHaveBeenCalledTimes(1);
-    expect((width as HTMLInputElement).value).toBe('600');
+    expect(screen.getByText('Chiều rộng (mm): Nhập một số lớn hơn 0.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Xoay 90°/u }));
     expect(onRotate).toHaveBeenCalledWith('F-001');

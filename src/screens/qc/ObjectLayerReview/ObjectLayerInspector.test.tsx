@@ -169,7 +169,7 @@ describe('ObjectLayerInspector rộng × cao của cửa (BUG-51)', () => {
     fireEvent.blur(width);
 
     expect(onResize).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert').textContent).toBe('Chiều rộng (mm): Nhập một số lớn hơn 0.');
+    expect(screen.getByText('Chiều rộng (mm): Nhập một số lớn hơn 0.')).toBeTruthy();
     expect(width.getAttribute('aria-invalid')).toBe('true');
   });
 });

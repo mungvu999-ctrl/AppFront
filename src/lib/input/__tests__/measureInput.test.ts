@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkMeasureInput, MAX_WALL_LENGTH_MM, MEASURE_NOT_POSITIVE, MEASURE_UNREADABLE } from '../inputCheck';
+import { checkMeasureInput, MAX_WALL_LENGTH_MM, MEASURE_NOT_POSITIVE, MEASURE_UNREADABLE } from '../measureInput';
 
 const wall = (text: string) => checkMeasureInput(text, { maxMm: MAX_WALL_LENGTH_MM });
 

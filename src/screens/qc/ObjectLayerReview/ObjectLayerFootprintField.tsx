@@ -9,7 +9,7 @@ import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { FieldRow } from '@/components/ui/FieldRow';
-import { checkMeasureInput, MAX_OBJECT_SIDE_MM } from '@/domain/units/inputCheck';
+import { checkMeasureInput, MAX_OBJECT_SIDE_MM } from '@/lib/input/measureInput';
 
 import type { FootprintLabels } from './objectLayerResize';
 

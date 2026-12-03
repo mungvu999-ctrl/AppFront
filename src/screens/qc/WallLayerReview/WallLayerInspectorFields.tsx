@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
-import { checkMeasureInput, MAX_WALL_LENGTH_MM } from '@/domain/units/inputCheck';
+import { checkMeasureInput, MAX_WALL_LENGTH_MM } from '@/lib/input/measureInput';
 
 import { CUSTOM_MAX_MM, CUSTOM_MIN_MM, parseCustomThickness } from './customThickness';
 
