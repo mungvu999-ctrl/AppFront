@@ -144,7 +144,7 @@ function figureOf(
   };
 }
 
-/** `FURNITURE-CLASH` thật trên bộ mẫu "sạch" — đồ đạc chồng tường/nhau, xoá được. */
+/** `FURNITURE-CLASH` thật trên bộ mẫu "sạch" — đồ nội thất chồng tường/nhau, xoá được. */
 const NORMALIZED_CLEAN = normalizeSpatial(CLEAN_BUILDING_SCENARIO.graph);
 const CLEAN_RESULT = runRules(NORMALIZED_CLEAN, { registry: REGISTRY });
 
@@ -160,7 +160,7 @@ const SUCCESS_RULE = ruleOf(SUCCESS_VIOLATION.ruleCode);
 const SUCCESS_ENTITY = NORMALIZED_CLEAN.byId[SUCCESS_VIOLATION.entityId];
 
 if (SUCCESS_ENTITY === undefined || !isEntityOfKind('furniture', SUCCESS_ENTITY)) {
-  throw new Error(`entityId "${SUCCESS_VIOLATION.entityId}" không phải một đồ đạc thật`);
+  throw new Error(`entityId "${SUCCESS_VIOLATION.entityId}" không phải một đồ nội thất thật`);
 }
 
 const SUCCESS_CONFIDENCE_LABEL = formatNumber(SUCCESS_ENTITY.confidence, { fractionDigits: 2 });
@@ -172,7 +172,7 @@ const SUCCESS_CAUSES: readonly ViolationCause[] = [
   },
   {
     id: 'rule-group',
-    text: `đồ đạc có thể đã được đặt sai vị trí trong bước dựng mô hình, vì đây là luật thuộc nhóm ${RULE_GROUP_LABELS[SUCCESS_RULE.group]}`,
+    text: `đồ nội thất có thể đã được đặt sai vị trí trong bước dựng mô hình, vì đây là luật thuộc nhóm ${RULE_GROUP_LABELS[SUCCESS_RULE.group]}`,
   },
 ];
 
@@ -180,7 +180,7 @@ const SUCCESS_OBJECTS: readonly ViolationObject[] = [
   {
     entityId: SUCCESS_ENTITY.id,
     code: displayCodeIn(NORMALIZED_CLEAN, SUCCESS_ENTITY.id),
-    kindLabel: 'đồ đạc',
+    kindLabel: 'đồ nội thất',
     confidenceLabel: SUCCESS_CONFIDENCE_LABEL,
     isSubject: true,
   },
@@ -190,7 +190,7 @@ const SUCCESS_ACTIONS: readonly ViolationAction[] = [
   {
     kind: 'deleteObject',
     label: 'xoá đối tượng',
-    description: 'gỡ đồ đạc khỏi mô hình; hoàn tác được trong 8 giây.',
+    description: 'gỡ đồ nội thất khỏi mô hình; hoàn tác được trong 8 giây.',
     affectedEntityIds: [SUCCESS_ENTITY.id],
   },
 ];
@@ -373,7 +373,7 @@ export const ErrorState: Story = {
   },
 };
 
-/** 5 · xong — đồ đạc chồng tường, xoá được, hai nguyên nhân khả dĩ. */
+/** 5 · xong — đồ nội thất chồng tường, xoá được, hai nguyên nhân khả dĩ. */
 export const Success: Story = {
   args: loadedProps(SUCCESS_ARGS),
 };

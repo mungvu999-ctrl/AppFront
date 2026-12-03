@@ -241,7 +241,7 @@ export function Viewer3DContainer(props: Viewer3DContainerProps) {
 
   /* Tầng đang mở — cùng phép rơi về của `useOverlayComparison.ts:365`: kho biết
      thì kho thắng, kho chưa biết thì tầng đầu của đồ thị đã chốt. `null` chỉ
-     còn lại khi KHÔNG có tầng nào, và lúc ấy thư viện đồ đạc không có gì để
+     còn lại khi KHÔNG có tầng nào, và lúc ấy thư viện đồ nội thất không có gì để
      lọc nên nút của nó không được dựng. */
   const resolvedFloorId: string | null =
     storeFloorId ?? resolvedSpatial?.byKind.level[0] ?? null;

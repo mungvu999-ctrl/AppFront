@@ -24,7 +24,9 @@ import { Select } from '@/components/ui/Select';
 import { AddMemberForm } from './AddMemberForm';
 import { MemberRemoveDialog } from './MemberRemoveDialog';
 import { MemberRoleDialog } from './MemberRoleDialog';
+import { accessOfLabel, type ChangeMemberAccess } from './memberAccess';
 import type { ProjectMemberRole } from './projectSettingsGateway';
+import { MEMBER_ACCESS_OPTIONS } from './useProjectMembers';
 import type { ProjectSettingsMemberRow, ProjectSettingsViewProps } from './useProjectSettings';
 
 export interface MemberRoleOption {
@@ -64,7 +66,37 @@ export type MembersTabProps = Pick<
   | 'cancelRoleChange'
 > & {
   readonly members: readonly MembersTabMember[];
+  /** SHR-02: đổi quyền riêng trong dự án; vắng thì chỉ hiện nhãn quyền. */
+  readonly onChangeAccess?: ChangeMemberAccess | undefined;
 };
+
+const ACCESS_OPTIONS = MEMBER_ACCESS_OPTIONS.map((option) => ({ label: option.label, value: option.value as string }));
+
+/** SHR-02: ô chọn "Theo vai hệ thống / Được sửa / Chỉ xem" của một dòng; chọn là đổi (toast có Hoàn tác). */
+function AccessCell({ member, onChange }: { readonly member: MembersTabMember; readonly onChange: ChangeMemberAccess }) {
+  const current = accessOfLabel(member.projectAccessLabel);
+  return (
+    <Select.Root
+      className="w-[170px]"
+      onChange={(value) => {
+        const picked = MEMBER_ACCESS_OPTIONS.find((option) => option.value === value);
+        if (picked !== undefined) onChange(member.id, member.name, current, picked.value);
+      }}
+      options={ACCESS_OPTIONS}
+      value={current}
+    >
+      <Select.Label className="sr-only">{`Quyền của ${member.name} trong dự án này`}</Select.Label>
+      <Select.Trigger options={ACCESS_OPTIONS} />
+      <Select.Content>
+        {ACCESS_OPTIONS.map((option) => (
+          <Select.Item key={option.value} value={option.value}>
+            {option.label}
+          </Select.Item>
+        ))}
+      </Select.Content>
+    </Select.Root>
+  );
+}
 
 const ROLE_BADGE_TITLE = 'Vai toàn hệ thống — nhờ quản trị viên đổi';
 
@@ -142,7 +174,9 @@ export function MembersTab(props: MembersTabProps) {
                   <span className="ml-auto flex items-center gap-2">
                     {member.isPending === true && <Badge variant="neutral">Chờ chấp nhận</Badge>}
                     {/* U24: quyền riêng trong dự án này, đứng trước vai toàn hệ thống. */}
-                    {typeof member.projectAccessLabel === 'string' && (
+                    {props.canEdit && props.onChangeAccess !== undefined ? (
+                      <AccessCell member={member} onChange={props.onChangeAccess} />
+                    ) : typeof member.projectAccessLabel === 'string' && (
                       <Badge variant="neutral" title="Quyền trong riêng dự án này">
                         {member.projectAccessLabel}
                       </Badge>

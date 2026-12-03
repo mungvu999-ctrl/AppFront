@@ -247,7 +247,7 @@ export const PRESET_OPTIONS: readonly RuleSettingsPresetOption[] = [
   {
     kind: 'commercial',
     label: 'Thương mại',
-    caption: 'Tắt 3 luật về đồ đạc và ghi chú, giữ nguyên luật an toàn thoát nạn.',
+    caption: 'Tắt 3 luật về đồ nội thất và ghi chú, giữ nguyên luật an toàn thoát nạn.',
     changedRuleCount: 3,
   },
   {

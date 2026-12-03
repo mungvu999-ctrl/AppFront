@@ -12,7 +12,7 @@ import { requirePlatformFetch } from '@/lib/http';
 import { applyBlocks, applyCounters, applySlides, collect, tone } from '@/lib/landing-lab/combo/dom';
 import { CH } from '@/lib/landing-lab/combo/layout';
 import { renderPrintPlan, type PrintPlan } from '@/lib/landing-lab/combo/printPlan';
-import { loadMotion, loadRegistration, openB, openSeq, REG_STANDIN } from '@/lib/landing-lab/combo/sources';
+import { frameSizeFor, loadMotion, loadRegistration, openB, openSeq, REG_STANDIN } from '@/lib/landing-lab/combo/sources';
 import { createStage, type Stage, type StageInput } from '@/lib/landing-lab/combo/stage';
 import { JUMP, LENIS_LERP, NEEDS, scrollAt, storyAt, TRANSITIONS, WHEEL_MULTIPLIER } from '@/lib/landing-lab/combo/timeline';
 
@@ -26,11 +26,6 @@ const SAMPLE = 'Bản vẽ ữ ạ ẻ ờ đ';
  * detail; at 2x density (3860x1690) every frame filled 6.5 MP and Intel UHD went to p95 35 ms (7 % of frames > 33 ms).
  */
 const MAX_CANVAS_PX = 1920 * 1080 * 1.2;
-/**
- * Knob: canvas width (device px) from which the 1920-wide frame set is loaded; narrower canvases get the 1280 set
- * (half the bytes; upscaled at most 1.5x). At 1500 a 1456-px window at 125 % pulled the 1920 set, 17 MB (BUG-12/54).
- */
-const WIDE_SET_FROM_PX = 1920;
 
 /** Canvas density: the screen's, capped at 2x and at MAX_CANVAS_PX for the whole canvas. */
 const canvasDpr = (w: number, h: number): number =>
@@ -120,9 +115,9 @@ export function useCombo(
       if (stage !== null && (dirty || input.moving() || Math.abs(p - drawn) > 1e-6)) {
         dirty = !stage.draw(p, intro, input.ui());
         drawn = p;
-        applyBlocks(blocks, p, intro);
+        applyBlocks(blocks, p, intro, reduce);
         applyCounters(counters, p);
-        applySlides(slides, p, CH.cut[0], CH.cut[0] + 0.035);
+        applySlides(slides, p, CH.cut[0], CH.cut[0] + 0.035, reduce);
         input.place(stage.hits());
         const tn = tone(p);
         if (root.dataset['tone'] !== tn) root.dataset['tone'] = tn;
@@ -164,11 +159,12 @@ export function useCombo(
 
     const ready = (async (): Promise<void> => {
       const http = requirePlatformFetch('combo: fetch unavailable');
-      const wide = canvas.clientWidth * canvasDpr(canvas.clientWidth, canvas.clientHeight) >= WIDE_SET_FROM_PX;
+      // Set by canvas device width (sources.ts): the 1920 set from 1920 px (a 1456-px window at 125 % pulled it, BUG-12/54).
+      const size = frameSizeFor(canvas.clientWidth * canvasDpr(canvas.clientWidth, canvas.clientHeight));
       const [img, a, b, reg] = await Promise.all([
         loadImage('/landing-lab/blueprint/paper.webp'),
-        openSeq(http, 'a', wide, onFrame),
-        openB(http, wide, onFrame),
+        openSeq(http, 'a', size, onFrame),
+        openB(http, size, onFrame),
         loadRegistration(http),
         ...FONTS.map((f) => document.fonts.load(f, SAMPLE).catch(() => [])),
       ]);

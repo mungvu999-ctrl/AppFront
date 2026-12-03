@@ -64,11 +64,13 @@ import {
   ScanLine,
   Send,
   SlidersHorizontal,
+  Sofa,
   Sparkles,
   SquareUserRound,
   SwatchBook,
   Tag,
   Map as MapIcon,
+  X,
 } from 'lucide-react'
 import { emitter, useScene } from '@pascal-app/core'
 import { type ReactNode, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
@@ -76,6 +78,7 @@ import { createPortal, flushSync } from 'react-dom'
 import { isTopDown, topViewPose } from '../lib/top-view-pose'
 import { cn } from '../lib/utils'
 import { roomsOf } from '../lib/fit-on-ready'
+import { useSceneLayers } from '../lib/scene-layers'
 import { barLayoutVars, type DockFit, dockLayout, toolsShift } from '../lib/dock-fit'
 import { CanvasHelpButton } from './canvas-help'
 import { fitModel, fitRoom, viewedFrame } from '../lib/view-frame'
@@ -115,6 +118,20 @@ const LABEL_CAMERA = 'dock-label sr-only xl:not-sr-only'
 // Menu Hiển thị: mọi mục bật/tắt cùng một kiểu chữ trạng thái (Impeccable A5).
 function OnOff({ on }: { on: boolean }) {
   return <span className="ml-auto text-muted-foreground text-xs">{on ? 'Bật' : 'Tắt'}</span>
+}
+
+const DISPLAY_ROW =
+  'flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[13px] text-[var(--pa-text-2)] hover:bg-[var(--pa-sunken)] hover:text-[var(--pa-text)]'
+
+/** QA-30: một lớp bật/tắt ngay trong mục "Hiển thị" của menu Xem (không phải vào menu con). */
+function LayerToggle({ icon, label, on, onToggle }: { icon: ReactNode; label: string; on: boolean; onToggle: () => void }) {
+  return (
+    <button aria-pressed={on} className={cn(DISPLAY_ROW, BTN_FOCUS)} onClick={onToggle} type="button">
+      {icon}
+      <span className="flex-1">{label}</span>
+      <OnOff on={on} />
+    </button>
+  )
 }
 
 // Tên giao diện cảnh của vendor là tiếng Anh; id lạ thì giữ tên gốc.
@@ -191,7 +208,7 @@ const levelModeLabels: Record<string, string> = {
 // AppFront (wall-review-ux): segmented control, always labelled — the old cycle button was icon-only
 // below 1500 px and users could not find "full-height walls".
 const WALL_SEGMENTS: readonly { mode: WallMode; label: string; hint: string }[] = [
-  { mode: 'down', label: 'Thấp', hint: 'Tường thấp: hạ hết tường, nhìn rõ đồ đạc' },
+  { mode: 'down', label: 'Thấp', hint: 'Tường thấp: hạ hết tường, nhìn rõ đồ nội thất' },
   { mode: 'cutaway', label: 'Cắt', hint: 'Tường cắt: ẩn các bức tường quay về phía camera' },
   { mode: 'up', label: 'Đầy đủ', hint: 'Tường cao đủ: dựng đủ chiều cao mọi bức tường' },
   { mode: 'translucent', label: 'Mờ', hint: 'Tường trong mờ: thấy xuyên qua mọi tường' },
@@ -499,6 +516,8 @@ export function DisplayMenu() {
   )
   const floorplanMode = useFloorplanMode((state) => state.mode)
   const setFloorplanMode = useFloorplanMode((state) => state.setMode)
+  const showItems = useSceneLayers((state) => state.showItems)
+  const setShowItems = useSceneLayers((state) => state.setShowItems)
 
   const activeShading =
     SHADING_OPTIONS.find((option) => option.id === shading) ?? SHADING_OPTIONS[0]
@@ -512,15 +531,30 @@ export function DisplayMenu() {
   }
 
   return (
+    <>
+    {/* QA-30: tên phòng và nội thất bật/tắt ngay ở menu Xem (tên phòng trước chỉ có ở 2D, chế độ Chuyên sâu). */}
+    {viewMode !== '2d' ? (
+      <>
+        <LayerToggle
+          icon={<SquareUserRound className="h-3.5 w-3.5 shrink-0" />}
+          label="Tên phòng"
+          on={annotationVisibility.roomLabels}
+          onToggle={() => setAnnotationCategory('roomLabels', !annotationVisibility.roomLabels)}
+        />
+        <LayerToggle
+          icon={<Sofa className="h-3.5 w-3.5 shrink-0" />}
+          label="Nội thất"
+          on={showItems}
+          onToggle={() => setShowItems(!showItems)}
+        />
+      </>
+    ) : null}
     <DropdownMenu>
       {/* wall-review-ux (fewer buttons): a row inside the page's "Xem" menu (../../ViewMenu.tsx), not a bar button. */}
       <DropdownMenuTrigger asChild>
         <button
           aria-label="Cài đặt hiển thị: lưới, bóng, đơn vị, kết xuất"
-          className={cn(
-            'flex h-9 w-full items-center gap-2 rounded-lg px-2 text-left text-[13px] text-[var(--pa-text-2)] hover:bg-[var(--pa-sunken)] hover:text-[var(--pa-text)]',
-            BTN_FOCUS,
-          )}
+          className={cn(DISPLAY_ROW, BTN_FOCUS)}
           type="button"
         >
           <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
@@ -785,6 +819,7 @@ export function DisplayMenu() {
         </DropdownMenuSub>
       </DropdownMenuContent>
     </DropdownMenu>
+    </>
   )
 }
 
@@ -890,6 +925,29 @@ export function installWalkEscape(): () => void {
   }
   window.addEventListener('keydown', onKeyDown)
   return () => window.removeEventListener('keydown', onKeyDown)
+}
+
+/** QA-29: leave the walk from a button too (the dock is hidden while walking, and a never-granted lock left only Esc). */
+function exitWalkthrough() {
+  if (document.pointerLockElement) document.exitPointerLock?.()
+  useEditor.getState().setFirstPersonMode(false)
+}
+
+/** QA-29: while walking the dock is hidden; this is the visible way out (Esc still works). */
+function WalkExitButton() {
+  return (
+    <div className="fixed top-4 left-1/2 z-50 -translate-x-1/2">
+      <button
+        className={cn(TOOLBAR_CONTAINER, 'items-center gap-1.5 px-3 font-medium text-[13px] text-[var(--pa-text)] hover:bg-[var(--pa-sunken)]', BTN_FOCUS)}
+        onClick={exitWalkthrough}
+        type="button"
+      >
+        <X aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+        Thoát đi bộ
+        <kbd className="rounded border border-[var(--pa-border)] bg-[var(--pa-sunken)] px-1.5 font-mono text-[11px] text-[var(--pa-text-2)]">Esc</kbd>
+      </button>
+    </div>
+  )
 }
 
 /** Enter or leave the walkthrough (first-person) mode. */
@@ -1307,8 +1365,10 @@ export function BottomDock({ projectId, readOnly = false }: { projectId: string;
   const edges = useActionMenuEdges()
   const { fit, undoCompact } = useDockFit()
   useFitRoomFromLabels()
-  const hidden = useEditor((state) => state.isPreviewMode || state.isFirstPersonMode)
-  if (hidden) return null
+  const walking = useEditor((state) => state.isFirstPersonMode)
+  const preview = useEditor((state) => state.isPreviewMode)
+  if (walking) return createPortal(<WalkExitButton />, document.body)
+  if (preview) return null
   const leftStyle = edges ? { right: window.innerWidth - edges.left + DOCK_GAP } : { right: 'calc(50% + 72px)' }
   const rightStyle = edges ? { left: edges.right + DOCK_GAP } : { left: 'calc(50% + 72px)' }
   // In <body> like the Radix menus: inside the page, a press would also reach the scene's pointer source

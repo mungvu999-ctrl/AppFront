@@ -1,5 +1,5 @@
 /**
- * Đồ đạc `stair` thành thang Pascal thật (U13): một `stair` + một `stair-segment`,
+ * Đồ nội thất `stair` thành thang Pascal thật (U13): một `stair` + một `stair-segment`,
  * thân thang phủ đúng hộp bao, và đi về ra đúng món đồ cũ.
  */
 
@@ -35,7 +35,7 @@ const core = (f: Furniture) => ({
 const sampleWithStair = (patch: Partial<Furniture> = {}): { graph: SpatialGraph; stair: Furniture } => {
   const graph = createSampleBuilding();
   const first = graph.furniture[0];
-  if (first === undefined) throw new Error('mẫu chuẩn phải có đồ đạc');
+  if (first === undefined) throw new Error('mẫu chuẩn phải có đồ nội thất');
   const stair: Furniture = { ...first, kind: 'stair', ...patch };
   graph.furniture = [stair, ...graph.furniture.slice(1)];
   return { graph, stair };

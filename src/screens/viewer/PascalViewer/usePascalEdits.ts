@@ -38,7 +38,7 @@ import {
   type SpatialPort,
 } from '@/lib/commands/dispatch';
 import { createHistoryStack, NO_SELECTION, type HistoryStack } from '@/lib/commands/history';
-import type { EntityChange } from '@/lib/commands/types';
+import type { Command, EntityChange } from '@/lib/commands/types';
 import { ok } from '@/lib/http/types';
 import { diffScenes, isEmptyDiff, sameValue } from '@/lib/pascal/diff';
 import { undoFloorTransforms } from '@/lib/pascal/floorAlignment';
@@ -102,6 +102,8 @@ export interface UsePascalEditsOptions {
   readonly onUnsaved?: (labels: readonly string[], restoredNodes: Readonly<Record<string, PascalNode>>) => void;
   /** Câu báo sau một lượt đã lưu, vd "Phòng X có vách mới — mở màn Phòng để tách". */
   readonly onNotice?: (message: string) => void;
+  /** Lệnh vừa vào kho. Cầu 3D đọc phần đổi tầng ở đây để PATCH trường tầng (lượt PUT lớp không mang chúng, QA-34). */
+  readonly onCommitted?: (command: Command) => void;
   readonly actorId?: string;
 }
 
@@ -490,8 +492,8 @@ const unsavedOfNode = (
     const modelUnsaved = assetSrcOf(before) !== assetSrcOf(after) && !serverModel && !saveableModelSrc(assetSrcOf(after));
 
     return [
-      ...(painted && paintUnsaved(before, after) ? [['màu đồ đạc', PAINT_FIELDS] as const] : []),
-      ...(modelUnsaved ? [['mẫu đồ đạc', ['asset']] as const] : []),
+      ...(painted && paintUnsaved(before, after) ? [['màu đồ nội thất', PAINT_FIELDS] as const] : []),
+      ...(modelUnsaved ? [['mẫu đồ nội thất', ['asset']] as const] : []),
     ];
   }
   if (type === 'door' || type === 'window') {
@@ -550,6 +552,7 @@ export function usePascalEdits({
   onMassDelete,
   onUnsaved,
   onNotice,
+  onCommitted,
   actorId = PASCAL_DEFAULT_ACTOR_ID,
 }: UsePascalEditsOptions): UsePascalEditsResult {
   /** Cảnh máy chủ đang giữ. Mốc "trước" của lượt sửa kế tiếp. */
@@ -796,6 +799,7 @@ export function usePascalEdits({
       }
 
       savedScene.current = scene;
+      onCommitted?.(built.data);
       settleUnsaved();
       confirmedRemoval.current = null;
       acceptedPending.current ||= verdict?.accepted === true;
@@ -803,7 +807,7 @@ export function usePascalEdits({
 
       return true;
     },
-    [buildFor, deps, loadedScene, onNotice, onRejected, onUnsaved, readOnly, settle],
+    [buildFor, deps, loadedScene, onCommitted, onNotice, onRejected, onUnsaved, readOnly, settle],
   );
 
   const takeSuggestionAccepted = useCallback(() => {

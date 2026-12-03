@@ -29,6 +29,8 @@ import { ACTION_BAR_SELECTOR, clampShift, clearOfShift, keptLabels, pollLayout, 
 import { ToolHint } from '../../draftAssist/DraftAssist'
 
 const OPEN_KEY = 'appfront-3d-help-open:v1'
+/** Menu thả xuống của thanh trên (`menuGroup.ts`). */
+const APP_MENU = 'details[data-appfront-menu]'
 
 // The upstream shortcut panel: `pointer-events-none fixed top-1/2 right-4 … max-w-[260px]`.
 const SHORTCUT_PANEL = '.fixed.top-1\\/2.right-4.max-w-\\[260px\\]'
@@ -179,6 +181,13 @@ const PREVIEW_HINTS: Array<[string, string]> = [
   ['Kéo khung', 'Chuột trái'],
   ['Phóng to/thu nhỏ', 'Lăn chuột'],
 ]
+/** 3D-28: phím tắt camera (`../lib/camera-keys.ts`), cùng ở chế độ dựng và Xem trước. */
+const KEY_HINTS: Array<[string, string]> = [
+  ['Xoay 90°', 'Phím mũi tên trái / phải'],
+  ['Phóng to / thu nhỏ', 'Phím + / −'],
+  ['Xem toàn bộ', 'Phím Home hoặc 0'],
+  ['Đi bộ', 'W A S D, Esc để thoát'],
+]
 
 /** Floating floor card (vendor `floating-level-selector`) the centred pill must not cover on narrow canvases. */
 const FLOOR_CARD = '.absolute.top-14.left-3.z-20'
@@ -288,14 +297,24 @@ export function CanvasHelpButton({ className }: { className: string }) {
   useEffect(() => {
     document.documentElement.dataset.appfrontHelp = open ? 'open' : 'closed'
   }, [open])
+  // QA-38: bảng trợ giúp (góc phải, cổng ra body) đè lên menu Xem — mở menu thì gập bảng, mở bảng thì đóng menu.
+  useEffect(() => {
+    const onToggle = (event: Event) => {
+      const menu = event.target
+      if (menu instanceof HTMLDetailsElement && menu.open && menu.matches(APP_MENU)) setOpen(false)
+    }
+    document.addEventListener('toggle', onToggle, true) // `toggle` không nổi bọt
+    return () => document.removeEventListener('toggle', onToggle, true)
+  }, [])
 
   const toggle = () => {
+    if (!userOpen) for (const menu of document.querySelectorAll<HTMLDetailsElement>(`${APP_MENU}[open]`)) menu.open = false
     setOpen((prev) => {
       writeOpen(!prev)
       return !prev
     })
   }
-  const hints = isPreview ? PREVIEW_HINTS : EDITOR_HINTS
+  const hints = [...(isPreview ? PREVIEW_HINTS : EDITOR_HINTS), ...KEY_HINTS]
   const toggleLabel = open ? 'Ẩn trợ giúp' : 'Trợ giúp: chuột, phím tắt, hướng dẫn'
 
   return (

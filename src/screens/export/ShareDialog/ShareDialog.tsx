@@ -154,7 +154,7 @@ function RevokeConfirm({ url, actions }: { url: string | null; actions: ShareDia
           Để nguyên
         </Button>
         <Button variant="danger" onClick={actions.confirmRevoke}>
-          Thu hồi
+          Thu hồi liên kết
         </Button>
       </Modal.Footer>
     </Modal.Root>

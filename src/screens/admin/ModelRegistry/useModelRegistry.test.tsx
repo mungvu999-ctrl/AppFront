@@ -217,7 +217,7 @@ describe('Họ và trạng thái', () => {
     expect(screen.getByText('Đường cổ điển')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Tắt AI, dùng thuật toán cũ' })).toBeNull();
 
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
 
     expect(await screen.findByRole('button', { name: 'Huấn luyện lượt 3' })).toBeInTheDocument();
     expect(client.listVersions).toHaveBeenLastCalledWith(
@@ -233,7 +233,7 @@ describe('Họ và trạng thái', () => {
     fireEvent.keyDown(wall, { key: 'ArrowRight' });
 
     await waitFor(() => {
-      expect(screen.getByRole('radio', { name: 'Nhận diện cửa và đồ đạc' })).toHaveAttribute('aria-checked', 'true');
+      expect(screen.getByRole('radio', { name: 'Nhận diện cửa và đồ nội thất' })).toHaveAttribute('aria-checked', 'true');
     });
   });
 
@@ -275,10 +275,10 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
   it('chưa xác nhận thì không gọi N24; Esc đóng hộp thoại', async () => {
     const client = makeClient();
     renderScreen(client);
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
 
     const dialog = await openActivateDialog('Huấn luyện lượt 3');
-    expect(within(dialog).getByText('Kích hoạt Huấn luyện lượt 3 cho nhận diện cửa và đồ đạc?')).toBeInTheDocument();
+    expect(within(dialog).getByText('Kích hoạt Huấn luyện lượt 3 cho nhận diện cửa và đồ nội thất?')).toBeInTheDocument();
     // UX-15: hộp xác nhận nói rõ đổi mô hình ảnh hưởng mọi người dùng.
     expect(within(dialog).getByText(/áp dụng cho mọi người dùng trong hệ thống/)).toBeInTheDocument();
     expect(client.activateVersion).not.toHaveBeenCalled();
@@ -292,7 +292,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
 
   it('bản đang dùng không có "Kích hoạt"; bản chưa đánh giá có nút tắt', async () => {
     renderScreen(makeClient());
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
 
     const seedRow = (await screen.findAllByRole('button', { name: 'Gốc' }))[0]?.closest('tr');
     const runningRow = screen.getByRole('button', { name: 'Huấn luyện lượt 4' }).closest('tr');
@@ -304,7 +304,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
   it('baseVersion = revision mới nhất trong bộ đệm lúc bấm xác nhận', async () => {
     const client = makeClient();
     const { queryClient } = renderScreen(client);
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
     const dialog = await openActivateDialog('Huấn luyện lượt 3');
 
     act(() => {
@@ -328,7 +328,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
   it('bản đang dùng đã đánh giá → toast kèm hoàn tác; hoàn tác gửi N24 bản trước với revision của phản hồi', async () => {
     const client = makeClient();
     const { published } = renderScreen(client);
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
     const dialog = await openActivateDialog('Huấn luyện lượt 3');
 
     expect(within(dialog).queryByText('Bản đang dùng chưa đánh giá xong nên sau khi đổi sẽ chưa kích hoạt lại được.')).toBeNull();
@@ -337,7 +337,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
     await waitFor(() => {
       expect(published).toHaveLength(1);
     });
-    expect(published[0]?.title).toBe('Đã kích hoạt Huấn luyện lượt 3 cho nhận diện cửa và đồ đạc');
+    expect(published[0]?.title).toBe('Đã kích hoạt Huấn luyện lượt 3 cho nhận diện cửa và đồ nội thất');
     expect(published[0]?.undoTicket).toBeDefined();
     // P2-2: nút "Kích hoạt" đã mở hộp thoại biến mất; tiêu điểm về thẻ "Đang dùng", không về body.
     await waitFor(() => {
@@ -359,7 +359,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
       expect(published.at(-1)?.title).toBe('Đã hoàn tác lượt đổi model');
     });
     // P2-1: câu nói đúng bản vừa được kích hoạt lại, không phải "quay về đường cổ điển".
-    expect(published.at(-1)?.description).toBe('Đã kích hoạt gốc cho nhận diện cửa và đồ đạc');
+    expect(published.at(-1)?.description).toBe('Đã kích hoạt gốc cho nhận diện cửa và đồ nội thất');
   });
 
   it('bản đang dùng chưa đánh giá → hộp thoại cảnh báo, toast không có hoàn tác', async () => {
@@ -407,7 +407,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
       expect(published.at(-1)?.description).toBe('Đã kích hoạt Huấn luyện tường lượt 1 cho tách lớp tường');
     });
 
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
     await screen.findByRole('button', { name: 'Huấn luyện lượt 3' });
     expect(screen.queryByRole('button', { name: 'Tắt AI, dùng thuật toán cũ' })).toBeNull();
   });
@@ -424,7 +424,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
       }),
     });
     const { published } = renderScreen(client);
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
 
     expect(await screen.findByText('Chưa kích hoạt bản nào')).toBeInTheDocument();
     const dialog = await openActivateDialog('Huấn luyện lượt 3');
@@ -487,7 +487,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
   it('thẻ "Đang dùng" gắn lại sau khi đổi họ không cướp tiêu điểm khỏi bộ chọn họ (P2-A)', async () => {
     const client = makeClient();
     const { published } = renderScreen(client);
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
     fireEvent.click(confirmButton(await openActivateDialog('Huấn luyện lượt 3')));
     await waitFor(() => {
       expect(published).toHaveLength(1);
@@ -496,7 +496,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
       expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Đang dùng' }));
     });
 
-    const door = screen.getByRole('radio', { name: 'Nhận diện cửa và đồ đạc' });
+    const door = screen.getByRole('radio', { name: 'Nhận diện cửa và đồ nội thất' });
     act(() => {
       door.focus();
     });
@@ -511,11 +511,11 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
   it('409 → đóng hộp thoại, dải tải lại; resolveConflict gọi 0 lần; "Tải lại" đọc lại N23', async () => {
     const client = makeClient({ activateVersion: async () => wireError(409, 'VERSION_CONFLICT') });
     renderScreen(client);
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
     fireEvent.click(confirmButton(await openActivateDialog('Huấn luyện lượt 3')));
 
     expect(
-      await screen.findByText('Nhận diện cửa và đồ đạc vừa được đổi ở nơi khác. Tải lại để thấy bản đang dùng.'),
+      await screen.findByText('Nhận diện cửa và đồ nội thất vừa được đổi ở nơi khác. Tải lại để thấy bản đang dùng.'),
     ).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(resolveConflict).toHaveBeenCalledTimes(0);
@@ -533,7 +533,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
     let code = 'MODEL_VERSION_NOT_EVALUATED';
     const client = makeClient({ activateVersion: async () => wireError(422, code) });
     renderScreen(client);
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
     const dialog = await openActivateDialog('Huấn luyện lượt 3');
     const versionReads = client.listVersions.mock.calls.length;
 
@@ -552,7 +552,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
 
   it('403 khi ghi → forbidden', async () => {
     renderScreen(makeClient({ activateVersion: async () => wireError(403, 'FORBIDDEN') }));
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
     fireEvent.click(confirmButton(await openActivateDialog('Huấn luyện lượt 3')));
 
     expect(await screen.findByText('Chỉ quản trị viên hệ thống xem được model AI.')).toBeInTheDocument();
@@ -568,7 +568,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
       },
     });
     const { published } = renderScreen(client);
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
     fireEvent.click(confirmButton(await openActivateDialog('Huấn luyện lượt 3')));
     await waitFor(() => {
       expect(published[0]?.undoTicket).toBeDefined();
@@ -764,7 +764,7 @@ describe('Chọn bản — hàng xóm của 36R-A-009', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Đọc số tải lên' }));
     await screen.findByRole('heading', { level: 2, name: 'Đọc số tải lên' });
 
-    await chooseFamily('Nhận diện cửa và đồ đạc');
+    await chooseFamily('Nhận diện cửa và đồ nội thất');
 
     // V-05: không còn bản chọn thì panel chi tiết đóng.
     await waitFor(() => {

@@ -110,7 +110,7 @@ const ROWS = {
   adminTrainingJobs: { anchor: { role: 'heading', name: 'Theo dõi huấn luyện' }, role: 'admin' },
   adminTrainingModels: { anchor: { role: 'heading', name: 'Chọn mô hình AI đang dùng' }, role: 'admin' },
   // FIX-775 (BUG-079): breadcrumb dùng chung, `nav` tên "Đường dẫn trang"; chữ của cấp cuối mới nói đây là màn nào.
-  projectUpload: { anchor: { text: 'Tải lên bản vẽ' } },
+  projectUpload: { anchor: { text: 'Tải bản vẽ' } },
   // K-32b: chọn tệp của bộ hồ sơ (không `:setId`); mốc là H1, vì chữ ở breadcrumb trùng chữ ở đầu trang.
   projectDrawingSets: { anchor: { role: 'heading', name: 'Tải cả bộ hồ sơ bản vẽ' } },
   projectQuality: { anchor: { role: 'region', name: 'Báo cáo chất lượng' } },

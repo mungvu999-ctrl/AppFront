@@ -50,7 +50,7 @@ function renderOpen(openPanelId: Viewer3DPanelId) {
 describe('[BUG-379] vỏ chờ của bảng phụ', () => {
   it.each([
     ['rooms', VIEWER_3D_ROOMS_PANEL_LABEL, 'Đang tải bảng diện tích phòng…'],
-    ['furniture', VIEWER_3D_FURNITURE_PANEL_LABEL, 'Đang tải thư viện đồ đạc…'],
+    ['furniture', VIEWER_3D_FURNITURE_PANEL_LABEL, 'Đang tải thư viện đồ nội thất…'],
     ['history', VIEWER_3D_HISTORY_PANEL_LABEL, 'Đang tải lịch sử thao tác…'],
   ] as const)('bảng "%s" đang tải thì có một câu trạng thái nói tên bảng', (panelId, label, loading) => {
     renderOpen(panelId);

@@ -1,9 +1,9 @@
 /**
- * Chọn mô hình đồ đạc theo phong cách (J7): vai trò suy từ loại + hình hộp bao, ứng viên =
+ * Chọn mô hình đồ nội thất theo phong cách (J7): vai trò suy từ loại + hình hộp bao, ứng viên =
  * danh sách ưu tiên của phong cách ∩ catalog của vai trò mà vừa hộp (fill ≥ 0,6), chọn
  * bằng băm FNV-1a — cùng phòng + cùng vai trò thì cùng mô hình; cây và thảm băm theo món.
  *
- * Hàm thuần của (đồ đạc, phong cách, công năng phòng): không ngẫu nhiên, không phụ thuộc
+ * Hàm thuần của (đồ nội thất, phong cách, công năng phòng): không ngẫu nhiên, không phụ thuộc
  * thứ tự mảng. Giữ các cổng của `furnitureModelOf` (toPascal.ts): sofa và bàn trà chỉ ở
  * phòng khách; variant không có mô hình (`VARIANT_MODEL[v] === null`) đi đường hình hộp.
  */

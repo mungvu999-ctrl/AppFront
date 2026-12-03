@@ -1,5 +1,5 @@
 /**
- * W3b — đồ đạc giữ màu (khe), mẫu, độ cao và độ nâng sửa trong Pascal; đọc lại ra đúng
+ * W3b — đồ nội thất giữ màu (khe), mẫu, độ cao và độ nâng sửa trong Pascal; đọc lại ra đúng
  * cảnh ấy, và cảnh không ai đụng thì không có lệnh nào.
  */
 
@@ -67,7 +67,7 @@ const expectStable = (saved: Furniture): PascalScene => {
   return reloaded;
 };
 
-describe('W3b — đồ đạc giữ khe, mẫu, độ cao', () => {
+describe('W3b — đồ nội thất giữ khe, mẫu, độ cao', () => {
   it('cảnh không đụng tới: không có lệnh', () => {
     const result = commit(graph, sceneOf(graph), ...items(sceneOf(graph)).map((node) => node.id));
 

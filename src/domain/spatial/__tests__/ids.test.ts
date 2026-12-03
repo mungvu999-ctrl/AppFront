@@ -9,6 +9,7 @@ import {
   isIdOfKind,
   isValidId,
   keepDisplayCodes,
+  matchesDisplayCode,
   readKindFromId,
   sortByDisplayCode,
 } from '../ids';
@@ -319,5 +320,18 @@ describe('keepDisplayCodes / sortByDisplayCode (BUG-592)', () => {
       'b',
       'a',
     ]);
+  });
+});
+
+describe('matchesDisplayCode (QA-19)', () => {
+  it('khớp mã gõ theo nhiều cách, ô trống khớp hết', () => {
+    for (const query of ['', 'W-012', '#w-012', 'w12', '12', '012', ' W 012 ']) {
+      expect(matchesDisplayCode('W-012', query)).toBe(true);
+    }
+  });
+
+  it('không khớp mã khác', () => {
+    expect(matchesDisplayCode('W-012', 'W-013')).toBe(false);
+    expect(matchesDisplayCode('W-012', 'D-012')).toBe(false);
   });
 });

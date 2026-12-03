@@ -1,4 +1,4 @@
-/** R-1: màn Xử lý đếm "đối tượng" như màn Xuất — có cả đồ đạc. */
+/** R-1: màn Xử lý đếm "đối tượng" như màn Xuất — có cả đồ nội thất. */
 import { describe, expect, it } from 'vitest';
 
 import type { FloorLayerDocument } from '@/api/schemas/spatialLayer';
@@ -8,7 +8,7 @@ import { toExtractionSummary } from './processingGateway';
 const item = (confidence: number) => ({ reviewed: false, confidence, outline: [] });
 
 describe('toExtractionSummary (R-1)', () => {
-  it('đếm đồ đạc và tính cả đồ đạc vào "tin cậy thấp"', () => {
+  it('đếm đồ nội thất và tính cả đồ nội thất vào "tin cậy thấp"', () => {
     const document = {
       dimensions: [],
       level: { scaleMillimetresPerPixel: 10 },

@@ -79,7 +79,7 @@ const ALL: SetZone = { cx: 0, cy: 0, w: 9, d: 9, rotationDeg: 0 };
  * (`WIDE`) chồng thêm → va chạm; cỡ thật sofa 2,0 m cũng chồng và vượt hộp 0,4 m ≤ REAL_GROW_M (cỡ thật vẫn được dựng).
  */
 const NARROW = { ...BOX, w: 1.6 };
-// F5-2: vùng chặn là ĐỒ ĐẠC (có `kind`) — `forced` được chồng đồ đạc; vùng không `kind` = tường/cửa, forced không được chồng.
+// F5-2: vùng chặn là ĐỒ ĐẠC (có `kind`) — `forced` được chồng đồ nội thất; vùng không `kind` = tường/cửa, forced không được chồng.
 const FLANK: SetZone[] = [
   { cx: 2.8, cy: 0, w: 4, d: 9, rotationDeg: 0, kind: 'cabinet' },
   { cx: -2.8, cy: 0, w: 4, d: 9, rotationDeg: 0, kind: 'cabinet' },
@@ -295,13 +295,13 @@ describe('Codex M17-2 #1, #2 — luật cũ / mẫu dựng sẵn ở phương á
   });
 });
 
-describe('Điều phối M17-2 → F7 — cỡ thật cưỡng bức không được chồng đồ đạc quá phần hộp đã chồng', () => {
-  // F7 (đổi có chủ đích, R2/R3 mù: món chồng đồ khác bị chê, ẩn được khen): cũ — mẫu dựng sẵn cỡ thật DÙ va chạm đồ đạc.
-  it('luật cũ chồng vùng chặn, mẫu dựng sẵn cỡ thật cũng chồng đồ đạc → null (ẩn), sổ ghi đồ đạc', () => {
+describe('Điều phối M17-2 → F7 — cỡ thật cưỡng bức không được chồng đồ nội thất quá phần hộp đã chồng', () => {
+  // F7 (đổi có chủ đích, R2/R3 mù: món chồng đồ khác bị chê, ẩn được khen): cũ — mẫu dựng sẵn cỡ thật DÙ va chạm đồ nội thất.
+  it('luật cũ chồng vùng chặn, mẫu dựng sẵn cỡ thật cũng chồng đồ nội thất → null (ẩn), sổ ghi đồ nội thất', () => {
     const m = mem('s', 'sofa', [], { current: 'sofa-old', stock: 'sofa', box: NARROW, shownOf: WIDE });
     const d = roomSetOf('r', [m], new Map(), ctx, FLANK).get('s');
     expect(d).toMatchObject({ to: null, cause: 'fallback' });
-    expect(d?.why).toMatch(/đồ đạc/);
+    expect(d?.why).toMatch(/đồ nội thất/);
   });
 
   it('không mẫu luật cũ, không vật cản → mẫu dựng sẵn cỡ thật (forced ghi "không mẫu luật cũ")', () => {
@@ -332,7 +332,7 @@ describe('Điều phối M17-2 → F7 — cỡ thật cưỡng bức không đư
   });
 });
 
-describe('F5-2 (điều phối, D5) + F7 — forced không chồng tường/cửa, cũng không chồng đồ đạc', () => {
+describe('F5-2 (điều phối, D5) + F7 — forced không chồng tường/cửa, cũng không chồng đồ nội thất', () => {
   // Phòng 2,5×3 m: bốn thân tường 0,2 m (vùng không `kind` = kết cấu); hộp ghế bành 0,48 m sát tường y = 0 (mép trong 0,1).
   const W = 2.5;
   const D = 3;
@@ -353,7 +353,7 @@ describe('F5-2 (điều phối, D5) + F7 — forced không chồng tường/cử
     expect(d?.why).toMatch(/tường\/cửa/);
   });
 
-  it('cùng chỗ nhưng vùng chặn là đồ đạc (có kind) → F7: cũng null (ẩn), không đè đồ khác', () => {
+  it('cùng chỗ nhưng vùng chặn là đồ nội thất (có kind) → F7: cũng null (ẩn), không đè đồ khác', () => {
     const furniture = walls.map((z) => ({ ...z, kind: 'cabinet' }));
     expect(roomSetOf('r', [arm], new Map(), ctx, furniture).get('a')?.to).toBeNull();
   });

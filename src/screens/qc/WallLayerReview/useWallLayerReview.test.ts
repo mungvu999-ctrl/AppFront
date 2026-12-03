@@ -626,6 +626,42 @@ describe('đổi độ dày', () => {
     mounted.unmount();
   });
 
+  it('QA-17 + QA-18: đổi chiều cao tường, hoàn tác rồi làm lại', async () => {
+    const mounted = await mountSettled();
+    const wall = wallAt(0);
+    const current = (): Wall =>
+      wallsOfLevel(useStore.getState().spatial, FIXTURE_LEVEL.id).find((item) => item.id === wall.id) as Wall;
+    const next = wall.heightMm + 200;
+
+    expect(mounted.result.current.panel.onRedo).toBeDefined();
+
+    await act(async () => {
+      mounted.result.current.panel.onChangeHeight?.(wall.id, next);
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(current().heightMm).toBe(next);
+    });
+
+    await act(async () => {
+      mounted.result.current.panel.onUndo();
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(current().heightMm).toBe(wall.heightMm);
+    });
+
+    await act(async () => {
+      mounted.result.current.panel.onRedo?.();
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(current().heightMm).toBe(next);
+    });
+
+    mounted.unmount();
+  });
+
   it('P03: đổi chiều dài giữ đầu tường, dời đầu cuối dọc hướng tường, hoàn tác được', async () => {
     const mounted = await mountSettled();
     const wall = wallAt(0);

@@ -6,7 +6,7 @@
  * Lượt về: món gốc GIỮ NGUYÊN id + hộp bao (bên dựng ẩn node của nó bằng `visible: false`, như
  * thang dò nhầm — lượt về không đọc `visible`), còn các dãy là đồ sinh ra `DRESS-kitchenRun-…`
  * không `roomId` → không bao giờ được nhận nuôi hay lưu (`isGeneratedNodeId`). Lưu không tạo,
- * không xoá, không sửa đồ đạc nào ở máy chủ.
+ * không xoá, không sửa đồ nội thất nào ở máy chủ.
  */
 
 import type { Furniture, FurnitureId, Wall } from '@/domain/spatial/types';

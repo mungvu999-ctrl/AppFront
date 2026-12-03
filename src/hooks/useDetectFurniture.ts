@@ -1,7 +1,7 @@
 /**
- * QT-FURN-TOGGLE — thiết lập dự án "Nhận diện đồ đạc" (`detectFurniture` của N5/N6).
+ * QT-FURN-TOGGLE — thiết lập dự án "Nhận diện đồ nội thất" (`detectFurniture` của N5/N6).
  *
- * Bật (mặc định của BE từ NHA-42) thì dựng cả đồ đạc AI; tắt thì lượt xử lý chỉ dựng tường, cửa và phòng.
+ * Bật (mặc định của BE từ NHA-42) thì dựng cả đồ nội thất AI; tắt thì lượt xử lý chỉ dựng tường, cửa và phòng.
  * Đổi chỉ có hiệu lực từ lượt xử lý sau. Ghi = đọc N5 mới nhất rồi PUT đủ thân kèm `detectFurniture`,
  * cùng khuôn `useSeparateUnits`.
  */
@@ -13,7 +13,7 @@ import { queryKeys } from '@/lib/query/queryKeys';
 
 import { loadSeparateUnitsClient, type SeparateUnitsApi } from './useSeparateUnitsFlag';
 
-export const DETECT_FURNITURE_SAVE_ERROR = 'Chưa lưu được thiết lập nhận diện đồ đạc. Thử lại sau.';
+export const DETECT_FURNITURE_SAVE_ERROR = 'Chưa lưu được thiết lập nhận diện đồ nội thất. Thử lại sau.';
 
 export const detectFurnitureQueryKey = (projectId: string) =>
   [...queryKeys.project.detail(projectId), 'settings', 'detectFurniture'] as const;

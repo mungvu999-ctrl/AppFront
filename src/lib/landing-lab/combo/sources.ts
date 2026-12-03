@@ -1,6 +1,6 @@
 /**
  * Where the combo's photographed sequences come from. The final sets are A → `/landing-lab/combo/a/`, B →
- * `/landing-lab/combo/b/` (`{1920,1280}/NNNN.webp`); until they exist the prototypes' own sets stand in
+ * `/landing-lab/combo/b/` (`{1920,1280,640}/NNNN.webp`); until they exist the prototypes' own sets stand in
  * (`maquette/f_NNN`, `cinema/b_NNN`). Frame counts are probed, since the final counts are not fixed yet.
  * Also loads A's registration rect when A has published it (copied to `combo/c/`).
  */
@@ -46,6 +46,18 @@ export class Seq {
     this.store?.stop();
   }
 
+  private primed = false;
+
+  /**
+   * Fetches the chapter's opening frames before the reader gets there (once): the background lane holds only key
+   * frames, so without this the first second of a chapter drew stand-ins up to 16 frames off.
+   */
+  prime(frames = 24): void {
+    if (this.primed) return;
+    this.primed = true;
+    this.start().warm(0, frames, 0, 1);
+  }
+
   pause(on: boolean): void {
     this.store?.pause(on);
   }
@@ -64,7 +76,7 @@ export class Seq {
     this.speed = Math.max(Math.abs(k - this.lastK), this.speed * 0.9);
     const ahead = Math.min(36, 12 + Math.round(3 * this.speed));
     this.lastK = k;
-    st.warm(fwd ? k - 2 : k - ahead, fwd ? k + ahead : k + 2, k);
+    st.warm(fwd ? k - 2 : k - ahead, fwd ? k + ahead : k + 2, k, strideAt(this.speed));
     const own = st.bitmap(k, 0);
     this.draws += 1;
     if (own === null) this.misses += 1;
@@ -122,6 +134,12 @@ export class Seq {
   }
 }
 
+/**
+ * Knob: download density for a playhead speed (frames per draw). A racing playhead never shows the in-betweens, so
+ * only every 2nd/4th frame is fetched; once it slows to about a frame per draw every frame comes (PERF-08).
+ */
+export const strideAt = (speed: number): number => (speed >= 3 ? 4 : speed >= 1.5 ? 2 : 1);
+
 /** Stand-in bridge length: the first cinema frames (the crane down) play as chapter 5. */
 const STANDIN_BRIDGE = 24;
 
@@ -166,26 +184,35 @@ async function countFrames(http: Http, urlOf: (i: number) => string, max = 1024)
 
 const pad = (i: number, n: number): string => String(i).padStart(n, '0');
 
-function sets(which: 'a' | 'b', wide: boolean): Set[] {
-  const size = wide ? '1920' : '1280';
+/** Frame widths on disk. 640 exists only for the final sets (phones); the stand-ins fall back to 1280. */
+export type FrameSize = '640' | '1280' | '1920';
+
+/**
+ * Knob: the frame set for a canvas this wide (device px). Each set is upscaled at most ~1.5x; a 390-px phone at 2x
+ * (780 px) gets the 640 set, 8–26 KB a frame instead of 30–100 KB at 1280 (PERF-19: ≤ 80 KB a frame on mobile).
+ */
+export const frameSizeFor = (canvasPx: number): FrameSize => (canvasPx < 1000 ? '640' : canvasPx < 1920 ? '1280' : '1920');
+
+function sets(which: 'a' | 'b', size: FrameSize): Set[] {
+  const standSize = size === '640' ? '1280' : size;
   const final: Set = {
     urlOf: (i) => `/landing-lab/combo/${which}/${size}/${pad(i, 4)}.webp`,
     standIn: false,
   };
   const stand: Set =
     which === 'a'
-      ? { urlOf: (i) => `/landing-lab/maquette/${size}/f_${pad(i, 3)}.webp`, standIn: true }
-      : { urlOf: (i) => `/landing-lab/cinema/${size}/b_${pad(i, 3)}.webp`, standIn: true };
+      ? { urlOf: (i) => `/landing-lab/maquette/${standSize}/f_${pad(i, 3)}.webp`, standIn: true }
+      : { urlOf: (i) => `/landing-lab/cinema/${standSize}/b_${pad(i, 3)}.webp`, standIn: true };
   return [final, stand];
 }
 
 export async function openSeq(
   http: Http,
   which: 'a' | 'b',
-  wide: boolean,
+  size: FrameSize,
   onFrame: () => void,
 ): Promise<Seq | null> {
-  for (const s of sets(which, wide)) {
+  for (const s of sets(which, size)) {
     const count = await countFrames(http, s.urlOf);
     if (count > 1)
       return new Seq(
@@ -216,17 +243,16 @@ interface BPart {
 
 export async function openB(
   http: Http,
-  wide: boolean,
+  size: FrameSize,
   onFrame: () => void,
 ): Promise<{ main: Seq | null; clay: Seq | null }> {
-  const size = wide ? '1920' : '1280';
   const dir = `/landing-lab/combo/b/${size}/`;
-  const cine = (i: number): string => `/landing-lab/cinema/${size}/b_${pad(i, 3)}.webp`;
+  const cine = (i: number): string => `/landing-lab/cinema/${size === '640' ? '1280' : size}/b_${pad(i, 3)}.webp`;
   const prefixed =
     (prefix: string) =>
     (i: number): string =>
       `${dir}${prefix}${pad(i, 4)}.webp`;
-  const list = await json<{ parts?: readonly BPart[]; clay?: { prefix?: string } }>(
+  const list = await json<{ parts?: readonly BPart[]; clay?: { prefix?: string; count?: number } }>(
     http,
     '/landing-lab/combo/b/b-sequence.json',
   );
@@ -242,8 +268,9 @@ export async function openB(
       for (let i = part.cinema[0]; i <= part.cinema[1]; i += 1) urls.push(cine(i));
     else if (part.prefix !== undefined) {
       const at = prefixed(part.prefix);
-      // Only the frames that are really there (B renders in chunks); never more than the list promises.
-      const n = Math.min(part.count ?? Number.POSITIVE_INFINITY, await countFrames(http, at));
+      // The list's count is trusted (B is fully rendered): probing every part cost ~40 HEAD requests before the
+      // first scroll (PERF-19). Without a count, only the frames that are really there.
+      const n = part.count ?? (await countFrames(http, at));
       if (part.prefix.startsWith('bridge') && n < (part.count ?? 1)) {
         // Bridge not (fully) rendered yet: the cinema crane before the listed cinema range stands in for it.
         const until = parts[k + 1]?.cinema?.[0] ?? STANDIN_BRIDGE;
@@ -269,9 +296,9 @@ export async function openB(
       bridge = STANDIN_BRIDGE;
     }
   }
-  if (urls.length < 2) return { main: await openSeq(http, 'b', wide, onFrame), clay: null };
+  if (urls.length < 2) return { main: await openSeq(http, 'b', size, onFrame), clay: null };
   const clayAt = prefixed(list?.clay?.prefix ?? 'bridge_clay_');
-  const clayCount = realBridge ? await countFrames(http, clayAt) : 0;
+  const clayCount = realBridge ? (list?.clay?.count ?? (await countFrames(http, clayAt))) : 0;
   const main = new Seq((i) => urls[i] ?? '', urls.length, false, bridge, onFrame, 2, blobs(http));
   main.inside = inside;
   return {

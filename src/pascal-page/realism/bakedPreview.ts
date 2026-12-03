@@ -1,7 +1,7 @@
 /**
  * Xem thử ánh sáng nướng (nhóm C, thử nghiệm): `editor3d.html?baked=</thư mục cùng origin>` nạp `<thư mục>/baked.glb`,
  * `manifest.json`, `lightmap.png` do `F:/runs/login-tour/bake/bake_glb.py` (Blender Cycles) xuất, ẩn cảnh sống
- * và vẽ tường/sàn chỉ bằng lightmap (vật liệu không qua đèn). Đồ đạc trong GLB vẫn nhận đèn thời gian thực.
+ * và vẽ tường/sàn chỉ bằng lightmap (vật liệu không qua đèn). Đồ nội thất trong GLB vẫn nhận đèn thời gian thực.
  * Gọi mỗi khung từ hệ tường vendor (luật `scripts/realism/r11-baked.mjs`).
  * Cùng xem thử bật được từ API (C3): `showBakedPreview` nhận URL `blob:` của ba tệp N44 (`../useLightingBake`).
  */

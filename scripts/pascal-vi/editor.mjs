@@ -86,7 +86,7 @@ export const EDITOR_VI = {
   'editor/src/components/viewer/viewer-scene-header.tsx': [
     ["return 'Wall'", "return 'Tường'"],
     ["return 'Fence'", "return 'Hàng rào'"],
-    ["|| 'Item'", "|| 'Đồ vật'"],
+    ["|| 'Item'", "|| 'Nội thất'"],
     ["return 'Slab'", "return 'Sàn'"],
     ["return 'Ceiling'", "return 'Trần'"],
     ["return 'Roof'", "return 'Mái'"],

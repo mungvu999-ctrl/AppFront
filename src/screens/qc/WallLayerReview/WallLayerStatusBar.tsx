@@ -31,6 +31,8 @@ export interface WallLayerStatusBarProps {
   readonly saveFailed: boolean;
   /** Hoàn tác thao tác gần nhất (khe chung của thanh trạng thái). */
   readonly onUndo?: (() => void) | undefined;
+  /** QA-18: làm lại bước vừa hoàn tác. */
+  readonly onRedo?: (() => void) | undefined;
   /** Vai người xem: thanh phím chỉ còn phím đi tới đoạn kế (không có phím sửa). */
   readonly readOnly?: boolean | undefined;
   /** Chỉ dẫn của công cụ đang bật (Vẽ tường/Tách/Đo), một dòng; rỗng khi đang Chọn. */
@@ -51,10 +53,10 @@ const ALL_KEYS_TITLE = 'Bấm ? để xem mọi phím tắt: S để sau, F đ�
 const PAN_HINT = 'Kéo nền hoặc giữ Space để di chuyển · lăn chuột để phóng';
 const SAVED_PREFIX = 'Đã lưu';
 
-export function WallLayerStatusBar({ saveLabel, saveFailed, onUndo, readOnly = false, toolHint = '', toolHintTitle }: WallLayerStatusBarProps) {
+export function WallLayerStatusBar({ saveLabel, saveFailed, onUndo, onRedo, readOnly = false, toolHint = '', toolHintTitle }: WallLayerStatusBarProps) {
   return (
     /* Trạng thái tự lưu (A7) nằm ở thanh này: bố cục L23 không còn đầu panel. */
-    <QcStatusBar floating onUndo={onUndo} saveFailed={saveFailed} saveLabel={saveLabel}>
+    <QcStatusBar floating onRedo={onRedo} onUndo={onUndo} saveFailed={saveFailed} saveLabel={saveLabel}>
       {/*
         Sans + tabular-nums, không mono: nhãn này cũng là câu ("Chưa rê chuột lên bản vẽ") — BUG-612.
         Dưới 640 chỉ giữ trạng thái lưu, hai mục kia không gãy thành nhiều dòng (BUG-324).

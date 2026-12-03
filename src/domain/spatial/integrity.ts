@@ -173,7 +173,7 @@ const checkReferences = (normalized: NormalizedSpatial): IntegrityIssue[] => {
     if (item.roomId !== undefined && !exists(item.roomId)) {
       issues.push({
         entityId: item.id,
-        message: `Đồ đạc ${item.id} thuộc phòng ${item.roomId} không tồn tại.`,
+        message: `Đồ nội thất ${item.id} thuộc phòng ${item.roomId} không tồn tại.`,
         rule: 'missingReference',
         severity: WARNING,
       });

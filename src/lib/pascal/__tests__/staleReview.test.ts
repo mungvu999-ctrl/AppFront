@@ -18,7 +18,7 @@ describe('hasStaleReviewBadge — cảnh còn nói "đã duyệt" mà bản lưu
     expect(hasStaleReviewBadge(nodes(true), [saved('R-1', false)])).toBe(true);
   });
 
-  it('đồ đạc cũng vậy', () => {
+  it('đồ nội thất cũng vậy', () => {
     expect(hasStaleReviewBadge(nodes(false), [saved('F-1', false)])).toBe(true);
   });
 

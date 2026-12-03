@@ -269,7 +269,7 @@ export interface UseFurnitureLibraryPanelOptions {
    * quyết nút "Tải lên mô hình". */
   readonly canUploadModel: boolean;
   /** Container tự tính qua `can('edit', 'layer', { roles })`: vai này được đặt/thay
-   * đồ đạc vào bản vẽ. `false` ⇒ `forbidden` ("vai chỉ xem"), hoặc `collapsed` với
+   * đồ nội thất vào bản vẽ. `false` ⇒ `forbidden` ("vai chỉ xem"), hoặc `collapsed` với
    * `isReadOnly: true` khi khung nhìn hẹp (B-V8-46); và không có "Thay thế tất cả"
    * (B-V8-03). */
   readonly canPlaceModel: boolean;

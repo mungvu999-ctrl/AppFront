@@ -452,7 +452,7 @@ export interface ObjectInspectorViewModel {
   readonly subtype: ObjectSubtype;
   /** Tên loại, cùng chữ với dòng danh sách (`objectTypeLabelOf`, K10). */
   readonly typeLabel: string;
-  /** Loại đồ đạc của đồ thị — ô đổi loại của nội thất. `null` ở lỗ mở hoặc nội thất không đọc được loại. */
+  /** Loại đồ nội thất của đồ thị — ô đổi loại của nội thất. `null` ở lỗ mở hoặc nội thất không đọc được loại. */
   readonly furnitureKind: FurnitureKind | null;
   /** Kiểu của món nội thất (`Furniture.variant`); `null`/vắng = máy suy theo cỡ, hoặc lỗ mở. */
   readonly furnitureVariant?: FurnitureVariant | null;
@@ -530,7 +530,7 @@ export function furnitureVariantChoicesOf(kind: FurnitureKind): { label: string;
 }
 
 /**
- * Mười loại đồ đạc của đồ thị — ô đổi loại của nội thất (K10). Tên viết hoa chữ đầu, cùng chữ
+ * Mười loại đồ nội thất của đồ thị — ô đổi loại của nội thất (K10). Tên viết hoa chữ đầu, cùng chữ
  * `objectTypeLabelOf` in ở dòng danh sách (`other` là "Nội thất khác"). Chép ở đây vì
  * `FURNITURE_KIND_LABELS` nằm ở `@/lib/commands` mà view không được nhập (R-60). Mảng thường
  * (không `readonly`) vì `Select.options` nhận `SelectOption[]`.

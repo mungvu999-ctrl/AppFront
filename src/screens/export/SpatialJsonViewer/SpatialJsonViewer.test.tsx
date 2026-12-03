@@ -8,7 +8,7 @@
  *
  * Ba tài liệu nói ba kiểu về bộ mẫu (mục Đ11 của `BAO_CAO_DOI_CHIEU_v2.3.md`):
  * bộ prompt ghi "21 đối tượng gồm 9 cửa + 7 cửa sổ + 5 nội thất", `CLAUDE.md`
- * A14 ghi "16 ô mở, 21 đồ đạc". Cách duy nhất để chốt là **đo chính fixture**,
+ * A14 ghi "16 ô mở, 21 đồ nội thất". Cách duy nhất để chốt là **đo chính fixture**,
  * và ghim số đo lại bằng một bài kiểm — để lần sau không ai phải đoán nữa.
  */
 
@@ -200,9 +200,9 @@ describe('bộ mẫu chuẩn, đo từ chính fixture', () => {
    * số ĐỒ ĐẠC (không phải 5), và 9 cửa + 7 cửa sổ là **16 ô mở**, một đại lượng
    * thứ ba mà mục 3.0 không nhắc tới.
    *
-   * `CLAUDE.md` A14 ("16 ô mở, 21 đồ đạc") mới là bản khớp fixture.
+   * `CLAUDE.md` A14 ("16 ô mở, 21 đồ nội thất") mới là bản khớp fixture.
    */
-  it('21 là số đồ đạc, còn 9 cửa + 7 cửa sổ là 16 ô mở — hai đại lượng khác nhau', () => {
+  it('21 là số đồ nội thất, còn 9 cửa + 7 cửa sổ là 16 ô mở — hai đại lượng khác nhau', () => {
     const counts = countEntities(GRAPH);
 
     expect(counts.furniture).toBe(21);

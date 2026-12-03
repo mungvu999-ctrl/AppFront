@@ -96,13 +96,14 @@ const PENDING_NOUNS: Readonly<Record<RequiredLayerKey, string>> = {
  * UX-22: câu nhắc phần chưa xong khi cổng cho đi tiếp sang Mô hình 3D
  * ("Còn 28 tường, 34 cửa và nội thất chưa duyệt; tỷ lệ chưa xác nhận"). Xong cả thì `null`.
  */
-export function floorPendingText(gate: FloorReviewGateState, scale: FloorScaleState | null): string | null {
+export function floorPendingText(gate: FloorReviewGateState, scale: FloorScaleState | null, scaleAccepted = false): string | null {
   const counts = gate.layers
     .filter((layer) => layer.reviewed < layer.total)
     .map((layer) => `${formatNumber(layer.total - layer.reviewed, { fractionDigits: 0 })} ${PENDING_NOUNS[layer.key]}`);
   const parts = [
     ...(counts.length > 0 ? [`${counts.join(', ')} chưa duyệt`] : []),
-    ...(scale !== null && scale !== 'confirmed' ? ['tỷ lệ chưa xác nhận'] : []),
+    /* BUG-50: người đã bấm "Xác nhận tỷ lệ máy đề xuất" thì không nhắc "chưa xác nhận" (nhãn "ước lượng" vẫn ở nơi khác, K4). */
+    ...(scale !== null && scale !== 'confirmed' && !scaleAccepted ? ['tỷ lệ chưa xác nhận'] : []),
   ];
 
   return parts.length === 0 ? null : `Còn ${parts.join('; ')}`;

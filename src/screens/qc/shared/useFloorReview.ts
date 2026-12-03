@@ -7,6 +7,7 @@ import { normalizeSpatial, type NormalizedSpatial } from '@/domain/spatial/norma
 import { useProjectFloors, type ProjectFloorItem } from '@/hooks/useProjectFloors';
 import { entitiesOfKind } from '@/lib/commands/business/shared';
 import { queryKeys } from '@/lib/query/queryKeys';
+import { isScaleUserAccepted } from '@/lib/viewmodel/provisionalScale';
 import { useStore } from '@/store';
 
 import {
@@ -43,6 +44,8 @@ export interface FloorReview {
   readonly storeSpatial: NormalizedSpatial | null;
   /** Bước 0 Tỷ lệ; `null` khi chưa đọc được tầng hoặc tỷ lệ của nó (không đoán). */
   readonly scale: FloorScaleState | null;
+  /** BUG-50: người dùng đã xác nhận số máy (`userAccepted`, K4). */
+  readonly scaleAccepted: boolean;
 }
 
 /**
@@ -74,7 +77,7 @@ export function useFloorReview(projectId: string, floorId: string): FloorReview 
     return floorScaleStateOf(keys.scaleStatus, keys.scaleSource, level.scaleMillimetresPerPixel, implausible, keys.scaleState);
   }, [floorId, graph, keys]);
 
-  return { graph, storeSpatial, scale };
+  return { graph, storeSpatial, scale, scaleAccepted: isScaleUserAccepted(keys?.scaleReasons) };
 }
 
 

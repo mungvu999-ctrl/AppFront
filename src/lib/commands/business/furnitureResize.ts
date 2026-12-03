@@ -1,5 +1,5 @@
 /**
- * `furniture.resize` — đổi rộng × sâu một món đồ đạc, tâm giữ nguyên.
+ * `furniture.resize` — đổi rộng × sâu một món đồ nội thất, tâm giữ nguyên.
  *
  * Tách khỏi `openingCommands.ts` (B3): chỉ màn Lớp đối tượng gọi lệnh này, nên nó nằm ở module
  * riêng và đi vào chunk của màn ấy thay vì làm phình chunk `openingCommands` mà mọi màn dùng chung
@@ -28,7 +28,7 @@ import {
 } from './shared';
 
 /* -------------------------------------------------------------------------- */
-/* 8. Đổi kích thước đồ đạc — furniture.resize                                 */
+/* 8. Đổi kích thước đồ nội thất — furniture.resize                                 */
 /* -------------------------------------------------------------------------- */
 
 export interface ResizeFurnitureInput {
@@ -78,7 +78,7 @@ export function validateResizeFurniture(
   const item = readOf(context.graph, 'furniture', input.furnitureId);
 
   if (item === null) {
-    return [`Không tìm thấy đồ đạc ${displayCodeIn(context.graph, input.furnitureId)} trong bản vẽ.`];
+    return [`Không tìm thấy đồ nội thất ${displayCodeIn(context.graph, input.furnitureId)} trong bản vẽ.`];
   }
 
   if (input.widthMm === undefined && input.depthMm === undefined) {
@@ -92,12 +92,12 @@ export function validateResizeFurniture(
     ['Chiều sâu', input.depthMm],
   ] as const) {
     if (value !== undefined && (!Number.isFinite(value) || compareNearly(value, 0) <= 0)) {
-      reasons.push(`${label} đồ đạc phải lớn hơn 0 mm, đang nhận ${formatLengthMm(value)}.`);
+      reasons.push(`${label} đồ nội thất phải lớn hơn 0 mm, đang nhận ${formatLengthMm(value)}.`);
     }
   }
 
   if (!isFinitePoint(item.centre)) {
-    reasons.push('Toạ độ tâm đồ đạc không đọc được.');
+    reasons.push('Toạ độ tâm đồ nội thất không đọc được.');
   }
 
   // The box is scaled about the centre, so the box it starts from has to be a
@@ -150,7 +150,7 @@ export function createResizeFurnitureCommand(
 
   if (item === null) {
     return refuse(OPENING_COMMAND_TYPES.resizeFurniture, [
-      `Không tìm thấy đồ đạc ${displayCodeIn(context.graph, input.furnitureId)}.`,
+      `Không tìm thấy đồ nội thất ${displayCodeIn(context.graph, input.furnitureId)}.`,
     ]);
   }
 

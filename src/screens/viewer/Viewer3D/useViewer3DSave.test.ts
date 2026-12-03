@@ -30,12 +30,12 @@ const tick = async (ms = 0): Promise<void> => {
   });
 };
 
-/** Thả một đồ đạc mới, chép từ đồ đạc 0 của bộ mẫu — không chọn gì. */
+/** Thả một đồ nội thất mới, chép từ đồ nội thất 0 của bộ mẫu — không chọn gì. */
 const dropFurniture = (): string => {
   const source = SAMPLE.byId[sampleFurnitureId(0)] as Furniture;
   const entity: Furniture = { ...source, id: 'F-FURN9999990' as FurnitureId };
 
-  commit({ entity, kind: 'furniture', op: 'add' }, 'Thả đồ đạc');
+  commit({ entity, kind: 'furniture', op: 'add' }, 'Thả đồ nội thất');
 
   return source.levelId;
 };
@@ -76,7 +76,7 @@ describe('useViewer3DSave — tự lưu cấp màn /3d qua saver lớp tầng', 
     expect(result.current.saveBlock).toBeNull();
   });
 
-  it('thả đồ đạc, không chọn gì → một PUT; tầng ấy bị sửa nơi khác → 409 → dải kèm tên tầng, không resolveConflict', async () => {
+  it('thả đồ nội thất, không chọn gì → một PUT; tầng ấy bị sửa nơi khác → 409 → dải kèm tên tầng, không resolveConflict', async () => {
     const apiClient = createMockApiClient();
     const writeLayer = vi.spyOn(apiClient.spatial, 'writeLayer');
     const { result } = renderHook(() => useViewer3DSave(PROJECT, apiClient));
@@ -91,7 +91,7 @@ describe('useViewer3DSave — tự lưu cấp màn /3d qua saver lớp tầng', 
 
     simulateRemoteLayerEdit(floorId);
     act(() => {
-      commit({ id: 'F-FURN9999990' as FurnitureId, kind: 'furniture', op: 'remove' }, 'Xoá đồ đạc');
+      commit({ id: 'F-FURN9999990' as FurnitureId, kind: 'furniture', op: 'remove' }, 'Xoá đồ nội thất');
     });
     await tick(800);
 

@@ -303,7 +303,7 @@ export interface FloorUploadModel {
   readonly projectId: string;
   /** Tên dự án cho breadcrumb, lấy từ bộ đệm (BUG-165). Vắng khi bộ đệm chưa có: breadcrumb bỏ cấp ấy. */
   readonly projectName?: string;
-  /** QT-FURN-TOGGLE: công tắc "Nhận diện đồ đạc" của dự án; vắng thì không vẽ công tắc. */
+  /** QT-FURN-TOGGLE: công tắc "Nhận diện đồ nội thất" của dự án; vắng thì không vẽ công tắc. */
   readonly detectFurniture?: DetectFurnitureState;
   readonly canEdit: boolean;
   readonly isReadOnly: boolean;

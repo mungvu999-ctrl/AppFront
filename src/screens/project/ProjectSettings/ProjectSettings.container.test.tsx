@@ -10,6 +10,7 @@ const mounts: string[] = [];
 
 vi.mock('./projectSettingsGateway', () => ({ createAppProjectSettingsGateway: () => ({}) }));
 vi.mock('./ProjectSettings', () => ({ ProjectSettingsView: () => null }));
+vi.mock('./memberAccess', () => ({ useMemberAccess: () => () => undefined }));
 vi.mock('./useProjectSettings', async () => {
   const { useEffect } = await import('react');
   return {

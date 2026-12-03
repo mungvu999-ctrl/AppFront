@@ -131,6 +131,13 @@ export const NODES_PANELS_VI = {
     ["label=\"Delete\"", "label=\"Xoá\""],
     ["title=\"Info\"", "title=\"Thông tin\""],
     [">Dimensions<", ">Kích thước<"],
+    // QA-33: "0.9×1.4×0.35" (mét, dấu chấm, thứ tự x×y×z) → "900 × 350 × 1.400 mm", cùng thứ tự Dài × Rộng × Cao và
+    // cùng hàm định dạng với thẻ kích thước (`src/pascal-page/itemSize.ts`).
+    [
+      "                {Math.round(w * 100) / 100}×{Math.round(h * 100) / 100}×{Math.round(d * 100) / 100}\n",
+      "                {formatSizeM([w, h, d])}\n",
+    ],
+    ["import { useCallback, useRef, useState } from 'react'\n", "import { useCallback, useRef, useState } from 'react'\nimport { formatSizeM } from '@/pascal-page/itemSize'\n"],
     // wall-review-ux: ẩn mục "Bộ sưu tập" của đồ vật — đó là nhóm nút cảnh do người dùng tự đặt, không phải
     // thư viện đồ, người dùng nhầm và gặp bảng trống. Bọc mục trong `false && (...)`, giữ dịch phòng khi bật lại.
     ["      <PanelSection title=\"Collections\">\n", "      {false && (\n      <PanelSection title=\"Bộ sưu tập\">\n"],

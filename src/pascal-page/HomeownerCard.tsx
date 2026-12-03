@@ -274,7 +274,7 @@ export function HomeownerCard({ stores, readOnly, extra }: HomeownerCardProps) {
     if (sized.asset?.attachTo === 'wall') touch();
   };
 
-  const name = node.name || (node.type === 'door' ? 'Cửa đi' : node.type === 'window' ? 'Cửa sổ' : node.asset?.name || 'Đồ vật');
+  const name = node.name || (node.type === 'door' ? 'Cửa đi' : node.type === 'window' ? 'Cửa sổ' : node.asset?.name || 'Nội thất');
   const source = sourceLabelOf(node);
   const unconfirmed = node.metadata?.unconfirmed === true;
   const doorKind = node.type === 'door' ? doorKindOf(node) : undefined;

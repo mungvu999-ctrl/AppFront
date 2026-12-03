@@ -356,7 +356,7 @@ describe('the two geometry commands on a drawing that is damaged', () => {
         { furnitureId: 'F-MISSING1AA', widthMm: 900 },
         contextOn(baseGraph),
       ).join(' '),
-    ).toContain('Không tìm thấy đồ đạc #F-MISSING1AA');
+    ).toContain('Không tìm thấy đồ nội thất #F-MISSING1AA');
   });
 
   it('refuses to scale a box that has no size to scale from', () => {
@@ -382,6 +382,6 @@ describe('the two geometry commands on a drawing that is damaged', () => {
 
     expect(
       validateResizeFurniture({ furnitureId: WARDROBE, widthMm: 900 }, contextOn(adrift)).join(' '),
-    ).toContain('Toạ độ tâm đồ đạc không đọc được');
+    ).toContain('Toạ độ tâm đồ nội thất không đọc được');
   });
 });

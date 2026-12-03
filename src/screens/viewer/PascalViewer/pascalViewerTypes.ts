@@ -211,7 +211,7 @@ export interface PascalSidePanel {
 export const PASCAL_SIDE_PANEL_LABELS: Readonly<Record<PascalSidePanelId, string>> = {
   rooms: 'Diện tích phòng',
   history: 'Lịch sử thao tác',
-  furniture: 'Thư viện đồ đạc',
+  furniture: 'Thư viện đồ nội thất',
 };
 
 /** Bề ngang cột bảng phụ — 344 px, cùng số màn cũ dùng (#45). */

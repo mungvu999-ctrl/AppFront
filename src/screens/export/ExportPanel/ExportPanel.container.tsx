@@ -59,7 +59,7 @@
  * giữ `isCreateOpen` cho `CreateProjectModalContainer`.
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -158,9 +158,22 @@ function WiredExportPanel(props: WiredExportPanelProps) {
     exportAlreadyConfirmed: routeState?.exportConfirmed === true,
     onNavigate,
     onShare: () => setShareOpen(true),
+    // UX-03: xuất xong (tệp đã giao cho trình duyệt) thì có lời báo trên trang, không chỉ tải lặng lẽ.
+    onExported: (fileName) => props.onToast?.({ message: `Đã xuất ${fileName}; tệp đã về thư mục tải xuống` }),
     projectId: props.projectId,
     ...(props.isCompact !== undefined ? { isCompact: props.isCompact } : {}),
   });
+
+  // UX-03: a finished export says so on the page too, not only by the browser's download bar.
+  const { onToast } = props;
+  const newestFile = viewProps.exportedFiles[0];
+  const lastFileId = useRef(newestFile?.id);
+  useEffect(() => {
+    if (newestFile !== undefined && newestFile.isRestored !== true && newestFile.id !== lastFileId.current) {
+      onToast?.({ message: `Đã xuất ${newestFile.fileName}, tệp nằm trong thư mục Tải về của trình duyệt.` });
+    }
+    lastFileId.current = newestFile?.id;
+  }, [newestFile, onToast]);
 
   return (
     <>

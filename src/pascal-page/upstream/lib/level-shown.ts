@@ -28,3 +28,25 @@ export function isLevelShown({ levelMode, hasSelectedLevel, isSelected, nodeVisi
 export function isRoomLabelShown(input: LevelShownInput): boolean {
   return isLevelShown(input) && (input.levelMode !== 'stacked' || !input.hasSelectedLevel || input.isSelected);
 }
+
+/** A floor whose base sits this far (m) below ±0,00 is below grade. */
+const BELOW_GRADE_M = 0.1;
+
+export interface BelowGradeInput {
+  levelMode: LevelMode;
+  /** Presentation base height (m) of the selected level, when one is selected. */
+  selectedBaseY?: number | undefined;
+  /** Lowest presentation base height (m) of any level. */
+  lowestBaseY: number;
+}
+
+/**
+ * QA-31: the ground (site fill, horizon disc, studio plinth/disc) sits at ±0,00 and covered a basement viewed alone —
+ * "Tầng: từng tầng" on the basement showed only a flat block with its room labels floating on top. The ground steps
+ * aside while the floor on screen is below grade: solo on such a floor, or exploded with one. Stacked keeps it
+ * (the basement is underground there, as built).
+ */
+export function isBelowGradeView({ levelMode, selectedBaseY, lowestBaseY }: BelowGradeInput): boolean {
+  if (levelMode === 'solo') return selectedBaseY !== undefined && selectedBaseY < -BELOW_GRADE_M;
+  return levelMode === 'exploded' && lowestBaseY < -BELOW_GRADE_M;
+}

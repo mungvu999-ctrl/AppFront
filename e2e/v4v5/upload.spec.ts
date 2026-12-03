@@ -29,7 +29,7 @@ async function openUpload(page: Page): Promise<void> {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(UPLOAD);
   // Breadcrumb dùng chung (BUG-079): `nav` tên "Đường dẫn trang", cấp cuối là tên màn.
-  await expect(page.getByRole('navigation', { name: 'Đường dẫn trang' })).toContainText('Tải lên bản vẽ', {
+  await expect(page.getByRole('navigation', { name: 'Đường dẫn trang' })).toContainText('Tải bản vẽ', {
     timeout: FIRST_PAINT_TIMEOUT_MS,
   });
 }

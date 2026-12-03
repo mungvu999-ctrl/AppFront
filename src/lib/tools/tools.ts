@@ -14,7 +14,7 @@
  * | `pan`            | di chuyển khung nhìn  | 1 lần kéo                 | viewport           |
  * | `drawWall`       | vẽ tường              | 2 điểm                    | `wall.draw`        |
  * | `placeOpening`   | đặt cửa               | 1 điểm                    | `opening.add`      |
- * | `placeFurniture` | đặt đồ đạc            | 1 điểm                    | `furniture.add`    |
+ * | `placeFurniture` | đặt đồ nội thất            | 1 điểm                    | `furniture.add`    |
  * | `measure`        | đo                    | 2 điểm                    | measurement        |
  * | `splitWall`      | cắt                   | 1 tường + 1 điểm          | `wall.split`       |
  * | `annotate`       | ghi chú               | 1 đối tượng + 1 đoạn chữ  | note               |
@@ -303,7 +303,7 @@ const PLACE_OPENING_TOOL: ToolDefinition = {
 };
 
 /* -------------------------------------------------------------------------- */
-/* 5. Đặt đồ đạc — placeFurniture                                              */
+/* 5. Đặt đồ nội thất — placeFurniture                                              */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -316,9 +316,9 @@ const PLACE_OPENING_TOOL: ToolDefinition = {
  */
 const PLACE_FURNITURE_TOOL: ToolDefinition = {
   id: 'placeFurniture',
-  label: 'đặt đồ đạc',
-  description: 'Chấm một điểm để đặt đồ đạc theo cỡ đang chọn.',
-  steps: [{ kind: 'point', hint: 'Chấm tâm đồ đạc.' }],
+  label: 'đặt đồ nội thất',
+  description: 'Chấm một điểm để đặt đồ nội thất theo cỡ đang chọn.',
+  steps: [{ kind: 'point', hint: 'Chấm tâm đồ nội thất.' }],
   creates: 'furniture',
   preview: (build): ToolPreview | null => {
     const centre = pointOrHover(build, 0);

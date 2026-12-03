@@ -1,5 +1,5 @@
 /**
- * Hình học đặt đồ đạc sinh ra (J10): hình chữ nhật xoay, nằm trong phòng, chồng nhau (SAT),
+ * Hình học đặt đồ nội thất sinh ra (J10): hình chữ nhật xoay, nằm trong phòng, chồng nhau (SAT),
  * vùng mở cửa và các cạnh phòng kèm khoảng cửa. Thuần, đơn vị mm.
  *
  * Quy ước (K1, rotationConvention.test.ts): khung riêng `w × d` (w theo trục x riêng, d theo

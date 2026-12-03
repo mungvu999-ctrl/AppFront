@@ -263,7 +263,7 @@ describe('usePascalProjectBridge', () => {
     await act(() => result.current.onLoad());
 
     expect(standardSceneOf).toHaveBeenCalledTimes(1);
-    expect(standardSceneOf).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ style, furnish: 'on' }));
+    expect(standardSceneOf).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ style, furnish: 'off' }));
     localStorage.removeItem(SCENE_STYLE_STORAGE_KEY);
   });
 
@@ -283,7 +283,7 @@ describe('usePascalProjectBridge', () => {
     await waitFor(() => expect(first.result.current.status).toBe('ready'));
     vi.mocked(standardSceneOf).mockClear();
     await act(() => first.result.current.onLoad());
-    expect(standardSceneOf).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ style: SCENE_STYLES['toi-gian'], furnish: 'on' }));
+    expect(standardSceneOf).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ style: SCENE_STYLES['toi-gian'], furnish: 'off' }));
     expect(currentProjectSceneStyle()?.id).toBe('toi-gian');
 
     settingsApi.read = { ok: false, error: new Error('403') };
@@ -291,12 +291,12 @@ describe('usePascalProjectBridge', () => {
     await waitFor(() => expect(second.result.current.status).toBe('ready'));
     vi.mocked(standardSceneOf).mockClear();
     await act(() => second.result.current.onLoad());
-    expect(standardSceneOf).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ style: SCENE_STYLES['go-am'], furnish: 'on' }));
+    expect(standardSceneOf).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ style: SCENE_STYLES['go-am'], furnish: 'off' }));
     expect(currentProjectSceneStyle()?.saveToProject).toBeUndefined();
     localStorage.removeItem(SCENE_STYLE_STORAGE_KEY);
   });
 
-  it('bench-3d — không có concept AI: tự bày dự phòng (furnish on); concept xong: AI quyết (off + đồ AI)', async () => {
+  it('bench-3d — không có concept AI: không tự bày (furnish off, QA-28); concept xong: AI quyết (off + đồ AI)', async () => {
     const result = {
       nameVi: 'Japandi',
       summaryVi: 'Gỗ sáng.',
@@ -321,13 +321,13 @@ describe('usePascalProjectBridge', () => {
     expect(options?.furnish).toBe('off');
     expect(options?.additions).toHaveLength(1);
 
-    // Concept chưa xong (đang chạy) cũng như không có: tự bày.
+    // Concept chưa xong (đang chạy) cũng như không có: không tự bày (QA-28: 3D = đồ của 2D).
     conceptApi.read = { ok: true, data: { enabled: true, active: { id: 'dcn_02', suggested: true, status: 'running', createdAt: T, startedAt: T } } };
     const running = renderHook(() => usePascalProjectBridge('p1'));
     await waitFor(() => expect(running.result.current.status).toBe('ready'));
     vi.mocked(standardSceneOf).mockClear();
     await act(() => running.result.current.onLoad());
-    expect(vi.mocked(standardSceneOf).mock.calls[0]?.[1]).toMatchObject({ furnish: 'on' });
+    expect(vi.mocked(standardSceneOf).mock.calls[0]?.[1]).toMatchObject({ furnish: 'off' });
     expect(vi.mocked(standardSceneOf).mock.calls[0]?.[1]?.additions).toBeUndefined();
   });
 
@@ -399,7 +399,7 @@ describe('usePascalProjectBridge', () => {
     expect(textsOf(result.current)).toEqual([CONCEPT_FALLBACK_NOTICE]);
     vi.mocked(standardSceneOf).mockClear();
     await act(() => result.current.onLoad());
-    expect(vi.mocked(standardSceneOf).mock.calls[0]?.[1]).toMatchObject({ furnish: 'on' });
+    expect(vi.mocked(standardSceneOf).mock.calls[0]?.[1]).toMatchObject({ furnish: 'off' });
   });
 
   it.each([
@@ -514,7 +514,7 @@ describe('usePascalProjectBridge', () => {
     await act(async () => {
       scene = await result.current.onLoad();
     });
-    expect(scene).toEqual(standardSceneOf(createSampleBuilding()).scene);
+    expect(scene).toEqual(standardSceneOf(createSampleBuilding(), { furnish: 'off' }).scene);
   });
 
   it('vai người xem: chỉ đọc', async () => {
@@ -906,7 +906,7 @@ describe('usePascalProjectBridge', () => {
     });
     const sample = createSampleBuilding();
     const hidden = new Set([sampleLevelId(1)]);
-    expect(scene).toEqual(markNotBuilt(standardSceneOf(withoutFloorContents(sample, hidden)).scene, hidden));
+    expect(scene).toEqual(markNotBuilt(standardSceneOf(withoutFloorContents(sample, hidden), { furnish: 'off' }).scene, hidden));
     // UX-R2 K36: danh sách tầng của editor đọc dấu này để ghi "Chưa dựng".
     const notBuilt = (levelId: string) =>
       (scene?.nodes[`level_${levelId}`] as { metadata?: Record<string, unknown> } | undefined)?.metadata?.[NOT_BUILT_KEY];

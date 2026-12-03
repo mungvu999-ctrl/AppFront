@@ -179,8 +179,9 @@ export function ProjectCardTile({
               {renameError}
             </p>
           )}
-          {/* `title`: the line is cut with "…" on a narrow tile; hovering shows all of it (BUG-76). */}
-          <p title={secondaryLine} className="truncate text-body-sm text-text-secondary">
+          {/* Two lines before "…": one line cut "4 tầng, ~60,88 m² tạm tính, chưa đặt tỷ lệ…" even at 1534 px (UI-02);
+              `title` still shows all of it on a very narrow tile (BUG-76). */}
+          <p title={secondaryLine} className="line-clamp-2 text-body-sm text-text-secondary">
             {secondaryLine}
           </p>
         </div>

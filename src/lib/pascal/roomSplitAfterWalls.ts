@@ -5,7 +5,7 @@
  * lưu được mà phòng vẫn một ranh — bản 2D không đổi. Ở đây: mỗi phòng có tâm một
  * tường mới nằm hẳn bên trong được dò lại bằng đúng đường của màn Phòng
  * (`buildSplitRoomCommandFromWalls`). Ra đúng hai phần thì lệnh tách (kèm chuyển
- * đồ đạc) gộp vào lệnh Pascal — một bước hoàn tác. Không tách gọn được thì để
+ * đồ nội thất) gộp vào lệnh Pascal — một bước hoàn tác. Không tách gọn được thì để
  * nguyên và trả một câu báo cho người dùng.
  */
 

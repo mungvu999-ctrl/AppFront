@@ -53,8 +53,8 @@ const ORPHAN_BADGE = 'Chưa gắn vào tường nào';
 const SUGGESTION_BADGE = 'Gợi ý';
 const ATTACH_ACTION = 'Gắn vào tường gần nhất';
 const ATTACH_SHORT = 'Gắn tường';
-/** Nội thất không áp tường nào — chỗ đứng bình thường của nó, không phải việc phải làm. */
-const FREE_STANDING = 'Không gắn tường';
+/** Nội thất không áp tường nào — chỗ đứng bình thường của nó, không phải việc phải làm (QA-20: chữ trung tính). */
+const FREE_STANDING = 'Đặt tự do (đồ rời)';
 /** Lý do chú ý bằng chữ thay cho con số tin cậy "0,26" (K07). */
 const LOW_CONFIDENCE_BADGE = 'Máy chưa chắc';
 const EMPTY_GROUP = 'Chưa có đối tượng nào trong nhóm này';

@@ -1,7 +1,7 @@
 /**
  * F1 — căn hộ màn đăng nhập (`houseModel.json`) đổi sang thân N15 trên dây.
  *
- * Cổng TS của `qa-results/fe3d-inv2/A2/convert.mjs`, sửa một chỗ: hướng đồ đạc
+ * Cổng TS của `qa-results/fe3d-inv2/A2/convert.mjs`, sửa một chỗ: hướng đồ nội thất
  * lấy từ `FACING_TURN` của lớp trình diễn chứ không tra bảng tay (bảng cũ lệch
  * 180° cho đông/tây). Pascal quay `yaw = −rotationDeg`, nên
  * `rotationDeg = mod360(round(−FACING_TURN·180/π))`: đông 270, tây 90.

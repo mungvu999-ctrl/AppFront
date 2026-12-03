@@ -44,6 +44,27 @@ describe('Tooltip', () => {
     expect(tip.style.left).toBe('518px'); // 500 + 36 / 2
   });
 
+  it('Esc đóng tooltip mà không phải rời chuột hay focus, và không lọt xuống lớp dưới (UI-16)', () => {
+    const below = vi.fn();
+    window.addEventListener('keydown', below);
+    render(
+      <Tooltip label="Vẽ tường" kbd="W">
+        <button type="button">wall</button>
+      </Tooltip>,
+    );
+    fireEvent.mouseEnter(screen.getByRole('button', { name: 'wall' }).parentElement as HTMLElement);
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(screen.getByRole('tooltip')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('tooltip')).toBeNull();
+    expect(below).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(below).toHaveBeenCalledTimes(1);
+    window.removeEventListener('keydown', below);
+  });
+
   it('bấm (hoặc Enter) trên anchor thì tooltip ẩn, không đứng lại chỗ anchor vừa rời (BUG-197)', () => {
     render(
       <Tooltip label="Thu gọn">

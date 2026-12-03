@@ -40,6 +40,13 @@ const CONFIRMED_GROUP_LABEL = 'Đã duyệt';
 const UNNAMED_PLACEHOLDER = 'Chưa đặt tên';
 const EMPTY_TITLE = 'Chưa có phòng nào';
 const OUTLINE_SPILL_FLAG = 'Đường bao tràn ra ngoài tường bao';
+/** QA-21 / QA-24: cờ ngắn của nhắc hình học (câu đầy đủ ở panel phải). */
+const GEOMETRY_FLAGS: Readonly<Record<string, string>> = {
+  'ROOM-OPEN': 'Phòng hở — diện tích chưa tính lại',
+  'ROOM-OVERLAP': 'Vùng phòng đè lên phòng khác',
+};
+const geometryFlagOf = (room: RoomLabelViewModel): string | null =>
+  (room.notices ?? []).map((notice) => GEOMETRY_FLAGS[notice.ruleCode]).find((flag) => flag !== undefined) ?? null;
 const EMPTY_DESCRIPTION =
   'Không có phòng nào khớp bộ lọc đang bật. Tắt bộ lọc "Chưa đặt tên" để thấy lại cả danh sách.';
 
@@ -112,12 +119,15 @@ function RoomLabelListRow({ room, isSelected, onSelect, onHover, onMoveFocus, fl
       tabIndex={0}
       title={room.areaText}
     >
-      {/* K08: một hàng tên · mã · chấm. Diện tích ở gợi ý và panel phải: cột 280 không đủ chỗ cho "27,52 m² thông thuỷ" cạnh tên (BUG-624). */}
+      {/* K08: một hàng tên · diện tích · mã · chấm. QA-21: diện tích ngắn ("27,52 m²"); đủ "thông thuỷ" ở gợi ý và panel phải (BUG-624). */}
       <span className="flex h-8 items-center gap-2">
         {queueNumber === undefined ? <span aria-hidden="true" className="w-5 shrink-0" /> : <QcQueueNumber current={isSelected} n={queueNumber} />}
         <span className={cn('min-w-0 flex-1 truncate', room.hasName ? 'text-text-primary' : 'text-text-muted')} title={nameText}>
           {nameText}
         </span>
+        {room.areaShortText === undefined ? null : (
+          <span className="shrink-0 tabular-nums text-[12px] text-text-secondary">{room.areaShortText}</span>
+        )}
         <span className="shrink-0 tabular-nums text-[12px] text-text-muted">{room.codeLabel}</span>
         <span className="flex w-3 shrink-0 justify-center" title={STATUS_SHORT_LABEL[room.status]}>
           <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full', STATUS_DOT_CLASS[room.status])} />
@@ -245,7 +255,7 @@ export function RoomLabelList({
                   ? oversizedRoom.text
                   : room.outlineSpills === true
                     ? OUTLINE_SPILL_FLAG
-                    : null
+                    : geometryFlagOf(room)
               }
               isSelected={room.id === selectedRoomId}
               key={room.id}

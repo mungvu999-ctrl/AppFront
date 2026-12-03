@@ -68,7 +68,7 @@ const FORBIDDEN_DESCRIPTION_ID = 'wall-layer-canvas-forbidden';
  * của "So sánh hai bên".
  */
 const FRAME_CLASSES =
-  'relative h-full min-h-80 w-full overflow-hidden border border-transparent bg-canvas-2d p-3';
+  'relative h-full min-h-80 w-full overflow-hidden border border-transparent bg-canvas-2d p-3 select-none'; // WR-13: kéo trên bản vẽ không bôi đen chữ panel bên cạnh
 
 /* Canvas. */
 

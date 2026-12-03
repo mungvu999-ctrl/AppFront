@@ -356,7 +356,7 @@ const WALL_BY_DISPLAY_CODE: ReadonlyMap<string, GraphWall> = new Map(
 );
 
 /**
- * Loại đồ đạc của đồ thị cho từng loại con của màn.
+ * Loại đồ nội thất của đồ thị cho từng loại con của màn.
  *
  * Ánh xạ KHÔNG một-một: `FurnitureKind` chỉ có mười giá trị và cả bồn cầu lẫn
  * chậu rửa đều là `sanitaryFixture`. Vì vậy `subtype` của một món nội thất
@@ -584,7 +584,7 @@ export function buildObjectLayerGraph(
 export const OBJECT_LAYER_SAMPLE_GRAPH: NormalizedSpatial = buildObjectLayerGraph();
 
 /* -------------------------------------------------------------------------- */
-/* Đọc đồ thị — tường, lỗ mở, đồ đạc của tầng đang duyệt.                      */
+/* Đọc đồ thị — tường, lỗ mở, đồ nội thất của tầng đang duyệt.                      */
 /* -------------------------------------------------------------------------- */
 
 const NO_SOLID_WALLS: readonly SolidWall[] = [];
@@ -636,7 +636,7 @@ export function solidWallsOf(
 export const graphOpeningsOf = (graph: NormalizedSpatial | null): readonly GraphOpening[] =>
   graph === null ? [] : entitiesOfKind(graph, 'opening');
 
-/** Đồ đạc của tầng, dạng đồ thị. */
+/** Đồ nội thất của tầng, dạng đồ thị. */
 export const graphFurnitureOf = (graph: NormalizedSpatial | null): readonly Furniture[] =>
   graph === null ? [] : entitiesOfKind(graph, 'furniture');
 
@@ -804,31 +804,31 @@ export const buildDeleteOpeningCommand = (
   context: CommandContext,
 ): CommandResult => createDeleteOpeningCommand(input, context);
 
-/** Thêm đồ đạc — gọi lại S-07; nút rail "Vẽ nội thất" (K07). */
+/** Thêm đồ nội thất — gọi lại S-07; nút rail "Vẽ nội thất" (K07). */
 export const buildAddFurnitureCommand = (
   input: AddFurnitureInput,
   context: CommandContext,
 ): CommandResult => createAddFurnitureCommand(input, context);
 
-/** 5. Di chuyển đồ đạc — gọi lại S-07. */
+/** 5. Di chuyển đồ nội thất — gọi lại S-07. */
 export const buildMoveFurnitureCommand = (
   input: MoveFurnitureInput,
   context: CommandContext,
 ): CommandResult => createMoveFurnitureCommand(input, context);
 
-/** 6. Xoay đồ đạc — gọi lại S-07. */
+/** 6. Xoay đồ nội thất — gọi lại S-07. */
 export const buildRotateFurnitureCommand = (
   input: RotateFurnitureInput,
   context: CommandContext,
 ): CommandResult => createRotateFurnitureCommand(input, context);
 
-/** Đổi rộng × sâu đồ đạc — gọi lại S-07; tâm giữ nguyên (B3). */
+/** Đổi rộng × sâu đồ nội thất — gọi lại S-07; tâm giữ nguyên (B3). */
 export const buildResizeFurnitureCommand = (
   input: ResizeFurnitureInput,
   context: CommandContext,
 ): CommandResult => createResizeFurnitureCommand(input, context);
 
-/** 7. Xoá đồ đạc — gọi lại S-07. */
+/** 7. Xoá đồ nội thất — gọi lại S-07. */
 export const buildDeleteFurnitureCommand = (
   input: DeleteFurnitureInput,
   context: CommandContext,
@@ -937,7 +937,7 @@ export function openingShapeForSubtype(
 
 /** Câu từ chối khi loại đích không phải một loại lỗ mở. */
 export const NOT_AN_OPENING_SUBTYPE_REASON =
-  'Chỉ lỗ mở mới đổi được loại: đồ đạc và lỗ mở là hai loại thực thể khác nhau của bản vẽ, và không lệnh nào của S-07 chuyển đổi giữa chúng.';
+  'Chỉ lỗ mở mới đổi được loại: đồ nội thất và lỗ mở là hai loại thực thể khác nhau của bản vẽ, và không lệnh nào của S-07 chuyển đổi giữa chúng.';
 
 /** Câu từ chối khi loại đích trùng loại đang có. */
 export const SAME_SUBTYPE_REASON = 'Đối tượng đã ở đúng loại đó nên không có gì thay đổi.';
@@ -949,7 +949,7 @@ export const OBJECT_CHANGE_FURNITURE_KIND_COMMAND_TYPE = 'furniture.changeKind';
 export const OBJECT_CHANGE_FURNITURE_VARIANT_COMMAND_TYPE = 'furniture.changeVariant';
 
 /** Câu từ chối khi kiểu đích trùng kiểu đang có. */
-export const SAME_VARIANT_REASON = 'Đồ đạc đã ở đúng kiểu đó nên không có gì thay đổi.';
+export const SAME_VARIANT_REASON = 'Đồ nội thất đã ở đúng kiểu đó nên không có gì thay đổi.';
 
 const variantLabelOf = (kind: FurnitureKind, variant: Furniture['variant']): string =>
   variant === undefined
@@ -957,7 +957,7 @@ const variantLabelOf = (kind: FurnitureKind, variant: Furniture['variant']): str
     : (FURNITURE_VARIANT_OPTIONS[kind]?.find((option) => option.value === variant)?.label ?? variant);
 
 /**
- * Đổi loại đồ đạc của đồ thị (tủ bếp → thiết bị vệ sinh…) và/hoặc kiểu của nó — MỘT lệnh, một lần
+ * Đổi loại đồ nội thất của đồ thị (tủ bếp → thiết bị vệ sinh…) và/hoặc kiểu của nó — MỘT lệnh, một lần
  * `Ctrl+Z` (sofa = `chair` + `sofa`). `variant` vắng: cùng loại thì giữ kiểu, khác loại thì bỏ kiểu
  * cũ (kiểu của ghế vô nghĩa ở tủ bếp); `null` = bỏ kiểu, máy suy lại theo cỡ. Hình giữ nguyên.
  */
@@ -1103,7 +1103,7 @@ export function buildChangeObjectSwingCommand(input: ChangeObjectSwingInput): Co
 }
 
 /**
- * Lệnh duyệt một đối tượng — lỗ mở hoặc đồ đạc.
+ * Lệnh duyệt một đối tượng — lỗ mở hoặc đồ nội thất.
  *
  * A5: đây là đường DUY NHẤT đặt `reviewed: true`, và nó luôn đặt kèm
  * `source: 'human'` — không có tham số nào cho phép nơi gọi truyền `source`,
@@ -1627,7 +1627,7 @@ export function attachedOpeningOfObject(
 }
 
 /**
- * Vị trí một món đồ đạc dọc tường chủ, đo bằng M-08.
+ * Vị trí một món đồ nội thất dọc tường chủ, đo bằng M-08.
  *
  * Đồ thị lưu tâm món đồ bằng toạ độ tuyệt đối, còn màn hình cần fraction dọc
  * tim tường. Phép chiếu đó là việc của `attachToWall` — màn KHÔNG tự chiếu
@@ -2573,7 +2573,7 @@ export function drawnOpeningProposalOf(
 }
 
 /**
- * Món nội thất vẽ trên bản vẽ (K07), loại "đồ đạc khác": bấm cho khung 600 × 600 mm quanh điểm,
+ * Món nội thất vẽ trên bản vẽ (K07), loại "đồ nội thất khác": bấm cho khung 600 × 600 mm quanh điểm,
  * kéo (B3) cho đúng hộp từ `at` tới góc đối diện `corner`.
  *
  * Tâm là mm nguyên và hộp đối xứng quanh tâm với nửa cạnh nguyên: máy chủ chỉ nhận mm nguyên

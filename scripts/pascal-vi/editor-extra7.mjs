@@ -126,6 +126,17 @@ export const EDITOR_EXTRA7_VI = {
     ["label: 'Right click'", "label: 'Chuột phải'"],
     ["label: 'Scroll wheel'", "label: 'Con lăn chuột'"],
     ["label: 'Space'", "label: 'Phím cách'"],
+    // QA-37: tên thao tác ("Pan", "Rotate", "Zoom") của gợi ý camera — bị CSS ẩn nhưng vẫn trong DOM.
+    ['        {hint.action}\n', '        {CAMERA_HINT_VI[hint.action] ?? hint.action}\n'],
+    [
+      "import { type CameraHintAction, useCameraHintFocus } from '../../store/use-camera-hint-focus'\n",
+      "import { type CameraHintAction, useCameraHintFocus } from '../../store/use-camera-hint-focus'\nimport { CAMERA_HINT_VI } from '@/pascal-page/upstream/lib/pascal-vi'\n",
+    ],
+  ],
+  // QA-37: lời đọc kéo thả tầng của dnd-kit (mặc định tiếng Anh) — `LEVEL_DND_VI`.
+  'editor/src/components/ui/floating-level-selector.tsx': [
+    ["import {\n  closestCenter,\n  DndContext,", "import { LEVEL_DND_VI } from '@/pascal-page/upstream/lib/pascal-vi'\nimport {\n  closestCenter,\n  DndContext,"],
+    ['          <DndContext\n            collisionDetection={closestCenter}\n', '          <DndContext\n            accessibility={LEVEL_DND_VI}\n            collisionDetection={closestCenter}\n'],
   ],
   // BUG-79: máy không dựng được WebGPU/WebGL — câu tiếng Việt, không lộ tên thư viện "Pascal".
   'viewer/src/components/viewer/unsupported-gpu-fallback.tsx': [
@@ -134,5 +145,10 @@ export const EDITOR_EXTRA7_VI = {
       'This browser or environment could not initialize WebGPU or WebGL, so Pascal cannot render\n          the 3D scene here. Try opening the editor in a browser with hardware acceleration enabled.',
       'Trình duyệt này không khởi động được đồ hoạ 3D (WebGPU hoặc WebGL). Hãy bật "Tăng tốc phần cứng"\n          trong cài đặt trình duyệt, hoặc mở bằng Chrome hay Edge bản mới rồi tải lại trang.',
     ],
+  ],
+  // 3D-10 (nghiệm thu 02/12): tìm "giuong" không ra "Giường" — so khớp bỏ dấu, cùng hàm với các ô tìm khác (`foldForSearch`).
+  'editor/src/lib/catalog-panel-model.ts': [
+    ["import { useViewer } from '@pascal-app/viewer'\n", "import { useViewer } from '@pascal-app/viewer'\nimport { foldForSearch } from '@/lib/format/fold'\n"],
+    ['item.name.toLowerCase().includes(search.toLowerCase())', 'foldForSearch(item.name).includes(foldForSearch(search.trim()))'],
   ],
 };

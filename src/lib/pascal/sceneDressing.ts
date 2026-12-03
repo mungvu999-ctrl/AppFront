@@ -145,7 +145,7 @@ export const wallDressingOf = (
 };
 
 /**
- * Khe `slot_*` của mô hình đồ đạc (tên khe như GLB, `extras.pascal_material`) → họ vật
+ * Khe `slot_*` của mô hình đồ nội thất (tên khe như GLB, `extras.pascal_material`) → họ vật
  * liệu của phong cách. Phủ mọi khe GLB trỏ vào gỗ/gạch (`wood-*`, `flooring-*`) để đồ gỗ
  * đổi theo phong cách, cộng vải/kim loại/tủ/mặt đá/sứ/thảm/chậu cho phong cách khác hẳn.
  * Thân cây (`bark`) không theo phong cách: vân sàn gỗ làm thân cây trông như tấm ván.
@@ -208,11 +208,11 @@ export const itemSlotsOf = (
 /** Thân id của đèn trần sinh ra: `item_LIGHT-<id phòng>`. Không phải id AppFront hợp lệ. */
 const GENERATED_LIGHT_PREFIX = 'LIGHT-';
 
-/** Node này (còn hay đã xoá) là đèn trần AppFront tự sinh — không bao giờ thành đồ đạc. */
+/** Node này (còn hay đã xoá) là đèn trần AppFront tự sinh — không bao giờ thành đồ nội thất. */
 export const isGeneratedLightId = (nodeId: PascalNodeId): boolean =>
   bodyOfPascalId(nodeId).startsWith(GENERATED_LIGHT_PREFIX);
 
-/** Thân id của đồ đạc sinh ra (J10): `item_DRESS-<vai trò>-<id neo>[-<n>]`. */
+/** Thân id của đồ nội thất sinh ra (J10): `item_DRESS-<vai trò>-<id neo>[-<n>]`. */
 export const GENERATED_DRESS_PREFIX = 'DRESS-';
 
 /** Node AppFront tự sinh (đèn trần hoặc đồ bày biện) — không bao giờ thành dữ liệu của bản vẽ. */
@@ -306,7 +306,7 @@ export const LIGHT_NODE_SCALE: PascalVec3 = [0.01, 0.01, 0.01];
 /**
  * C1 — đèn âm trần là nguồn sáng, không phải món đồ: co thêm riêng mô hình GLB (`asset.scale`,
  * không đụng vị trí/ánh sáng) để lưới không hiện cả khi người dùng phóng tỉ lệ node lên 100%.
- * Không dùng 0: ma trận suy biến. Đèn đã nằm ngoài dữ liệu đồ đạc (`isGeneratedLightId`).
+ * Không dùng 0: ma trận suy biến. Đèn đã nằm ngoài dữ liệu đồ nội thất (`isGeneratedLightId`).
  */
 export const LIGHT_MESH_SCALE: PascalVec3 = [0.001, 0.001, 0.001];
 
@@ -342,7 +342,7 @@ export const TABLE_LAMP_INTENSITY_SHARE = 0.25;
 export const TABLE_LAMP_DISTANCE_M = 2.5;
 
 /**
- * Khối `interactive` (đèn bật sẵn, sáng theo phong cách) cho đồ đạc là đèn; `undefined` = không
+ * Khối `interactive` (đèn bật sẵn, sáng theo phong cách) cho đồ nội thất là đèn; `undefined` = không
  * phải đèn. Chỉ đèn âm trần sinh ra có ánh sáng trước đây — đèn cây/bàn/trần của bản vẽ tối om.
  */
 export const lampInteractiveOf = (folder: string, style: SceneStyle = DEFAULT_STYLE): unknown => {

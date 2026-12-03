@@ -174,7 +174,7 @@ describe('createNotificationBus', () => {
     const bus = createNotificationBus();
 
     bus.publish(buildInput('Sửa tường', () => {}));
-    bus.publish(buildInput('Di chuyển đồ đạc', () => {}, 'moveFurniture'));
+    bus.publish(buildInput('Di chuyển đồ nội thất', () => {}, 'moveFurniture'));
 
     expect(bus.list()).toHaveLength(2);
   });

@@ -104,7 +104,7 @@ describe('ObjectLayerList dòng đối tượng (K07)', () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('một hàng: tên loại đồ và mã; kích thước và "Không gắn tường" ở gợi ý; lý do bằng chữ, không in số tin cậy', () => {
+  it('một hàng: tên loại đồ và mã; kích thước và "Đặt tự do (đồ rời)" ở gợi ý; lý do bằng chữ, không in số tin cậy', () => {
     const noop = () => undefined;
 
     render(
@@ -133,9 +133,9 @@ describe('ObjectLayerList dòng đối tượng (K07)', () => {
 
     expect(option.textContent).toContain('Tủ bếp');
     /* Chi tiết không chiếm chỗ trên dòng: gợi ý khi rê chuột, và panel phải khi chọn. */
-    expect(option).toHaveAttribute('title', '900 × 2.200 mm · Không gắn tường');
+    expect(option).toHaveAttribute('title', '900 × 2.200 mm · Đặt tự do (đồ rời)');
     expect(option.textContent).not.toContain('900 × 2.200 mm');
-    expect(screen.getByTestId('object-free-standing')).toHaveAttribute('title', 'Không gắn tường');
+    expect(screen.getByTestId('object-free-standing')).toHaveAttribute('title', 'Đặt tự do (đồ rời)');
     expect(option.textContent).not.toContain('0,26');
   });
 });
