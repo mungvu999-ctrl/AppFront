@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { SAMPLE_SUMMARY, scenarioFor } from './ProcessingScreen.stories';
 import { deriveProcessingGate } from './processingGate';
-import { proposedScaleNoteOf } from './useProcessingScreen';
+import { areaLabelOf } from '@/lib/viewmodel/provisionalScale';
+import { proposedScaleNoteOf, toRunRow } from './useProcessingScreen';
 
 const noDimension = {
   ...SAMPLE_SUMMARY,
@@ -81,5 +82,47 @@ describe('deriveProcessingGate — xem 3D (UX-30)', () => {
     gate.viewerAction?.onClick();
     expect(opened).toBe(true);
     expect(deriveProcessingGate({ ...scenarioFor('partial'), summary }).viewerAction).toBeUndefined();
+  });
+});
+
+describe('areaLabelOf (QA-09)', () => {
+  it('tỷ lệ đề xuất vẫn ghi tổng diện tích, kèm lời nhắc chưa xác nhận', () => {
+    expect(areaLabelOf([{ hasScale: true }], '70,77 m²')).toBe('70,77 m²');
+    expect(areaLabelOf([{ hasScale: false, scaleProposed: true }, { hasScale: true }], '70,77 m²')).toBe(
+      '70,77 m², tỷ lệ đề xuất, chưa xác nhận',
+    );
+  });
+
+  it('tầng chưa có tỷ lệ thật thì không ghi số', () => {
+    expect(areaLabelOf([{ hasScale: false, scaleMissing: true }], '1 m²')).toBe('Chưa có tỷ lệ');
+    expect(areaLabelOf([{ hasScale: false }], '1 m²')).toBe('Tỷ lệ đề xuất, chưa xác nhận');
+  });
+});
+
+describe('toRunRow (QA-11)', () => {
+  const run = {
+    createdAt: '2026-12-03T16:40:00.000Z',
+    floorId: 'L1',
+    floorName: 'Tầng trệt',
+    progressPercent: 100,
+    runId: 'run_1',
+    status: 'completed' as const,
+    step: 'quality',
+    updatedAt: '2026-12-03T16:46:00.000Z',
+    uploadId: 'upl_1',
+  };
+
+  it('nêu mốc từng bước theo thứ tự pipeline, bỏ bước chưa có mốc', () => {
+    const row = toRunRow({
+      ...run,
+      stepEndedAt: { wallSegmentation: '2026-12-03T16:43:00.000Z', preprocess: '2026-12-03T16:42:00.000Z' },
+    });
+
+    expect(row.steps?.map((step) => step.label)).toEqual(['Tiền xử lý', 'Tách lớp tường']);
+    expect(row.steps?.every((step) => /^\d{2}:\d{2}$/u.test(step.timeLabel))).toBe(true);
+  });
+
+  it('lượt cũ không có mốc thì không có dòng bước', () => {
+    expect(toRunRow(run).steps).toBeUndefined();
   });
 });

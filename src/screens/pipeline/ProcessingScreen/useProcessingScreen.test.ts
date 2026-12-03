@@ -923,7 +923,8 @@ describe('useProcessingScreen', () => {
     });
     await settle(clock);
 
-    const low = [...sample.walls, ...sample.openings, ...sample.furniture, ...sample.rooms].filter(
+    // AI-06: chỉ cửa, nội thất — câu dẫn tới màn duyệt đối tượng.
+    const low = [...sample.openings, ...sample.furniture].filter(
       (item) => !item.reviewed && item.confidence < threshold,
     ).length;
     expect(mounted.result.current.summary?.lowConfidenceSentence).toBe(
@@ -1911,6 +1912,20 @@ describe('useProcessingScreen — QA-03e (SCR-12)', () => {
     expect(mounted.result.current.state).not.toBe('error');
     expect(mounted.result.current.errorAlert).toBeUndefined();
     expect(MockEventSource.instances.length).toBeGreaterThan(0);
+    mounted.unmount();
+  });
+
+  it('STB-12: một tầng đọc #8 hỏng (503) khi tầng khác đã xong: màn vẫn hiện, nhưng có alert lỗi đọc kèm Thử lại', async () => {
+    const harness = makeScriptedClient();
+    const uploads = await readFloorUploads(harness.client, 2);
+    harness.queue(uploads[0]!.uploadId, finishedProgress(uploads[0]!.uploadId));
+    for (let attempt = 0; attempt < 4; attempt += 1) harness.queue(uploads[1]!.uploadId, UNAVAILABLE);
+    const mounted = mountHook(harness.client, uploads, createTestQueryClient(), new MockVisibilityTarget());
+    await settle(clock);
+
+    expect(mounted.result.current.state).not.toBe('error');
+    expect(mounted.result.current.errorAlert?.technicalCode).toBe('SERVICE_UNAVAILABLE');
+    expect(typeof mounted.result.current.errorAlert?.onRetry).toBe('function');
     mounted.unmount();
   });
 
