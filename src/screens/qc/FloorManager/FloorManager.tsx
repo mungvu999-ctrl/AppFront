@@ -59,9 +59,10 @@
  * màn, không phải tin khẩn cấp cắt ngang người đang gõ.
  */
 
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 
 import { InlineAlert } from '@/components/feedback/InlineAlert';
+import { Skeleton } from '@/components/feedback/Skeleton';
 import { Breadcrumb } from '@/components/shell/Breadcrumb';
 import { FlowGate } from '@/components/shell/FlowGate';
 import { PageHead } from '@/components/shell/PageHead';
@@ -75,6 +76,7 @@ import { RELOAD_LATEST_LABEL, VERSION_CONFLICT_TITLE } from './useFloorVersionCo
 import { nextTaskOf } from './floorProgress';
 import { FloorSectionCut } from './FloorSectionCut';
 import { FloorTable } from './FloorTable';
+import { SeparateUnitsOffDialog } from './SeparateUnitsOffDialog';
 import type { FloorManagerViewProps } from './floorManagerTypes';
 
 const SCREEN_TITLE = 'Duyệt tầng';
@@ -126,6 +128,7 @@ export function FloorManager(props: FloorManagerProps) {
   const nextTask = nextTaskOf(props.rows, props.canEdit);
   const removal = useFloorRemoveConfirm(props.rows, props.onRemoveFloor); // BUG-48: tầng có bản vẽ hỏi trước khi xoá
   const separateUnits = props.separateUnits === true;
+  const [confirmUnitsOff, setConfirmUnitsOff] = useState(false); // APT-02: tắt thì hỏi trước
   const unbuiltCount = props.rows.filter((row) => row.needsDrawing || row.isScaleMissing).length;
   const showSeparateUnitsSwitch =
     props.onToggleSeparateUnits !== undefined && !isLoadError && state !== 'loading' && (props.rows.length > 1 || separateUnits);
@@ -173,6 +176,8 @@ export function FloorManager(props: FloorManagerProps) {
         <p className="text-[12px] text-text-secondary empty:hidden" role="status">
           {props.savedText ?? ''}
         </p>
+        {/* PERF-04: giữ chỗ khối "Việc tiếp" khi đang tải — nó hiện sau sẽ đẩy cả bảng xuống (CLS). */}
+        {state === 'loading' ? <Skeleton aria-hidden="true" className="h-[104px] rounded-xl" preset="block" /> : null}
         {nextTask === null || isLoadError || state === 'loading' ? null : (
           <FloorNextTask
             onAction={
@@ -200,7 +205,7 @@ export function FloorManager(props: FloorManagerProps) {
             description={props.separateUnitsError ?? SEPARATE_UNITS_DESCRIPTION}
             disabled={!props.canEdit || props.isSeparateUnitsSaving === true}
             label={SEPARATE_UNITS_LABEL}
-            onChange={(next) => props.onToggleSeparateUnits?.(next)}
+            onChange={(next) => (next ? props.onToggleSeparateUnits?.(true) : setConfirmUnitsOff(true))}
           />
         ) : null}
       </div>
@@ -319,6 +324,14 @@ export function FloorManager(props: FloorManagerProps) {
           </div>
           {isCompact ? sectionCut : null}
           {removal.dialog}
+          <SeparateUnitsOffDialog
+            isOpen={confirmUnitsOff}
+            onCancel={() => setConfirmUnitsOff(false)}
+            onConfirm={() => {
+              setConfirmUnitsOff(false);
+              props.onToggleSeparateUnits?.(false);
+            }}
+          />
         </div>
       </div>
     </div>

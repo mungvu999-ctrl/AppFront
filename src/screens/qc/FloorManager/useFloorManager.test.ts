@@ -544,6 +544,24 @@ describe('Xoá tầng', () => {
     expect(published?.title).toContain('Tầng 2');
   });
 
+  it('[REV-10] tầng đặt khít trên tầng bị xoá dồn xuống chỗ trống, cùng một bước lịch sử', async () => {
+    const mounted = await mountSettled();
+    const secondId = String(FLOOR_MANAGER_SAMPLE_SECOND_ID);
+    const second = levelIn(storeGraph(), secondId);
+    const stepsBefore = mounted.result.current.historyStepCount();
+
+    await act(async () => {
+      mounted.result.current.onRemoveFloor(secondId);
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(mounted.result.current.historyStepCount()).toBe(stepsBefore + 1);
+    });
+
+    expect(levelIn(storeGraph(), String(FLOOR_MANAGER_SAMPLE_ROOF_ID)).elevationMm).toBe(second.elevationMm);
+    expect(rowOf(mounted, String(FLOOR_MANAGER_SAMPLE_ROOF_ID)).isElevationOverridden).toBe(false);
+  });
+
   it('hoàn tác trả thứ tự, cao độ và nội dung của tầng về nguyên trạng', async () => {
     const mounted = await mountSettled();
     const secondId = String(FLOOR_MANAGER_SAMPLE_SECOND_ID);
@@ -716,6 +734,11 @@ describe('lát cắt', () => {
     expect(bands).toHaveLength(FLOOR_MANAGER_SAMPLE_LEVELS.length - 1);
     expect(bands.some((band) => band.levelId === sectionId)).toBe(false);
     expect(footer.floorCountText).toBe('3 tầng');
+    // UX-02: tổng tường/phòng chân bảng cũng bỏ dòng mặt cắt, như thẻ dự án của máy chủ.
+    const counted = rows.filter((row) => !row.isSection);
+    const sum = (texts: readonly string[]) => texts.reduce((total, text) => total + (Number(text) || 0), 0);
+    expect(footer.totalWallCountText).toBe(String(sum(counted.map((row) => row.wallCountText))));
+    expect(footer.totalRoomCountText).toBe(String(sum(counted.map((row) => row.roomCountText))));
   });
 
   it('vạch thang cao độ chạy từ đáy lên đỉnh, 0 tới 1', async () => {
@@ -1483,6 +1506,33 @@ describe('hoàn tác gọi máy chủ', () => {
 
     expect(mounted.result.current.historyStepCount()).toBe(0);
     expect(mounted.notifications.list().some((entry) => entry.undoTicket !== undefined)).toBe(false);
+  });
+});
+
+describe('[STB-05] lưu tầng hỏng có "Thử lại"', () => {
+  it('PATCH đầu hỏng: bước lùi, thông báo có nút "Thử lại"; bấm thì gửi lại và lưu được', async () => {
+    const { gateway, patch } = spiedGateway();
+    const mounted = await mountSettled({ gateway });
+    const groundId = String(FLOOR_MANAGER_SAMPLE_GROUND_ID);
+
+    patch.mockImplementationOnce(() => wireFailure(503, 'UNAVAILABLE'));
+    await commitField(mounted, groundId, 'height', '4,5');
+    const failure = await waitFor(() => {
+      const found = mounted.notifications.list().find((item) => item.title === FLOOR_MANAGER_TEXT.persistFailedTitle);
+      expect(found?.action?.label).toBe(FLOOR_MANAGER_TEXT.persistRetryLabel);
+      return found;
+    });
+    const callsBefore = patch.mock.calls.length;
+
+    await act(async () => {
+      failure?.action?.onClick();
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(levelIn(storeGraph(), groundId).heightMm).toBe(4500);
+      expect(mounted.result.current.savedText).toMatch(/^Đã lưu lúc/);
+    });
+    expect(patch.mock.calls.length).toBeGreaterThan(callsBefore);
   });
 });
 

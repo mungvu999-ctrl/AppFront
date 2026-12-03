@@ -80,10 +80,11 @@ function mountAlone(
   api: HouseProposalApi | null,
   apply: ApplyLevelValue = vi.fn(() => Promise.resolve(true)),
   releaseDraft = vi.fn(),
+  notifications = createNotificationBus(),
 ) {
   return renderHook(
     ({ projectId, floors }: { projectId: string; floors: readonly ProposalFloor[] }) =>
-      useFloorProposals(projectId, floors, { apply, releaseDraft, canEdit: true, api }),
+      useFloorProposals(projectId, floors, { apply, releaseDraft, canEdit: true, api, notifications }),
     { wrapper: wrapperOf(), initialProps: { projectId: PROJECT_ID, floors: STATIC_FLOORS } },
   );
 }
@@ -389,6 +390,22 @@ describe('useFloorProposals — đánh dấu mặt cắt', () => {
     expect(patchFloor).toHaveBeenCalledWith({ body: { isSection: true }, floorId: GROUND, projectId: PROJECT_ID });
     expect(mounted.result.current.panel.message).toBe('Đã đánh dấu Tầng trệt là mặt cắt. Tầng này được ẩn khỏi 3D.');
     await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
+  });
+
+  it('[REV-11] toast "Hoàn tác" gửi lại dấu ngược', async () => {
+    const patchFloor = vi.fn<Patch>(okPatch);
+    const notifications = createNotificationBus();
+    const mounted = mountAlone(withPatch(patchFloor), undefined, undefined, notifications);
+    await waitFor(() => expect(mounted.result.current.hidden).toBe(false));
+    await act(async () => mounted.result.current.panel.onToggleSection(ground(mounted)));
+
+    const toast = notifications.list()[0];
+    expect(toast?.title).toBe('Đã đánh dấu mặt cắt');
+    await act(async () => {
+      toast?.undoTicket?.undo();
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(patchFloor.mock.calls[1]?.[0].body).toEqual({ isSection: false }));
   });
 
   it('bỏ dấu ở dòng mặt cắt: gửi isSection false', async () => {

@@ -79,10 +79,11 @@ import {
 } from '@/domain/axes/alignFloors';
 import { explainHealthScore, groupViolationsByLevel, HEALTH_SCORE_MAX } from '@/domain/rules/healthScore';
 import type { Violation } from '@/domain/rules/registry';
-import { type FloorAreaRoom, totalFloorArea } from '@/domain/rooms/floorArea';
+import { totalArea } from '@/domain/rooms/area';
 import type { NormalizedSpatial } from '@/domain/spatial/normalize';
 import type { Level, LevelId } from '@/domain/spatial/types';
 import { HUMAN_TEXT_MAX_LENGTH, normalizeHumanText } from '@/domain/text/humanText';
+import type { PointMm } from '@/domain/units/compare';
 import { PROJECT_LIMITS } from '@/domain/project/limits';
 import {
   metres,
@@ -109,7 +110,7 @@ import { formatNumber, formatPercent, MISSING_VALUE, parseNumber } from '@/lib/f
 import { getAppAnnouncer, type Announcer } from '@/lib/input/announcer';
 import type { ShortcutRegistry } from '@/lib/input/shortcutRegistry';
 import { runExclusive } from '@/lib/mutations/entityQueue';
-import type { NotificationBus } from '@/lib/mutations/notificationBus';
+import type { NotificationAction, NotificationBus } from '@/lib/mutations/notificationBus';
 import { applyInvalidation } from '@/lib/query/invalidation';
 import { cachedProjectName } from '@/lib/query/cachedProjectName';
 import { queryKeys } from '@/lib/query/queryKeys';
@@ -130,7 +131,7 @@ import { floorScaleStateOf, scaleImplausibleOf } from '../shared/floorReviewGate
 
 import {
   areaOfLevel,
-  roomAreasOfLevel,
+  roomOutlinesOfLevel,
   createAddFloorCommand,
   createChangeFloorHeightCommands,
   createChangeLevelElevationCommand,
@@ -138,7 +139,6 @@ import {
   createFloorManagerDispatchDeps,
   createFloorManagerGateway,
   createFloorUndoTicket,
-  createRemoveFloorCommand,
   createRenameFloorCommand,
   createReorderLevelsCommand,
   duplicateFloorToastDescription,
@@ -184,6 +184,7 @@ import type {
   UseFloorManagerResult,
 } from './floorManagerTypes';
 import { QC_NOT_GRADED } from './floorManagerTypes';
+import { createRemoveFloorCommands } from './floorRemoveCommands';
 import { bandLabel, countText, elevationRefusedLabelOf, elevationSignedText, floorCountText, heightText } from './floorFormat';
 import { useFloorVersionConflict } from './useFloorVersionConflict';
 
@@ -201,6 +202,7 @@ export const FLOOR_MANAGER_TEXT = {
   heightRefusedTitle: 'Chưa đổi được chiều cao tầng',
   heightTooLow: 'Chiều cao tầng không nhỏ hơn 2 m. Nhập lại một giá trị từ 2 m trở lên.',
   persistFailedTitle: 'Chưa lưu được thay đổi tầng',
+  persistRetryLabel: 'Thử lại',
   shortcutUndo: 'Hoàn tác thay đổi tầng gần nhất',
   uploadDrawingHint:
     'Tải bản vẽ lên ở màn hình bản vẽ của tầng này; danh sách tầng chỉ cho biết tầng nào còn thiếu.',
@@ -865,11 +867,12 @@ export function useFloorManager(
 
   /** Nói ra một điều người dùng phải biết: toast (thấy được) VÀ aria-live (nghe được). */
   const say = useCallback(
-    (title: string, sentence: string): void => {
+    (title: string, sentence: string, action?: NotificationAction): void => {
       notifications.publish({
         type: FLOOR_PERSIST_FAILED_NOTIFICATION_TYPE,
         title,
         description: sentence,
+        action,
       });
       announce(sentence);
     },
@@ -888,9 +891,11 @@ export function useFloorManager(
   /** Nói ra một lượt ghi máy chủ KHÔNG xong — cấm im lặng, cấm bịa một lượt lưu. */
   const versionConflict = useFloorVersionConflict(announce, () => { hasReadRef.current = false; void floorListQuery.refetch(); }); // lượt đọc như lúc gắn: nạp bản máy chủ vào kho
   const reportFailure = useCallback(
-    (error: unknown, label?: string): void => {
+    (error: unknown, label?: string, retry?: () => void): void => {
       failureCountRef.current += 1;
-      if (!versionConflict.report(error, label)) say(FLOOR_MANAGER_TEXT.persistFailedTitle, floorErrorSentence(error));
+      // STB-05: lỗi mạng/máy chủ có nút "Thử lại"; xung đột phiên bản đi đường riêng (tải lại bản mới nhất).
+      const action = retry === undefined ? undefined : { label: FLOOR_MANAGER_TEXT.persistRetryLabel, onClick: retry };
+      if (!versionConflict.report(error, label)) say(FLOOR_MANAGER_TEXT.persistFailedTitle, floorErrorSentence(error), action);
     },
     [say, versionConflict],
   );
@@ -1016,6 +1021,7 @@ export function useFloorManager(
    * Request ĐẦU hỏng → lùi cả bước, cục bộ, không gửi thêm gì. Request sau hỏng
    * (máy chủ đã nhận request đầu) → giữ bước, chỉ nói ra.
    */
+  const executeStepRef = useRef<((build: (context: CommandContext) => FloorStepPlan | null) => Promise<void>) | null>(null);
   const executeStep = useCallback(
     (build: (context: CommandContext) => FloorStepPlan | null): Promise<void> =>
       runExclusive(queueKey, async () => {
@@ -1064,12 +1070,25 @@ export function useFloorManager(
           }
         }
 
-        reportFailure(failure.error, plan.label);
+        // Request đầu hỏng: bước đã lùi, "Thử lại" chạy lại cả bước. Request sau hỏng: gửi lại phần còn lại.
+        const rest = plan.requests.slice(failure.index);
+        const resend = (): Promise<void> =>
+          runExclusive(queueKey, async () => {
+            const again = await sendInOrder(rest);
+            if (again === null) {
+              setSavedAt(gateway.now());
+              await plan.onSynced?.();
+            } else reportFailure(again.error, plan.label);
+          });
+        reportFailure(failure.error, plan.label, () => void (failure.index === 0 ? executeStepRef.current?.(build) : resend()));
       }).catch((error: unknown) => {
         reportFailure(error);
       }),
     [dispatchBundle, gateway, invalidate, notifications, projectId, queueKey, readContext, reportFailure, run, runAll],
   );
+  useEffect(() => {
+    executeStepRef.current = executeStep;
+  }, [executeStep]);
 
   /** Kế hoạch nghịch đảo của một bước, dựng SAU khi đồ thị đã lùi cục bộ. */
   const inverseRequestsOf = useCallback(
@@ -1638,16 +1657,17 @@ export function useFloorManager(
       void executeStep((context) => {
         const level = levelsOf(context.graph).find((entry) => String(entry.id) === floorId);
         const result =
-          level === undefined ? null : createRemoveFloorCommand({ levelId: level.id }, context);
+          level === undefined ? null : createRemoveFloorCommands({ levelId: level.id }, context);
 
         if (level === undefined || result === null || !result.ok) {
           return null;
         }
 
+        // REV-10: tầng phía trên dồn xuống cùng bước; PATCH cao độ của chúng đi sau lượt xoá.
         return {
-          commands: [result.data],
-          label: result.data.description,
-          requests: [removeRequest(floorId)],
+          commands: result.commands,
+          label: result.commands[0]?.description ?? '',
+          requests: [removeRequest(floorId), ...patchRequestsOf(result.commands)],
           onApplied: (stepId) => {
             setHasUnsavedContents(true);
 
@@ -1664,7 +1684,7 @@ export function useFloorManager(
         };
       });
     },
-    [executeStep, publishUndoTicket, removeRequest, selectedFloorId],
+    [executeStep, patchRequestsOf, publishUndoTicket, removeRequest, selectedFloorId],
   );
 
   const onReorderFloors = useCallback(
@@ -1743,7 +1763,7 @@ export function useFloorManager(
         readonly wallCount: number;
         readonly roomCount: number;
         readonly areaM2: number;
-        readonly roomAreas: readonly FloorAreaRoom[];
+        readonly roomOutlinesMm: readonly (readonly PointMm[])[];
       }
     >();
 
@@ -1759,7 +1779,7 @@ export function useFloorManager(
         wallCount: wallCountOfLevel(graph, level.id),
         roomCount: roomsOfLevel(graph, level.id).length,
         areaM2: areaOfLevel(graph, level.id),
-        roomAreas: roomAreasOfLevel(graph, level.id),
+        roomOutlinesMm: roomOutlinesOfLevel(graph, level.id),
       });
     }
 
@@ -1888,7 +1908,7 @@ export function useFloorManager(
 
   const footer = useMemo<FloorTableFooterVm>(() => {
     // Tổng chân bảng: mọi đường bao của các tầng đã đếm, cộng mm² rồi làm tròn MỘT lần (K5).
-    let areaOutlines: FloorAreaRoom[] | null = null;
+    let areaOutlines: (readonly PointMm[])[] | null = null;
     let wallTotal: number | null = null;
     let roomTotal: number | null = null;
 
@@ -1899,12 +1919,13 @@ export function useFloorManager(
     for (const row of rows) {
       const counts = countsByLevel.get(row.id);
 
-      if (counts === undefined) {
+      // UX-02: mặt cắt không phải tầng — tổng khớp thẻ dự án (máy chủ cũng bỏ dòng mặt cắt, NO-482).
+      if (counts === undefined || row.isSection) {
         continue;
       }
 
       countedFloors.push({ name: row.name, state: row.scaleState });
-      areaOutlines = [...(areaOutlines ?? []), ...counts.roomAreas];
+      areaOutlines = [...(areaOutlines ?? []), ...counts.roomOutlinesMm];
       wallTotal = (wallTotal ?? 0) + counts.wallCount;
       roomTotal = (roomTotal ?? 0) + counts.roomCount;
     }
@@ -1913,7 +1934,7 @@ export function useFloorManager(
       floorCountText: floorCountText(rows.filter((row) => !row.isSection).length), // NO-482: mặt cắt không phải tầng
       totalHeightText,
       totalAreaText:
-        areaOutlines === null ? MISSING_VALUE : totalMeasureTextOf(formatArea(totalFloorArea(areaOutlines)), countedFloors),
+        areaOutlines === null ? MISSING_VALUE : totalMeasureTextOf(formatArea(totalArea(areaOutlines)), countedFloors),
       totalWallCountText: countText(wallTotal),
       totalRoomCountText: countText(roomTotal),
     };

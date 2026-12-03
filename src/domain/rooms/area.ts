@@ -127,7 +127,7 @@ function pointAt(x: number, y: number): PointMm {
  * function takes millimetres; letting an area through it is exactly the unit
  * mix-up the labelled types exist to prevent.
  */
-export function roundArea(valueM2: number): SquareMetres {
+function roundArea(valueM2: number): SquareMetres {
   const scaled = valueM2 * AREA_ROUNDING;
   const rounded = scaled < 0 ? -Math.round(-scaled) : Math.round(scaled);
   // `-0` is the same area as `0` but a different value to `Object.is`, and it

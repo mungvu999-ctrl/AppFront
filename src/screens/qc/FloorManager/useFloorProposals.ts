@@ -22,6 +22,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type { ApiClient } from '@/api/client';
+import { appNotificationBus } from '@/hooks/useNotifications';
+import type { NotificationBus } from '@/lib/mutations/notificationBus';
 import { applyInvalidation } from '@/lib/query/invalidation';
 import { queryKeys } from '@/lib/query/queryKeys';
 import {
@@ -33,6 +35,7 @@ import {
 } from '@/lib/viewmodel/houseProposal';
 
 import type { FloorProposalPanelProps, FloorProposalState } from './FloorProposalPanel';
+import { createFloorUndoTicket } from './floorManagerGateway';
 import type { ApplyLevelValue, LevelValueField } from './useFloorManager';
 
 /** `spatial` để đánh dấu mặt cắt (PATCH #34 `isSection`); vắng thì nút đó báo chưa lưu được. */
@@ -45,6 +48,8 @@ export interface UseFloorProposalsOptions {
   readonly canEdit: boolean;
   /** Cửa đọc tiêm được; `null` = không đọc (bảng ẩn). Vắng thì dựng client thật, nạp lười. */
   readonly api?: HouseProposalApi | null | undefined;
+  /** Bus toast "Hoàn tác" của dấu mặt cắt (REV-11); vắng thì bus chung của ứng dụng. */
+  readonly notifications?: NotificationBus | undefined;
 }
 
 export interface UseFloorProposalsResult {
@@ -109,6 +114,9 @@ export const UNSAVED_MESSAGE = 'Đã đổi trên màn hình nhưng chưa lưu �
 /** Dấu đã lưu nhưng đọc lại đề xuất hỏng: bảng chuyển sang dòng lỗi có "Thử lại". */
 export const REREAD_FAILED = 'Chưa đọc lại được đề xuất của máy, bấm “Thử lại”.';
 export const MARK_FAILED_MESSAGE = 'Chưa lưu được lên máy chủ. Thử lại.';
+export const SECTION_NOTIFICATION_TYPE = 'floorManager.section';
+const MARK_UNDO_TITLE = 'Đã đánh dấu mặt cắt';
+const UNMARK_UNDO_TITLE = 'Đã bỏ đánh dấu mặt cắt';
 const markedMessage = (row: HouseProposalRowVm, isSection: boolean): string =>
   isSection
     ? `Đã đánh dấu ${row.floorName} là mặt cắt. Tầng này được ẩn khỏi 3D.`
@@ -135,6 +143,7 @@ export function useFloorProposals(
   options: UseFloorProposalsOptions,
 ): UseFloorProposalsResult {
   const { apply, releaseDraft, canEdit, api } = options;
+  const notifications = options.notifications ?? appNotificationBus;
   const query = useQuery({
     queryKey: queryKeys.project.houseProposal(projectId),
     enabled: api !== null && projectId !== '',
@@ -250,6 +259,8 @@ export function useFloorProposals(
 
   const queryClient = useQueryClient();
   const { refetch } = query;
+  /** Lượt đánh dấu mới nhất, cho nút "Hoàn tác" của toast (vé sống lâu hơn một lần vẽ). */
+  const runMarkRef = useRef<((row: HouseProposalRowVm) => Promise<void>) | null>(null);
   /** Đánh dấu / bỏ đánh dấu mặt cắt; dùng chung `busy` và chặn bấm lặp với "Nhận". */
   const runMark = useCallback(
     async (row: HouseProposalRowVm) => {
@@ -297,9 +308,18 @@ export function useFloorProposals(
         marked: true,
         message: !ok ? MARK_FAILED_MESSAGE : reread ? markedMessage(row, isSection) : `${markedMessage(row, isSection)} ${REREAD_FAILED}`,
       }));
+      if (ok) {
+        // REV-11: dấu mặt cắt hoàn tác được (A8) — hoàn tác là gửi lại dấu ngược.
+        const title = isSection ? MARK_UNDO_TITLE : UNMARK_UNDO_TITLE;
+        const undo = () => void runMarkRef.current?.({ ...row, isSection });
+        notifications.publish({ type: SECTION_NOTIFICATION_TYPE, title, description: '', undoTicket: createFloorUndoTicket({ description: title, now: Date.now, undo }) });
+      }
     },
-    [api, projectId, queryClient, refetch],
+    [api, notifications, projectId, queryClient, refetch],
   );
+  useLayoutEffect(() => {
+    runMarkRef.current = runMark;
+  }, [runMark]);
   const onToggleSection = useCallback(
     (row: HouseProposalRowVm) => {
       void runMark(row);
