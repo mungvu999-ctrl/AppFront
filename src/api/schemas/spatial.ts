@@ -25,7 +25,7 @@ import { millimetresPerPixel } from '@/domain/units/scale';
 import { isoInstantSchema } from './common';
 
 /**
- * Hợp đồng dây của lớp không gian một tầng — tường, ô mở, phòng, đồ đạc.
+ * Hợp đồng dây của lớp không gian một tầng — tường, ô mở, phòng, đồ nội thất.
  *
  * ## Vì sao file này tồn tại, sau khi `client.ts` từng lập luận ngược lại
  *
@@ -108,7 +108,7 @@ import { isoInstantSchema } from './common';
  *
  * ## Phạm vi: cả chín thực thể của đồ thị
  *
- * Bốn thực thể của lớp một tầng — tường, ô mở, phòng, đồ đạc — nằm ở khối
+ * Bốn thực thể của lớp một tầng — tường, ô mở, phòng, đồ nội thất — nằm ở khối
  * giữa. Năm thực thể còn lại của `SpatialGraph` — `Building`, `Level`, `Axis`,
  * `Dimension`, `Note` — nằm ở khối cuối file, vì `GET /api/projects/{id}/spatial`
  * (N15) và `GET …/floors/{id}/spatial/layer` (N16) chở chúng thật

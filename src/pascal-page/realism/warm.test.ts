@@ -125,7 +125,7 @@ describe('installAsyncNodeBuilds', () => {
     expect(warmStats().buildsPending).toBeGreaterThan(0);
   });
 
-  it('lần nạp đầu: chỉ còn đồ đạc thì vẽ mỗi LOAD_DRAW_MS', () => {
+  it('lần nạp đầu: chỉ còn đồ nội thất thì vẽ mỗi LOAD_DRAW_MS', () => {
     const { draw, seenTargets } = setup(BUILD_BUDGET_MS + 2);
     const scene = {};
     const t = performance.now();
@@ -267,7 +267,7 @@ describe('thứ tự dựng (build-order)', () => {
     expect(most).toBeGreaterThan(1); // thời gian dựng trung bình hạ → nhiều khoá mỗi khung
   });
 
-  it('lần nạp đầu: kết cấu dựng trước đồ đạc lớn hơn; xong kết cấu thì vẽ ngay, không đợi nhịp', async () => {
+  it('lần nạp đầu: kết cấu dựng trước đồ nội thất lớn hơn; xong kết cấu thì vẽ ngay, không đợi nhịp', async () => {
     const order: string[] = [];
     const resolvers: (() => void)[] = [];
     const nodes = {
@@ -313,11 +313,11 @@ describe('thứ tự dựng (build-order)', () => {
     frame(t + 1); // còn kết cấu chờ → vẽ ngay; chỉ khởi động kết cấu
     expect(order).toEqual(['wall']);
     expect(draws).toBe(2);
-    frame(t + 2); // hết hàng kết cấu: đồ đạc tới lượt (khung này chỉ xếp hạng)
+    frame(t + 2); // hết hàng kết cấu: đồ nội thất tới lượt (khung này chỉ xếp hạng)
     frame(t + LOAD_DRAW_MS + 2);
     expect(order).toEqual(['wall', 'sofa']);
     const before = draws;
-    frame(t + LOAD_DRAW_MS + 3); // chỉ còn đồ đạc: bỏ khung (nhịp ≤ 5/s)
+    frame(t + LOAD_DRAW_MS + 3); // chỉ còn đồ nội thất: bỏ khung (nhịp ≤ 5/s)
     expect(draws).toBe(before);
     resolvers[0]!(); // bản dựng tường xong
     await Promise.resolve();

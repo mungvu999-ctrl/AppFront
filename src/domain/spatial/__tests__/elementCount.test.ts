@@ -7,7 +7,7 @@ const graphWith = (byKind: Partial<Record<string, readonly string[]>>): Normaliz
   ({ byKind: { level: [], wall: [], opening: [], furniture: [], room: [], axis: [], dimension: [], ...byKind } }) as unknown as NormalizedSpatial;
 
 describe('countElements (R-1, S-3)', () => {
-  it('đếm tường + ô mở + đồ đạc + phòng, bỏ tầng/trục/kích thước', () => {
+  it('đếm tường + ô mở + đồ nội thất + phòng, bỏ tầng/trục/kích thước', () => {
     const graph = graphWith({ level: ['l1'], wall: ['w1', 'w2'], opening: ['o1'], furniture: ['f1'], room: ['r1'], axis: ['a1'], dimension: ['d1'] });
     expect(countElements(graph)).toBe(5);
     expect(hasElements(graph)).toBe(true);

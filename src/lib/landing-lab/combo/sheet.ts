@@ -88,6 +88,8 @@ export interface SheetState {
   readonly under: number;
   /** Alpha of the sheet-only annotation (dims, overhead line, scale bar); 1 when absent. */
   readonly annot?: number;
+  /** Alpha of the room tags and red-pencil marks; 1 when absent. */
+  readonly labels?: number;
 }
 
 export function drawSheet(kit: Kit, cam: Cam, st: SheetState): void {
@@ -106,10 +108,11 @@ export function drawSheet(kit: Kit, cam: Cam, st: SheetState): void {
   const an = st.annot ?? 1;
   drawOverhead(kit, cam, an, stagger(st.d, [0.66, 0.82], 0, 1));
   drawDims(kit, cam, an, span(st.d, 0.7, 0.92));
-  drawTags(kit, cam, t1, 1, span(st.d, 0.82, 1));
+  const lab = st.labels ?? 1;
+  drawTags(kit, cam, t1, lab, span(st.d, 0.82, 1));
   drawPlate(kit, cam, an * span(st.d, 0.85, 1));
   drawCutLine(kit, (x, y) => project(cam, x, y, 0), 1, span(st.d, 0.6, 0.85));
-  drawMarks(kit, cam, st.q, 1);
+  drawMarks(kit, cam, st.q, lab);
 }
 
 /** One small plan of the drawing set: storey linework in drafting order `d`, room tags; the cut line on T1. */

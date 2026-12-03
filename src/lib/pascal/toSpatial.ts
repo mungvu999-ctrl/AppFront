@@ -139,7 +139,7 @@ const NODE_TYPE_LABELS: Readonly<Record<string, string>> = {
   fence: 'Hàng rào',
   guide: 'Ảnh tham chiếu',
   'imported-mesh': 'Mô hình nhập',
-  item: 'Đồ vật',
+  item: 'Nội thất',
   measurement: 'Số đo',
   scan: 'Bản quét',
   shelf: 'Kệ',
@@ -420,7 +420,7 @@ const paintOf = (wall: PascalWallNode): WallPaint | null => {
 };
 
 /* -------------------------------------------------------------------------- */
-/* W3b — đồ đạc giữ màu, mẫu, loại và độ cao.                                  */
+/* W3b — đồ nội thất giữ màu, mẫu, loại và độ cao.                                  */
 /* -------------------------------------------------------------------------- */
 
 const SLOT_KEY = /^[a-z][a-z0-9_]{0,23}$/;
@@ -677,7 +677,7 @@ const wholeBox = (box: BoundingBox): BoundingBox => {
   };
 };
 
-/** Hộp bao dựng quanh tâm, cho đồ đạc mà Pascal vừa đặt và AppFront chưa biết. */
+/** Hộp bao dựng quanh tâm, cho đồ nội thất mà Pascal vừa đặt và AppFront chưa biết. */
 const boxAround = (centre: Point, dimensions: PascalVec3, scale: PascalVec3): BoundingBox => {
   const halfWidth = (millimetresOf(dimensions[0]) * scale[0]) / 2;
   const halfDepth = (millimetresOf(dimensions[2]) * scale[2]) / 2;
@@ -886,11 +886,11 @@ const collectWallChildren = (
  */
 const collectItem = (scene: PascalScene, item: PascalItemNode, levelId: LevelId, collector: Collector): void => {
   if (!positionIsUsable(item.position) || !positionIsUsable(item.rotation)) {
-    collector.skip(item.id, 'đồ đạc', 'Vị trí hoặc góc quay của đồ đạc không phải một số đo được.');
+    collector.skip(item.id, 'đồ nội thất', 'Vị trí hoặc góc quay của đồ nội thất không phải một số đo được.');
     return;
   }
 
-  // Đồ bày biện / đèn AppFront tự sinh (J10): dựng lại mỗi lần mở, không thành đồ đạc — trừ món người dùng vừa sửa:
+  // Đồ bày biện / đèn AppFront tự sinh (J10): dựng lại mỗi lần mở, không thành đồ nội thất — trừ món người dùng vừa sửa:
   // RIÊNG nó thành đồ thật, id gốc vào `dressingOff`. Món của phòng mang id suy từ id sinh (`adoptedFurnitureIdOf`) và
   // mẫu đang thấy, để lớp dẫn xuất của phòng tính như cũ (anh em không mất, không đổi mẫu). Đồ đặt LÊN món sinh vẫn đi xuống.
   const adoptedOne = collector.adoptNodeIds.has(item.id);
@@ -958,7 +958,7 @@ const collectItem = (scene: PascalScene, item: PascalItemNode, levelId: LevelId,
       collector.skip(
         child.id,
         lower(nodeTypeLabel(child.type)),
-        `${nodeTypeLabel(child.type)} đặt trên đồ đạc chưa lưu được trong bản này. Trên đồ đạc chỉ đặt được đồ vật khác.`,
+        `${nodeTypeLabel(child.type)} đặt trên đồ nội thất chưa lưu được trong bản này. Trên đồ nội thất chỉ đặt được đồ vật khác.`,
       );
       continue;
     }
@@ -1085,7 +1085,7 @@ const collectLevelChildren = (
         const length = segment?.type === 'stair-segment' ? segment.length : null;
 
         if (length === null || !positionIsUsable(child.position) || !isUsable(child.rotation, child.width, length)) {
-          collector.skip(child.id, 'đồ đạc', 'Vị trí, góc quay hoặc kích thước thang không phải một số đo được.');
+          collector.skip(child.id, 'đồ nội thất', 'Vị trí, góc quay hoặc kích thước thang không phải một số đo được.');
           break;
         }
 

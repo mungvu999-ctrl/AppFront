@@ -103,9 +103,9 @@ BASE=$E2E_FULLSTACK_BASE_URL
    export E2E_DRAWING_PNG="$PWD/drawing.png"
    ```
 
-6. **Registry seed.** Migration `r20260928_b6_01_ml_registry.py` (dịch vụ `migrate`) seed "Bản gốc" của từng họ ở trạng thái `pending` và kích hoạt sẵn bản ấy. Với `ML_BACKEND=fake`, `ml_eval` đưa bản về `completed`, nhưng việc này **chậm**: lượt đo ngày 2026-10-06 cần khoảng 4,5 phút, và một lượt khác vẫn còn `pending` sau 5 phút. Vì thế vòng chờ ở điều kiện 7 chờ **mọi** bản của họ, kể cả "Bản gốc", với trần 10 phút. Bước 10 soát trước khi đổi gì: nếu "Bản gốc" của họ "Nhận diện cửa và đồ đạc" chưa `onnx` + `completed`, chuỗi hỏng ngay mà không kích hoạt bản nào.
+6. **Registry seed.** Migration `r20260928_b6_01_ml_registry.py` (dịch vụ `migrate`) seed "Bản gốc" của từng họ ở trạng thái `pending` và kích hoạt sẵn bản ấy. Với `ML_BACKEND=fake`, `ml_eval` đưa bản về `completed`, nhưng việc này **chậm**: lượt đo ngày 2026-10-06 cần khoảng 4,5 phút, và một lượt khác vẫn còn `pending` sau 5 phút. Vì thế vòng chờ ở điều kiện 7 chờ **mọi** bản của họ, kể cả "Bản gốc", với trần 10 phút. Bước 10 soát trước khi đổi gì: nếu "Bản gốc" của họ "Nhận diện cửa và đồ nội thất" chưa `onnx` + `completed`, chuỗi hỏng ngay mà không kích hoạt bản nào.
 
-7. **Bản model thứ hai cho họ "Nhận diện cửa và đồ đạc"**, để bước 10b có bản mà bấm "Kích hoạt". Màn F-12 không tự sinh được bản kích hoạt được: huấn luyện cần bộ dữ liệu dựng bằng công cụ dòng lệnh, và trainer luôn là trainer thật. Bản thứ hai được nạp bằng N26.
+7. **Bản model thứ hai cho họ "Nhận diện cửa và đồ nội thất"**, để bước 10b có bản mà bấm "Kích hoạt". Màn F-12 không tự sinh được bản kích hoạt được: huấn luyện cần bộ dữ liệu dựng bằng công cụ dòng lệnh, và trainer luôn là trainer thật. Bản thứ hai được nạp bằng N26.
 
    Đăng nhập tay phải gửi `"rememberMe": false` trong thân request; thiếu trường này thì #1 trả 422. Tệp `.onnx` không cần là model thật: N26 chỉ soát byte đầu là `0x08`, và bộ giả không nạp trọng số.
 

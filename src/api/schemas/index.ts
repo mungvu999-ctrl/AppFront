@@ -323,7 +323,7 @@ export * from './users';
 export * from './notifications';
 
 /**
- * Nhóm schema lớp không gian một tầng — tường, ô mở, phòng, đồ đạc. Tách file
+ * Nhóm schema lớp không gian một tầng — tường, ô mở, phòng, đồ nội thất. Tách file
  * cùng lý do với bốn nhóm trên: nó mượn kiểu của `src/domain`, và ranh giới ấy
  * đáng nhìn thấy ở đầu một file.
  *

@@ -14,7 +14,7 @@ const NOTES = [
     win: '0.07,0.11,0.33,0.37',
     num: '01',
     title: 'Mặt bằng, từng nét một',
-    body: 'Nét được dựng theo đúng thứ tự người vẽ: trục, tường, cửa, đồ đạc, rồi kích thước. Bản vẽ của bạn có thể là ảnh chụp, bản quét hay một tệp PDF.',
+    body: 'Nét được dựng theo đúng thứ tự người vẽ: trục, tường, cửa, đồ nội thất, rồi kích thước. Bản vẽ của bạn có thể là ảnh chụp, bản quét hay một tệp PDF.',
   },
   {
     win: '0.37,0.4,0.53,0.555',

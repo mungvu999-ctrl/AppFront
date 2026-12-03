@@ -137,7 +137,7 @@ describe('trần + đèn (T16)', () => {
     expect(after.graph.furniture).toHaveLength(graph.furniture.length);
   });
 
-  it('xoá chỉ một đèn sinh ra: chỉ phòng của nó đổi (`dressingOff`), không có đồ đạc nào', () => {
+  it('xoá chỉ một đèn sinh ra: chỉ phòng của nó đổi (`dressingOff`), không có đồ nội thất nào', () => {
     const light = lights[0]!;
     const ceiling = scene.nodes[light.parentId ?? ''] as PascalCeilingNode;
     const normalized = normalizeSpatial(graph);

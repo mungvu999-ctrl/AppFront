@@ -155,8 +155,8 @@ describe('unsavedPascalEdits (v3 V3 + W3e — phần sửa máy chủ chưa nh�
     ['slab', { slots: { surface: FOREIGN } }, 'màu sàn'],
     ['wall', { slots: { exterior: FOREIGN } }, 'màu tường'],
     ['wall', { material: { preset: 'tu-pha' } }, 'màu tường'],
-    ['item', { slots: { body: FOREIGN } }, 'màu đồ đạc'],
-    ['item', { materialPreset: 'tu-pha' }, 'màu đồ đạc'],
+    ['item', { slots: { body: FOREIGN } }, 'màu đồ nội thất'],
+    ['item', { materialPreset: 'tu-pha' }, 'màu đồ nội thất'],
     ['door', { doorType: 'garage-rollup' }, 'kiểu cửa'],
     ['window', { windowType: 'awning' }, 'kiểu cửa'],
     ['ceiling', { slots: { surface: FOREIGN } }, 'màu trần'],
@@ -165,7 +165,7 @@ describe('unsavedPascalEdits (v3 V3 + W3e — phần sửa máy chủ chưa nh�
     expect(unsavedPascalEdits(SCENE, patched(type, patch))).toEqual([label]);
   });
 
-  it('đồ đạc: mẫu /items/… lưu được, mẫu lạ thì báo; màu lạ trên đồ mới; xoá đồ bày sẵn', () => {
+  it('đồ nội thất: mẫu /items/… lưu được, mẫu lạ thì báo; màu lạ trên đồ mới; xoá đồ bày sẵn', () => {
     const item = { id: 'item_new', type: 'item', asset: { src: '/items/sofa/model.glb' } } as unknown as PascalNode;
     const added: PascalScene = { nodes: { ...SCENE.nodes, item_new: item }, rootNodeIds: SCENE.rootNodeIds };
     const swapped: PascalScene = {
@@ -178,8 +178,8 @@ describe('unsavedPascalEdits (v3 V3 + W3e — phần sửa máy chủ chưa nh�
     };
 
     expect(unsavedPascalEdits(SCENE, added)).toEqual([]);
-    expect(unsavedPascalEdits(added, swapped)).toEqual(['màu đồ đạc', 'mẫu đồ đạc']);
-    expect(unsavedPascalEdits(SCENE, swapped)).toEqual(['màu đồ đạc', 'mẫu đồ đạc']);
+    expect(unsavedPascalEdits(added, swapped)).toEqual(['màu đồ nội thất', 'mẫu đồ nội thất']);
+    expect(unsavedPascalEdits(SCENE, swapped)).toEqual(['màu đồ nội thất', 'mẫu đồ nội thất']);
     // Xoá món bày sẵn chưa nhớ được giờ bị chặn cả lượt (`blockedGeneratedDeletes`), không còn "ẩn tạm".
     expect(unsavedPascalEdits(dressed, SCENE)).toEqual([]);
     expect(blockedGeneratedDeletes(dressed, SCENE, ['item_DRESS-sofa-R-1'])).toEqual(['item_DRESS-sofa-R-1']);
@@ -732,7 +732,7 @@ describe('usePascalEdits', () => {
     expect(result.current.hasPendingEdit(thickened())).toBe(false);
   });
 
-  it('v3 V3 — sửa chỉ màu đồ đạc: không có gì để ghi, nhưng báo "màu đồ đạc" chưa lưu được', async () => {
+  it('v3 V3 — sửa chỉ màu đồ nội thất: không có gì để ghi, nhưng báo "màu đồ nội thất" chưa lưu được', async () => {
     const onUnsaved = vi.fn();
     const onRejected = vi.fn();
     const { result } = mount({ onUnsaved, onRejected });
@@ -747,7 +747,7 @@ describe('usePascalEdits', () => {
 
     expect(ok).toBe(false);
     expect(onRejected).not.toHaveBeenCalled();
-    expect(onUnsaved).toHaveBeenCalledWith(['màu đồ đạc'], expect.objectContaining({ [real.id]: expect.anything() }));
+    expect(onUnsaved).toHaveBeenCalledWith(['màu đồ nội thất'], expect.objectContaining({ [real.id]: expect.anything() }));
   });
 
   it('nạp xong mà chưa ai sửa gì: KHÔNG ghi vào bản vẽ', async () => {

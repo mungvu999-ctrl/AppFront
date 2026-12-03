@@ -102,6 +102,20 @@ export function Tooltip({ label, kbd, children, disabled = false, side = 'top' }
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
   }, []);
 
+  // WCAG 1.4.13: Esc dismisses the tooltip without moving pointer or focus. It is the top layer (A12), so that Esc
+  // stops here; the next one reaches the tool or dialog underneath (UI-16).
+  useEffect(() => {
+    if (!isVisible) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.stopPropagation();
+      handleHide();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `handleHide` chỉ chạm ref và setState
+  }, [isVisible]);
+
   // Anchor sát mép phải/trái (bánh răng cuối ngăn thông báo): tooltip căn giữa sẽ tràn
   // ra ngoài và sinh thanh cuộn ngang — đẩy nó vào trong, mũi tên vẫn chỉ đúng anchor (BUG-114).
   useLayoutEffect(() => {

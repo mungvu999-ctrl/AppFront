@@ -159,7 +159,7 @@ const EXTENSION_LABEL: Readonly<Record<ExportFormatId, string>> = Object.freeze(
  * đang chọn gửi cho ai, không đang chọn một phần mở rộng.
  */
 const AUDIENCE_SENTENCE: Readonly<Record<ExportFormatId, string>> = Object.freeze({
-  glb: 'Mô hình ba chiều không vật liệu, đồ nội thất là hộp. Cần mô hình đầy đủ thì xuất trong editor.',
+  glb: 'Mô hình ba chiều không vật liệu, đồ nội thất là hộp. Cần mô hình đầy đủ thì xuất ở bước Mô hình 3D.',
   pdf: 'Hồ sơ in cho người duyệt hồ sơ và người mang bản vẽ ra công trường.',
   image: 'Ảnh mặt bằng cho người làm bản trình bày và người gửi kèm thư.',
   'spatial-json': 'Toàn bộ dữ liệu của dự án, cho người viết công cụ và người nối sang hệ khác.',

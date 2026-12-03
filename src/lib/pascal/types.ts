@@ -24,7 +24,7 @@
  *
  * Dấu âm của góc không phải tuỳ tiện: `wall-system.js:828` dựng tường bằng
  * `setFromAxisAngle(yAxis, -atan2(end.z - start.z, end.x - start.x))`, nên một
- * góc mặt bằng θ của AppFront là `-θ` trong hệ của Pascal. Đồ đạc đi theo
+ * góc mặt bằng θ của AppFront là `-θ` trong hệ của Pascal. Đồ nội thất đi theo
  * đúng quy ước ấy để hai thứ không quay ngược nhau.
  *
  * ## Toạ độ của cửa đi và cửa sổ
@@ -245,7 +245,7 @@ export interface PascalSlabNode extends PascalNodeCommon {
   readonly holeMetadata: readonly never[];
   /**
    * Mặt đi lại, mét trên mặt phẳng tầng. AppFront đặt **0** chứ không lấy 0,05
-   * của lược đồ: tường và đồ đạc đều mọc từ 0, nên sàn dày xuống dưới 0 là thứ
+   * của lược đồ: tường và đồ nội thất đều mọc từ 0, nên sàn dày xuống dưới 0 là thứ
    * duy nhất không chèn vào chân tường.
    */
   readonly elevation: number;
@@ -284,11 +284,11 @@ export interface PascalZoneNode extends PascalNodeCommon {
 }
 
 /**
- * Đồ đạc. Pascal gọi là `item`, và `asset` là trường **bắt buộc**.
+ * Đồ nội thất. Pascal gọi là `item`, và `asset` là trường **bắt buộc**.
  *
  * `asset.src` phải qua được `AssetUrl` (`schema/asset-url.js`), và
  * `asset://…` là dạng nội bộ mà lược đồ nhận — AppFront không có mô hình GLB
- * cho đồ đạc nên nó dùng đúng dạng ấy làm chỗ giữ chỗ.
+ * cho đồ nội thất nên nó dùng đúng dạng ấy làm chỗ giữ chỗ.
  */
 export interface PascalItemNode extends PascalNodeCommon {
   readonly type: 'item';

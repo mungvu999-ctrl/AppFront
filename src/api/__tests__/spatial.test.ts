@@ -112,7 +112,7 @@ describe('A5 — máy không được tự nhận đã duyệt', () => {
     ['tường', WallSchema, wall],
     ['ô mở', OpeningSchema, opening],
     ['phòng', RoomSchema, room],
-    ['đồ đạc', FurnitureSchema, furniture],
+    ['đồ nội thất', FurnitureSchema, furniture],
   ])('từ chối %s mang source ai kèm reviewed true', (_label, schema, entity) => {
     expect(schema.safeParse({ ...entity, reviewed: true, source: 'ai' }).success).toBe(false);
   });
@@ -223,7 +223,7 @@ describe('Trường tuỳ chọn', () => {
   });
 });
 
-describe('Loại đồ đạc mới của YOLO: máy giặt, buồng tắm đứng', () => {
+describe('Loại đồ nội thất mới của YOLO: máy giặt, buồng tắm đứng', () => {
   it('enum kind nhận washingMachine và shower, vẫn từ chối loại lạ', () => {
     expect(FurnitureSchema.safeParse({ ...furniture, kind: 'washingMachine' }).success).toBe(true);
     expect(FurnitureSchema.safeParse({ ...furniture, kind: 'shower' }).success).toBe(true);
@@ -343,7 +343,7 @@ describe('FIX-P0-01 — cờ edited tuỳ chọn trên mọi thực thể', () =
     ['tường', WallSchema, wall],
     ['ô mở', OpeningSchema, opening],
     ['phòng', RoomSchema, room],
-    ['đồ đạc', FurnitureSchema, furniture],
+    ['đồ nội thất', FurnitureSchema, furniture],
   ])('%s: có edited giữ nguyên giá trị, không có edited vẫn giải được', (_label, schema, entity) => {
     const withTrue = schema.safeParse({ ...entity, edited: true });
     const withFalse = schema.safeParse({ ...entity, edited: false });

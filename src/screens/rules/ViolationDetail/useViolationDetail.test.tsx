@@ -212,7 +212,7 @@ describe('QA-06b F6 — kết quả sửa thuộc đúng vi phạm vừa sửa',
     const code = displayCodeIn(GRAPH, VIOLATION.entityId);
 
     expect(code).toMatch(/^#F-/u);
-    expect(within(panel()).getByText(`Gỡ đồ đạc ${code} khỏi bản vẽ; hoàn tác được trong tám giây.`)).toBeInTheDocument();
+    expect(within(panel()).getByText(`Gỡ đồ nội thất ${code} khỏi bản vẽ; hoàn tác được trong tám giây.`)).toBeInTheDocument();
     expect(panel().textContent).not.toContain(VIOLATION.entityId);
   });
 

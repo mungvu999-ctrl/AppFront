@@ -1,7 +1,7 @@
 /**
  * Nhãn lần nạp đầu của khung 3D: viên nhỏ "Đang chuẩn bị nội thất… n/m" giữa đáy, trên thanh dock — KHÔNG
  * che cảnh (che cả khung thì căn nhà ẩn tới 12–34 s, bản cũ hiện tường ~4 s). `warm.ts` gắn nhãn lên khung
- * chứa canvas khi bọc renderer mới; trong lúc nạp đầu kết cấu dựng/vẽ trước, đồ đạc hiện dần. Gỡ khi hết việc
+ * chứa canvas khi bọc renderer mới; trong lúc nạp đầu kết cấu dựng/vẽ trước, đồ nội thất hiện dần. Gỡ khi hết việc
  * (không pipeline/bản dựng/tải tệp nào còn chờ, yên `LOAD_QUIET_MS`) hoặc tới mốc `deadline` (= lúc nạp bắt
  * đầu + `LOAD_CAP_MS`, do `warm.ts` giữ). `?disable=loadoverlay` tắt.
  *

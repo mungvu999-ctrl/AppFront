@@ -93,7 +93,7 @@
  *   dò được có trọng tâm nằm trong outline phòng gốc, và tổng diện tích hai
  *   phần không vượt diện tích phòng gốc cộng `AREA_TOLERANCE_M2`. Điểm cắt `at`
  *   dùng để xếp thứ tự: phần chứa `at` đứng SAU, vì `createSplitRoomCommand`
- *   chuyển đồ đạc trong `secondOutline` sang phòng mới.
+ *   chuyển đồ nội thất trong `secondOutline` sang phòng mới.
  *
  * Cả hai chỉ GHÉP các hàm sẵn có của `src/domain/rooms/area.ts` và dùng đúng
  * hằng `AREA_TOLERANCE_M2` đã có; không một dung sai mới, không một phép so
@@ -1397,7 +1397,7 @@ export function buildMergeRoomCommand(
  * Chỉ chạy khi đúng HAI phòng dò được có trọng tâm nằm trong outline phòng gốc
  * (ba phòng trở lên nghĩa là đang nhìn nhầm vùng), và tổng diện tích hai phần
  * không vượt diện tích phòng gốc cộng `AREA_TOLERANCE_M2`. Điểm cắt `at` xếp
- * thứ tự: phần chứa nó đứng SAU, vì `createSplitRoomCommand` chuyển đồ đạc
+ * thứ tự: phần chứa nó đứng SAU, vì `createSplitRoomCommand` chuyển đồ nội thất
  * trong `secondOutline` sang phòng mới.
  */
 export function buildSplitRoomCommandFromWalls(

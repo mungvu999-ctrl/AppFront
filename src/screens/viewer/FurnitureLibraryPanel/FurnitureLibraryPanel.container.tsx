@@ -31,7 +31,7 @@
  * hai câu ở cổng phân quyền dùng chung (`@/lib/auth/permissions.ts`), vì đó là
  * hai quyền khác nhau (B-V8-03):
  *
- * - `can('edit', 'layer', { roles })` → `canPlaceModel`: đặt/thay đồ đạc vào bản
+ * - `can('edit', 'layer', { roles })` → `canPlaceModel`: đặt/thay đồ nội thất vào bản
  *   vẽ. `admin`/`engineer` có, `viewer` không — `false` là lý do hook trả trạng
  *   thái `forbidden` ("vai chỉ xem") và giấu "Thay thế tất cả".
  * - `can('manage', 'library', { roles })` → `canUploadModel`: khoá

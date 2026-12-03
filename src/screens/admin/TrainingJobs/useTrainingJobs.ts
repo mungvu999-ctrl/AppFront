@@ -108,7 +108,7 @@ export const isActiveJob = (status: JobStatus | undefined): boolean =>
 
 export const FAMILY_LABELS: Readonly<Record<DatasetFamilyId, string>> = {
   wallSegmentation: 'Tách lớp tường',
-  openingAndFurnitureDetection: 'Nhận diện cửa và đồ đạc',
+  openingAndFurnitureDetection: 'Nhận diện cửa và đồ nội thất',
   dimensionReading: 'Đọc kích thước',
 };
 

@@ -124,7 +124,7 @@ function buildIndustrialConfig(): RuleConfig {
   // `USAGE_REQUIREMENTS`; nhà xưởng dùng chiếu sáng và thông gió cơ khí.
   config = setRuleEnabled(config, 'ROOM-NO-WINDOW', false);
 
-  // Bảng đồ đạc-công năng chỉ phân biệt bếp/phòng ngủ/phòng khách/phòng tắm;
+  // Bảng đồ nội thất-công năng chỉ phân biệt bếp/phòng ngủ/phòng khách/phòng tắm;
   // nhà xưởng không có các công năng đó nên không có gì để so khớp.
   config = setRuleEnabled(config, 'ROOM-FURNITURE-MISMATCH', false);
 
@@ -175,7 +175,7 @@ export const RULE_PRESETS: readonly RulePreset[] = [
     kind: 'industrial',
     label: 'Nhà xưởng',
     caption:
-      'Tắt các luật về phòng ở (diện tích, cửa sổ, đồ đạc), siết ngưỡng thoát nạn, bề rộng cửa/lối đi và bề dày tường chịu lực.',
+      'Tắt các luật về phòng ở (diện tích, cửa sổ, đồ nội thất), siết ngưỡng thoát nạn, bề rộng cửa/lối đi và bề dày tường chịu lực.',
     config: buildIndustrialConfig(),
   },
 ];

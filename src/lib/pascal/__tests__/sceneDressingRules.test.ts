@@ -264,7 +264,7 @@ describe('dressingOf — phòng tắm', () => {
 });
 
 describe('dressingOf — tất định', () => {
-  it('đảo thứ tự phòng/đồ đạc: cùng kết quả', () => {
+  it('đảo thứ tự phòng/đồ nội thất: cùng kết quả', () => {
     const rooms = [roomOf('bed', 'bedroom', 4000, 5000), roomOf('wc', 'bathroom', 2000, 2000, 6000)];
     const furniture = [
       piece('bed', 'bed', 'bed', [2000, 1100], [1600, 2000], { variant: 'bed' }),

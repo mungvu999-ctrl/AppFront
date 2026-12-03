@@ -347,7 +347,7 @@ export function syncReflectionProbe(renderer: unknown, scene: Scene, camera: Per
     ready = false;
     return;
   }
-  // Lần nạp đầu (lớp che `loadOverlay`): đồ đạc còn đổ về → số node đổi liên tục, mỗi lần chụp lại đổi
+  // Lần nạp đầu (lớp che `loadOverlay`): đồ nội thất còn đổ về → số node đổi liên tục, mỗi lần chụp lại đổi
   // envMap → dựng lại shader vật bóng. Đợi nạp xong, lần đứng yên kế tiếp mới chụp (lastCount cũ → "đổi").
   if (isFirstLoad()) return;
   const count = registry.nodes.size;

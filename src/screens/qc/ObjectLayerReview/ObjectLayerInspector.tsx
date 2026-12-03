@@ -79,7 +79,7 @@ import {
   type ObjectSubtype,
 } from './objectLayerTypes';
 
-/* Chỉ các loại lỗ mở: lỗ mở không đổi sang đồ đạc được, chọn một loại nội thất là im lặng (BUG-590). */
+/* Chỉ các loại lỗ mở: lỗ mở không đổi sang đồ nội thất được, chọn một loại nội thất là im lặng (BUG-590). */
 const OPENING_SUBTYPES = OBJECT_SUBTYPES.filter(
   (subtype) => OBJECT_SUBTYPE_LAYER[subtype] !== 'furniture',
 );

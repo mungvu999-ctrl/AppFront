@@ -1228,15 +1228,15 @@ export const checkFurnitureClash: FunctionCheck = (context) => {
     }
 
     if (otherIds.length > 0) {
-      parts.push(`đồ đạc ${otherIds.join(', ')}`);
+      parts.push(`đồ nội thất ${otherIds.join(', ')}`);
     }
 
     findings.push(
       finding(
         item.id,
         [item.id, ...wallIds, ...otherIds],
-        `Đồ đạc ${displayCodeIn(context.graph, item.id)} chồng lên ${parts.join(' và ')}, chỗ lấn sâu nhất ${lengthText(worstMm)}.`,
-        `Dời đồ đạc ${displayCodeIn(context.graph, item.id)} ra ${lengthText(worstMm)}, hoặc thu nhỏ kích thước cho vừa chỗ trống.`,
+        `Đồ nội thất ${displayCodeIn(context.graph, item.id)} chồng lên ${parts.join(' và ')}, chỗ lấn sâu nhất ${lengthText(worstMm)}.`,
+        `Dời đồ nội thất ${displayCodeIn(context.graph, item.id)} ra ${lengthText(worstMm)}, hoặc thu nhỏ kích thước cho vừa chỗ trống.`,
       ),
     );
   }
@@ -1320,7 +1320,7 @@ export const roomAreaRule: Rule = {
 
 export const furnitureClashRule: Rule = {
   code: 'FURNITURE-CLASH',
-  name: 'Đồ đạc không chồng lên tường hay lên nhau',
+  name: 'Nội thất không chồng lên tường hay lên nhau',
   group: 'geometry',
   severity: 'suggestion',
   scope: 'level',

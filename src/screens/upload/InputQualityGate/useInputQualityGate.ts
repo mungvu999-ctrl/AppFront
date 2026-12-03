@@ -306,7 +306,7 @@ function describeFinding(finding: ImageQualityFinding, floor: FloorImageQuality)
       const tooSmall =
         measurement === undefined
           ? ''
-          : `Ảnh quá nhỏ (${formatResolution(measurement.widthPx, measurement.heightPx)}): ký hiệu cửa, đồ đạc rất nhỏ, máy sẽ bỏ sót nhiều. `;
+          : `Ảnh quá nhỏ (${formatResolution(measurement.widthPx, measurement.heightPx)}): ký hiệu cửa, đồ nội thất rất nhỏ, máy sẽ bỏ sót nhiều. `;
 
       return {
         title: 'Độ phân giải thấp',

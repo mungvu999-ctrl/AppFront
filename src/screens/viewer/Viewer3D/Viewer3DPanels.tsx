@@ -49,7 +49,7 @@ import { cn } from '@/lib/utils';
  * Cả bốn đã được dựng CÓ ĐIỀU KIỆN ở dưới — panel chỉ hiện khi người dùng mở
  * nó, và phần thanh tra chỉ hiện khi có đối tượng được chọn. Nhập tĩnh thì
  * người mở trình xem 3D phải tải cả bốn ngay, kể cả khi không bao giờ bấm vào
- * thư viện đồ đạc: đo được **375,8 KiB trên ngân sách 280 KiB** của chunk màn,
+ * thư viện đồ nội thất: đo được **375,8 KiB trên ngân sách 280 KiB** của chunk màn,
  * tức vượt 95,8. Nạp động đưa mỗi panel về đúng lúc nó được mở.
  *
  * Cách xử này là cách cổng kích thước gói yêu cầu — tách chunk, không nới số.
@@ -95,7 +95,7 @@ export type Viewer3DPanelId = 'rooms' | 'furniture' | 'history';
    hằng RỜI chứ không một bảng: `react-refresh/only-export-components` với
    `allowConstantExport` chỉ cho hằng nguyên thuỷ đi ra khỏi một file component. */
 export const VIEWER_3D_ROOMS_PANEL_LABEL = 'Diện tích phòng';
-export const VIEWER_3D_FURNITURE_PANEL_LABEL = 'Thư viện đồ đạc';
+export const VIEWER_3D_FURNITURE_PANEL_LABEL = 'Thư viện đồ nội thất';
 export const VIEWER_3D_HISTORY_PANEL_LABEL = 'Lịch sử thao tác';
 
 const PANEL_LABELS: Readonly<Record<Viewer3DPanelId, string>> = {
@@ -107,7 +107,7 @@ const PANEL_LABELS: Readonly<Record<Viewer3DPanelId, string>> = {
 /** Câu của vỏ chờ, mỗi bảng một câu — xem {@link LazyPanel}. */
 const PANEL_LOADING_LABELS: Readonly<Record<Viewer3DPanelId | 'inspector', string>> = {
   rooms: 'Đang tải bảng diện tích phòng…',
-  furniture: 'Đang tải thư viện đồ đạc…',
+  furniture: 'Đang tải thư viện đồ nội thất…',
   history: 'Đang tải lịch sử thao tác…',
   inspector: 'Đang tải thuộc tính đối tượng…',
 };
@@ -163,7 +163,7 @@ export interface Viewer3DPanelsProps {
   readonly onOpenScreen: (screenId: Viewer3DSiblingScreenId) => void;
 
   /**
-   * Tầng đang mở. `null` ⇒ nút "Thư viện đồ đạc" KHÔNG được dựng.
+   * Tầng đang mở. `null` ⇒ nút "Thư viện đồ nội thất" KHÔNG được dựng.
    *
    * `FurnitureLibraryPanelContainerProps.floorId` bắt buộc vì bộ lọc "Đã phát
    * hiện" chạy theo tầng, nên một nút bật mà không có tầng nào ở đầu bên kia là

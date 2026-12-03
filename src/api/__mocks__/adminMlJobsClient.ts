@@ -1,7 +1,7 @@
 /**
  * Bộ dữ liệu và lượt huấn luyện giả cho `VITE_USE_MOCK_API` — F-12.
  *
- * Hạt giống: hai bộ dữ liệu (tường, cửa và đồ đạc) với phiên bản `ready`, `building`,
+ * Hạt giống: hai bộ dữ liệu (tường, cửa và đồ nội thất) với phiên bản `ready`, `building`,
  * `failed`; bốn lượt `running`, `succeeded`, `failed` (`TRAINING_TRAINER_MISSING` — đúng
  * điều BE trả trước khi B6-04a/b hợp nhất) và `cancelled`. Lượt `running` có số đo và
  * nhật ký nhiều trang theo `since`, cắt trang theo `limit`; `nextCursor` của nó không bao
@@ -53,7 +53,7 @@ export const MOCK_DATASETS: readonly Dataset[] = [
     createdAt: '2026-08-10T02:00:00.000Z',
     family: 'openingAndFurnitureDetection',
     id: IDS.datasets.opening,
-    name: 'CubiCasa5k cửa và đồ đạc',
+    name: 'CubiCasa5k cửa và đồ nội thất',
   },
 ];
 

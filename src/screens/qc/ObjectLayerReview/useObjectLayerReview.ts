@@ -885,7 +885,7 @@ export function useObjectLayerReview(
         return;
       }
 
-      /* Đồ đạc và lỗ mở là hai loại thực thể; không lệnh nào đổi qua lại (BUG-590). */
+      /* Đồ nội thất và lỗ mở là hai loại thực thể; không lệnh nào đổi qua lại (BUG-590). */
       if (OBJECT_SUBTYPE_LAYER[object.subtype] === 'furniture' || OBJECT_SUBTYPE_LAYER[subtype] === 'furniture') {
         refuse(OBJECT_LAYER_TEXT.subtypeRefused);
         return;

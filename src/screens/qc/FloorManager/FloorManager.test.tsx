@@ -746,6 +746,25 @@ describe('cao độ ghi đè (BUG-289)', () => {
   });
 });
 
+describe('tên tầng đang gõ dở (UX-19)', () => {
+  it('rời trang khi tên đã gõ mà chưa lưu thì trình duyệt hỏi; chưa gõ gì thì không hỏi', () => {
+    const base = scenarioArgsFor('partial');
+    const first = base.rows[0]!;
+    const leave = () => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    const { rerender } = renderWithProviders(<FloorManager {...base} />);
+    fireEvent.click(screen.getByRole('button', { name: `Đổi tên tầng ${first.name}` }));
+    expect(leave()).toBe(false);
+
+    const rows = base.rows.map((row, index) => (index === 0 ? { ...row, draft: { ...row.draft, name: `${row.name} mới` } } : row));
+    rerender(<FloorManager {...base} rows={rows} />);
+    expect(leave()).toBe(true);
+  });
+});
+
 describe('dòng mặt cắt không phải tầng (NO-482)', () => {
   it('dòng mặt cắt mang nhãn "Mặt cắt", tầng thường thì không, tiêu đề đếm không tính mặt cắt', () => {
     const base = scenarioArgsFor('partial');

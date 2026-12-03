@@ -238,6 +238,11 @@ function PascalPage({ projectId }: { readonly projectId: string }) {
   const booted = useBooted();
 
   useEffect(() => (readOnly ? acquireSceneReadOnlyLease() : undefined), [readOnly]);
+  // Same "<screen> · <project> · AppFront" tab title as the app's other screens (A11Y-11); the static
+  // editor3d.html title stands until the project name is known.
+  useEffect(() => {
+    if (bridge.projectName) document.title = `Mô hình 3D · ${bridge.projectName} · AppFront`;
+  }, [bridge.projectName]);
 
   if (bridge.status === 'loading') return <LoadingNotice />;
   if (bridge.status === 'error') {

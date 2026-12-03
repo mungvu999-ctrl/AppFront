@@ -91,7 +91,7 @@
   "pipeline": {
     "preprocess": "Tiền xử lý",
     "wallSegmentation": "Tách lớp tường",
-    "openingAndFurnitureDetection": "Nhận diện cửa và đồ đạc",
+    "openingAndFurnitureDetection": "Nhận diện cửa và đồ nội thất",
     "dimensionReading": "Đọc kích thước",
     "spatialDataBuild": "Dựng dữ liệu không gian",
     "qualityCheck": "Kiểm tra chất lượng"
@@ -1587,7 +1587,7 @@
       "delete": "Đã xoá đối tượng {{id}}."
     },
     "refuse": {
-      "notAnOpening": "Chỉ lỗ mở mới đổi được loại: đồ đạc và lỗ mở là hai loại thực thể khác nhau của bản vẽ, và không lệnh nào của S-07 chuyển đổi giữa chúng.",
+      "notAnOpening": "Chỉ lỗ mở mới đổi được loại: đồ nội thất và lỗ mở là hai loại thực thể khác nhau của bản vẽ, và không lệnh nào của S-07 chuyển đổi giữa chúng.",
       "sameSubtype": "Đối tượng đã ở đúng loại đó nên không có gì thay đổi.",
       "sameSwing": "Đối tượng đã mở đúng chiều đó nên không có gì thay đổi."
     },
@@ -2747,7 +2747,7 @@
       "level": "Tầng",
       "wall": "Tường",
       "opening": "Lỗ mở",
-      "furniture": "Đồ đạc",
+      "furniture": "Đồ nội thất",
       "room": "Phòng",
       "axis": "Trục",
       "dimension": "Kích thước"
@@ -2765,7 +2765,7 @@
       "offsetMm": "Vị trí trên tường",
       "openingKind": "Loại ô mở",
       "rotationDeg": "Góc xoay",
-      "furnitureKind": "Loại đồ đạc",
+      "furnitureKind": "Loại đồ nội thất",
       "areaM2": "Diện tích",
       "roomName": "Tên phòng",
       "usage": "Công năng",

@@ -217,7 +217,7 @@ test('C8: F2 góc quay item khớp −rotationDeg, mô hình từ /items/', asyn
   await waitForScene(page, expected.counts);
 
   const all = await page.evaluate(() => window.__pascalProbe!.items());
-  // Đèn trần tự sinh (`item_LIGHT-<phòng>`) không phải đồ đạc của F2: đếm riêng theo toPascalScene.
+  // Đèn trần tự sinh (`item_LIGHT-<phòng>`) không phải đồ nội thất của F2: đếm riêng theo toPascalScene.
   const lights = all.filter((item) => isGeneratedLightId(item.id));
   expect.soft(lights.length, 'C8 số đèn trần = toPascalScene').toBe(expected.lights);
   // Đồ bày biện sinh ra (`item_DRESS-…`, J10) không có trong bản vẽ: chỉ soát đồ thật.

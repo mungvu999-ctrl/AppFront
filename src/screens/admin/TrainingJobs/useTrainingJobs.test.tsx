@@ -607,10 +607,10 @@ describe('Lỗi N33 → đúng ô', () => {
 
     await user.click(within(dialog).getByRole('radio', { name: 'Lớn, chính xác hơn (mitB1)' }));
     expect(within(dialog).getByRole('radio', { name: 'Lớn, chính xác hơn (mitB1)' })).toBeChecked();
-    await user.click(within(dialog).getByRole('radio', { name: 'Nhận diện cửa và đồ đạc' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Nhận diện cửa và đồ nội thất' }));
     expect(client.createJob).not.toHaveBeenCalled();
     await waitFor(() => {
-      expect(within(dialog).getByRole('radio', { name: 'Nhận diện cửa và đồ đạc' })).toBeChecked();
+      expect(within(dialog).getByRole('radio', { name: 'Nhận diện cửa và đồ nội thất' })).toBeChecked();
     });
 
     expect(client.createJob).not.toHaveBeenCalled();

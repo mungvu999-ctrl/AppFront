@@ -54,7 +54,7 @@ const PASCAL_SAVED_PATTERN = /^Đã lưu/u;
 const THICKNESS_M = 0.25;
 const THICKNESS_ALT_M = 0.3;
 const OPENING_FAMILY = 'openingAndFurnitureDetection';
-const OPENING_FAMILY_LABEL = /nhận diện cửa và đồ đạc/iu;
+const OPENING_FAMILY_LABEL = /nhận diện cửa và đồ nội thất/iu;
 /** Nút phục hồi của màn phiên bản (`VersionHistory.tsx`): "Phục hồi về <nhãn>". */
 const RESTORE_BUTTON_PATTERN = /^Phục hồi về (.+)$/u;
 const ERROR_CODE_PATTERN = /\b[A-Z][A-Z0-9_]{2,}\b/u;

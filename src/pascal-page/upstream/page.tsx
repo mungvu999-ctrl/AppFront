@@ -98,11 +98,11 @@ const SIDEBAR_TABS = [
   },
   {
     id: 'items',
-    label: 'Đồ vật',
+    label: 'Nội thất',
     component: EditorItemsPanel,
     mobileDefaultSnap: 0.5,
     mobileIcon: <Package className="h-5 w-5" />,
-    icon: railIcon(<Package className="h-5 w-5" />, 'Đồ vật'),
+    icon: railIcon(<Package className="h-5 w-5" />, 'Nội thất'),
   },
   {
     id: 'settings',

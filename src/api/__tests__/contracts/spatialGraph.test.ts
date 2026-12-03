@@ -194,7 +194,7 @@ describe('SpatialGraphDocumentSchema', () => {
  * đồng mới đòi UTC `Z` ba chữ số (W3). Bài kiểm này khẳng định **trọn** danh
  * sách issue chứ không chỉ "có chứa": khác biệt không phải chuyện chặt chẽ suông
  * mà là một thông tin về fixture. Danh sách đúng một phần tử nghĩa là cả 4 tầng,
- * 48 tường, 16 ô mở, 21 đồ đạc, 14 phòng, 4 trục và 34 kích thước của bộ mẫu
+ * 48 tường, 16 ô mở, 21 đồ nội thất, 14 phòng, 4 trục và 34 kích thước của bộ mẫu
  * **đã** hợp hợp đồng mới — kể cả A5, chiều dài đoạn thẳng, hộp bao và tỉ lệ.
  * Việc phải làm khi seed B3-02 là đổi đúng một dấu thời gian, không phải dựng
  * lại bộ mẫu.

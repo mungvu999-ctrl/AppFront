@@ -111,7 +111,7 @@ export function ObjectLayerToolRail({
   isCollapsed,
   onToggleCollapsed,
 }: ObjectLayerToolRailProps) {
-  /* Đồ đạc không đổi loại được (không lệnh nào làm việc đó): không đưa ba ô chết (BUG-590). */
+  /* Đồ nội thất không đổi loại được (không lệnh nào làm việc đó): không đưa ba ô chết (BUG-590). */
   const subtypeSlots =
     activeLayer === null || activeLayer === 'furniture' ? [] : subtypesOfLayer(activeLayer);
 

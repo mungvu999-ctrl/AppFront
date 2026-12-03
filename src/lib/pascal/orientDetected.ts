@@ -1,5 +1,5 @@
 /**
- * Hướng cho đồ đạc AI dò được. YOLO chỉ cho hộp thẳng trục, nên máy chủ đặt `rotationDeg = 0`
+ * Hướng cho đồ nội thất AI dò được. YOLO chỉ cho hộp thẳng trục, nên máy chủ đặt `rotationDeg = 0`
  * cho mọi món (AppBack `pipeline_build/rooms.py`) và mọi ghế quay cùng một phía.
  *
  * Luật: ghế quay vào bàn gần nhất (hoặc quầy bar `kitchenCabinet`) trong 900 mm; không có thì

@@ -277,7 +277,7 @@ describe('Đầu trang, chi tiết, dải 409', () => {
     expect(actions.onReloadAfterConflict).toHaveBeenCalledTimes(1);
   });
 
-  it('route nằm dưới /admin/training/models, không trùng thư viện đồ đạc /admin/models', () => {
+  it('route nằm dưới /admin/training/models, không trùng thư viện đồ nội thất /admin/models', () => {
     expect(ROUTES.adminTrainingModels).toBe('/admin/training/models');
     expect(ROUTES.adminTrainingModels).not.toBe(ROUTES.adminModels);
   });
@@ -292,7 +292,7 @@ describe('Hộp thoại A9', () => {
       errorMessage: null,
       isSubmitting: false,
       isWaiting: false,
-      title: 'Kích hoạt Huấn luyện lượt 3 cho nhận diện cửa và đồ đạc?',
+      title: 'Kích hoạt Huấn luyện lượt 3 cho nhận diện cửa và đồ nội thất?',
       warning: null,
     },
   };
@@ -301,7 +301,7 @@ describe('Hộp thoại A9', () => {
     const actions = buildActions();
     renderView(dialogModel, actions);
 
-    expect(screen.getByRole('dialog', { name: 'Kích hoạt Huấn luyện lượt 3 cho nhận diện cửa và đồ đạc?' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Kích hoạt Huấn luyện lượt 3 cho nhận diện cửa và đồ nội thất?' })).toBeInTheDocument();
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(actions.onCloseDialog).toHaveBeenCalled();
   });

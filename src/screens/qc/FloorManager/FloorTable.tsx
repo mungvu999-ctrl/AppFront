@@ -38,6 +38,8 @@ import { Toggle } from '@/components/ui/Toggle';
 import { useContextMenu } from '@/hooks/useContextMenu';
 import { MISSING_VALUE } from '@/lib/format/number';
 
+import { useLeaveWarning } from '../shared/useLeaveWarning';
+
 import { CELL, FloorTableRow } from './FloorTableRow';
 import {
   FLOOR_COLUMN_LABELS,
@@ -138,17 +140,20 @@ export function FloorTable({
   const [copyFurniture, setCopyFurniture] = useState(false);
   /* Tên lúc nghỉ là chữ (bản Z): "Đổi tên" mở ô nhập của đúng dòng. */
   const [renamingFloorId, setRenamingFloorId] = useState<string | null>(null);
+  // UX-19: a floor name typed but not committed yet (it commits on blur) is lost on reload; ask first.
+  useLeaveWarning(rows.some((row) => row.id === renamingFloorId && row.draft.name !== row.name));
   const draggedFloorId = useRef<string | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const handleDragEnd = () => {
+    draggedFloorId.current = null;
+    setDragOverIndex(null);
+  };
 
   const handleDrop = () => {
     const fromIndex = rows.findIndex((row) => row.id === draggedFloorId.current);
 
-    if (fromIndex === -1 || dragOverIndex === null) {
-      draggedFloorId.current = null;
-      setDragOverIndex(null);
-      return;
-    }
+    if (fromIndex === -1 || dragOverIndex === null) return handleDragEnd();
 
     const ids = rows.map((row) => row.id);
     const moved = ids.splice(fromIndex, 1)[0];
@@ -159,13 +164,7 @@ export function FloorTable({
       onReorderFloors(ids);
     }
 
-    draggedFloorId.current = null;
-    setDragOverIndex(null);
-  };
-
-  const handleDragEnd = () => {
-    draggedFloorId.current = null;
-    setDragOverIndex(null);
+    handleDragEnd();
   };
 
   /* Cột hành động có mặt đúng khi dòng có ô hành động — số cột tiêu đề = số ô của dòng. */

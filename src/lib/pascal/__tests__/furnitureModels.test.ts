@@ -1,5 +1,5 @@
 /**
- * Đồ đạc dùng mô hình GLB thật (T14): chọn thư mục, khớp vào hộp bao, và — bắt
+ * Đồ nội thất dùng mô hình GLB thật (T14): chọn thư mục, khớp vào hộp bao, và — bắt
  * buộc — lượt về không đổi gì (node.scale [1,1,1], asset.id cũ, không sinh `model`).
  */
 
@@ -41,7 +41,7 @@ const withFurniture = (furniture: (base: Furniture) => Furniture[]): SpatialGrap
   return { ...g, furniture: furniture(g.furniture[0]!) };
 };
 
-describe('đồ đạc → mô hình Pascal thật (T14)', () => {
+describe('đồ nội thất → mô hình Pascal thật (T14)', () => {
   it('F1-ext: không món nào dùng asset://, mọi src có tệp, node.scale luôn [1,1,1]', () => {
     const items = itemsOf(graphOf(fixtureF1({ ext: true }).doc));
     expect(items.length).toBeGreaterThan(0);
@@ -164,7 +164,7 @@ describe('đồ đạc → mô hình Pascal thật (T14)', () => {
     expect(item!.asset.scale![1]).toBeCloseTo((1 / 1.04) * 0.96, 4);
   });
 
-  it('tất định: F2 dựng hai lần, và với mảng đồ đạc đảo ngược → cùng node (mọi phong cách)', () => {
+  it('tất định: F2 dựng hai lần, và với mảng đồ nội thất đảo ngược → cùng node (mọi phong cách)', () => {
     const g = graphOf(fixtureF2().doc);
     const reversed = { ...g, furniture: [...g.furniture].reverse() };
     // Thứ tự `children` theo thứ tự đồ thị — so tập hợp, còn lại so từng giá trị.
@@ -369,7 +369,7 @@ describe('đồ đạc → mô hình Pascal thật (T14)', () => {
       other: '/items/dresser/model.glb',
     };
     const items = itemsOf(graphOf(fixtureF2().doc));
-    // 32 đồ đạc, 4 cái là thang → node `stair` thật (U13, stair.test.ts), không còn item giữ chỗ.
+    // 32 đồ nội thất, 4 cái là thang → node `stair` thật (U13, stair.test.ts), không còn item giữ chỗ.
     expect(items).toHaveLength(28);
     for (const item of items) {
       if (item.asset.category === 'sanitaryFixture' && item.asset.src === '/items/toilet/model.glb') continue;

@@ -5,7 +5,7 @@
  *
  * Dựng bằng CHÍNH các hàm dựng của `useModelRegistry.ts` trên CHÍNH bộ mẫu của
  * `src/api/__mocks__/adminMlClient.ts`, nên không chuỗi hay số nào được gõ lại ở đây.
- * Kịch bản `success` dùng họ cửa và đồ đạc trước lượt huấn luyện thứ tư (bỏ bản đang đánh
+ * Kịch bản `success` dùng họ cửa và đồ nội thất trước lượt huấn luyện thứ tư (bỏ bản đang đánh
  * giá): bộ mẫu cố ý không có họ nào "sạch", vì BE tới W12 còn bản `pending`.
  */
 

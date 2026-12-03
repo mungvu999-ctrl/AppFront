@@ -46,7 +46,7 @@ describe('V5 — thang quá nhỏ là ký hiệu dò nhầm', () => {
   it('thang nhỏ vẫn có node (ẩn), thang thật hiện; lượt lưu không đổi gì', () => {
     const graph = createSampleBuilding();
     const [first, second] = graph.furniture;
-    if (first === undefined || second === undefined) throw new Error('mẫu chuẩn phải có đồ đạc');
+    if (first === undefined || second === undefined) throw new Error('mẫu chuẩn phải có đồ nội thất');
     const tiny: Furniture = { ...first, kind: 'stair', boundingBox: boxOf(first.centre.x, first.centre.y, 250, 840) };
     const real: Furniture = { ...second, kind: 'stair', boundingBox: boxOf(second.centre.x, second.centre.y, 1000, 3000) };
     graph.furniture = [tiny, real, ...graph.furniture.slice(2)];
@@ -167,7 +167,7 @@ describe('V6 — đầu tường gần nhau dồn một điểm', () => {
 
     // Lượt lưu chỉ so node Pascal khai đã đổi: đổi một món đồ không kéo theo tường nào.
     const item = graph.furniture[0];
-    if (item === undefined) throw new Error('mẫu chuẩn phải có đồ đạc');
+    if (item === undefined) throw new Error('mẫu chuẩn phải có đồ nội thất');
     expect(changesOf(graph, [`item_${item.id}`])).toEqual([]);
   });
 });
@@ -282,7 +282,7 @@ describe('V1 — dãy tủ bếp chữ L cho bằng một hộp bao', () => {
     }
   });
 
-  it('lượt về: món đồ y nguyên, nhánh phụ không thành đồ đạc; dãy thẳng không bị tách', () => {
+  it('lượt về: món đồ y nguyên, nhánh phụ không thành đồ nội thất; dãy thẳng không bị tách', () => {
     const { graph, run } = sampleWithLRun();
     const { scene } = toPascalScene(graph);
     const back = toSpatialGraph(scene).graph.furniture;

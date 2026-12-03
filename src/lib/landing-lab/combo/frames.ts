@@ -1,12 +1,17 @@
 /**
- * The combo's frame store (copied from cinema/frames.ts and hardened for ~400 full-HD frames on one page):
- * progressive load (0, then strides 8 → 4 → 2 → 1) of the bytes only, a load that cannot hang (timeout, retry), and
- * decoding kept to a small window around the playhead (`warm`).
+ * The combo's frame store (copied from cinema/frames.ts and hardened for ~1000 frames on one page): bytes load in two
+ * lanes and decoding is kept to a small window around the playhead (`warm`).
  *
- * Frames are kept as compressed Blobs (~60–90 KB each) and decoded with `createImageBitmap(blob)`, which runs off the
- * main thread; the bitmap stays decoded until `close()`. Drawing therefore never decodes. (The old path drew
- * HTMLImageElements: Chrome evicts their decoded pixels and then decodes synchronously inside drawImage, and
- * `createImageBitmap(img)` decodes on the main thread too: 70–240 ms hitches measured on Intel UHD.)
+ * - Background lane: only key frames (every KEY_STRIDE-th, plus first and last), so a jump anywhere has a near
+ *   stand-in. It used to trickle the whole sequence: a reader who scrolled to the end pulled all ~1100 frames,
+ *   54 MB at the 1280 set, whether they stopped to look or not (PERF-08).
+ * - Demand lane: the frames inside the warm window, nearest to the playhead first, at the stride the caller asks for
+ *   (sparser while the playhead races, every frame once it slows down). It always goes before the background lane.
+ *
+ * Frames are kept as compressed Blobs and decoded with `createImageBitmap(blob)`, which runs off the main thread;
+ * the bitmap stays decoded until `close()`. Drawing therefore never decodes. (The old path drew HTMLImageElements:
+ * Chrome evicts their decoded pixels and then decodes synchronously inside drawImage, and `createImageBitmap(img)`
+ * decodes on the main thread too: 70–240 ms hitches measured on Intel UHD.)
  */
 
 import { loadOrder } from '../cinema/frames';
@@ -22,9 +27,20 @@ const KEEP_SLACK = 6;
  * screen wait behind far ones on a busy CPU; the rest queue nearest-to-the-playhead first.
  */
 const MAX_DECODES = 3;
+/** Knob: background lane spacing. 32 keeps the key frames of all sequences near 1.5 MB at the 1280 set. */
+export const KEY_STRIDE = 32;
 
 /** Reads one frame's bytes; null on failure. Handed in by the screen (repo rule: no direct fetch in src/lib). */
 export type LoadBlob = (url: string, signal: AbortSignal) => Promise<Blob | null>;
+
+/** Background lane order: frame 0, the last frame, then key frames coarse to fine (never denser than KEY_STRIDE). */
+export function keyOrder(n: number): number[] {
+  const keys = loadOrder(n).filter((i) => i % KEY_STRIDE === 0 || i === n - 1);
+  const last = keys.indexOf(n - 1);
+  // The last frame early too: the A → B hand-over draws it before the reader gets there.
+  if (last > 1) keys.splice(1, 0, ...keys.splice(last, 1));
+  return keys;
+}
 
 export class FrameStore {
   private readonly blobs: (Blob | null)[];
@@ -36,45 +52,58 @@ export class FrameStore {
   private readonly pinned: Set<number>;
   private stopped = false;
   private paused = false;
-  private waiters: (() => void)[] = [];
+
+  /** Demand lane: missing frames of the warm window, nearest to the playhead first. */
+  private demand: number[] = [];
+  private idle: (() => void)[] = [];
 
   constructor(
-    urlOf: (i: number) => string,
+    private readonly urlOf: (i: number) => string,
     n: number,
     private readonly onFrame: () => void,
-    load: LoadBlob,
+    private readonly load: LoadBlob,
     concurrency = 4,
   ) {
     this.blobs = new Array<Blob | null>(n).fill(null);
     this.pinned = new Set([0, n - 1]);
-    const queue = loadOrder(n);
+    const keys = keyOrder(n);
     const tries = new Array<number>(n).fill(0);
-    const rest = queue.slice(1);
-    // The last frame early too: the A → B hand-over draws it before the reader gets there.
-    const lastAt = rest.indexOf(n - 1);
-    if (lastAt > 0) rest.unshift(...rest.splice(lastAt, 1));
+    const rest = keys.slice(1);
     const take = async (i: number): Promise<void> => {
-      if (this.stopped) return;
+      if (this.stopped || this.has(i)) return;
       const ctl = new AbortController();
       // A timeout guards a stuck request; it is a load budget, not a motion duration.
       const timer = setTimeout(() => ctl.abort(), LOAD_TIMEOUT_MS);
-      const blob = await load(urlOf(i), ctl.signal).catch(() => null);
+      const blob = await this.load(this.urlOf(i), ctl.signal).catch(() => null);
       clearTimeout(timer);
       this.blobs[i] = blob;
       // Busy dev server or a dropped request: try again after the rest of the queue.
       if (blob === null && (tries[i] = (tries[i] ?? 0) + 1) <= RETRIES) rest.push(i);
-      if (blob !== null && this.pinned.has(i)) this.decode(i);
+      if (blob !== null && (this.pinned.has(i) || this.wantsDecode(i))) this.decode(i);
       if (!this.stopped) onFrame();
     };
-    const first = take(queue[0] ?? 0);
+    const next = (): number | undefined => this.demand.shift() ?? (this.paused ? undefined : rest.shift());
+    const first = take(keys[0] ?? 0);
     const worker = async (): Promise<void> => {
       await first;
-      for (let i = rest.shift(); i !== undefined; i = rest.shift()) {
-        while (this.paused && !this.stopped) await new Promise<void>((r) => this.waiters.push(r));
-        await take(i);
+      while (!this.stopped) {
+        const i = next();
+        if (i === undefined) await new Promise<void>((r) => this.idle.push(r));
+        else await take(i);
       }
     };
     for (let k = 0; k < concurrency; k += 1) void worker();
+  }
+
+  /** Is frame i inside the current warm window (its decode was asked for before its bytes were in)? */
+  private wantsDecode(i: number): boolean {
+    return this.window !== null && i >= this.window[0] && i <= this.window[1];
+  }
+
+  private window: readonly [number, number] | null = null;
+
+  private wakeWorkers(): void {
+    for (const w of this.idle.splice(0)) w();
   }
 
   private decode(i: number): void {
@@ -110,10 +139,12 @@ export class FrameStore {
 
   /**
    * Decodes frames from..to off the main thread, nearest to `at` first, and frees bitmaps far outside that window.
+   * Frames of the window whose bytes are not in yet (only every `stride`-th) go to the demand lane.
    */
-  warm(from: number, to: number, at = from): void {
+  warm(from: number, to: number, at = from, stride = 1): void {
     const lo = Math.max(0, Math.round(from));
     const hi = Math.min(this.blobs.length - 1, Math.round(to));
+    this.window = [lo, hi];
     for (const [i, bmp] of this.bitmaps) {
       if (!this.pinned.has(i) && (i < lo - KEEP_SLACK || i > hi + KEEP_SLACK)) {
         bmp.close();
@@ -121,11 +152,19 @@ export class FrameStore {
       }
     }
     const c = Math.round(at);
+    const near = (a: number, b: number): number => Math.abs(a - c) - Math.abs(b - c);
     this.wanted = [];
-    for (let i = lo; i <= hi; i += 1)
-      if (this.blobs[i] && !this.bitmaps.has(i) && !this.pending.has(i)) this.wanted.push(i);
-    this.wanted.sort((a, b) => Math.abs(a - c) - Math.abs(b - c));
+    const missing: number[] = [];
+    for (let i = lo; i <= hi; i += 1) {
+      if (this.blobs[i]) {
+        if (!this.bitmaps.has(i) && !this.pending.has(i)) this.wanted.push(i);
+      } else if (i % stride === 0 || i === c) missing.push(i);
+    }
+    this.wanted.sort(near);
     this.pump();
+    // Replaced, not appended: what the window no longer covers leaves the lane (a flick leaves no backlog behind).
+    this.demand = missing.sort(near);
+    if (missing.length > 0) this.wakeWorkers();
   }
 
   /** The decoded bitmap nearest to `i` within ±tol, or null. */
@@ -152,17 +191,15 @@ export class FrameStore {
 
   stop(): void {
     this.stopped = true;
-    this.pause(false);
+    this.wakeWorkers();
     for (const bmp of this.bitmaps.values()) bmp.close();
     this.bitmaps.clear();
   }
 
-  /** Holds the download trickle (the reader is scrolling through drawn chapters) or lets it go on. */
+  /** Holds the background lane (the reader is scrolling through drawn chapters) or lets it go on. */
   pause(on: boolean): void {
     this.paused = on;
-    if (!on) {
-      for (const w of this.waiters.splice(0)) w();
-    }
+    if (!on) this.wakeWorkers();
   }
 
   /** Are frame i's bytes in? */

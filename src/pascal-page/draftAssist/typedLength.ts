@@ -71,7 +71,7 @@ export function toolHintOf({ mode, tool, wallDrafting }: ToolHintState): string 
   }
   if (POLYGON_TOOLS.has(tool)) return 'Bấm lần lượt từng góc · Bấm lại góc đầu để khép vùng · Esc để huỷ';
   if (tool === 'door' || tool === 'window') return 'Bấm lên tường để đặt · Esc để thoát công cụ';
-  if (tool === 'item') return 'Bấm để đặt đồ đạc · Esc để thoát công cụ';
+  if (tool === 'item') return 'Bấm để đặt đồ nội thất · Esc để thoát công cụ';
   return 'Esc để thoát công cụ';
 }
 

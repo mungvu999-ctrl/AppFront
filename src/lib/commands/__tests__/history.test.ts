@@ -159,7 +159,7 @@ const removeFurnitureCommand = (): Command =>
   createCommand({
     type: 'furniture.remove',
     actorId: 'user-01',
-    description: 'Xoá đồ đạc đã chọn',
+    description: 'Xoá đồ nội thất đã chọn',
     changes: [1, 2, 3].map((index) => changeForRemove('furniture', furnitureFixture(index))),
     id: nextCommandId(),
     timestamp: isoAt(0),
@@ -562,7 +562,7 @@ describe('buildHistoryLabel', () => {
   });
 
   it('counts several entities of one kind', () => {
-    expect(buildHistoryLabel([removeFurnitureCommand()], 'dự phòng')).toBe('Xoá 3 đồ đạc');
+    expect(buildHistoryLabel([removeFurnitureCommand()], 'dự phòng')).toBe('Xoá 3 đồ nội thất');
   });
 
   it('keeps a folded run under the label it started with', () => {

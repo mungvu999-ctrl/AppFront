@@ -204,7 +204,7 @@ const overallRemainingSentence = (duration: string): string => `Còn lại kho�
 
 /**
  * Tổng mục nhận diện của chip tầng, cùng định nghĩa với `countElements` của màn Xuất: tường + ô mở +
- * đồ đạc + phòng (R-1). Tổng kết không dùng nó: ghi cửa, nội thất riêng (K52).
+ * đồ nội thất + phòng (R-1). Tổng kết không dùng nó: ghi cửa, nội thất riêng (K52).
  */
 const objectTotalOf = (
   counts: Pick<ProcessingExtractionSummary, 'furnitureCount' | 'openingCount' | 'roomCount' | 'wallCount'>,

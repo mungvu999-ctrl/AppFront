@@ -32,9 +32,9 @@
  *   kiểm như vậy không kiểm gì cả (R-70).
  *
  * Đồ thị luôn là bộ mẫu chuẩn của A14 (`@/lib/testing/fixtures` — 4 tầng, 48
- * tường, 21 món đồ đạc, 14 phòng, 248,60 m²), danh mục model luôn là
+ * tường, 21 món đồ nội thất, 14 phòng, 248,60 m²), danh mục model luôn là
  * `src/api/__mocks__/client.ts` (18 mục, 2 mục thiếu ảnh xem trước), và bốn món
- * đồ đạc của `[N4]` được đặt vào bằng ĐÚNG đường lệnh `createAddFurnitureCommand`
+ * đồ nội thất của `[N4]` được đặt vào bằng ĐÚNG đường lệnh `createAddFurnitureCommand`
  * chứ không phải bằng một đồ thị bịa tại chỗ (R-70).
  *
  * ## "Lớp sofa" trong mã tên là gì
@@ -169,7 +169,7 @@ function currentGraph(): NormalizedSpatial {
   return graph;
 }
 
-/** Đồ đạc của tầng đang mở, đọc qua đúng cổng mà panel đọc. */
+/** Đồ nội thất của tầng đang mở, đọc qua đúng cổng mà panel đọc. */
 function floorPieces(): readonly Furniture[] {
   return floorFurniture(useStore.getState().spatial, FLOOR_ID);
 }
@@ -186,7 +186,7 @@ function seedStore(): void {
 /**
  * Đặt `SOFA_COUNT` chiếc sofa lên tầng đang mở, qua ĐÚNG đường lệnh S-07.
  *
- * Không một toạ độ nào bịa ra: tâm và góc xoay mượn của bốn món đồ đạc mà bộ
+ * Không một toạ độ nào bịa ra: tâm và góc xoay mượn của bốn món đồ nội thất mà bộ
  * mẫu A14 đã đặt sẵn trên tầng này, khung bao lấy kích thước thật của mục thư
  * viện qua `boxAround` — cùng hàm `buildReplaceAllCommands` gọi.
  */

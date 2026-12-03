@@ -8,7 +8,7 @@
  * ## A15 — con số được định dạng Ở ĐÂY, không ở view
  *
  * Mọi câu mang số đi ra khỏi file này đã ghép xong: "Lần thử 2", "nhận diện cửa và
- * đồ đạc — 21 đối tượng". Số đi qua `formatNumber` của `src/lib/format/number` nên
+ * đồ nội thất — 21 đối tượng". Số đi qua `formatNumber` của `src/lib/format/number` nên
  * dấu thập phân là **dấu phẩy**, và không có `toFixed`/`toLocaleString` nào ở tầng
  * giao diện (R-61, `local/no-raw-number`).
  *

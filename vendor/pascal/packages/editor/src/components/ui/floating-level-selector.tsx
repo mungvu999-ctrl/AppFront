@@ -69,6 +69,20 @@ import {
 } from './primitives/dialog'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 
+// AppFront: dnd-kit's default screen-reader text is English (CNT-04); Vietnamese, as the rest of the 3D page.
+const LEVEL_DND_ACCESSIBILITY = {
+  screenReaderInstructions: {
+    draggable:
+      'Để nhấc một tầng, nhấn phím cách hoặc Enter. Khi đang kéo, dùng phím mũi tên để dời tầng. Nhấn phím cách hoặc Enter lần nữa để thả vào chỗ mới, hoặc Esc để huỷ.',
+  },
+  announcements: {
+    onDragStart: () => 'Đã nhấc tầng.',
+    onDragOver: ({ over }: { over: unknown }) => (over ? 'Tầng đang ở chỗ mới.' : 'Tầng chưa ở trên chỗ thả nào.'),
+    onDragEnd: ({ over }: { over: unknown }) => (over ? 'Đã thả tầng vào chỗ mới.' : 'Đã thả tầng, thứ tự không đổi.'),
+    onDragCancel: () => 'Đã huỷ kéo, tầng về chỗ cũ.',
+  },
+}
+
 // ── Inline rename input for a level row ─────────────────────────────────────
 
 function LevelInlineRename({
@@ -672,6 +686,7 @@ export function FloatingLevelSelector() {
 
           {/* Level list */}
           <DndContext
+            accessibility={LEVEL_DND_ACCESSIBILITY}
             collisionDetection={closestCenter}
             onDragCancel={handleDragCancel}
             onDragEnd={handleDragEnd}

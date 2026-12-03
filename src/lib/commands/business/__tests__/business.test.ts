@@ -1146,10 +1146,10 @@ describe('opening and furniture commands', () => {
   it('refuses a side that is not a positive length, and a resize that names nothing', () => {
     expect(
       validateResizeFurniture({ furnitureId: TABLE, widthMm: 0 }, context).join(' '),
-    ).toContain('Chiều rộng đồ đạc phải lớn hơn 0 mm');
+    ).toContain('Chiều rộng đồ nội thất phải lớn hơn 0 mm');
     expect(
       validateResizeFurniture({ furnitureId: TABLE, depthMm: Number.NaN }, context).join(' '),
-    ).toContain('Chiều sâu đồ đạc phải lớn hơn 0 mm');
+    ).toContain('Chiều sâu đồ nội thất phải lớn hơn 0 mm');
     expect(validateResizeFurniture({ furnitureId: TABLE }, context).join(' ')).toContain(
       'không nêu số đo nào cần đổi',
     );

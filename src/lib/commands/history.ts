@@ -158,7 +158,7 @@ const KIND_LABELS: Readonly<Record<EntityKind, string>> = {
   level: 'tầng',
   wall: 'tường',
   opening: 'lỗ mở',
-  furniture: 'đồ đạc',
+  furniture: 'đồ nội thất',
   room: 'phòng',
   axis: 'trục',
   dimension: 'kích thước',
@@ -169,7 +169,7 @@ const KIND_LABELS: Readonly<Record<EntityKind, string>> = {
  * What the action was done to: one entity by code, several of a kind by count.
  *
  * Vietnamese does not inflect for number, so the count reads straight onto the
- * kind: `3 đồ đạc`. Mixed kinds have no shared noun and fall back to `đối tượng`.
+ * kind: `3 đồ nội thất`. Mixed kinds have no shared noun and fall back to `đối tượng`.
  */
 const describeTarget = (scope: CommandScope): string | null => {
   const firstId = scope.entityIds[0];
@@ -192,7 +192,7 @@ const describeTarget = (scope: CommandScope): string | null => {
  * The Vietnamese label the history screen shows for a step.
  *
  * Built from the command's own type and scope — `Kéo tường W-000014AAAA`,
- * `Xoá 3 đồ đạc` — so a new command type gets a readable label without anybody
+ * `Xoá 3 đồ nội thất` — so a new command type gets a readable label without anybody
  * writing one. An unknown verb, or a step holding several commands, has no
  * single action to name and falls back to the description the command already
  * carries, which is Vietnamese by contract.

@@ -626,11 +626,11 @@ describe('diffScenes', () => {
   });
 });
 
-describe('đổi mẫu đồ đạc', () => {
+describe('đổi mẫu đồ nội thất', () => {
   const itemNode = Object.values(baseScene.nodes).find((node) => node.type === 'item' && !isGeneratedNodeId(node.id));
 
   it('mẫu mới đi qua lệnh, và khứ hồi giữ nguyên mẫu', () => {
-    if (itemNode === undefined || itemNode.type !== 'item') throw new Error('cảnh nền phải có đồ đạc');
+    if (itemNode === undefined || itemNode.type !== 'item') throw new Error('cảnh nền phải có đồ nội thất');
 
     // W3b: chỉ mẫu `/items/<thư mục>/model.glb` lưu được lên dây (J-v3).
     const asset = { ...itemNode.asset, id: 'catalog-sofa-2', src: '/items/sofa-2/model.glb' };
@@ -647,7 +647,7 @@ describe('đổi mẫu đồ đạc', () => {
     const sample = createSampleBuilding();
     const [first, ...rest] = sample.furniture;
 
-    if (first === undefined) throw new Error('bộ mẫu phải có đồ đạc');
+    if (first === undefined) throw new Error('bộ mẫu phải có đồ nội thất');
 
     const swapped = { ...sample, furniture: [{ ...first, model }, ...rest] };
 
@@ -658,7 +658,7 @@ describe('đổi mẫu đồ đạc', () => {
   });
 
   it('?drape=uv: đường GLB `-uv` chỉ để hiển thị, lưu ra luôn thư mục gốc (vòng 10)', () => {
-    if (itemNode === undefined || itemNode.type !== 'item') throw new Error('cảnh nền phải có đồ đạc');
+    if (itemNode === undefined || itemNode.type !== 'item') throw new Error('cảnh nền phải có đồ nội thất');
     const asset = { ...itemNode.asset, id: 'catalog-pillow', src: '/items/pillow-uv/model.glb' };
     const saved = toSpatialGraph(sceneWith(itemNode.id, { ...itemNode, asset }));
     const json = JSON.stringify(saved);
@@ -794,7 +794,7 @@ describe('đồ bày biện sinh ra', () => {
   const real = Object.values(extScene.nodes).find((node) => node.type === 'item' && !isGeneratedNodeId(node.id));
   const level = real?.parentId === null || real === undefined ? undefined : extScene.nodes[real.parentId];
 
-  if (real?.type !== 'item' || level?.type !== 'level') throw new Error('F1-ext phải có đồ đạc dưới tầng');
+  if (real?.type !== 'item' || level?.type !== 'level') throw new Error('F1-ext phải có đồ nội thất dưới tầng');
 
   const dress: PascalNode = {
     ...real,

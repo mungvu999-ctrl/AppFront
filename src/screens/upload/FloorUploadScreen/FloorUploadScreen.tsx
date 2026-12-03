@@ -62,13 +62,13 @@ import type { FloorUploadActions, FloorUploadRowModel, FloorUploadScreenViewProp
 
 const PROCESSED_TITLE = 'Bản vẽ đã xử lý';
 const OPEN_REVIEW_LABEL = 'Về Duyệt tầng';
-const FURNITURE_LABEL = 'Nhận diện đồ đạc';
+const FURNITURE_LABEL = 'Nhận diện đồ nội thất';
 const FURNITURE_DESCRIPTION =
   'Bật: dựng cả giường, tủ, sofa… từ bản vẽ. Tắt: chỉ dò tường, cửa và phòng. Áp dụng cho lượt xử lý tiếp theo.';
 
 /** Mẩu vụn đường dẫn, đúng `floorUpload.breadcrumb.*` trong `vi.json`. */
 const BREADCRUMB_PROJECTS = 'Dự án';
-const BREADCRUMB_UPLOAD = 'Tải lên bản vẽ';
+const BREADCRUMB_UPLOAD = 'Tải bản vẽ'; // cùng tên bước trên thanh sáu bước (UI-04)
 const EYEBROW = 'Bước 1 · Tải bản vẽ';
 const PAGE_TITLE = 'Tải bản vẽ mặt bằng cho từng tầng';
 const SECTION_TITLE = 'Bản vẽ theo tầng';

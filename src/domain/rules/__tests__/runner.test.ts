@@ -123,7 +123,7 @@ function withRoom(graph: SpatialGraph, roomId: RoomId, patch: Partial<Room>): Sp
 /** A rule the built-in book does not contain, to prove the runner needs no edit. */
 const furnitureReviewRule: Rule = {
   code: 'FURNITURE-REVIEW',
-  name: 'đồ đạc do máy nhận dạng cần người duyệt',
+  name: 'đồ nội thất do máy nhận dạng cần người duyệt',
   group: 'annotation',
   severity: 'suggestion',
   scope: 'level',
@@ -135,8 +135,8 @@ const furnitureReviewRule: Rule = {
         : [
             {
               entityId: item.id,
-              message: `Đồ đạc ${item.id} chưa được người duyệt.`,
-              suggestion: 'Mở bảng kiểm và duyệt đồ đạc này.',
+              message: `Đồ nội thất ${item.id} chưa được người duyệt.`,
+              suggestion: 'Mở bảng kiểm và duyệt đồ nội thất này.',
             },
           ],
     ),

@@ -12,7 +12,7 @@
  *
  * Đây KHÔNG phải bộ mẫu chuẩn A14 (`createSampleBuilding()`), và A14 không cấm một
  * màn có bộ mẫu riêng (khuôn B-V7-14, B-V10-06). Hai bộ trùng ba số — 4 tầng ·
- * 14 phòng · 248,60 m² — và khác năm loại: tường 16/48, ô mở 0/16, đồ đạc 0/21,
+ * 14 phòng · 248,60 m² — và khác năm loại: tường 16/48, ô mở 0/16, đồ nội thất 0/21,
  * trục 0/4, kích thước 0/34. Đừng chép số của bộ này làm số A14.
  *
  * Diện tích ghi trong `Room.areaM2` là số đã chốt của bộ mẫu; `outline` của mỗi

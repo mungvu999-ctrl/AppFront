@@ -83,7 +83,7 @@ import {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Chín tên lệnh ô mở và đồ đạc — nay ở `./commandTypes`, tái xuất từ đây.
+ * Chín tên lệnh ô mở và đồ nội thất — nay ở `./commandTypes`, tái xuất từ đây.
  *
  * Cùng lý do như `wallCommands.ts`: `src/lib/tools/tools.ts` khai hai công cụ
  * bằng đúng hai chuỗi `opening.add` và `furniture.add`, và không nên vì thế mà
@@ -603,7 +603,7 @@ export function createDeleteOpeningCommand(
 }
 
 /* -------------------------------------------------------------------------- */
-/* 5. Thêm đồ đạc — furniture.add                                              */
+/* 5. Thêm đồ nội thất — furniture.add                                              */
 /* -------------------------------------------------------------------------- */
 
 export interface AddFurnitureInput {
@@ -619,7 +619,7 @@ export interface AddFurnitureInput {
 /** Is the box a real rectangle with both sides longer than nothing? */
 export const boxReasons = (box: BoundingBox): string[] => {
   if (!isFinitePoint(box.min) || !isFinitePoint(box.max)) {
-    return ['Khung bao đồ đạc có toạ độ không đọc được.'];
+    return ['Khung bao đồ nội thất có toạ độ không đọc được.'];
   }
 
   const reasons: string[] = [];
@@ -628,7 +628,7 @@ export const boxReasons = (box: BoundingBox): string[] => {
 
   if (compareNearly(widthMm, 0) <= 0 || compareNearly(depthMm, 0) <= 0) {
     reasons.push(
-      `Khung bao đồ đạc đo ${formatLengthMm(widthMm)} × ${formatLengthMm(depthMm)}; cả hai cạnh ` +
+      `Khung bao đồ nội thất đo ${formatLengthMm(widthMm)} × ${formatLengthMm(depthMm)}; cả hai cạnh ` +
         'phải lớn hơn 0 mm.',
     );
   }
@@ -652,46 +652,46 @@ export function validateAddFurniture(input: AddFurnitureInput, context: CommandC
   const reasons: string[] = [];
 
   if (!isIdOfKind('furniture', input.id)) {
-    reasons.push(`Mã đồ đạc "${input.id}" không đúng định dạng của một mã đồ đạc.`);
+    reasons.push(`Mã đồ nội thất "${input.id}" không đúng định dạng của một mã đồ nội thất.`);
   } else if (idIsTaken(context.graph, input.id)) {
     reasons.push(`Bản vẽ đã có đối tượng mang mã ${input.id}.`);
   }
 
   if (readOf(context.graph, 'level', input.levelId) === null) {
-    reasons.push(`Không tìm thấy tầng ${displayCodeIn(context.graph, input.levelId)} để đặt đồ đạc lên.`);
+    reasons.push(`Không tìm thấy tầng ${displayCodeIn(context.graph, input.levelId)} để đặt đồ nội thất lên.`);
   }
 
   if (!FURNITURE_KINDS.includes(input.kind)) {
-    reasons.push(`Loại đồ đạc "${input.kind}" không có trong hệ thống.`);
+    reasons.push(`Loại đồ nội thất "${input.kind}" không có trong hệ thống.`);
   }
 
   reasons.push(...boxReasons(input.boundingBox));
 
   if (!isFinitePoint(input.centre)) {
-    reasons.push('Toạ độ tâm đồ đạc không đọc được.');
+    reasons.push('Toạ độ tâm đồ nội thất không đọc được.');
   } else if (reasons.length === 0 && !boxContains(input.boundingBox, input.centre)) {
     reasons.push(
-      `Tâm đồ đạc ở ${formatPoint(input.centre)} nằm ngoài khung bao từ ` +
+      `Tâm đồ nội thất ở ${formatPoint(input.centre)} nằm ngoài khung bao từ ` +
         `${formatPoint(input.boundingBox.min)} tới ${formatPoint(input.boundingBox.max)}.`,
     );
   }
 
   if (!Number.isFinite(input.rotationDeg)) {
-    reasons.push('Góc xoay đồ đạc không đọc được.');
+    reasons.push('Góc xoay đồ nội thất không đọc được.');
   }
 
   if (input.roomId !== undefined) {
     const room = readOf(context.graph, 'room', input.roomId);
 
     if (room === null) {
-      reasons.push(`Không tìm thấy phòng ${displayCodeIn(context.graph, input.roomId)} để gán đồ đạc vào.`);
+      reasons.push(`Không tìm thấy phòng ${displayCodeIn(context.graph, input.roomId)} để gán đồ nội thất vào.`);
     } else if (room.levelId !== input.levelId) {
       reasons.push(
-        `Phòng ${displayCodeIn(context.graph, room.id)} ở tầng ${displayCodeIn(context.graph, room.levelId)} còn đồ đạc đặt trên tầng ${displayCodeIn(context.graph, input.levelId)}.`,
+        `Phòng ${displayCodeIn(context.graph, room.id)} ở tầng ${displayCodeIn(context.graph, room.levelId)} còn đồ nội thất đặt trên tầng ${displayCodeIn(context.graph, input.levelId)}.`,
       );
     } else if (isFinitePoint(input.centre) && !roomContains(room, input.centre)) {
       reasons.push(
-        `Tâm đồ đạc ở ${formatPoint(input.centre)} nằm ngoài ranh phòng "${room.name}" ` +
+        `Tâm đồ nội thất ở ${formatPoint(input.centre)} nằm ngoài ranh phòng "${room.name}" ` +
           `${displayCodeIn(context.graph, room.id)} rộng ${formatAreaM2(room.areaM2)}.`,
       );
     }
@@ -739,7 +739,7 @@ export function createAddFurnitureCommand(
 }
 
 /* -------------------------------------------------------------------------- */
-/* 6. Di chuyển đồ đạc — furniture.move                                        */
+/* 6. Di chuyển đồ nội thất — furniture.move                                        */
 /* -------------------------------------------------------------------------- */
 
 export interface MoveFurnitureInput {
@@ -770,7 +770,7 @@ export function validateMoveFurniture(
   const item = readOf(context.graph, 'furniture', input.furnitureId);
 
   if (item === null) {
-    return [`Không tìm thấy đồ đạc ${displayCodeIn(context.graph, input.furnitureId)} trong bản vẽ.`];
+    return [`Không tìm thấy đồ nội thất ${displayCodeIn(context.graph, input.furnitureId)} trong bản vẽ.`];
   }
 
   if (!isFinitePoint(input.to)) {
@@ -791,7 +791,7 @@ export function validateMoveFurniture(
     if (room !== null && !roomContains(room, input.to)) {
       reasons.push(
         `${formatPoint(input.to)} nằm ngoài ranh phòng "${room.name}" ${displayCodeIn(context.graph, room.id)}; hãy bỏ gán ` +
-          'phòng trước khi đưa đồ đạc ra ngoài.',
+          'phòng trước khi đưa đồ nội thất ra ngoài.',
       );
     }
   }
@@ -814,7 +814,7 @@ export function createMoveFurnitureCommand(
 
   if (item === null) {
     return refuse(OPENING_COMMAND_TYPES.moveFurniture, [
-      `Không tìm thấy đồ đạc ${displayCodeIn(context.graph, input.furnitureId)}.`,
+      `Không tìm thấy đồ nội thất ${displayCodeIn(context.graph, input.furnitureId)}.`,
     ]);
   }
 
@@ -832,7 +832,7 @@ export function createMoveFurnitureCommand(
 }
 
 /* -------------------------------------------------------------------------- */
-/* 7. Xoay đồ đạc — furniture.rotate                                           */
+/* 7. Xoay đồ nội thất — furniture.rotate                                           */
 /* -------------------------------------------------------------------------- */
 
 export interface RotateFurnitureInput {
@@ -848,7 +848,7 @@ export function validateRotateFurniture(
   const item = readOf(context.graph, 'furniture', input.furnitureId);
 
   if (item === null) {
-    return [`Không tìm thấy đồ đạc ${displayCodeIn(context.graph, input.furnitureId)} trong bản vẽ.`];
+    return [`Không tìm thấy đồ nội thất ${displayCodeIn(context.graph, input.furnitureId)} trong bản vẽ.`];
   }
 
   if (!Number.isFinite(input.rotationDeg)) {
@@ -886,7 +886,7 @@ export function createRotateFurnitureCommand(
 
   if (item === null) {
     return refuse(OPENING_COMMAND_TYPES.rotateFurniture, [
-      `Không tìm thấy đồ đạc ${displayCodeIn(context.graph, input.furnitureId)}.`,
+      `Không tìm thấy đồ nội thất ${displayCodeIn(context.graph, input.furnitureId)}.`,
     ]);
   }
 
@@ -904,7 +904,7 @@ export function createRotateFurnitureCommand(
 }
 
 /* -------------------------------------------------------------------------- */
-/* 9. Xoá đồ đạc — furniture.delete                                            */
+/* 9. Xoá đồ nội thất — furniture.delete                                            */
 /* -------------------------------------------------------------------------- */
 
 export interface DeleteFurnitureInput {
@@ -917,7 +917,7 @@ export function validateDeleteFurniture(
   context: CommandContext,
 ): string[] {
   if (readOf(context.graph, 'furniture', input.furnitureId) === null) {
-    return [`Không tìm thấy đồ đạc ${displayCodeIn(context.graph, input.furnitureId)} trong bản vẽ.`];
+    return [`Không tìm thấy đồ nội thất ${displayCodeIn(context.graph, input.furnitureId)} trong bản vẽ.`];
   }
 
   return [];
@@ -938,7 +938,7 @@ export function createDeleteFurnitureCommand(
 
   if (item === null) {
     return refuse(OPENING_COMMAND_TYPES.removeFurniture, [
-      `Không tìm thấy đồ đạc ${displayCodeIn(context.graph, input.furnitureId)}.`,
+      `Không tìm thấy đồ nội thất ${displayCodeIn(context.graph, input.furnitureId)}.`,
     ]);
   }
 
