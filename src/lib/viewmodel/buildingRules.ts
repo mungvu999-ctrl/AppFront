@@ -6,6 +6,7 @@
  * luật trước FE thì màn vẫn hiện được.
  */
 
+import { formatElevation, formatLength } from '@/lib/format/measure';
 import { formatNumber } from '@/lib/format/number';
 
 import { ROOF_FIELD_LABELS } from './setBuildingRoofs';
@@ -44,7 +45,9 @@ export interface BuildingRuleInput {
   readonly values: Values;
 }
 
-const mm = (value: number | string | undefined): string => `${formatNumber(Number(value), { fractionDigits: 0 })} mm`;
+// BUG-84: cốt và chiều cao viết như bảng tầng ngay trên (`formatElevation`/`formatLength`), không lẫn "3.800 mm" với "+3,80 m".
+const level = (value: number | string | undefined): string => formatElevation(Number(value));
+const length = (value: number | string | undefined): string => formatLength(Number(value));
 const deg = (value: number | string | undefined): string => `${formatNumber(Number(value), { maxFractionDigits: 1 })}°`;
 const count = (value: number | string | undefined): string => formatNumber(Number(value), { fractionDigits: 0 });
 
@@ -87,16 +90,16 @@ const roofFieldName = (field: number | string): string => {
 const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'T-01': ([gap]) =>
     Number(gap) < 0
-      ? `Tầng trên thấp hơn đỉnh tầng dưới ${mm(Math.abs(Number(gap)))}: hai tầng chồng lấn nhau.`
-      : `Giữa tầng trên và đỉnh tầng dưới còn hở ${mm(gap)}.`,
+      ? `Tầng trên thấp hơn đỉnh tầng dưới ${length(Math.abs(Number(gap)))}: hai tầng chồng lấn nhau.`
+      : `Giữa tầng trên và đỉnh tầng dưới còn hở ${length(gap)}.`,
   'T-02': ([plans, sections]) => `Có ${count(plans)} tầng có mặt bằng nhưng mặt cắt cho thấy ${count(sections)} tầng.`,
   'T-03': ([height]) =>
-    `Chiều cao tầng ${mm(height)} nằm ngoài khoảng thường gặp (${count(STOREY_HEIGHT_OK_MM.min)}–${mm(STOREY_HEIGHT_OK_MM.max)}).`,
+    `Chiều cao tầng ${length(height)} nằm ngoài khoảng thường gặp (${length(STOREY_HEIGHT_OK_MM.min)}–${length(STOREY_HEIGHT_OK_MM.max)}).`,
   'T-04': () => 'Hai hình mặt bằng cùng được gán cho một tầng.',
   'T-05': (values) =>
     values[2] === EXISTING_FLOOR
-      ? `Tầng có sẵn đang ở cốt ${mm(values[1])}, bản vẽ cho cốt ${mm(values[0])}. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.`
-      : `Cốt của tầng này khác nhau giữa các nguồn: ${values.map(mm).join(' và ')}. Hãy chọn nguồn đúng.`,
+      ? `Tầng có sẵn đang ở cốt ${level(values[1])}, bản vẽ cho cốt ${level(values[0])}. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.`
+      : `Cốt của tầng này khác nhau giữa các nguồn: ${values.map(level).join(' và ')}. Hãy chọn nguồn đúng.`,
   'T-06': ([metric, imperial]) =>
     Number(metric) > 0 && Number(imperial) > 0
       ? 'Bộ hồ sơ lẫn cả hệ mét và feet-inch. Hãy kiểm tra hệ đơn vị.'
@@ -104,7 +107,7 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'T-07': ([field]) => `${ASSUMED_FIELDS.get(String(field)) ?? 'Một giá trị'} là máy giả định, chưa đọc được từ bản vẽ.`,
   // BE gửi [diềm, đỉnh tường], hoặc [diềm, cốt sàn] khi tầng chưa có chiều cao, không kèm dấu phân biệt (NO-804).
   'M-02': ([eave, against]) =>
-    `Cốt diềm mái ${mm(eave)} không khớp tầng nó che: máy so với ${mm(against)} (đỉnh tường, hoặc cốt sàn nếu tầng chưa có chiều cao).`,
+    `Cốt diềm mái ${level(eave)} không khớp tầng nó che: máy so với ${level(against)} (đỉnh tường, hoặc cốt sàn nếu tầng chưa có chiều cao).`,
   'M-03': (values) => `Độ dốc mái khác nhau giữa các nguồn: ${values.map(deg).join(' và ')}. Hãy chọn nguồn đúng.`,
   'M-04': () => 'Cốt đỉnh mái ghi trên bản vẽ lệch cốt đỉnh tính từ độ dốc.',
   'M-05': () => 'Các nguồn không thống nhất mái bằng hay mái dốc.',
@@ -125,7 +128,7 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'M-19': ([text]) => `Độ dốc ghi “${String(text)}” có hai cách đọc. Hãy chọn cách đọc đúng.`,
   'M-20': (values) =>
     `Mái không còn được đề xuất cho tầng này nên số mái đã nhập bị bỏ${values.length > 0 ? `: ${values.map(roofFieldName).join(', ')}` : ''}. Nếu cần, hãy nhập lại trên thẻ mái đang hiện.`,
-  'X-01': () => `Tầng trên nhô ra ngoài tầng dưới hơn ${mm(STACK_OVERHANG_MAX_MM)}.`,
+  'X-01': () => `Tầng trên nhô ra ngoài tầng dưới hơn ${length(STACK_OVERHANG_MAX_MM)}.`,
   'X-02': () => 'Tường chịu lực của tầng trên phần lớn không có tường đỡ bên dưới.',
   'X-03': () => 'Ô thang của hai tầng không trùng nhau.',
   'X-06': () => 'Máy chưa căn chắc tầng trên với tầng dưới. Hãy tự căn trong 3D.',

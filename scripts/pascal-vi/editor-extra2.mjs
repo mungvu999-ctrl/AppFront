@@ -93,19 +93,25 @@ export const EDITOR_EXTRA2_VI = {
   'editor/src/lib/measurements.ts': [
     ['.toFixed(fractionDigits)}${getAreaUnitLabel', ".toFixed(fractionDigits).replace('.', ',')}${getAreaUnitLabel"],
     ['.toFixed(fractionDigits)}${getVolumeUnitLabel', ".toFixed(fractionDigits).replace('.', ',')}${getVolumeUnitLabel"],
-    ['return `${sign}${roundedMeters}m`', "return `${sign}${String(roundedMeters).replace('.', ',')}m`"],
+    ['return `${sign}${roundedMeters}m`', "return `${sign}${String(roundedMeters).replace('.', ',')} m`"],
   ],
   'editor/src/components/editor/floorplan-panel.tsx': [
     ['{Number.parseFloat(scaledAreaSqM.toFixed(1))}', "{String(Number.parseFloat(scaledAreaSqM.toFixed(1))).replace('.', ',')}"],
   ],
   'nodes/src/shared/construction-length.ts': [
-    ['return `${sign}${rounded}m`', "return `${sign}${String(rounded).replace('.', ',')}m`"],
+    ['return `${sign}${rounded}m`', "return `${sign}${String(rounded).replace('.', ',')} m`"],
   ],
   [`${UI}controls/metric-control.tsx`]: [
     ['{Number(displayValue.toFixed(precision)).toFixed(precision)}', "{Number(displayValue.toFixed(precision)).toFixed(precision).replace('.', ',')}"],
+    // BUG-84: khoảng 1px làm "0,00m" đọc liền; một khoảng chữ như mọi số có đơn vị trong app.
+    ['ml-[1px] transition-opacity duration-150', 'ml-1 transition-opacity duration-150'],
+    ['<span className="ml-[1px] text-muted-foreground">{displayUnit}</span>', '<span className="ml-1 text-muted-foreground">{displayUnit}</span>'],
   ],
   [`${UI}controls/slider-control.tsx`]: [
     ['{Number(displayValue.toFixed(precision)).toFixed(precision)}', "{Number(displayValue.toFixed(precision)).toFixed(precision).replace('.', ',')}"],
+    // BUG-84: khoảng 1px làm "0,00m" đọc liền; một khoảng chữ như mọi số có đơn vị trong app.
+    ['ml-[1px] transition-opacity duration-150', 'ml-1 transition-opacity duration-150'],
+    ['<span className="ml-[1px] text-muted-foreground">{displayUnit}</span>', '<span className="ml-1 text-muted-foreground">{displayUnit}</span>'],
   ],
   [`${UI}floating-level-selector.tsx`]: [
     ["formattedStoreyHeight.replace(/0$/, '') :", "formattedStoreyHeight.replace(/0$/, '').replace('.', ',') :"],

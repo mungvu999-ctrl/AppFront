@@ -19,7 +19,7 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
   it('số liệu vào câu đúng thứ tự BE gửi', () => {
     expect(ruleSentence({ code: 'T-02', values: [2, 3] })).toBe('Có 2 tầng có mặt bằng nhưng mặt cắt cho thấy 3 tầng.');
     expect(ruleSentence({ code: 'T-03', values: [6000] })).toBe(
-      'Chiều cao tầng 6.000 mm nằm ngoài khoảng thường gặp (2.400–4.600 mm).',
+      'Chiều cao tầng 6,00 m nằm ngoài khoảng thường gặp (2,40 m–4,60 m).',
     );
     expect(ruleSentence({ code: 'T-01', values: [600] })).toBe('Giữa tầng trên và đỉnh tầng dưới còn hở 600 mm.');
     expect(ruleSentence({ code: 'T-01', values: [-100] })).toBe(
@@ -37,7 +37,7 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
   });
 
   it('số liệu vào câu theo định dạng tiếng Việt', () => {
-    expect(ruleSentence({ code: 'T-05', values: [3300, 3900] })).toMatch(/3\.300 mm.*3\.900 mm/u);
+    expect(ruleSentence({ code: 'T-05', values: [3300, 3900] })).toMatch(/\+3,30 m.*\+3,90 m/u);
     expect(ruleSentence({ code: 'M-03', values: [30, 33.1] })).toMatch(/30°.*33,1°/u);
     expect(ruleSentence({ code: 'M-09', values: [8.5, 11.8, 'tile'] })).toMatch(/8,5°.*11,8°.*ngói/u);
     expect(ruleSentence({ code: 'M-19', values: ['1:2'] })).toContain('1:2');
@@ -47,16 +47,16 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
     const sentence = ruleSentence({ code: 'T-05', values: [3300, 3000, 'existingFloor'] });
 
     expect(sentence).toBe(
-      'Tầng có sẵn đang ở cốt 3.000 mm, bản vẽ cho cốt 3.300 mm. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.',
+      'Tầng có sẵn đang ở cốt +3,00 m, bản vẽ cho cốt +3,30 m. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.',
     );
     expect(sentence).not.toContain('chọn nguồn');
   });
 
   it('M-02 không khẳng định số thứ hai là đỉnh tường: tầng chưa có chiều cao thì đó là cốt sàn (NO-804)', () => {
-    const sentence = 'Cốt diềm mái 7.000 mm không khớp tầng nó che: máy so với 6.600 mm (đỉnh tường, hoặc cốt sàn nếu tầng chưa có chiều cao).';
+    const sentence = 'Cốt diềm mái +7,00 m không khớp tầng nó che: máy so với +6,60 m (đỉnh tường, hoặc cốt sàn nếu tầng chưa có chiều cao).';
 
     expect(ruleSentence({ code: 'M-02', values: [7000, 6600] })).toBe(sentence);
-    expect(ruleSentence({ code: 'M-02', values: [3000, 3300] })).toContain('so với 3.300 mm (đỉnh tường, hoặc cốt sàn');
+    expect(ruleSentence({ code: 'M-02', values: [3000, 3300] })).toContain('so với +3,30 m (đỉnh tường, hoặc cốt sàn');
     expect(sentence).not.toContain('lệch đỉnh tường');
   });
 

@@ -86,7 +86,7 @@ describe('assemblyLinesOf — kết quả ráp nhà thành câu theo tầng', ()
         },
       }),
     ).toEqual([
-      'Tầng 2: Tầng trên nhô ra ngoài tầng dưới hơn 1.500 mm.',
+      'Tầng 2: Tầng trên nhô ra ngoài tầng dưới hơn 1,50 m.',
       'Tầng 2: Tường chịu lực của tầng trên phần lớn không có tường đỡ bên dưới.',
       'Tầng 2: Ô thang của hai tầng không trùng nhau.',
       'Tầng 2: Máy chưa căn chắc tầng trên với tầng dưới. Hãy tự căn trong 3D.',

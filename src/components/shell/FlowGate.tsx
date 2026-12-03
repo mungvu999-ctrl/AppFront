@@ -80,9 +80,9 @@ export function FlowGate({ conditions = [], done = 0, total, progressLabel = 'Ti
           >
             <span className="block h-full rounded-full bg-state-verified" style={{ width: `${pct}%` }} />
           </span>
-          <span className="text-[13px] tabular-nums text-text-secondary" title={progressLabel}>
-            <span className="sr-only">{progressLabel}: </span>
-            {done}/{total}
+          {/* BUG-95: dưới 1280 chỉ còn dòng này, nên nhãn phải thấy bằng mắt, không chỉ nằm trong `title`. */}
+          <span className="whitespace-nowrap text-[13px] tabular-nums text-text-secondary">
+            {progressLabel} {done}/{total}
           </span>
         </span>
       )}

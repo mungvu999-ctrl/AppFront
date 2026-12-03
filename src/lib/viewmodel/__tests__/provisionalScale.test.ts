@@ -54,6 +54,8 @@ describe('provisionalScale', () => {
     expect(thicknessLockTextOf([220, 200], 'project_default')).toBe(
       'Tường đo ra 200–220 mm vì chưa có tỷ lệ. Đặt tỷ lệ trước.',
     );
+    // BUG-84: số lớn có dấu chấm nhóm nghìn như mọi số mm khác trên màn.
+    expect(thicknessLockTextOf([1200, 12_000], 'project_default')).toBe('Tường đo ra 1.200–12.000 mm vì chưa có tỷ lệ. Đặt tỷ lệ trước.');
     expect(thicknessLockTextOf([], 'project_default')).toBe('Độ dày tường đang sai vì chưa có tỷ lệ. Đặt tỷ lệ trước.');
     expect(thicknessLockTextOf([20, 200, 220], 'pipeline')).toBeNull();
     expect(thicknessLockTextOf([])).toBeNull();

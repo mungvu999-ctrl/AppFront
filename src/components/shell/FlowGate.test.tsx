@@ -28,7 +28,7 @@ describe('FlowGate', () => {
       </>,
     );
     expect(screen.queryByText('Tiếp: Mô hình 3D')).not.toBeInTheDocument();
-    expect(screen.getByTestId('flow-gate')).toHaveTextContent('2/81');
+    expect(screen.getByTestId('flow-gate')).toHaveTextContent('Tiến độ 2/81');
     expect(screen.getByRole('button', { name: 'Duyệt tiếp' })).toBeInTheDocument();
     expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '2');
 

@@ -4,6 +4,9 @@
  * chưa tin được, nên màn thay chuỗi đo bằng câu cố định và hiện dải nhắc hiệu chỉnh.
  */
 
+import { formatLength } from '@/lib/format/measure';
+import { formatNumber } from '@/lib/format/number';
+
 export type ScaleStatus = 'unresolved' | undefined;
 
 /**
@@ -205,7 +208,7 @@ export function thicknessLockTextOf(thicknessesMm: readonly number[], scaleSourc
   }
 
   const [lowMm, highMm] = [Math.round(low), Math.round(high)];
-  const range = lowMm === highMm ? `${String(lowMm)} mm` : `${String(lowMm)}–${String(highMm)} mm`;
+  const range = lowMm === highMm ? formatLength(lowMm, { unit: 'mm' }) : `${formatNumber(lowMm)}–${formatLength(highMm, { unit: 'mm' })}`;
 
   return `Tường đo ra ${range} vì chưa có tỷ lệ. Đặt tỷ lệ trước.`;
 }
