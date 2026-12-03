@@ -23,6 +23,7 @@ export const PROJECT_BUILDING_TYPES = [
   'residential',
   'commercial',
   'industrial',
+  'office', // BUG-58: Văn phòng
   'mixed',
   'other',
 ] as const;

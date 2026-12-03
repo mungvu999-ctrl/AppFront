@@ -62,7 +62,7 @@ const CODE_SLUG_MAX_LENGTH = 24;
 const BUILDING_TYPE_OPTIONS: SelectOption[] = [
   { value: 'residential', label: 'Nhà ở' },
   { value: 'commercial', label: 'Thương mại' },
-  { value: 'industrial', label: 'Công nghiệp' },
+  { value: 'industrial', label: 'Công nghiệp' }, { value: 'office', label: 'Văn phòng' }, // office: BUG-58
   { value: 'mixed', label: 'Hỗn hợp' },
   { value: 'other', label: 'Khác' },
 ];

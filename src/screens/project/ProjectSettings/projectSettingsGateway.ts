@@ -31,7 +31,7 @@ import { createUuid } from '@/lib/http/ids';
 /* Kiểu dữ liệu.                                                              */
 /* -------------------------------------------------------------------------- */
 
-export type ProjectBuildingType = 'residential' | 'commercial' | 'industrial' | 'mixed' | 'other';
+export type ProjectBuildingType = 'residential' | 'commercial' | 'industrial' | 'office' | 'mixed' | 'other';
 
 /** Đơn vị chiều dài mà màn hình hiển thị. Cùng tập với `LengthDisplayUnit` của `@/lib/format/measure`. */
 export type ProjectLengthUnit = 'mm' | 'm';
