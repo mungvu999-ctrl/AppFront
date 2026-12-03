@@ -10,6 +10,7 @@
 
 import { Fragment, useState } from 'react';
 
+import type { CropRect } from '@/api/schemas/drawingSet';
 import { Badge } from '@/components/ui/Badge';
 import type { RoofLineKind, RoofLinesVm } from '@/lib/viewmodel/roofLines';
 
@@ -29,20 +30,34 @@ interface Size {
   readonly height: number;
 }
 
+/** Vùng `crop` theo điểm ảnh gốc, và `viewBox` SVG chỉ lộ đúng vùng ấy (mặc định `xMidYMid meet` = `object-contain`). */
+function cropBoxOf(crop: CropRect, size: Size) {
+  const x = crop.xRatio * size.width;
+  const y = crop.yRatio * size.height;
+  const width = crop.widthRatio * size.width;
+  const height = crop.heightRatio * size.height;
+
+  return { x, y, width, height, viewBox: `${String(x)} ${String(y)} ${String(width)} ${String(height)}` };
+}
+
 export interface ViewImageProps {
   readonly alt: string;
+  /** Ảnh `src` là CẢ trang; thẻ chỉ hiện vùng `crop` của hình (QA-07: mọi hình cắt từ một tờ trông như thẻ trùng). */
   readonly src: string;
+  readonly crop: CropRect;
   readonly roof: RoofLinesVm | null;
 }
 
-export function ViewImage({ alt, roof, src }: ViewImageProps) {
+export function ViewImage({ alt, crop, roof, src }: ViewImageProps) {
   const [size, setSize] = useState<Size | null>(null);
+  const box = size === null ? null : cropBoxOf(crop, size);
 
   return (
-    <div className="relative h-40 w-full">
+    <div className="relative h-40 w-full overflow-hidden rounded-md bg-bg-sunken">
+      {/* Ảnh gốc giữ tên cho trình đọc màn hình và báo kích thước; khi đã biết khung thì hình cắt bên dưới thay nó. */}
       <img
         alt={alt}
-        className="h-full w-full rounded-md bg-bg-sunken object-contain"
+        className={box === null ? 'h-full w-full object-contain' : 'h-full w-full object-contain opacity-0'}
         onLoad={(event) => {
           const { naturalHeight, naturalWidth } = event.currentTarget;
 
@@ -54,12 +69,17 @@ export function ViewImage({ alt, roof, src }: ViewImageProps) {
         }}
         src={src}
       />
-      {roof === null || size === null || roof.lines.length === 0 ? null : (
+      {box === null || size === null ? null : (
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" viewBox={box.viewBox}>
+          <image height={size.height} href={src} width={size.width} />
+        </svg>
+      )}
+      {roof === null || box === null || roof.lines.length === 0 ? null : (
         <svg
           aria-label={roof.label}
           className="pointer-events-none absolute inset-0 h-full w-full"
           role="img"
-          viewBox={`0 0 ${String(size.width)} ${String(size.height)}`}
+          viewBox={box.viewBox}
         >
           {roof.lines.map((line, index) => (
             <line
@@ -70,10 +90,11 @@ export function ViewImage({ alt, roof, src }: ViewImageProps) {
               strokeLinecap="round"
               strokeWidth={2}
               vectorEffect="non-scaling-stroke"
-              x1={line.x1 * size.width}
-              x2={line.x2 * size.width}
-              y1={line.y1 * size.height}
-              y2={line.y2 * size.height}
+              // Nét mái theo tỉ lệ khung của hình (máy đọc trong `crop`), không theo cả trang.
+              x1={box.x + line.x1 * box.width}
+              x2={box.x + line.x2 * box.width}
+              y1={box.y + line.y1 * box.height}
+              y2={box.y + line.y2 * box.height}
             />
           ))}
         </svg>
