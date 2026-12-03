@@ -69,9 +69,11 @@ export const UI_PATCHES = {
     ],
     [
       '<span className="truncate">{getLevelDisplayName(level)}</span>',
-      '<span className="truncate">{getLevelDisplayName(level)}</span>\n            {notBuilt && <span data-level-not-built-tag="" title="Tầng chưa có tỷ lệ nên chưa dựng trong 3D">Chưa dựng</span>}\n            {undrawn && <span data-level-not-built-tag="">Chưa có bản vẽ</span>}',
+      '<span className="truncate">{getLevelDisplayName(level)}</span>\n            {notBuilt && <span data-level-not-built-tag="" title="Tầng chưa có tỷ lệ nên chưa dựng trong 3D">Chưa dựng</span>}\n            {undrawn && <span data-level-not-built-tag="">Chưa có bản vẽ</span>}\n            {!notBuilt && !undrawn && <LevelReviewTag levelId={level.id} />}',
       1,
     ],
+    // 3D-03 (nghiệm thu 02/12): nhãn duyệt của từng tầng (`src/pascal-page/LevelReviewTag.tsx`).
+    ["import { markPerfAction, useViewer } from '@pascal-app/viewer'\n", "import { markPerfAction, useViewer } from '@pascal-app/viewer'\nimport { LevelReviewTag } from '@/pascal-page/LevelReviewTag'\n", 1],
     // BUG-03: tầng CÓ trong cảnh mà chưa có bản vẽ mang `metadata.appfrontUndrawn` (bridge `markUndrawn`, theo id),
     // nên dòng thật của nó ghi "Chưa có bản vẽ"; dòng thêm dưới đây chỉ dành cho tầng KHÔNG có trong cảnh.
     // UX41 U52: tầng của dự án chưa có bản vẽ không nằm trong cảnh; cầu ghi tên vào window.__appfrontUndrawnFloors

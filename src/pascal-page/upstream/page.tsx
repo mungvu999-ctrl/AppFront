@@ -52,6 +52,7 @@ import {
 import { installDragNotSelect } from './lib/drag-not-select'
 import { installSelectPriority } from './lib/select-priority-install'
 import { useEditorPreferencesPersistence } from './lib/editor-preferences'
+import { cameraKeyAction, ZOOM_STEP, zoomPose } from './lib/camera-keys'
 import { fitWhenControlsReady } from './lib/fit-on-ready'
 import { translateDefinition } from './lib/pascal-vi'
 import { isMeasureActive } from './lib/select-exits-measure'
@@ -267,19 +268,58 @@ function useEscapeExits() {
  * Editor3D G2 (K4, L1-07): walking switches walls to "cao đủ" (vendor Editor effect) and leaving
  * kept it. Remember the wall mode when the walk starts (this store listener runs before that
  * effect) and put it back when the walk ends.
+ * QA-29: leaving the walk left the camera at eye height against a wall; frame the model again (two frames later,
+ * after the vendor's own first-person teardown).
  */
 function useWallModeAfterWalk() {
   useEffect(() => {
     let before: ReturnType<typeof useViewer.getState>['wallMode'] | null = null
-    return useEditor.subscribe((state, previous) => {
+    let raf = 0
+    const unsubscribe = useEditor.subscribe((state, previous) => {
       if (state.isFirstPersonMode === previous.isFirstPersonMode) return
       if (state.isFirstPersonMode) {
         before = useViewer.getState().wallMode
-      } else if (before) {
+        return
+      }
+      if (before) {
         useViewer.getState().setWallMode(before)
         before = null
       }
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        raf = requestAnimationFrame(fitModel)
+      })
     })
+    return () => {
+      unsubscribe()
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+}
+
+/** 3D-28: ← / → orbit, + / − zoom, Home or 0 frames the model (`./lib/camera-keys.ts`). 3D view only: 2D pans with arrows. */
+function useCameraKeys() {
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return
+      const ed = useEditor.getState()
+      if (ed.viewMode !== '3d' || ed.isFirstPersonMode) return
+      const action = cameraKeyAction(event, event.target)
+      if (action === null) return
+      event.preventDefault()
+      if (action === 'fit') fitModel()
+      else if (action === 'orbit-ccw') emitter.emit('camera-controls:orbit-ccw')
+      else if (action === 'orbit-cw') emitter.emit('camera-controls:orbit-cw')
+      else {
+        const seen: { pose?: Parameters<typeof zoomPose>[0] } = {}
+        subscribeCameraPose((current) => {
+          seen.pose = current
+        })() // reports the current pose synchronously, then unsubscribes
+        if (seen.pose) emitter.emit('camera-controls:apply-pose', zoomPose(seen.pose, action === 'zoom-in' ? ZOOM_STEP : 1 / ZOOM_STEP))
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 }
 
@@ -387,6 +427,7 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
   useSoloForSeparateUnits()
   useSelectAfterPreview()
   useWallModeAfterWalk()
+  useCameraKeys()
   // UX-R3 U16: left-drag from a wall orbits; it must not select the wall on release.
   useEffect(
     () =>

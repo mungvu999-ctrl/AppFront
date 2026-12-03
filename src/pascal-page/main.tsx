@@ -17,7 +17,9 @@ import { createRoot } from 'react-dom/client';
 
 import { flushAutosaves } from '@/hooks/useAutosave';
 import { libraryOnlyCatalog, serverCatalogTiles, setRealismModels } from '@/lib/pascal/furnitureCatalog';
+import { appFrontIdOf } from '@/lib/pascal/ids';
 import type { LibrarySource } from '@/lib/pascal/serverLibrary';
+import { ROUTES } from '@/routes/paths';
 import { getFeatureFlagsSnapshot } from '@/lib/telemetry/flags';
 
 import { savePascalNow, usePascalProjectBridge } from './bridge';
@@ -41,7 +43,6 @@ import { applyDayLook, applyLookExposure, applyRenderLook, DAY_THEME_ID, SUNSET_
 import { useSceneLoader } from './sceneLoader';
 import { SwapModelCard } from './SwapModelCard';
 import { PascalTour } from './tour/PascalTour';
-import { openBuildTabWithoutArming } from './upstream/components/build-tab';
 import { NodeContextMenu } from './upstream/components/node-context-menu';
 import { CommunityViewerToolbarLeft, DisplayMenu } from './upstream/components/viewer-toolbar';
 import Home from './upstream/page';
@@ -131,18 +132,13 @@ function LoadingNotice() {
   );
 }
 
-/**
- * UX-R2 K35: "Sửa mô hình" mở bảng dựng (thu gọn lúc mở trang) đúng ở thẻ "Dựng".
- * L3a-05: không để thẻ "Dựng" tự cầm công cụ đầu (Tường) — giữ chế độ Chọn và món đang chọn.
- */
-function EditModel() {
-  const collapsed = useSidebarStore((state) => state.isCollapsed);
-  const open = () => {
-    openBuildTabWithoutArming();
-    useEditor.getState().setActiveSidebarPanel('build');
-    useSidebarStore.getState().setIsCollapsed(false);
-  };
-  return <EditModelButton collapsed={collapsed} onOpen={open} />;
+/** QA-36: "Sửa mô hình" mở bước Tường (2D) của tầng đang xem; chưa chọn tầng thì tầng đầu tiên của cảnh. */
+function EditModel({ projectId }: { readonly projectId: string }) {
+  const selected = useViewer((state) => state.selection.levelId);
+  const first = useScene((state) => Object.values(state.nodes).find((node) => node?.type === 'level')?.id ?? null);
+  const nodeId = selected ?? first;
+  const floorId = nodeId === null ? null : appFrontIdOf('level', nodeId);
+  return <EditModelButton href={floorId === null ? null : ROUTES.project.walls(projectId, floorId)} />;
 }
 
 /** Bảng trái đang mở thẻ nào (`html[data-appfront-panel]`): thẻ "Cảnh" đã liệt kê tầng nên ẩn chip tầng (pascal-chrome.css). */
@@ -275,7 +271,7 @@ function PascalPage({ projectId }: { readonly projectId: string }) {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <ProjectStepsCard projectId={projectId} readOnly={readOnly} />
-            {readOnly ? null : <EditModel />}
+            {readOnly ? null : <EditModel projectId={projectId} />}
           </div>
         </>
       }

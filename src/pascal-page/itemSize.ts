@@ -3,6 +3,7 @@
  * (mét, thứ tự trục [rộng x, cao y, sâu z]); hàm ở đây đổi qua lại giữa mm người dùng gõ và `scale`.
  * Lượt về (`toSpatial`) tự đổi `scale` thành hộp bao / `heightMm` — thẻ chỉ ghi `scale`.
  */
+import { formatNumber } from '@/lib/format/number';
 
 export type Vec3 = readonly [number, number, number];
 export type Axis = 0 | 1 | 2;
@@ -44,7 +45,14 @@ export const sizeMmOf = (dimensions: Vec3, scale: Vec3): Vec3 => [
 ];
 
 /** 1200 → "1.200" (nhóm nghìn kiểu Việt). */
-export const formatMm = (mm: number): string => String(Math.round(mm)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+export const formatMm = (mm: number): string => formatNumber(Math.round(mm), { fractionDigits: 0 });
+
+/**
+ * QA-33: kích thước một món, cùng thứ tự và đơn vị với thẻ kích thước (`SIZE_FIELDS`: Dài × Rộng × Cao, mm).
+ * `sizeM` = hộp bao đã nhân `scale`, mét, thứ tự trục Pascal [x, y, z] — bảng thông tin của vendor gọi hàm này.
+ */
+export const formatSizeM = (sizeM: Vec3): string =>
+  `${SIZE_FIELDS.map(({ axis }) => formatMm(sizeM[axis] * 1000)).join(' × ')} mm`;
 
 /** "1.200" / "1200" / "1 200" → 1200; "12,5" → 13. Không phải số → NaN. */
 export const parseMm = (text: string): number => {

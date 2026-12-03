@@ -234,3 +234,32 @@ export function translateDefinition(def: AnyNodeDefinition): void {
   for (const hint of def.toolHints ?? []) translateHint(hint)
   for (const hints of Object.values(def.affordanceHints ?? {})) for (const hint of hints) translateHint(hint)
 }
+
+/**
+ * QA-37: action names of the vendor camera hint (`editor/index.tsx`, `{hint.action}`). The hint is hidden by
+ * `canvas-help.tsx` CSS but stays in the DOM, so screen readers and DOM checks still met "Zoom".
+ * Patched in by `scripts/pascal-vi/editor-extra7.mjs`.
+ */
+export const CAMERA_HINT_VI: Readonly<Record<string, string>> = {
+  Pan: 'Kéo khung',
+  Rotate: 'Xoay',
+  Zoom: 'Phóng to/thu nhỏ',
+}
+
+/**
+ * QA-37: dnd-kit's built-in screen-reader text for dragging a floor in the level card is English
+ * ("To pick up a draggable item, press the space bar…"). `accessibility` prop of that `DndContext`
+ * (`floating-level-selector.tsx`, patched by `scripts/pascal-vi/editor-extra7.mjs`).
+ */
+export const LEVEL_DND_VI = {
+  screenReaderInstructions: {
+    draggable:
+      'Để nhấc một tầng, nhấn phím cách hoặc Enter. Khi đang kéo, dùng phím mũi tên để đổi chỗ. Nhấn phím cách hoặc Enter lần nữa để thả, hoặc Esc để huỷ.',
+  },
+  announcements: {
+    onDragStart: () => 'Đã nhấc tầng.',
+    onDragOver: ({ over }: { over: unknown }) => (over ? 'Tầng đang ở vị trí mới.' : 'Tầng đang ở ngoài danh sách tầng.'),
+    onDragEnd: ({ over }: { over: unknown }) => (over ? 'Đã thả tầng vào vị trí mới.' : 'Đã thả tầng, thứ tự không đổi.'),
+    onDragCancel: () => 'Đã huỷ kéo, tầng về chỗ cũ.',
+  },
+}
