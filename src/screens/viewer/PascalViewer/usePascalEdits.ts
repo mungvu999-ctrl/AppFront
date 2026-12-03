@@ -40,10 +40,10 @@ import {
 import { createHistoryStack, NO_SELECTION, type HistoryStack } from '@/lib/commands/history';
 import type { Command, EntityChange } from '@/lib/commands/types';
 import { ok } from '@/lib/http/types';
-import { diffScenes, isEmptyDiff, sameValue } from '@/lib/pascal/diff';
+import { sameValue } from '@/lib/pascal/diff';
 import { undoFloorTransforms } from '@/lib/pascal/floorAlignment';
 import { createPascalEditCommand, PASCAL_COMMAND_TYPE, withRoomOfCentre, type PascalEditResult } from '@/lib/pascal/fromPascal';
-import { createChangeGate, type PascalCommit } from '@/lib/pascal/guard';
+import { createChangeGate } from '@/lib/pascal/guard';
 import { bodyOfPascalId, toPascalId } from '@/lib/pascal/ids';
 import { splitRoomsAfterWalls } from '@/lib/pascal/roomSplitAfterWalls';
 import { hasRevertedBadge, reviewLossOf } from '@/lib/pascal/staleReview';
@@ -53,7 +53,6 @@ import { SUGGESTED_OUTLINE_PREFIX } from '@/lib/pascal/toPascal';
 import {
   adoptableRoomOf,
   dismissableNodeIdsOf,
-  isAutoSurface,
   isLooseGenerated,
   saveableModelSrc,
   saveableRef,
@@ -64,6 +63,8 @@ import { buildApproveObjectCommand, buildDeleteFurnitureCommand } from '@/screen
 import { buildSplitRoomCommandFromWalls } from '@/screens/qc/RoomLabelReview/roomLabelReviewGateway';
 import { useStore } from '@/store';
 import { applyRollbackPatches, commit } from '@/store/commit';
+
+import { commitOfScenes } from './commitOfScenes';
 
 /**
  * Ai đang sửa, khi màn chưa có danh tính thật.
@@ -140,24 +141,7 @@ export interface UsePascalEditsResult {
   readonly rebaseOnRebuilt: (scene: PascalScene) => void;
 }
 
-/** Phần chênh thành lời khai của Pascal về những node đã đụng tới. */
-export const commitOfScenes = (
-  previous: PascalScene,
-  next: PascalScene,
-): PascalCommit | null => {
-  const diff = diffScenes(previous, next);
-
-  if (isEmptyDiff(diff)) return null;
-
-  // Sàn/trần Pascal tự đặt theo tường (`isAutoSurface`) không phải phần sửa của người dùng.
-  const auto = (nodeId: string) => isAutoSurface(previous.nodes[nodeId]) || isAutoSurface(next.nodes[nodeId]);
-  const upserted = diff.upsert.map((node) => node.id).filter((nodeId) => !auto(nodeId));
-  const removed = diff.remove.filter((nodeId) => !auto(nodeId));
-
-  if (upserted.length === 0 && removed.length === 0) return null;
-
-  return { origin: 'local', changedNodeIds: [...upserted, ...removed], removedNodeIds: removed };
-};
+export { commitOfScenes };
 
 /**
  * Cảnh chỉ còn thứ người dùng đã đặt xong. Trong lúc đặt, nháp của Pascal (`metadata.isTransient`: bản sao chờ thả, món

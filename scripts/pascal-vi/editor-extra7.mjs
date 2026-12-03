@@ -133,11 +133,6 @@ export const EDITOR_EXTRA7_VI = {
       "import { type CameraHintAction, useCameraHintFocus } from '../../store/use-camera-hint-focus'\nimport { CAMERA_HINT_VI } from '@/pascal-page/upstream/lib/pascal-vi'\n",
     ],
   ],
-  // QA-37: lời đọc kéo thả tầng của dnd-kit (mặc định tiếng Anh) — `LEVEL_DND_VI`.
-  'editor/src/components/ui/floating-level-selector.tsx': [
-    ["import {\n  closestCenter,\n  DndContext,", "import { LEVEL_DND_VI } from '@/pascal-page/upstream/lib/pascal-vi'\nimport {\n  closestCenter,\n  DndContext,"],
-    ['          <DndContext\n            collisionDetection={closestCenter}\n', '          <DndContext\n            accessibility={LEVEL_DND_VI}\n            collisionDetection={closestCenter}\n'],
-  ],
   // BUG-79: máy không dựng được WebGPU/WebGL — câu tiếng Việt, không lộ tên thư viện "Pascal".
   'viewer/src/components/viewer/unsupported-gpu-fallback.tsx': [
     ['>3D viewer unavailable<', '>Không mở được mô hình 3D trên máy này<'],
