@@ -39,9 +39,13 @@ const KINDS = Object.keys(KIND_NOUN) as EntityKind[];
 /** Câu "còn duyệt" khi đồ thị chưa về: chưa biết còn gì, nên không báo "đã duyệt xong". */
 const PENDING_UNKNOWN = 'tường, phòng';
 
+/** Tầng có bản vẽ mà không có đối tượng nào (AI hỏng hay chưa đọc ra gì): chưa có gì để gọi là "đã duyệt" (QA-12). */
+export const PENDING_EMPTY_LEVEL = 'bản vẽ — AI chưa đọc được đối tượng nào';
+
 /** Phần còn chưa duyệt của MỘT tầng ("5 kích thước, 2 nội thất"); `null` khi đã duyệt hết. */
 export function pendingReviewTextOf(graph: NormalizedSpatial | null, levelId: LevelId): string | null {
   if (graph === null) return PENDING_UNKNOWN;
+  if (idsOnLevel(graph, levelId).length === 0) return PENDING_EMPTY_LEVEL;
   const tally = unreviewedTallyOf(graph, [levelId]);
   return tally.count > 0 ? tally.breakdown : null;
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Floor } from '@/api/client';
-import { processedNoticeOf } from './useFloorUploadScreen';
+import { processedNoticeOf } from './processedNotice';
 
 const floor = (drawings: number, areaM2?: number): Floor =>
   ({ id: `f${drawings}${areaM2 ?? ''}`, drawings: Array.from({ length: drawings }, () => ({})), ...(areaM2 === undefined ? {} : { areaM2 }) }) as unknown as Floor;

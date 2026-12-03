@@ -46,6 +46,7 @@ import { createAppApiClient } from '@/api/appClient';
 import type { ApiClient, ApiResult, DrawingCrop, Floor, Project } from '@/api/client';
 import { describeError, toAppError } from '@/lib/errors';
 import type { AppError } from '@/lib/errors';
+import { readWireError } from '@/lib/errors/wireError';
 import { createUuid } from '@/lib/http/ids';
 import { createUndoTicket, UNDO_WINDOW_MS } from '@/lib/mutations/undoTicket';
 import type { UndoTicket } from '@/lib/mutations/undoTicket';
@@ -167,6 +168,11 @@ export interface FloorUploadGateway {
   readonly readPageThumbnails?: (input: { readonly projectId: string; readonly file: Blob }) => Promise<readonly string[]>;
   /** Một lượt tải: `initUpload` → các khúc → `complete`, kèm huỷ và trạng thái. */
   readonly createUpload: (input: CreateFloorUploadInput) => UploadTask;
+  /**
+   * "Xử lý lại" không kèm tệp mới (QA-06): chạy lại lượt tải mới nhất của mọi tầng từ tệp
+   * gốc (N7 → N51). Tầng đang chạy (409 `PIPELINE_RUNNING`) coi như đã chạy lại.
+   */
+  readonly rerunLatestUploads?: (input: { readonly projectId: string }) => Promise<ApiResult<undefined>>;
   /** Ghi ý định tải vào hàng đợi ngoại tuyến. Mã lệnh, hoặc `null` khi hàng đợi từ chối. */
   readonly enqueueOffline: (input: EnqueueOfflineUploadInput) => Promise<number | null>;
   /** Gỡ một lệnh đã ghi — màn đã tự tải tệp ấy, hoặc tệp không còn đi tầng ấy (NO-392). */
@@ -296,6 +302,24 @@ export function createFloorUploadGateway(
 
       // Huỷ lúc còn chờ chỗ: `start` của task đã huỷ trả `cancelled` ngay và nhả chỗ.
       return { ...task, start: () => uploadPool.run(() => task.start()) };
+    },
+
+    rerunLatestUploads: async ({ projectId }) => {
+      const latest = await client.drawings.latestUploads({ projectId });
+
+      if (!latest.ok) {
+        return latest;
+      }
+
+      for (const { uploadId } of latest.data) {
+        const result = await client.drawings.rerun({ idempotencyKey: createUuid(), projectId, uploadId });
+
+        if (!result.ok && readWireError(result.error)?.code !== 'PIPELINE_RUNNING') {
+          return result;
+        }
+      }
+
+      return { ok: true, data: undefined };
     },
 
     enqueueOffline: async ({ fileName, floorId, pageIndex, projectId, sizeBytes }) => {

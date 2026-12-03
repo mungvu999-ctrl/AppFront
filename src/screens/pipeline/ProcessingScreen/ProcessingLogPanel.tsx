@@ -38,6 +38,7 @@ const EMPTY_DESCRIPTION = 'Nhật ký xử lý sẽ xuất hiện tại đây kh
 const MAX_VISIBLE_LOG_LINES = 200;
 
 const RUNS_HEADING = 'Các lượt xử lý gần đây';
+const STEPS_LABEL = 'Mốc từng bước của';
 
 const RUN_TONE_CLASS: Record<ProcessingRunRowViewModel['tone'], string> = {
   done: 'text-state-verified-text',
@@ -56,10 +57,21 @@ function ProcessingRunList({ runs }: { runs: readonly ProcessingRunRowViewModel[
       <h3 className="text-[13px] font-semibold text-text-primary">{RUNS_HEADING}</h3>
       <ul className="flex max-h-[180px] flex-col divide-y divide-border-default overflow-y-auto rounded-lg border border-border-default">
         {runs.map((run) => (
-          <li className="flex items-center gap-3 px-3 py-1.5 text-[13px]" key={run.id}>
-            <span className="min-w-0 flex-1 truncate text-text-primary">{run.floorName}</span>
-            <span className={`shrink-0 ${RUN_TONE_CLASS[run.tone]}`}>{run.statusLabel}</span>
-            <span className="shrink-0 tabular-nums text-text-muted">{run.timeLabel}</span>
+          <li className="flex flex-col gap-0.5 px-3 py-1.5 text-[13px]" key={run.id}>
+            <div className="flex items-center gap-3">
+              <span className="min-w-0 flex-1 truncate text-text-primary">{run.floorName}</span>
+              <span className={`shrink-0 ${RUN_TONE_CLASS[run.tone]}`}>{run.statusLabel}</span>
+              <span className="shrink-0 tabular-nums text-text-muted">{run.timeLabel}</span>
+            </div>
+            {run.steps === undefined ? null : (
+              <ol aria-label={`${STEPS_LABEL} ${run.floorName}`} className="flex flex-wrap gap-x-3 text-caption text-text-muted">
+                {run.steps.map((step) => (
+                  <li key={step.label}>
+                    {step.label} <span className="tabular-nums">{step.timeLabel}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </li>
         ))}
       </ul>

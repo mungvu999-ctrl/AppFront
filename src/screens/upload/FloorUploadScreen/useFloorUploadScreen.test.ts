@@ -2572,6 +2572,43 @@ describe('useFloorUploadScreen — UX41 tải bản vẽ', () => {
     expect(harness.navigations).toEqual([ROUTES.project.pipeline(PROJECT_ID)]);
   });
 
+  it('QA-06: "Xử lý lại" không kèm tệp mới thì nhờ máy chủ chạy lại rồi mới sang màn Xử lý', async () => {
+    const rerunLatestUploads = vi.fn(async () => ({ ok: true as const, data: undefined }));
+    const harness = createHarness({ rerunLatestUploads });
+    const { result } = await ready(harness.options);
+
+    act(() => {
+      result.current.onSubmit();
+    });
+    expect(rerunLatestUploads).not.toHaveBeenCalled();
+    act(() => {
+      result.current.onSubmit();
+    });
+
+    await waitFor(() => {
+      expect(harness.navigations).toEqual([ROUTES.project.pipeline(PROJECT_ID)]);
+    });
+    expect(rerunLatestUploads).toHaveBeenCalledWith({ projectId: PROJECT_ID });
+  });
+
+  it('QA-06: chạy lại bị từ chối thì báo lỗi và ở lại màn', async () => {
+    const error: HttpError = { kind: 'http', status: 409, code: 'UPLOAD_SOURCE_GONE', raw: { code: 'UPLOAD_SOURCE_GONE' }, requestId: 'r', retryable: false };
+    const harness = createHarness({ rerunLatestUploads: async () => ({ ok: false, error }) });
+    const { result } = await ready(harness.options);
+
+    act(() => {
+      result.current.onSubmit();
+    });
+    act(() => {
+      result.current.onSubmit();
+    });
+
+    await waitFor(() => {
+      expect(harness.toasts).toHaveLength(1);
+    });
+    expect(harness.navigations).toEqual([]);
+  });
+
   it('U03: tầng trống không chặn khi tầng khác đã có bản vẽ; khung điều kiện nêu tên tầng bỏ qua', async () => {
     // Bộ mẫu: chỉ `Tầng 1` có bản vẽ trên máy chủ.
     const harness = createHarness();
@@ -2591,7 +2628,10 @@ describe('useFloorUploadScreen — UX41 tải bản vẽ', () => {
       result.current.onSubmit();
     });
 
-    expect(harness.navigations).toHaveLength(1);
+    // QA-06: lượt "Xử lý lại" chờ máy chủ chạy lại rồi mới chuyển màn.
+    await waitFor(() => {
+      expect(harness.navigations).toHaveLength(1);
+    });
   });
 
   it('U28: chọn đúng một tệp không đoán được tầng thì tệp vào tầng trống đầu tiên, kèm lời nhắc', async () => {

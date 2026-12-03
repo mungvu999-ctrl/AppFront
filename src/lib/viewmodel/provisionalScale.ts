@@ -28,6 +28,21 @@ export function isScaleEstimated(basis: string | undefined): boolean {
 /** Một nhãn cho tỷ lệ máy đề xuất mà người chưa xác nhận — thay cho "Suy từ chuỗi kích thước" ở các màn. */
 export const SCALE_PROPOSED_LABEL = 'Tỷ lệ đề xuất, chưa xác nhận';
 
+/**
+ * Ô diện tích của tóm tắt màn Xử lý (QA-09): tầng chưa có tỷ lệ thật thì không ghi số; tỷ lệ máy đề xuất
+ * vẫn ghi tổng diện tích, kèm lời nhắc chưa xác nhận, thay vì giấu số đi.
+ */
+export function areaLabelOf(
+  parts: readonly { readonly hasScale?: boolean; readonly scaleProposed?: boolean; readonly scaleMissing?: boolean }[],
+  area: string,
+): string {
+  if (parts.every((part) => part.hasScale !== false)) return area;
+  if (parts.every((part) => part.hasScale !== false || part.scaleProposed === true)) {
+    return `${area}, ${SCALE_PROPOSED_LABEL.toLowerCase()}`;
+  }
+  return parts.some((part) => part.scaleMissing === true) ? 'Chưa có tỷ lệ' : SCALE_PROPOSED_LABEL;
+}
+
 /** Nhãn tỷ lệ ước lượng (N16 `scaleBasis`), dùng chung mọi màn. */
 export const SCALE_ESTIMATED_NOTE = 'Tỷ lệ ước lượng — nên hiệu chỉnh';
 
