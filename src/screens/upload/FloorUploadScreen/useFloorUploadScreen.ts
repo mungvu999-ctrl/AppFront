@@ -998,7 +998,7 @@ export function useFloorUploadScreen(
   const reassign = (fileId: string, floorId: string | null): void => {
     const attachment = findAttachment(fileId);
 
-    if (!canEdit || !isMutable(attachment) || attachment.branch === null) {
+    if (!canEdit || attachment === null || attachment.branch === null) {
       return;
     }
 
@@ -1094,7 +1094,7 @@ export function useFloorUploadScreen(
   const removeFile = (fileId: string): void => {
     const removed = findAttachment(fileId);
 
-    if (!canEdit || !isMutable(removed)) {
+    if (!canEdit || removed === null) {
       return;
     }
 
@@ -1486,9 +1486,9 @@ export function useFloorUploadScreen(
               ? `Tải xong ${file?.name ?? floor.name}`
               : `Đã tải ${formatPercent(percent, { fractionDigits: 0, source: 'percent' })} của ${file?.name ?? floor.name}`,
           error: visibleProblem(attachment),
-          // Chỉ tệp của phiên này CHƯA lên máy chủ gán lại/xoá được: bản đã tải xong nằm trên máy chủ, mà máy
-          // chủ chưa có lượt chuyển hay xoá bản vẽ nào — hứa làm là tầng cũ vẫn giữ bản vẽ (BUG-531, BUG-59/60).
-          reassignOptions: canEdit && isMutable(attachment) ? reassignOptions : [],
+          // Chỉ tệp của phiên này gán lại được; bản vẽ đã nằm trên máy chủ thì không có lượt
+          // chuyển nào để gửi, nên không có ô chọn (BUG-531).
+          reassignOptions: canEdit && attachment !== null ? reassignOptions : [],
           canSplitSheet:
             canEdit &&
             floors.length >= 2 &&
@@ -1501,9 +1501,9 @@ export function useFloorUploadScreen(
             canEdit &&
             attachment !== null &&
             ((attachment.problem?.isRetryable ?? false) || attachment.wasCancelled === true),
-          canRemoveFile: canEdit && isMutable(attachment),
+          canRemoveFile: canEdit && attachment !== null,
           removeLabel:
-            canEdit && isMutable(attachment) ? `Xoá bản vẽ ${attachment.file.name}` : null,
+            canEdit && attachment !== null ? `Xoá bản vẽ ${attachment.file.name}` : null,
           // Giảm chuyển động: thẻ hiện ngay, không so le (WCAG 2.3.3, BUG-527).
           revealDelayMs: staggerDelayMs(index, { reducedMotion }),
           revealDurationMs: durationMs('standard', { reducedMotion }),
@@ -1741,11 +1741,6 @@ export function useFloorUploadScreen(
   };
 
   return { ...model, ...actions, ...extras };
-}
-
-/** Tệp còn chỉ sống trong màn (chưa tải xong lên một tầng): gán lại và xoá được mà không lệch máy chủ (BUG-59/60). */
-function isMutable(attachment: Attachment | null): attachment is Attachment {
-  return attachment !== null && !(attachment.floorId !== null && attachment.status === 'attached');
 }
 
 /** Một tệp rời tầng về khay: thôi tải, thôi chờ mạng, chờ người gán lại. */
