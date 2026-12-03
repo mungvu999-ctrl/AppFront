@@ -1,5 +1,5 @@
 /**
- * Ghim quy ước xoay của đồ đạc (K1): `boundingBox` là khung **riêng, chưa
+ * Ghim quy ước xoay của đồ nội thất (K1): `boundingBox` là khung **riêng, chưa
  * xoay** của món đồ, tâm ở `centre`; `rotationDeg` xoay khung đó quanh tâm.
  *
  * Một băng ghế 2000 × 600 xoay 90° sang Pascal phải giữ kích thước riêng
@@ -16,7 +16,7 @@ import { degrees } from '@/domain/units/types';
 import { toPascalScene } from '../toPascal';
 import { toSpatialGraph } from '../toSpatial';
 
-describe('quy ước xoay đồ đạc — khung riêng, chưa xoay', () => {
+describe('quy ước xoay đồ nội thất — khung riêng, chưa xoay', () => {
   const graph = createSampleBuilding();
   const first = graph.furniture[0] as Furniture;
   const bench: Furniture = {

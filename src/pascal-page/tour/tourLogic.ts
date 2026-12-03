@@ -15,13 +15,13 @@ export interface TourStep {
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     title: 'Xem nhà 3D và sửa chỗ chưa đúng',
-    body: 'Màn này dựng nhà của bạn thành mô hình 3D từ bản vẽ. Ở đây bạn xem nhà, sửa chỗ AI làm sai (tường, cửa, đồ đạc) và làm đẹp. Kéo chuột trái (hoặc chuột phải) để xoay. Giữ Shift và kéo để chọn nhiều đối tượng bằng khung. Lăn chuột để phóng to hoặc thu nhỏ. Để kéo khung hình, giữ chuột giữa hoặc giữ phím Space cùng chuột trái.',
+    body: 'Màn này dựng nhà của bạn thành mô hình 3D từ bản vẽ. Ở đây bạn xem nhà, sửa chỗ AI làm sai (tường, cửa, đồ nội thất) và làm đẹp. Kéo chuột trái (hoặc chuột phải) để xoay. Giữ Shift và kéo để chọn nhiều đối tượng bằng khung. Lăn chuột để phóng to hoặc thu nhỏ. Để kéo khung hình, giữ chuột giữa hoặc giữ phím Space cùng chuột trái.',
     keys: ['Space'],
     anchor: { selector: 'canvas' },
   },
   {
     title: 'Công cụ dựng ở thanh bên trái',
-    body: 'Mở tab Dựng để vẽ tường, đặt cửa, cửa sổ và các công cụ khác. Tab Đồ vật chứa đồ nội thất để đặt vào phòng.',
+    body: 'Mở tab Dựng để vẽ tường, đặt cửa, cửa sổ và các công cụ khác. Tab Nội thất chứa đồ nội thất để đặt vào phòng.',
     anchor: { selector: '[data-slot][aria-label="Dựng"]', up: 1 },
   },
   {
@@ -37,7 +37,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     title: 'Đổi diện mạo cảnh rồi sang bước sau',
-    body: 'Menu Xem ở góc phải đổi phong cách, ánh sáng, chất lượng hình và cách hiển thị. Đồ đạc, tường, cửa sổ và vật liệu trong thư viện được lưu tự động; chấm cạnh nút về dự án (đầu bảng trái) cho biết đã lưu chưa. Kiểu cửa, màu trần và màu tự pha hiện chưa lưu được. Xong thì bấm "Sang Quy chuẩn"; nếu cạnh đó có nút "Đặt tỷ lệ" thì nên đặt tỷ lệ trước. Bấm nút Hướng dẫn bất cứ lúc nào để xem lại.',
+    body: 'Menu Xem ở góc phải đổi phong cách, ánh sáng, chất lượng hình và cách hiển thị. Nội thất, tường, cửa sổ và vật liệu trong thư viện được lưu tự động; chấm cạnh nút về dự án (đầu bảng trái) cho biết đã lưu chưa. Kiểu cửa, màu trần và màu tự pha hiện chưa lưu được. Xong thì bấm "Sang Quy chuẩn"; nếu cạnh đó có nút "Đặt tỷ lệ" thì nên đặt tỷ lệ trước. Bấm nút Hướng dẫn bất cứ lúc nào để xem lại.',
     // Menu Xem (thẻ `<details>`, ViewMenu.tsx).
     anchor: { selector: 'summary[aria-label^="Xem"]', up: 1 },
   },

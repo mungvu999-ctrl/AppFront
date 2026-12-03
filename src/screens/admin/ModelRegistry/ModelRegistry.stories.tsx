@@ -43,7 +43,7 @@ export const Partial: Story = { args: { actions: MODEL_REGISTRY_ACTIONS, model: 
 /** 4 · lỗi — máy chủ bận, kèm nút thử lại. */
 export const ErrorState: Story = { args: { actions: MODEL_REGISTRY_ACTIONS, model: MODEL_REGISTRY_SCENARIO_ERROR } };
 
-/** 5 · thành công — họ cửa và đồ đạc, chi tiết bản gốc ở cột phải. */
+/** 5 · thành công — họ cửa và đồ nội thất, chi tiết bản gốc ở cột phải. */
 export const Success: Story = { args: { actions: MODEL_REGISTRY_ACTIONS, model: MODEL_REGISTRY_SCENARIO_SUCCESS } };
 
 /** 6 · không có quyền — không gọi mạng. */

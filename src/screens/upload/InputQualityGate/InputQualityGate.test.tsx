@@ -435,7 +435,7 @@ describe('InputQualityGate — cổng xác nhận khi có chỉ số mức Kém'
     const panel = screen.getByRole('region', { name: /báo cáo chất lượng/iu });
     const text = panel.textContent ?? '';
 
-    expect(text).toMatch(/Ảnh quá nhỏ \([\d.]+ × [\d.]+ px\): ký hiệu cửa, đồ đạc rất nhỏ, máy sẽ bỏ sót nhiều\./u);
+    expect(text).toMatch(/Ảnh quá nhỏ \([\d.]+ × [\d.]+ px\): ký hiệu cửa, đồ nội thất rất nhỏ, máy sẽ bỏ sót nhiều\./u);
     expect(text).toContain('Tải bản PDF gốc nếu có.');
     expect(text).toContain('Chụp/xuất lại lớn hơn, cạnh ngắn ≥ 2.000 px.');
     expect(text).toContain('Cắt riêng vùng mặt bằng.');

@@ -62,7 +62,7 @@ let originalMatchMedia: typeof window.matchMedia;
  * `FurnitureLibraryPanel.test.tsx:296-314` và `ViewerShell.test.tsx:405-431`.
  *
  * jsdom KHÔNG cài `window.matchMedia`, mà `useAppShell` (qua `useBreakpoint`)
- * hỏi nó ngay lượt dựng đầu của thư viện đồ đạc. Thiếu bản giả này thì panel
+ * hỏi nó ngay lượt dựng đầu của thư viện đồ nội thất. Thiếu bản giả này thì panel
  * ném lỗi và ranh giới lỗi của chính nó nuốt mất — đúng thứ ranh giới ấy sinh
  * ra để làm, nên bài kiểm sẽ thấy "Có trục trặc" chứ không thấy một lỗi.
  */
@@ -117,7 +117,7 @@ afterEach(() => {
 const LAZY_WAIT = { timeout: 4000 } as const;
 
 const WALL_ID = 'W-0000000000A';
-/** Một mã tầng hợp lệ; thư viện đồ đạc lọc "Đã phát hiện" theo tầng. */
+/** Một mã tầng hợp lệ; thư viện đồ nội thất lọc "Đã phát hiện" theo tầng. */
 const FLOOR_ID = 'L-0000000000A';
 const PROJECT_ID = 'P-VIEWER3D';
 
@@ -207,7 +207,7 @@ describe('[VP-2] ba bảng phụ bật/tắt được', () => {
     }
   });
 
-  it('bấm "Thư viện đồ đạc" thì thư viện nội thất hiện ra', async () => {
+  it('bấm "Thư viện đồ nội thất" thì thư viện nội thất hiện ra', async () => {
     renderPanels();
 
     fireEvent.click(screen.getByRole('button', { name: VIEWER_3D_FURNITURE_PANEL_LABEL }));
@@ -243,7 +243,7 @@ describe('[VP-2] ba bảng phụ bật/tắt được', () => {
     expect(screen.queryByRole('region', { name: /diện tích phòng/i })).toBeNull();
   });
 
-  it('chưa biết tầng thì nút "Thư viện đồ đạc" KHÔNG được dựng (R-73, không nút chết)', () => {
+  it('chưa biết tầng thì nút "Thư viện đồ nội thất" KHÔNG được dựng (R-73, không nút chết)', () => {
     renderPanels({ floorId: null });
 
     expect(screen.queryByRole('button', { name: VIEWER_3D_FURNITURE_PANEL_LABEL })).toBeNull();

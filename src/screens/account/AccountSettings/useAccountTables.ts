@@ -76,6 +76,7 @@ import type {
   ShortcutsSectionProps,
 } from './ShortcutsSection';
 import { DASHBOARD_PAGE_SHORTCUTS } from '@/screens/dashboard/ProjectDashboard/dashboardShortcuts';
+import { WALL_PAGE_SHORTCUTS } from '@/screens/qc/WallLayerReview/wallShortcutHelp';
 
 import type { AccountDraftFields, AccountDraftPort } from './accountDraft';
 
@@ -238,8 +239,8 @@ const ANIMATED_ROW_MOTION: ShortcutRowMotion = Object.freeze({
  * viết tay danh sách phím tắt" cấm, chỉ dịch sang chỗ khác.
  */
 export function buildShortcutRows(): readonly ShortcutRowModel[] {
-  // Phím riêng trang Dự án ("N") lấy từ nguồn chung của dashboard, không viết tay ở đây (RV5#12).
-  return [...buildGlobalShortcuts(NO_OP_SHORTCUT_HANDLERS), ...DASHBOARD_PAGE_SHORTCUTS].map((definition) => {
+  // Phím riêng trang Dự án ("N") và lớp tường (V/W/X/M/J/K/A) lấy từ nguồn chung của từng màn (RV5#12, UX-18).
+  return [...buildGlobalShortcuts(NO_OP_SHORTCUT_HANDLERS), ...DASHBOARD_PAGE_SHORTCUTS, ...WALL_PAGE_SHORTCUTS].map((definition) => {
     const combo = formatCombo(parseCombo(definition.combo));
 
     return {

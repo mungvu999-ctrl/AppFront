@@ -18,7 +18,7 @@ import { ROUTES } from '../fixtures/routes';
 const FIRST_PAINT_TIMEOUT_MS = 15_000;
 const TITLE = 'Chọn mô hình AI đang dùng'; // ModelRegistry.tsx:30
 const PICKER = 'Loại mô hình'; // ModelRegistry.tsx:30
-const FAMILIES = ['Tách lớp tường', 'Nhận diện cửa và đồ đạc', 'Đọc kích thước']; // useModelRegistry.ts:71-75
+const FAMILIES = ['Tách lớp tường', 'Nhận diện cửa và đồ nội thất', 'Đọc kích thước']; // useModelRegistry.ts:71-75
 const ACTIVATE = 'Kích hoạt'; // ModelRegistryVersionTable.tsx:17
 const DETAIL = 'Chi tiết phiên bản'; // ModelRegistry.tsx:40
 
@@ -43,7 +43,7 @@ test('SCR-36 [mocked response] 36R-F-013 registry fits 1024x768 without horizont
     await expect(labels.or(page.getByText('Chưa có phiên bản', { exact: true }))).toBeVisible();
     await noSideScroll(page, `${family} list`);
   }
-  await picker.getByRole('radio', { name: 'Nhận diện cửa và đồ đạc', exact: true }).click(); // mock: the wall family has no versions
+  await picker.getByRole('radio', { name: 'Nhận diện cửa và đồ nội thất', exact: true }).click(); // mock: the wall family has no versions
   const firstLabel = page.locator('button[aria-pressed]').first();
   await expect(firstLabel).toBeVisible();
   await firstLabel.click();

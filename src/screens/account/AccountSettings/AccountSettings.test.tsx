@@ -25,6 +25,7 @@ import { CONTRAST_MINIMUM_BODY, checkContrast, parsePalette } from '@/lib/colori
 import type { ColorTokenName } from '@/lib/coloring/scales';
 import { formatNumber } from '@/lib/format/number';
 import { buildGlobalShortcuts } from '@/lib/input/shortcutRegistry';
+import { WALL_PAGE_SHORTCUTS } from '@/screens/qc/WallLayerReview/wallShortcutHelp';
 import { expectAccessible } from '@/lib/testing/expectAccessible';
 import { expectNoRawColor } from '@/lib/testing/expectNoRawColor';
 import { expectSevenStates } from '@/lib/testing/expectSevenStates';
@@ -962,7 +963,7 @@ describe('số phím tắt hiển thị bằng số mục trong registry (I-01)'
       openSearch: noop,
       openShortcutHelp: noop,
       closeTopLayer: noop,
-    }).length + 1; // + dòng "N" của trang Dự án
+    }).length + 1 + WALL_PAGE_SHORTCUTS.length; // + dòng "N" của trang Dự án + phím lớp tường (UX-18)
 
     console.log(
       `[T6] phím tắt hiển thị = ${String(shown)} · mục trong registry = ${String(registered)}`,

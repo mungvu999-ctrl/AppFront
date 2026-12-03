@@ -877,7 +877,7 @@ describe('useProcessingScreen', () => {
     });
     await settle(clock);
 
-    // R-1: chip đếm cả đồ đạc, như ở màn Xuất; K52: gọi là "mục nhận diện", tổng kết ghi cửa và nội thất riêng.
+    // R-1: chip đếm cả đồ nội thất, như ở màn Xuất; K52: gọi là "mục nhận diện", tổng kết ghi cửa và nội thất riêng.
     const objectLabel = `${String(sample.walls.length + sample.openings.length + sample.furniture.length + sample.rooms.length)} mục nhận diện`;
     expect(mounted.result.current.floors[0]?.objectCountLabel).toBe(objectLabel);
     expect(mounted.result.current.summary?.metricLabels[1]).toBe(

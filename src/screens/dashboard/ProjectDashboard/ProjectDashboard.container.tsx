@@ -27,7 +27,7 @@
  * its own N1 gateway from `createAppApiClient()`; nothing here wires data.
  */
 
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -36,10 +36,14 @@ import { Toast, useToast } from '@/components/feedback/Toast';
 import { useSession } from '@/hooks/useSession';
 import { SHARE_LINKS_SUPPORTED } from '@/lib/export/shareLink';
 import { ROUTES } from '@/routes/paths';
-import { ShareDialogContainer } from '@/screens/export/ShareDialog';
-import { CreateProjectModalContainer } from '@/screens/project/CreateProjectModal';
 
 import { ProjectDashboardConnected } from './ProjectDashboard';
+
+// Both dialogs load on first open, not with the list: ~18 KiB gzip of the first paint of "/" (PERF-02/18).
+const ShareDialogContainer = lazy(() => import('@/screens/export/ShareDialog').then((m) => ({ default: m.ShareDialogContainer })));
+const CreateProjectModalContainer = lazy(() =>
+  import('@/screens/project/CreateProjectModal').then((m) => ({ default: m.CreateProjectModalContainer })),
+);
 
 /** Names this screen to the error boundary, and to anything reading its report. */
 const SCREEN_ID = 'dashboard';
@@ -65,6 +69,8 @@ function DashboardWithCreateModal() {
   const role = session.roles[0];
   const { addToast } = useToast();
   const [isCreateOpen, setCreateOpen] = useState(false);
+  // Mounted from the first open on, so closing still plays its exit and keeps its own "discard?" guard.
+  const [createUsed, setCreateUsed] = useState(false);
   // U33: "Chia sẻ" trên thẻ mở hộp chia sẻ tại chỗ, không đưa sang màn Xuất.
   const [shareProjectId, setShareProjectId] = useState<string | null>(null);
   const navigate = useNavigate();
@@ -73,26 +79,33 @@ function DashboardWithCreateModal() {
     <>
       <ProjectDashboardConnected
         {...(role !== undefined ? { role } : {})}
-        onCreateProject={() => setCreateOpen(true)}
+        onCreateProject={() => {
+          setCreateUsed(true);
+          setCreateOpen(true);
+        }}
         {...(SHARE_LINKS_SUPPORTED ? { onShareProject: setShareProjectId } : {})}
       />
-      {SHARE_LINKS_SUPPORTED && shareProjectId !== null && (
-        <ShareDialogContainer
-          isOpen
-          onDismiss={() => setShareProjectId(null)}
-          projectId={shareProjectId}
-          roles={session.roles}
-          onToast={addToast}
-        />
-      )}
-      <CreateProjectModalContainer
-        isOpen={isCreateOpen}
-        onDismiss={() => setCreateOpen(false)}
-        onToast={addToast}
-        // Tạo xong thì vào luôn bước Tải bản vẽ: thẻ mới chưa có tường nên nằm cuối danh sách.
-        onCreated={(projectId) => navigate(ROUTES.project.upload(projectId))}
-        {...(role !== undefined ? { role } : {})}
-      />
+      <Suspense fallback={null}>
+        {SHARE_LINKS_SUPPORTED && shareProjectId !== null && (
+          <ShareDialogContainer
+            isOpen
+            onDismiss={() => setShareProjectId(null)}
+            projectId={shareProjectId}
+            roles={session.roles}
+            onToast={addToast}
+          />
+        )}
+        {createUsed && (
+          <CreateProjectModalContainer
+            isOpen={isCreateOpen}
+            onDismiss={() => setCreateOpen(false)}
+            onToast={addToast}
+            // Tạo xong thì vào luôn bước Tải bản vẽ: thẻ mới chưa có tường nên nằm cuối danh sách.
+            onCreated={(projectId) => navigate(ROUTES.project.upload(projectId))}
+            {...(role !== undefined ? { role } : {})}
+          />
+        )}
+      </Suspense>
     </>
   );
 }

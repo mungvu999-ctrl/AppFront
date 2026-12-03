@@ -1,7 +1,7 @@
 /**
  * Đếm "đối tượng" bản vẽ — MỘT định nghĩa cho mọi màn (R-1, S-3, S-3b).
  *
- * Đối tượng = tường + ô mở + đồ đạc + phòng. Tầng, trục và kích thước là khung
+ * Đối tượng = tường + ô mở + đồ nội thất + phòng. Tầng, trục và kích thước là khung
  * tham chiếu, không phải thứ AI nhận dạng ra, nên không tính.
  */
 

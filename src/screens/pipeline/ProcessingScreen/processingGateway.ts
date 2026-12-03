@@ -242,7 +242,7 @@ export interface ProcessingRawLogLine {
 export interface ProcessingExtractionSummary {
   readonly wallCount: number;
   readonly openingCount: number;
-  /** Đồ đạc trên tầng: cũng là "đối tượng" như ở màn Xuất (R-1). */
+  /** Đồ nội thất trên tầng: cũng là "đối tượng" như ở màn Xuất (R-1). */
   readonly furnitureCount: number;
   readonly dimensionCount: number;
   /** Tầng đã có tỷ lệ do người đặt tay (không còn `scaleStatus: unresolved`). */

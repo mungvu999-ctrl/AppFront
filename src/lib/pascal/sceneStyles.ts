@@ -1,6 +1,6 @@
 /**
  * Năm phong cách cảnh Pascal (J6): mỗi phong cách là một bộ DỮ LIỆU — vật liệu sàn theo
- * `finish`, sơn tường, họ vật liệu đồ đạc, thư mục mô hình ưu tiên theo vai trò, ánh đèn.
+ * `finish`, sơn tường, họ vật liệu đồ nội thất, thư mục mô hình ưu tiên theo vai trò, ánh đèn.
  *
  * Chỉ là dữ liệu thuần, chưa nối vào `toPascal.ts`. Tham chiếu `library:<id>` chỉ dùng
  * những vật liệu đã có tệp (14 vân gỗ/gạch của J2 + concrete/fabric/leather/metal);
@@ -33,7 +33,7 @@ export interface SceneStyle {
   readonly floor: Readonly<Record<RoomFinish, string>>;
   readonly wall: { readonly interior: string; readonly exterior: string };
   readonly families: Readonly<Record<SlotFamily, string>>;
-  /** Thư mục catalog ưu tiên theo vai trò đồ đạc (`sceneVariety.ts`). */
+  /** Thư mục catalog ưu tiên theo vai trò đồ nội thất (`sceneVariety.ts`). */
   readonly prefer: Readonly<Partial<Record<FurnitureRole, readonly string[]>>>;
   /** Mã phong cách thư viện (12 mã của hồ sơ mẫu), sớm = ưu tiên: cả căn chọn đồ thư viện theo đây (`sceneVariety`). */
   readonly libraryStyles?: readonly string[];
@@ -187,7 +187,7 @@ export const SCENE_STYLES: Readonly<Record<SceneStyleId, SceneStyle>> = {
     lampColour: STYLE_PALETTE.lampNeutral,
     lampIntensity: 6,
   },
-  // Tường nâu xám (đủ sáng để đọc được đồ đạc), sàn gỗ đậm, đá trắng, da đen, đồng thau bóng.
+  // Tường nâu xám (đủ sáng để đọc được đồ nội thất), sàn gỗ đậm, đá trắng, da đen, đồng thau bóng.
   'sang-trong-toi': {
     id: 'sang-trong-toi',
     label: 'Sang trọng tối',

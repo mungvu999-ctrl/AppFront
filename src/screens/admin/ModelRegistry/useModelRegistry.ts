@@ -70,14 +70,14 @@ const WALL_FAMILY: ModelFamilyId = 'wallSegmentation';
 /** Nhãn của ô chọn họ (A6: viết hoa chữ đầu), cùng chữ với khối `pipeline` của `vi.json`. */
 export const FAMILY_LABELS: Readonly<Record<ModelFamilyId, string>> = {
   wallSegmentation: 'Tách lớp tường',
-  openingAndFurnitureDetection: 'Nhận diện cửa và đồ đạc',
+  openingAndFurnitureDetection: 'Nhận diện cửa và đồ nội thất',
   dimensionReading: 'Đọc kích thước',
 };
 
 /** Cùng tên, đứng giữa câu. */
 const FAMILY_NAMES: Readonly<Record<ModelFamilyId, string>> = {
   wallSegmentation: 'tách lớp tường',
-  openingAndFurnitureDetection: 'nhận diện cửa và đồ đạc',
+  openingAndFurnitureDetection: 'nhận diện cửa và đồ nội thất',
   dimensionReading: 'đọc kích thước',
 };
 

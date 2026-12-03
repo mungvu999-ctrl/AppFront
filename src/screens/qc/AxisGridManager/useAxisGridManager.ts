@@ -952,7 +952,7 @@ export function useAxisGridManager(
    *
    * Đích bắt là đầu mút tim tường của tầng (`kind: 'wallVertex'`): một trục
    * được vạch qua tường, nên đó là thứ nó phải dính vào. Lưới `gridStepMm`
-   * (50 mm) tắt hẳn — nó là lưới đặt đồ đạc, và bật nó lên sẽ lặng lẽ kéo một
+   * (50 mm) tắt hẳn — nó là lưới đặt đồ nội thất, và bật nó lên sẽ lặng lẽ kéo một
    * đường trục trắc đạc về bội số gần nhất, tức là sửa số đo của kỹ sư mà
    * không nói.
    */

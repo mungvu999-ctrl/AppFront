@@ -3,7 +3,7 @@
  *
  * Lượt lưu luôn lấy phán quyết duyệt từ bản đã lưu (A5) và bỏ nó khi lượt sửa là thật (C2), nhưng không ghi
  * ngược vào cảnh: túi `metadata.appfront` của node vẫn mang `reviewed: true`, nên chip "Bạn đã duyệt" của thẻ
- * mái và thẻ đồ đạc còn xanh. Ctrl+Z cũng đưa túi cũ quay lại. Hàm này nhận ra đúng tình huống đó để màn dựng
+ * mái và thẻ đồ nội thất còn xanh. Ctrl+Z cũng đưa túi cũ quay lại. Hàm này nhận ra đúng tình huống đó để màn dựng
  * lại cảnh từ kho.
  */
 
@@ -20,7 +20,7 @@ interface BadgeNode {
 
 type BadgeNodes = Readonly<Record<string, BadgeNode | undefined>>;
 
-/** Loại thực thể có thẻ đọc túi duyệt của node (thẻ mái, thẻ đồ đạc). Loại khác không có chip nào để lệch. */
+/** Loại thực thể có thẻ đọc túi duyệt của node (thẻ mái, thẻ đồ nội thất). Loại khác không có chip nào để lệch. */
 const BADGE_KINDS: ReadonlySet<string> = new Set(['roof', 'furniture']);
 /** Cùng hai loại ấy, theo `type` của node cảnh. */
 const BADGE_NODE_TYPES: ReadonlySet<string> = new Set(['roof', 'item']);

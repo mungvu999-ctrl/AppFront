@@ -131,7 +131,7 @@ describe('hợp đồng dựng hình — trường bộ vẽ đọc thẳng', ()
       if (item.type !== 'item') continue;
       // `core/schema/nodes/item.ts:210` viết `const [sx, sy, sz] = item.scale`.
       // Thiếu trường là `TypeError` giữa lượt render, và ranh giới lỗi của
-      // Pascal nuốt trọn món đồ — cảnh vẫn hiện, chỉ là thiếu đồ đạc.
+      // Pascal nuốt trọn món đồ — cảnh vẫn hiện, chỉ là thiếu đồ nội thất.
       expect(item.scale).toHaveLength(3);
       expect(item.scale.every(Number.isFinite)).toBe(true);
     }
@@ -148,7 +148,7 @@ describe('hợp đồng dựng hình — trường bộ vẽ đọc thẳng', ()
   });
 
   it('cái thang cao trọn tầng, không lấy số danh nghĩa', () => {
-    // Bộ mẫu chuẩn chỉ có đồ đạc loại `table`, nên đổi loại của một món để có
+    // Bộ mẫu chuẩn chỉ có đồ nội thất loại `table`, nên đổi loại của một món để có
     // cái thang — thay vì dựng một bộ mẫu thứ hai.
     const graph = createSampleBuilding();
     const first = graph.furniture[0];
@@ -236,7 +236,7 @@ describe('hợp đồng dựng hình — trường bộ vẽ đọc thẳng', ()
     expect(slab?.type).toBe('slab');
     if (slab?.type !== 'slab') return;
 
-    // Khối chiếm `[elevation − thickness, elevation]`. Tường và đồ đạc mọc từ
+    // Khối chiếm `[elevation − thickness, elevation]`. Tường và đồ nội thất mọc từ
     // 0, nên mặt trên của sàn phải đúng bằng 0 chứ không phải 0,05 của lược đồ.
     expect(slab.elevation).toBe(0);
     expect(slab.elevation - slab.thickness).toBeLessThan(0);

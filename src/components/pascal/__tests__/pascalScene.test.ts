@@ -36,7 +36,7 @@ import {
 } from '../pascalScene';
 
 /**
- * Site + building + tầng + tường + ô mở + phòng + **sàn** + đồ đạc + trục (`structural-grid`, S9).
+ * Site + building + tầng + tường + ô mở + phòng + **sàn** + đồ nội thất + trục (`structural-grid`, S9).
  *
  * `SAMPLE_ROOM_COUNT` đếm HAI lần, và đó không phải lỗi gõ: một phòng ra hai
  * node — `zone` là khối không gian, `slab` là mặt sàn nhìn thấy được. Bỏ `slab`

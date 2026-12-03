@@ -490,8 +490,8 @@ const unsavedOfNode = (
     const modelUnsaved = assetSrcOf(before) !== assetSrcOf(after) && !serverModel && !saveableModelSrc(assetSrcOf(after));
 
     return [
-      ...(painted && paintUnsaved(before, after) ? [['màu đồ đạc', PAINT_FIELDS] as const] : []),
-      ...(modelUnsaved ? [['mẫu đồ đạc', ['asset']] as const] : []),
+      ...(painted && paintUnsaved(before, after) ? [['màu đồ nội thất', PAINT_FIELDS] as const] : []),
+      ...(modelUnsaved ? [['mẫu đồ nội thất', ['asset']] as const] : []),
     ];
   }
   if (type === 'door' || type === 'window') {

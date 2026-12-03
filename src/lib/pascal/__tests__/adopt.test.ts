@@ -164,7 +164,7 @@ describe('roomId theo món đồ', () => {
     );
 
     if (real === undefined || other === undefined)
-      throw new Error('F1-ext phải có đồ đạc thật và hai phòng');
+      throw new Error('F1-ext phải có đồ nội thất thật và hai phòng');
 
     const xs = other.outline.map((point) => point.x);
     const ys = other.outline.map((point) => point.y);
@@ -193,7 +193,7 @@ describe('roomId theo món đồ', () => {
     const room = graph.rooms.find((item) => item.id === real?.roomId);
     const [a, b] = room?.outline ?? [];
 
-    if (real === undefined || a === undefined || b === undefined) throw new Error('F1-ext phải có đồ đạc trong phòng');
+    if (real === undefined || a === undefined || b === undefined) throw new Error('F1-ext phải có đồ nội thất trong phòng');
 
     const node = items(scene).find((item) => item.id.endsWith(real.id)) as PascalItemNode;
     const shifted: PascalNode = {

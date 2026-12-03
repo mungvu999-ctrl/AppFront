@@ -2,7 +2,7 @@
  * Registry model giả cho `VITE_USE_MOCK_API` — F-11.
  *
  * Bộ hạt giống (HOP-DONG-MOI §8, BE tới W12): họ tường chưa kích hoạt bản nào và chưa có
- * bản nào (đường cổ điển); họ cửa và đồ đạc kích hoạt bản gốc đã đánh giá, có `map50`; họ
+ * bản nào (đường cổ điển); họ cửa và đồ nội thất kích hoạt bản gốc đã đánh giá, có `map50`; họ
  * kích thước kích hoạt bản gốc còn chờ đánh giá. Tổng sáu bản. `modelRegistryScenarios.ts`
  * dựng bảy trạng thái từ chính dữ liệu này, không chép lại.
  *

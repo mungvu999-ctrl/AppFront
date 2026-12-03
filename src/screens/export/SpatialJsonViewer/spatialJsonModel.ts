@@ -242,7 +242,7 @@ export function describeCounts(counts: SpatialJsonCounts): string {
     `${formatNumber(counts.walls)} tường`,
     `${formatNumber(counts.openings)} ô mở`,
     `${formatNumber(counts.rooms)} phòng`,
-    `${formatNumber(counts.furniture)} đồ đạc`,
+    `${formatNumber(counts.furniture)} đồ nội thất`,
     `${formatNumber(counts.axes)} trục`,
     `${formatNumber(counts.dimensions)} kích thước`,
     `${formatNumber(counts.notes)} ghi chú`,

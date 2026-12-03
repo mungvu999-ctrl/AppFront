@@ -404,10 +404,7 @@ export function useRuleReport(options: UseRuleReportOptions): RuleReportViewProp
   // Cấu hình của dự án (N21), cùng khoá với màn cài đặt: lượt lưu ở đó
   // (`setQueryData`) làm báo cáo này chạy lại theo `revision` mới. Không ghi store.
   const injectedConfigGateway = options.ruleConfigGateway;
-  const configGateway = useMemo(
-    () => injectedConfigGateway ?? createRuleSettingsGateway(),
-    [injectedConfigGateway],
-  );
+  const configGateway = useMemo(() => injectedConfigGateway ?? createRuleSettingsGateway(), [injectedConfigGateway]);
   const configQuery = useQuery({
     queryKey: ruleSettingsQueryKey(projectId),
     queryFn: ({ signal }) => configGateway.read({ projectId, signal }),
@@ -422,7 +419,8 @@ export function useRuleReport(options: UseRuleReportOptions): RuleReportViewProp
   // chức năng thay thế, nên số luật là việc của domain chứ không phải của màn.
   const registry = useMemo(() => ruleRegistryFor(ruleConfig), [ruleConfig]);
 
-  const graph = useStore((state) => state.spatial);
+  const foreignSpatial = useStore((state) => state.spatialProjectId !== null && state.spatialProjectId !== projectId); // UI-05: không chấm mô hình dự án khác
+  const graph = useStore((state) => (foreignSpatial ? null : state.spatial));
   const spatialLoading = useStore((state) => state.spatialLoading);
   const versionId = useStore((state) => state.versionId);
   /* N15 không mang tỷ lệ: đếm theo N16 từng tầng (kho từ N15 thiếu `scaleStatus` ≠ đã xác nhận). */
@@ -635,7 +633,7 @@ export function useRuleReport(options: UseRuleReportOptions): RuleReportViewProp
       return 'error';
     }
 
-    if (spatialLoading || (graph !== null && (configQuery.isPending || run === null))) {
+    if (spatialLoading || foreignSpatial || (graph !== null && (configQuery.isPending || run === null))) {
       return 'loading';
     }
 
@@ -653,6 +651,7 @@ export function useRuleReport(options: UseRuleReportOptions): RuleReportViewProp
   }, [
     configQuery.isLoadingError,
     configQuery.isPending,
+    foreignSpatial,
     graph,
     query.isError,
     run,
@@ -661,9 +660,9 @@ export function useRuleReport(options: UseRuleReportOptions): RuleReportViewProp
     summary,
   ]);
 
-  const lastRunLabel = useMemo<string | null>(
-    () => (run === null ? null : formatTimestamp(run.ranAtEpochMs, Date.now())),
-    [run],
+  const lastRunLabel = useMemo<string | null>( // UI-05: kết quả cũ đang được chấm lại thì nói vậy, không "vừa xong"
+    () => (run === null ? null : query.isPlaceholderData ? 'đang chạy lại…' : formatTimestamp(run.ranAtEpochMs, Date.now())),
+    [query.isPlaceholderData, run],
   );
 
   const onFilterChange = useCallback((next: RuleReportFilters): void => {

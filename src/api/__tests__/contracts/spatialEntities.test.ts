@@ -361,7 +361,7 @@ describe('A5 — máy không được tự nhận đã duyệt', () => {
  * Bốn trường tuỳ chọn mới (FE3D-FIX T06): FE đọc được, chưa ghi ra. Vắng là vắng
  * khoá; có thì phải đi qua `.transform()` nguyên vẹn; khoá lạ khác vẫn bị từ chối.
  */
-describe('Trường tuỳ chọn của phòng và đồ đạc (finish, variant, heightMm, liftMm)', () => {
+describe('Trường tuỳ chọn của phòng và đồ nội thất (finish, variant, heightMm, liftMm)', () => {
   const room = {
     ...AI_REVIEW,
     areaM2: 18.4,
@@ -563,7 +563,7 @@ describe('Trường J-v3 (floorMaterial, paint, model, slots)', () => {
     const [firstRoom, ...rooms] = SAMPLE_BUILDING.rooms;
     const [firstItem, ...items] = SAMPLE_BUILDING.furniture;
     if (firstWall === undefined || firstRoom === undefined || firstItem === undefined) {
-      throw new Error('bộ mẫu thiếu tường/phòng/đồ đạc');
+      throw new Error('bộ mẫu thiếu tường/phòng/đồ nội thất');
     }
     const graph = {
       ...SAMPLE_BUILDING,

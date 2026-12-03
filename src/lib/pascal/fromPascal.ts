@@ -129,7 +129,7 @@ const KIND_OF_NODE_TYPE: Readonly<Record<PascalNodeType, EntityKind | null>> = {
   // Trần dựng ra từ đường bao phòng, như sàn: không sở hữu đối tượng nào.
   ceiling: null,
   'structural-grid': 'axis',
-  // Thang dựng từ đồ đạc `stair`; đoạn thang `sseg_<id đồ>` mang cùng id nên sửa nó = sửa món đồ.
+  // Thang dựng từ đồ nội thất `stair`; đoạn thang `sseg_<id đồ>` mang cùng id nên sửa nó = sửa món đồ.
   stair: 'furniture',
   'stair-segment': 'furniture',
   roof: 'roof',
@@ -141,7 +141,7 @@ const KIND_LABELS: Readonly<Record<EntityKind, string>> = {
   level: 'tầng',
   wall: 'tường',
   opening: 'ô mở',
-  furniture: 'đồ đạc',
+  furniture: 'đồ nội thất',
   room: 'phòng',
   axis: 'trục định vị',
   dimension: 'kích thước',
@@ -189,7 +189,7 @@ const kindOfNode = (
   scene: PascalScene,
   idBook: PascalIdBook,
 ): EntityKind | 'structural' | null => {
-  // Đèn trần và đồ bày biện do AppFront sinh ra: không phải đồ đạc, kể cả khi đã bị xoá khỏi cảnh.
+  // Đèn trần và đồ bày biện do AppFront sinh ra: không phải đồ nội thất, kể cả khi đã bị xoá khỏi cảnh.
   if (isGeneratedNodeId(nodeId)) {
     return 'structural';
   }
@@ -246,7 +246,7 @@ const asChange = <K extends EntityKind>(change: EntityChangeOfKind<K>): EntityCh
   change as EntityChange;
 
 /**
- * R3-F1 — trường I1 mà `toSpatialGraph` chưa viết ra (đồ đạc: `variant` ·
+ * R3-F1 — trường I1 mà `toSpatialGraph` chưa viết ra (đồ nội thất: `variant` ·
  * `heightMm` · `liftMm`; phòng: `finish`). Không mang từ "trước" sang thì một
  * lượt sửa bất kỳ xoá chúng khỏi bản vẽ, và phép so "có đổi gì không" luôn ra
  * "đổi". Chỉ lấp khi "sau" thiếu: tường/ô mở/tầng luôn có `heightMm` nên không

@@ -71,7 +71,7 @@ describe('PropertyTemplateSchema', () => {
     ['tường', fullWall],
     ['ô mở', fullOpening],
     ['phòng', fullRoom],
-    ['đồ đạc', fullFurniture],
+    ['đồ nội thất', fullFurniture],
   ])('nhận mẫu %s đầy đủ', (_label, template) => {
     expect(PropertyTemplateSchema.parse(template)).toStrictEqual({ ...template });
   });
@@ -171,7 +171,7 @@ describe('PropertyTemplateSchema', () => {
     ['tường', { ...fullWall, fields: { kind: 'sliding' } }],
     ['ô mở', { ...fullOpening, fields: { swing: 'up' } }],
     ['phòng', { ...fullRoom, fields: { usage: 'garage' } }],
-    ['đồ đạc', { ...fullFurniture, fields: { kind: 'lamp' } }],
+    ['đồ nội thất', { ...fullFurniture, fields: { kind: 'lamp' } }],
   ])('từ chối giá trị enum ngoài tập ở nhánh %s', (_label, template) => {
     expect(PropertyTemplateSchema.safeParse(template).success).toBe(false);
   });
@@ -186,7 +186,7 @@ describe('PropertyTemplateDraftSchema', () => {
     ['tường', fullWall],
     ['ô mở', fullOpening],
     ['phòng', fullRoom],
-    ['đồ đạc', fullFurniture],
+    ['đồ nội thất', fullFurniture],
   ])('nhận bản nháp %s: đúng ba trường, không năm', (_label, template) => {
     const draft = {
       fields: template.fields,

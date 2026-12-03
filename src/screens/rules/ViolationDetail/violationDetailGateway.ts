@@ -239,7 +239,7 @@ export function proposedRoomNameOf(
   return describeUsage(entity.usage);
 }
 
-/** Ép kiểu mã đối tượng thành mã đồ đạc, sau khi tiền tố đã được đọc từ chính mã. */
+/** Ép kiểu mã đối tượng thành mã đồ nội thất, sau khi tiền tố đã được đọc từ chính mã. */
 export const asFurnitureId = (entityId: string): FurnitureId => entityId as FurnitureId;
 
 /** Ép kiểu mã đối tượng thành mã phòng, sau khi tiền tố đã được đọc từ chính mã. */

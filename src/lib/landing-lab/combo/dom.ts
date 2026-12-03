@@ -36,7 +36,8 @@ export function collect(root: HTMLElement): { blocks: Block[]; counters: HTMLEle
   };
 }
 
-export function applyBlocks(blocks: readonly Block[], p: number, intro: number): void {
+/** `still` (prefers-reduced-motion): lines and blocks only fade, nothing slides or drifts (A11Y-08). */
+export function applyBlocks(blocks: readonly Block[], p: number, intro: number, still = false): void {
   for (const bl of blocks) {
     const [a, b, c, d] = bl.win;
     const fin = bl.onLoad ? intro : b > a ? clamp01((p - a) / (b - a)) : p >= a ? 1 : 0;
@@ -47,16 +48,17 @@ export function applyBlocks(blocks: readonly Block[], p: number, intro: number):
     // Parallax: the block drifts up ≤ 12 px across its window.
     const mid = (a + d) / 2;
     const span = Math.max(0.05, d - a);
-    bl.el.style.transform = `translate3d(0, ${(-24 * clamp01((p - mid) / span + 0.5) + 12).toFixed(1)}px, 0)`;
+    bl.el.style.transform = still ? 'none' : `translate3d(0, ${(-24 * clamp01((p - mid) / span + 0.5) + 12).toFixed(1)}px, 0)`;
     bl.lines.forEach((ln, i) => {
       const li = ease(clamp01(fin * 1.5 - i * 0.12));
       const lo = ease(clamp01(fout * 1.5 - i * 0.08));
-      ln.style.transform = `translate3d(0, ${((1 - li) * 110 - lo * 110).toFixed(1)}%, 0)`;
+      if (still) ln.style.opacity = (li * (1 - lo)).toFixed(3);
+      else ln.style.transform = `translate3d(0, ${((1 - li) * 110 - lo * 110).toFixed(1)}%, 0)`;
     });
     const r = ease(clamp01(fin * 1.6 - 0.5)) * (1 - ease(fout));
     for (const el of bl.rest) {
       el.style.opacity = r.toFixed(3);
-      el.style.transform = `translate3d(0, ${((1 - r) * 10).toFixed(1)}px, 0)`;
+      el.style.transform = still ? 'none' : `translate3d(0, ${((1 - r) * 10).toFixed(1)}px, 0)`;
     }
   }
 }
@@ -70,11 +72,11 @@ export function applyCounters(els: readonly HTMLElement[], p: number): void {
 }
 
 /** Book chrome (`data-slide="up|down"`) slides off the page during the match cut p a→b. */
-export function applySlides(els: readonly HTMLElement[], p: number, a: number, b: number): void {
+export function applySlides(els: readonly HTMLElement[], p: number, a: number, b: number, still = false): void {
   const t = ease(clamp01((p - a) / (b - a)));
   for (const el of els) {
     const dir = el.dataset['slide'] === 'up' ? -1 : 1;
-    el.style.transform = `translate3d(0, ${(dir * t * 140).toFixed(1)}%, 0)`;
+    el.style.transform = still ? 'none' : `translate3d(0, ${(dir * t * 140).toFixed(1)}%, 0)`;
     el.style.opacity = (1 - t).toFixed(3);
   }
 }

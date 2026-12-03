@@ -226,10 +226,10 @@ export function isHeavyLibraryItem(item: LibraryItem): boolean {
 export const LIBRARY_TRIANGLE_CAP = SCENE_BUDGET.maxTriangles;
 
 /* -------------------------------------------------------------------------- */
-/* "Đã phát hiện" — nhóm đồ đạc CÓ THẬT trên tầng đang mở.                     */
+/* "Đã phát hiện" — nhóm đồ nội thất CÓ THẬT trên tầng đang mở.                     */
 /* -------------------------------------------------------------------------- */
 
-/** Đồ đạc của đúng một tầng, đọc qua `entitiesOfKind` chứ không từ state thô. */
+/** Đồ nội thất của đúng một tầng, đọc qua `entitiesOfKind` chứ không từ state thô. */
 export function floorFurniture(
   graph: NormalizedSpatial | null,
   floorId: string,
@@ -323,7 +323,7 @@ export function levelIdOf(floorId: string): LevelId {
   return isIdOfKind('level', floorId) ? floorId : (floorId as LevelId);
 }
 
-/** Mã đồ đạc mới cho một phiên kéo — `nextId` của `DragDropDeps`. */
+/** Mã đồ nội thất mới cho một phiên kéo — `nextId` của `DragDropDeps`. */
 export function mintFurnitureId(): FurnitureId {
   return createId('furniture');
 }

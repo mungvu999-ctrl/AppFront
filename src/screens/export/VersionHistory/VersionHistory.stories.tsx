@@ -128,7 +128,7 @@ export const ManyFloors: Story = {
 
 const shape = (id: string, tone: PlanDiffModel['walls'][number]['tone'], label = id) => ({ id, tone, label, focused: false });
 
-/** Đủ ba loại: tường thêm/xoá/sửa, một cửa thêm, một phòng sửa, một đồ đạc xoá. */
+/** Đủ ba loại: tường thêm/xoá/sửa, một cửa thêm, một phòng sửa, một đồ nội thất xoá. */
 const SAMPLE_PLAN: PlanDiffModel = {
   viewBox: '-500 -500 9000 7000',
   floorLabel: 'Tầng 1',

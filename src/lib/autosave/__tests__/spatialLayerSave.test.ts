@@ -32,7 +32,7 @@ import {
 } from '../spatialLayerSave';
 
 describe('invalidWhereOf', () => {
-  it('hộp bao đồ đạc lẻ mm (kéo "Giữ tỉ lệ") → nêu id món + trường, không câu chung', () => {
+  it('hộp bao đồ nội thất lẻ mm (kéo "Giữ tỉ lệ") → nêu id món + trường, không câu chung', () => {
     const furniture = { id: 'F-BED', boundingBox: { min: { x: 0, y: -1147.15 }, max: { x: 2102, y: 1147.15 } } };
     const body = { layer: { furniture: [furniture], openings: [], rooms: [], walls: [] } } as never;
     const parsed = FloorLayerWriteSchema.safeParse({ baseVersion: 1, body });
@@ -56,7 +56,7 @@ describe('spatialLayerOf', () => {
     expect(layer.walls.length + layer.openings.length).toBeGreaterThan(0);
   });
 
-  it('23F-G-003/004: đồ đạc mang `model` (thay mẫu/đặt mẫu Pascal) ra thân PUT hợp lệ và giữ `model` (J-v3, W3b)', () => {
+  it('23F-G-003/004: đồ nội thất mang `model` (thay mẫu/đặt mẫu Pascal) ra thân PUT hợp lệ và giữ `model` (J-v3, W3b)', () => {
     const furnitureId = sampleFurnitureId(0);
     const model = { id: 'dining-chair', src: '/items/dining-chair/model.glb' };
     const swapped = applyPatch(normalizeSpatial(SAMPLE_BUILDING), [
@@ -77,7 +77,7 @@ describe('changedLevelIds — B-V8-41: đích lưu là mọi tầng có thứ b�
   const furniture = readEntity(base, 'furniture', furnitureId);
 
   if (furniture === null) {
-    throw new Error('bộ mẫu thiếu đồ đạc 0');
+    throw new Error('bộ mẫu thiếu đồ nội thất 0');
   }
 
   it('cùng một đồ thị thì không tầng nào', () => {
@@ -93,14 +93,14 @@ describe('changedLevelIds — B-V8-41: đích lưu là mọi tầng có thứ b�
     expect(changedLevelIds(base, next)).toEqual([host?.levelId]);
   });
 
-  it('đồ đạc dời sang tầng khác thì ra cả tầng cũ lẫn tầng mới', () => {
+  it('đồ nội thất dời sang tầng khác thì ra cả tầng cũ lẫn tầng mới', () => {
     const target = furniture.levelId === sampleLevelId(2) ? sampleLevelId(3) : sampleLevelId(2);
     const next = applyPatch(base, [{ changes: { levelId: target }, id: furnitureId, kind: 'furniture', op: 'update' }]);
 
     expect([...changedLevelIds(base, next)].sort()).toEqual([furniture.levelId, target].sort());
   });
 
-  it('thêm một đồ đạc thì ra tầng ấy; thêm rồi xoá thì không — lớp gửi đi y như cũ', () => {
+  it('thêm một đồ nội thất thì ra tầng ấy; thêm rồi xoá thì không — lớp gửi đi y như cũ', () => {
     const extra: Furniture = { ...furniture, id: sampleFurnitureId(99) };
     const added = applyPatch(base, [{ entity: extra, kind: 'furniture', op: 'add' }]);
     const removed = applyPatch(added, [{ id: extra.id, kind: 'furniture', op: 'remove' }]);

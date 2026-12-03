@@ -126,7 +126,7 @@ const FURNITURE_KIND_LABELS: Readonly<Record<FurnitureKind, string>> = {
   washingMachine: 'Máy giặt',
   shower: 'Buồng tắm đứng',
   stair: 'Cầu thang',
-  other: 'Đồ đạc',
+  other: 'Đồ nội thất khác',
 };
 
 function finding(
@@ -272,7 +272,7 @@ export const checkRoomFurnitureMismatch: FitoutCheck = (context) => {
         [item.id, room.id],
         `${furnitureText(item.kind, item.id, context)} nằm trong ${roomText(room, context)}, ` +
           `không phù hợp với công năng phòng.`,
-        `Đổi công năng ${displayCodeIn(context.graph, room.id)} cho khớp với đồ đạc, hoặc sửa loại của ${displayCodeIn(context.graph, item.id)}, ` +
+        `Đổi công năng ${displayCodeIn(context.graph, room.id)} cho khớp với đồ nội thất, hoặc sửa loại của ${displayCodeIn(context.graph, item.id)}, ` +
           `hoặc chuyển ${displayCodeIn(context.graph, item.id)} sang phòng khác.`,
       ),
     );
@@ -416,7 +416,7 @@ export const checkWindowOnInnerWall: FitoutCheck = (context) => {
  */
 export const roomFurnitureMismatchRule: Rule = {
   code: 'ROOM-FURNITURE-MISMATCH',
-  name: 'Đồ đạc hợp với công năng phòng',
+  name: 'Nội thất hợp với công năng phòng',
   group: 'area',
   severity: 'warning',
   scope: 'level',

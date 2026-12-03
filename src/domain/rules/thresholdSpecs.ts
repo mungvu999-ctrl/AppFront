@@ -357,7 +357,7 @@ export const RULE_THRESHOLD_SPECS: readonly RuleThresholdSpec[] = Object.freeze(
   {
     key: 'furniture.minClashMm',
     ruleCode: 'FURNITURE-CLASH',
-    label: 'Độ chồng lấn tối thiểu để tính là đồ đạc va nhau',
+    label: 'Độ chồng lấn tối thiểu để tính là đồ nội thất va nhau',
     unit: 'mm',
     // 1 mm is the noise floor of traced furniture outlines; below it every chair
     // against a wall is a clash. At 200 mm a chair pushed a hand's width into

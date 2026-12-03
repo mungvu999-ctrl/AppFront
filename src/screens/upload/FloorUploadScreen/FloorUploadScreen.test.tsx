@@ -259,7 +259,7 @@ describe('FloorUploadScreenView — breadcrumb', () => {
     renderWithProviders(<FloorUploadScreenView {...scenarioFor('success')} projectName="Nhà phố Quận 3" />);
 
     const nav = screen.getByRole('navigation', { name: 'Đường dẫn trang' });
-    expect(nav).toHaveTextContent('Dự án›Nhà phố Quận 3›Tải lên bản vẽ');
+    expect(nav).toHaveTextContent('Dự án›Nhà phố Quận 3›Tải bản vẽ');
   });
 });
 
@@ -360,24 +360,24 @@ describe('FloorUploadScreen — không tự viết giới hạn dung lượng', 
 /* (d) Nút chặn nêu tên tầng thiếu và cuộn tới đó.                             */
 /* -------------------------------------------------------------------------- */
 
-describe('FloorUploadScreenView — công tắc nhận diện đồ đạc (QT-FURN-TOGGLE)', () => {
+describe('FloorUploadScreenView — công tắc nhận diện đồ nội thất (QT-FURN-TOGGLE)', () => {
   it('vẽ công tắc theo cờ dự án và gọi lưu khi bấm; chỉ đọc thì khoá', () => {
     const setDetectFurniture = vi.fn();
     const furniture = { detectFurniture: false, isSaving: false, saveError: null, setDetectFurniture };
     const { unmount } = renderWithProviders(<FloorUploadScreenView {...scenarioFor('success')} detectFurniture={furniture} />);
-    const toggle = screen.getByRole('switch', { name: /Nhận diện đồ đạc/u });
+    const toggle = screen.getByRole('switch', { name: /Nhận diện đồ nội thất/u });
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     fireEvent.click(toggle);
     expect(setDetectFurniture).toHaveBeenCalledWith(true);
     unmount();
 
     renderWithProviders(<FloorUploadScreenView {...scenarioFor('success')} canEdit={false} detectFurniture={furniture} />);
-    expect(screen.getByRole('switch', { name: /Nhận diện đồ đạc/u })).toBeDisabled();
+    expect(screen.getByRole('switch', { name: /Nhận diện đồ nội thất/u })).toBeDisabled();
   });
 
   it('không có cờ thì không vẽ công tắc', () => {
     renderWithProviders(<FloorUploadScreenView {...scenarioFor('success')} />);
-    expect(screen.queryByRole('switch', { name: /Nhận diện đồ đạc/u })).toBeNull();
+    expect(screen.queryByRole('switch', { name: /Nhận diện đồ nội thất/u })).toBeNull();
   });
 });
 

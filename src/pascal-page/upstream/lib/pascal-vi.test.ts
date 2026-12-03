@@ -42,7 +42,7 @@ describe('pascal-vi (G5-03 registry)', () => {
   it('UX41 U51: type id → Vietnamese kind for the multi-select summary', () => {
     expect(kindNameVi('wall')).toBe('tường')
     expect(kindNameVi('door')).toBe('cửa đi')
-    expect(kindNameVi('item')).toBe('đồ vật')
+    expect(kindNameVi('item')).toBe('nội thất')
     expect(kindNameVi('roof-segment')).toBe('mảng mái')
     expect(kindNameVi('zone')).toBe('phòng')
     expect(kindNameVi('made-up-kind')).toBe('made up kind')

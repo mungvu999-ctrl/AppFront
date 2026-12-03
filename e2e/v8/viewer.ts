@@ -39,7 +39,7 @@ export async function waitForViewerReady(page: Page): Promise<void> {
  * `canEdit` thì bấm chuột mới chọn được — bài R1 của `viewer3d.spec.ts`).
  */
 export async function openViewer(page: Page, role?: Role): Promise<void> {
-  /* Ảnh xem trước của thư viện đồ đạc ở bộ mẫu trỏ ra `example.com`: đừng để bài
+  /* Ảnh xem trước của thư viện đồ nội thất ở bộ mẫu trỏ ra `example.com`: đừng để bài
      phụ thuộc mạng ngoài. */
   await page.route('https://example.com/**', (route) =>
     route.fulfill({ status: 204, body: '' }),

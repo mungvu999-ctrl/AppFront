@@ -111,7 +111,7 @@ describe('toPascalScene — đường hỏng', () => {
     );
 
     expect(entityNodeCount(scene)).toBe(0);
-    expect(skipped.map((item) => item.kind)).toEqual(['tầng', 'tường', 'phòng', 'đồ đạc']);
+    expect(skipped.map((item) => item.kind)).toEqual(['tầng', 'tường', 'phòng', 'đồ nội thất']);
     expect(skipped[1]?.reason).toContain(LEVEL.id);
   });
 
@@ -179,13 +179,13 @@ describe('toPascalScene — đường hỏng', () => {
     expect(skipped[1]?.reason).toContain('toạ độ');
   });
 
-  it('bỏ qua đồ đạc có góc quay hoặc hộp bao không đo được', () => {
+  it('bỏ qua đồ nội thất có góc quay hoặc hộp bao không đo được', () => {
     const { skipped } = toPascalScene(
       graphOf({ furniture: [{ ...ITEM, rotationDeg: Number.NaN }] }),
     );
 
     expect(skipped).toHaveLength(1);
-    expect(skipped[0]?.kind).toBe('đồ đạc');
+    expect(skipped[0]?.kind).toBe('đồ nội thất');
   });
 
   it('số node viết ra cộng số dòng bỏ qua bằng số đối tượng vào', () => {
@@ -358,7 +358,7 @@ describe('toSpatialGraph — đường hỏng', () => {
     expect(skipped[0]?.id).toBe('shelf_abc');
   });
 
-  it('dựng hộp bao quanh tâm cho đồ đạc Pascal đặt, khi siêu dữ liệu không có hộp', () => {
+  it('dựng hộp bao quanh tâm cho đồ nội thất Pascal đặt, khi siêu dữ liệu không có hộp', () => {
     const item: PascalNode = {
       object: 'node',
       id: 'item_qv12ab34cd56',

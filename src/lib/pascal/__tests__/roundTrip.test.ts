@@ -142,7 +142,7 @@ describe('vòng tròn AppFront → Pascal → AppFront', () => {
   const original = createSampleBuilding();
   const returned = roundTrip(original);
 
-  it('vẫn đủ 4 tầng, 48 tường, 16 ô mở, 21 đồ đạc, 14 phòng', () => {
+  it('vẫn đủ 4 tầng, 48 tường, 16 ô mở, 21 đồ nội thất, 14 phòng', () => {
     expect(returned.levels).toHaveLength(SAMPLE_LEVEL_COUNT);
     expect(returned.walls).toHaveLength(SAMPLE_WALL_COUNT);
     expect(returned.openings).toHaveLength(SAMPLE_DOOR_COUNT + SAMPLE_WINDOW_COUNT);
@@ -195,7 +195,7 @@ describe('vòng tròn AppFront → Pascal → AppFront', () => {
     expect(roundTrip(gappy).levels.map((level) => level.elevationMm)).toEqual([0, 3600, 7200, 12_000]);
   });
 
-  it('giữ góc quay của đồ đạc qua phép đổi độ ↔ radian', () => {
+  it('giữ góc quay của đồ nội thất qua phép đổi độ ↔ radian', () => {
     const turned = createSampleBuilding();
     const first = turned.furniture[0] as Furniture;
 

@@ -29,7 +29,7 @@ function Lines({ lines, as: Tag = 'p', className }: { lines: readonly string[]; 
 }
 
 const NOTES = [
-  { win: '0.055,0.07,0.09,0.1', num: '01', title: ['Một bộ bản vẽ,', 'từng nét một'], body: 'Mặt bằng ba tầng và một mặt cắt. Trục, tường, cửa, đồ đạc: được đọc theo đúng thứ tự người vẽ.' },
+  { win: '0.055,0.07,0.09,0.1', num: '01', title: ['Một bộ bản vẽ,', 'từng nét một'], body: 'Mặt bằng ba tầng và một mặt cắt. Trục, tường, cửa, đồ nội thất: được đọc theo đúng thứ tự người vẽ.' },
   { win: '0.1,0.115,0.185,0.2', num: '02', title: ['AI chấm bài', 'bằng bút chì đỏ'], body: 'AI đọc cả bốn hình: khoanh cửa, gạch chân tường, ghi tên và diện tích từng phòng, đọc cao độ từng tầng. Chỗ nào chưa đúng, bạn sửa lại.' },
   { win: '0.2,0.215,0.3,0.315', num: '03', title: ['Ba tầng,', 'tách ra để đọc'], body: 'Cao độ lấy từ mặt cắt. Ba mặt bằng nghiêng thành trục đo, nhấc lên đúng tầng của mình, rồi ghép lại thành một mô hình.' },
   { win: '0.32,0.335,0.355,0.37', num: '04', title: ['Từ trang sách', 'lên bàn làm việc'], body: 'Cùng tờ bản vẽ ấy, in ra và đặt trên bàn.' },
@@ -74,7 +74,8 @@ export default function Combo() {
               <span className="cb-live-go">Xem phòng khách 3D</span>
               <span className="cb-live-wait">Đang tải mô hình 3D…</span>
             </button>
-            <div className="cb-scrim" data-win="0.37,0.39,0.49,0.51" aria-hidden="true">
+            {/* From the match cut on (the drawing grows under note 04), not from the desk: LP-03. */}
+            <div className="cb-scrim" data-win="0.335,0.35,0.49,0.51" aria-hidden="true">
               <div className="cb-scrim-desk" data-rest="" />
             </div>
             <div className="cb-scrim" data-win="0.5,0.53,2,2" aria-hidden="true">

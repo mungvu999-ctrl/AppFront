@@ -1,7 +1,7 @@
 /**
  * AppFront → Pascal: đồ thị không gian thành cảnh `{ nodes, rootNodeIds }`.
  *
- * Chuyển **sáu** loại đối tượng — tầng, tường, cửa đi, cửa sổ, phòng, đồ đạc —
+ * Chuyển **sáu** loại đối tượng — tầng, tường, cửa đi, cửa sổ, phòng, đồ nội thất —
  * thành **bảy** loại node, cộng hai node tổng hợp là khu đất và công trình. Một
  * phòng ra hai node: `zone` là khối không gian, `slab` là mặt sàn thật nhìn
  * thấy được. Trục định vị, kích thước và ghi chú **không** có loại node tương
@@ -172,12 +172,12 @@ const SITE_MARGIN_M = 2.5;
 const SITE_FALLBACK_HALF_SIZE_M = 15;
 
 /**
- * Chiều cao DANH NGHĨA của từng loại đồ đạc, milimét.
+ * Chiều cao DANH NGHĨA của từng loại đồ nội thất, milimét.
  *
  * `Furniture` của AppFront chỉ lưu hộp bao mặt bằng, không lưu chiều cao. Bản
  * đầu vì thế đặt chiều cao 0 — và 0 không phải "chưa biết", nó là một hộp dày
  * 0 mm: `PreviewModel` (`nodes/item/renderer.tsx:521`) dựng
- * `boxGeometry [w, h, d]` nên đồ đạc ra một tờ giấy không nhìn thấy.
+ * `boxGeometry [w, h, d]` nên đồ nội thất ra một tờ giấy không nhìn thấy.
  *
  * Bảng này là **số danh nghĩa, không phải số đo**, và nó không bao giờ đi
  * ngược về đồ thị: lượt về dựng lại hộp bao từ `metadata.appfront.boundingBox`
@@ -736,7 +736,7 @@ export const openingNodeOf = (
 };
 
 /* -------------------------------------------------------------------------- */
-/* Phòng và đồ đạc.                                                            */
+/* Phòng và đồ nội thất.                                                            */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -917,7 +917,7 @@ const STAIR_SIDE_MATERIAL = 'library:concrete-plaster';
 const STAIR_BOTH_RAILS_M = 1.2;
 
 /**
- * Đồ đạc `stair` thành thang Pascal thật: một `stair` + một `stair-segment`.
+ * Đồ nội thất `stair` thành thang Pascal thật: một `stair` + một `stair-segment`.
  *
  * Bộ vẽ dựng đoạn thang từ GỐC của nó theo +z cục bộ, bề rộng cân quanh x = 0
  * (`viewer/systems/stair/stair-system.tsx:166-169,209-210`), đoạn đầu ở gốc của thang
@@ -1740,7 +1740,7 @@ export const toPascalScene = (
     /* Gợi ý của máy chưa được nhận thì chưa vào cảnh 3D (B3, C6): chỉ một viền mỏng trên sàn,
        đồ sinh ra (`DRESS-`) nên không bao giờ lưu, không tính là đồ. */
     if (furniture.suggested === true) {
-      skipped.push(skip(furniture.id, 'đồ đạc', 'Gợi ý của máy chưa được nhận.'));
+      skipped.push(skip(furniture.id, 'đồ nội thất', 'Gợi ý của máy chưa được nhận.'));
       const outlineLevel = levelNodeIdOf.get(furniture.levelId);
       const outline = suggestedOutlineOf(
         furniture,
@@ -1766,8 +1766,8 @@ export const toPascalScene = (
       skipped.push(
         skip(
           furniture.id,
-          'đồ đạc',
-          `Đồ đạc thuộc tầng ${furniture.levelId} mà tầng ấy không có trong bản vẽ.`,
+          'đồ nội thất',
+          `Đồ nội thất thuộc tầng ${furniture.levelId} mà tầng ấy không có trong bản vẽ.`,
         ),
       );
       continue;
@@ -1785,7 +1785,7 @@ export const toPascalScene = (
       )
     ) {
       skipped.push(
-        skip(furniture.id, 'đồ đạc', 'Vị trí, góc quay hoặc hộp bao không phải một số đo được.'),
+        skip(furniture.id, 'đồ nội thất', 'Vị trí, góc quay hoặc hộp bao không phải một số đo được.'),
       );
       continue;
     }

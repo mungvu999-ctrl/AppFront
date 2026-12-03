@@ -131,7 +131,7 @@ const ENTITY_KIND_LABELS: Readonly<Record<EntityKind, string>> = {
   level: 'Tầng',
   wall: 'Tường',
   opening: 'Lỗ mở',
-  furniture: 'Đồ đạc',
+  furniture: 'Nội thất',
   room: 'Phòng',
   axis: 'Trục',
   dimension: 'Kích thước',
@@ -420,7 +420,7 @@ const DIFF_FIELDS_BY_KIND: Readonly<Record<EntityKind, readonly DiffField[]>> = 
   ],
   furniture: [
     { key: 'rotationDeg', label: 'Góc xoay', format: anglePair },
-    { key: 'kind', label: 'Loại đồ đạc', format: enumPair(FURNITURE_KIND_LABELS) },
+    { key: 'kind', label: 'Loại đồ nội thất', format: enumPair(FURNITURE_KIND_LABELS) },
   ],
   room: [
     { key: 'areaM2', label: 'Diện tích', format: areaPair },

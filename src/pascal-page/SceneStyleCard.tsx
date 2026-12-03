@@ -1,5 +1,5 @@
 /**
- * Thẻ "Phong cách" của trang 3D: chọn một trong năm bộ vật liệu/đồ đạc của cảnh (J6).
+ * Thẻ "Phong cách" của trang 3D: chọn một trong năm bộ vật liệu/đồ nội thất của cảnh (J6).
  * Phong cách chỉ đọc lúc mở trang (J9), nên đổi = ghi khoá rồi nạp lại trang — trước đó
  * lưu hết việc đang dở: Pascal lưu ngay → bộ tự lưu tầng xả → nạp lại.
  *

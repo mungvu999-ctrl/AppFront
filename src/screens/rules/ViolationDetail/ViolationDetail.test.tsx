@@ -12,7 +12,7 @@
  *
  * Không mảng viết tay: `SUCCESS_ARGS` dựng từ một lượt `runRules()` THẬT trên
  * `CLEAN_BUILDING_SCENARIO` (bộ mẫu chuẩn A14), lọc lấy một vi phạm
- * `FURNITURE-CLASH` thật (đồ đạc chồng tường/nhau) — hợp lý cho hành động
+ * `FURNITURE-CLASH` thật (đồ nội thất chồng tường/nhau) — hợp lý cho hành động
  * "xoá đối tượng". `PARTIAL_ARGS` dùng vi phạm `WALL-THICKNESS` thật trên
  * `VIOLATED_BUILDING_SCENARIO` — tường mỏng không có hành động tự động nào sửa
  * được (không phải xoá, không phải đổi tên phòng), nên đúng nghĩa trạng thái 3
@@ -163,7 +163,7 @@ function figureOf(
   };
 }
 
-/** Nhóm 1 — `FURNITURE-CLASH` thật trên bộ mẫu "sạch": đồ đạc chồng tường/nhau. */
+/** Nhóm 1 — `FURNITURE-CLASH` thật trên bộ mẫu "sạch": đồ nội thất chồng tường/nhau. */
 const NORMALIZED_CLEAN = normalizeSpatial(CLEAN_BUILDING_SCENARIO.graph);
 const CLEAN_RESULT = runRules(NORMALIZED_CLEAN, { registry: REGISTRY });
 
@@ -179,7 +179,7 @@ const SUCCESS_RULE = ruleOf(SUCCESS_VIOLATION.ruleCode);
 const SUCCESS_ENTITY = NORMALIZED_CLEAN.byId[SUCCESS_VIOLATION.entityId];
 
 if (SUCCESS_ENTITY === undefined || !isEntityOfKind('furniture', SUCCESS_ENTITY)) {
-  throw new Error(`entityId "${SUCCESS_VIOLATION.entityId}" không phải một đồ đạc thật`);
+  throw new Error(`entityId "${SUCCESS_VIOLATION.entityId}" không phải một đồ nội thất thật`);
 }
 
 const SUCCESS_CONFIDENCE_LABEL = formatNumber(SUCCESS_ENTITY.confidence, { fractionDigits: 2 });
@@ -191,7 +191,7 @@ const SUCCESS_CAUSES: readonly ViolationCause[] = [
   },
   {
     id: 'rule-group',
-    text: `đồ đạc có thể đã được đặt sai vị trí trong bước dựng mô hình, vì đây là luật thuộc nhóm ${RULE_GROUP_LABELS[SUCCESS_RULE.group]}`,
+    text: `đồ nội thất có thể đã được đặt sai vị trí trong bước dựng mô hình, vì đây là luật thuộc nhóm ${RULE_GROUP_LABELS[SUCCESS_RULE.group]}`,
   },
 ];
 
@@ -199,7 +199,7 @@ const SUCCESS_OBJECTS: readonly ViolationObject[] = [
   {
     entityId: SUCCESS_ENTITY.id,
     code: displayCodeIn(NORMALIZED_CLEAN, SUCCESS_ENTITY.id),
-    kindLabel: 'Đồ đạc',
+    kindLabel: 'Đồ nội thất',
     confidenceLabel: SUCCESS_CONFIDENCE_LABEL,
     isSubject: true,
   },
@@ -209,7 +209,7 @@ const SUCCESS_ACTIONS: readonly ViolationAction[] = [
   {
     kind: 'deleteObject',
     label: 'xoá đối tượng',
-    description: 'gỡ đồ đạc khỏi mô hình; hoàn tác được trong 8 giây.',
+    description: 'gỡ đồ nội thất khỏi mô hình; hoàn tác được trong 8 giây.',
     affectedEntityIds: [SUCCESS_ENTITY.id],
   },
 ];

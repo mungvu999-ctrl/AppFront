@@ -191,7 +191,7 @@ const levelModeLabels: Record<string, string> = {
 // AppFront (wall-review-ux): segmented control, always labelled — the old cycle button was icon-only
 // below 1500 px and users could not find "full-height walls".
 const WALL_SEGMENTS: readonly { mode: WallMode; label: string; hint: string }[] = [
-  { mode: 'down', label: 'Thấp', hint: 'Tường thấp: hạ hết tường, nhìn rõ đồ đạc' },
+  { mode: 'down', label: 'Thấp', hint: 'Tường thấp: hạ hết tường, nhìn rõ đồ nội thất' },
   { mode: 'cutaway', label: 'Cắt', hint: 'Tường cắt: ẩn các bức tường quay về phía camera' },
   { mode: 'up', label: 'Đầy đủ', hint: 'Tường cao đủ: dựng đủ chiều cao mọi bức tường' },
   { mode: 'translucent', label: 'Mờ', hint: 'Tường trong mờ: thấy xuyên qua mọi tường' },

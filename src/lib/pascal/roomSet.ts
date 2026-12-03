@@ -1448,7 +1448,7 @@ export const roomSetOf = (
     const forceable = cur === null || forbid === 'va chạm' || (forbid?.startsWith(FUNC_REJECT) ?? false);
     if (b !== undefined && m.sizeFrom !== 'user') {
       // F6 (vòng 17, R2 cn08/s4pn): tầng cưỡng bức thử MỌI mẫu thư viện của vai ở cỡ thật (cùng kiểm chất lượng như (a)), không
-      // chỉ mẫu dựng sẵn — mẫu dựng sẵn vân nhoè/lạc bộ chỉ là phương án cuối. Không được chồng đồ đạc (F7) hay
+      // chỉ mẫu dựng sẵn — mẫu dựng sẵn vân nhoè/lạc bộ chỉ là phương án cuối. Không được chồng đồ nội thất (F7) hay
       // thân tường / vùng mở cửa quá phần hộp đã chồng (F5-2); vẫn ≤ REAL_GROW_M mỗi trục. Món chưa xác định không đặt được thì ẨN.
       const real = realMemberOf(m);
       const wallHit = (rect: PlanRect): number => structural.reduce((s, z) => s + overlapAreaM2(rect, z), 0);
@@ -1456,7 +1456,7 @@ export const roomSetOf = (
       const boxRect = boxRectOf(b);
       const boxWall = wallHit(boxRect);
       const wallOk = (d: Dims): boolean => m.lifted === true || wallHit(realRectOf(m, b, d)) <= boxWall + ROOM_OVERLAP_TOL_M2;
-      // Codex M17-9 P2: ngân sách đồ đạc TÁCH khỏi tường — bớt chồng tường không được đổi lấy chồng đồ đạc.
+      // Codex M17-9 P2: ngân sách đồ nội thất TÁCH khỏi tường — bớt chồng tường không được đổi lấy chồng đồ nội thất.
       const furnHit = (rect: PlanRect): number => hitOf(rect) - wallHit(rect);
       const boxFurn = hitOf(boxRect) - boxWall;
       const furnOk = (rect: PlanRect): boolean => m.lifted === true || furnHit(rect) <= boxFurn + ROOM_OVERLAP_TOL_M2;
@@ -1466,7 +1466,7 @@ export const roomSetOf = (
       };
       const cands = [...new Set([...pool, ...(st === undefined || !forceable ? [] : [st])])].flatMap((f) => {
         const d = ctx.dimsOf(f);
-        // F7 (R3 ch07: tủ cỡ thật đè giường + bàn ăn): không chồng đồ đạc quá phần hộp AI đã chồng — món chưa xác nhận thà ẩn
+        // F7 (R3 ch07: tủ cỡ thật đè giường + bàn ăn): không chồng đồ nội thất quá phần hộp AI đã chồng — món chưa xác nhận thà ẩn
         // còn hơn đè đồ khác (giám khảo mù R2/R3). Tầng này chỉ còn cưỡng bức lý do công năng / luật cũ, không cưỡng bức va chạm.
         if (d === undefined || !grows(b, d) || !wallOk(d) || !furnOk(realRectOf(m, b, d))) return [];
         if (f === st ? !stockOk(f) : rejectOf(real, f, CONCEPT_LENIENT) !== undefined) return [];
@@ -1483,7 +1483,7 @@ export const roomSetOf = (
         return { to: pick.f, uniform: 'real', forced, why: `phương án cuối: ${pick.f === st ? 'mẫu dựng sẵn' : 'mẫu thư viện gần cỡ hộp nhất trong dải hợp bộ'} ở cỡ thật dù ${forced} (luật cũ không dùng được)` };
       }
       // F8: không mẫu nào của vai vừa → mẫu NHỎ HƠN cùng nhóm đồ chứa, cùng kiểm (cỡ thật, ≤ REAL_GROW_M, không chồng tường/cửa/
-      // đồ đạc, chất lượng + công năng theo vai mới). Vai mới ghi vào sổ (`role`) để dựng cảnh áp lưng / đo công năng đúng vai.
+      // đồ nội thất, chất lượng + công năng theo vai mới). Vai mới ghi vào sổ (`role`) để dựng cảnh áp lưng / đo công năng đúng vai.
       // M18 L2: giường không bao giờ thành vai đồ chứa (đôn/tủ), kể cả khi bên gọi truyền `smaller`.
       for (const sib of lead === undefined && !BED_ROLES.has(m.role) ? (m.smaller ?? []) : []) {
         const sm: SetMember = { ...real, role: sib.role };
@@ -1504,7 +1504,7 @@ export const roomSetOf = (
       const stDims = st === undefined ? undefined : ctx.dimsOf(st);
       if (forceable && st !== undefined && stDims !== undefined && stockOk(st)) {
         return grows(b, stDims)
-          ? { to: null, why: 'phương án cuối: mẫu cỡ thật va chạm tường/cửa/đồ đạc — ẩn món' }
+          ? { to: null, why: 'phương án cuối: mẫu cỡ thật va chạm tường/cửa/đồ nội thất — ẩn món' }
           : { to: null, why: `phương án cuối: hộp AI quá nhỏ cho vai — không mẫu cỡ thật nào vượt hộp dưới ${REAL_GROW_M} m` };
       }
     }
@@ -1529,7 +1529,7 @@ export const roomSetOf = (
     const cur = m.current;
     if (r.to !== null || cur === null || !BED_ROLES.has(m.role)) return r;
     // Chỉ khi mẫu cũ CHỈ thiếu chăn gối: trong công năng, không chồng thêm — không bao giờ giữ giường thu nhỏ / đè đồ (bất biến 2).
-    // Codex M17-13: lý do đầu của forbiddenOf che các lý do sau → kiểm ĐỘC LẬP công năng, trần, va chạm (tường/cửa và đồ đạc
+    // Codex M17-13: lý do đầu của forbiddenOf che các lý do sau → kiểm ĐỘC LẬP công năng, trần, va chạm (tường/cửa và đồ nội thất
     // ngân sách riêng như tầng cỡ thật).
     if (forbiddenOf(m, cur, undefined) !== 'giường chưa hoàn chỉnh') return r;
     const dims = ctx.dimsOf(cur);

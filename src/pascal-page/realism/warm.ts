@@ -2,7 +2,7 @@
  * W1: lượt vẽ tạo pipeline BẤT ĐỒNG BỘ, để GPU không treo cả trang khi biên dịch shader.
  *
  * three 0.186 vẽ thì tạo pipeline đồng bộ (`device.createRenderPipeline`); trên Windows/D3D12 mỗi vật liệu
- * đồ đạc tốn ~250 ms biên dịch DXC trên luồng chính GPU → căn hộ F1 khựng từng đợt 5–8 s, tổng ~13 s
+ * đồ nội thất tốn ~250 ms biên dịch DXC trên luồng chính GPU → căn hộ F1 khựng từng đợt 5–8 s, tổng ~13 s
  * (đo 2026-10-29, `F:/App/qa-results/perf-load-editor3d/NGUYEN-NHAN.md`).
  *
  * three đã có sẵn đường không chặn: `Pipelines.getForRender(ro, promises)` với mảng `promises` gọi
@@ -98,7 +98,7 @@ const touch = () => {
 };
 /**
  * Lần nạp đầu (nhãn `loadOverlay.ts`, KHÔNG che cảnh): kết cấu (tường, sàn, trần, cửa…) dựng trước và vẽ
- * ngay khi xong; đồ đạc dựng sau với ngân sách lớn hơn (`LOAD_BUILD_BUDGET_MS`), và khi chỉ còn đồ đạc thì
+ * ngay khi xong; đồ nội thất dựng sau với ngân sách lớn hơn (`LOAD_BUILD_BUDGET_MS`), và khi chỉ còn đồ nội thất thì
  * chỉ vẽ ~1 khung mỗi `LOAD_DRAW_MS` (mỗi khung mã hoá cả cảnh ~25–30 ms). Hết khi nhãn gỡ (yên) hoặc tự hết
  * ở `firstLoadUntil` = mốc bắt đầu nạp + `LOAD_CAP_MS` (renderer tạo lại giữa chừng không dời mốc).
  */
@@ -126,7 +126,7 @@ export function endFirstLoad(): void {
 export const isFirstLoad = (nowMs = performance.now()): boolean => nowMs < firstLoadUntil;
 const budget = (): number => (isFirstLoad() ? LOAD_BUILD_BUDGET_MS : BUILD_BUDGET_MS);
 
-/** Loại nút kết cấu (registry `useRegistry(id, type, ref)`): dựng/vẽ trước đồ đạc lúc nạp đầu. */
+/** Loại nút kết cấu (registry `useRegistry(id, type, ref)`): dựng/vẽ trước đồ nội thất lúc nạp đầu. */
 const STRUCTURE_TYPES = ['wall', 'slab', 'ceiling', 'door', 'window', 'roof', 'roof-segment', 'stair', 'stair-segment', 'column'];
 /** Hạng cộng thêm cho kết cấu — luôn trên mọi cỡ màn hình thật. */
 const STRUCT_RANK = 1e6;
@@ -165,7 +165,7 @@ let liveScene: unknown = null;
 /** Bọc lệnh vẽ khung sống của viewport (vendor `post-processing.tsx`). */
 export function liveFrame(scene: unknown, draw: () => void, nowMs = performance.now()): void {
   if (isFirstLoad(nowMs)) {
-    // Kết cấu còn chờ/vừa xong: vẽ ngay. Chỉ còn đồ đạc: ≤ 1 khung mỗi LOAD_DRAW_MS, khung bỏ vẫn giữ vòng vẽ chạy.
+    // Kết cấu còn chờ/vừa xong: vẽ ngay. Chỉ còn đồ nội thất: ≤ 1 khung mỗi LOAD_DRAW_MS, khung bỏ vẫn giữ vòng vẽ chạy.
     if (structBacklog === 0 && !structDirty && nowMs - lastLoadDraw < LOAD_DRAW_MS) return void markDirty('load-wait');
     lastLoadDraw = nowMs;
     structDirty = false;
@@ -293,7 +293,7 @@ export function installAsyncNodeBuilds(renderer: unknown, off = URL_OFF || NODE_
         // trong suốt, ngữ cảnh pass), dựng lúc khác là sai shader (đã thử: F1 ra nền đen, tối cả cảnh).
         const cover = coversScreen(object);
         const opaqueMain = !ORDER_OFF && !cover && m.isShadowPassMaterial !== true && m.transparent !== true;
-        // Lần nạp đầu: kết cấu xếp trên mọi đồ đạc; bóng/kính của kết cấu chỉ đợi hàng kết cấu, không đợi đồ đạc.
+        // Lần nạp đầu: kết cấu xếp trên mọi đồ nội thất; bóng/kính của kết cấu chỉ đợi hàng kết cấu, không đợi đồ nội thất.
         const struct = !ORDER_OFF && isFirstLoad() && isStructure(object);
         if (opaqueMain && (!chosen.has(key) || frameSpent >= budget())) {
           // Xếp hạng ở khung này, khởi động ở khung sau ngay tại chỗ vẽ (trạng thái renderer đúng lượt).
@@ -315,7 +315,7 @@ export function installAsyncNodeBuilds(renderer: unknown, off = URL_OFF || NODE_
 
 /**
  * Lưới gộp (BatchedMesh) mới có khoá shader riêng (nút batching): tới khi lượt chính vẽ được nó, vật gốc
- * phải còn hiện — ẩn sớm là sàn/đồ đạc biến mất ~1–2 s lúc nạp đầu (sàn gỗ nháy trắng, đo 05/11).
+ * phải còn hiện — ẩn sớm là sàn/đồ nội thất biến mất ~1–2 s lúc nạp đầu (sàn gỗ nháy trắng, đo 05/11).
  */
 export function markDrawReady(object: unknown, material: unknown, ro: unknown, r: Pick<RendererLike, '_pipelines'>): void {
   const o = object as { isBatchedMesh?: boolean; userData?: Record<string, unknown> } | null;
@@ -341,7 +341,7 @@ function rankFrame(): void {
   let order = [...ranked].sort((a, b) => b[1] - a[1]);
   const structOnly = order.filter(([, size]) => size >= STRUCT_RANK);
   structBacklog = structOnly.length;
-  // Còn kết cấu chờ: khung sau chỉ khởi động kết cấu (đồ đạc vẽ trước trong danh sách không chiếm ngân sách).
+  // Còn kết cấu chờ: khung sau chỉ khởi động kết cấu (đồ nội thất vẽ trước trong danh sách không chiếm ngân sách).
   if (structOnly.length) order = structOnly;
   for (const [key] of order.slice(0, take)) chosen.add(key);
   ranked.clear();
@@ -391,7 +391,7 @@ interface BindingsLike {
 /**
  * Huỷ render object chưa từng tạo bindings thì bỏ bước tạo. three (`Bindings.deleteForRender`) gọi
  * `getBindings()` để xoá, mà lời gọi ấy dựng ĐỒNG BỘ cả shader TSL nếu chưa có — R3F gỡ vật liệu/hình
- * khi đồ đạc nạp lại, W2 lại để nhiều vật chưa dựng, nên F1 mất ~1,3–1,7 s luồng chính chỉ để dựng rồi
+ * khi đồ nội thất nạp lại, W2 lại để nhiều vật chưa dựng, nên F1 mất ~1,3–1,7 s luồng chính chỉ để dựng rồi
  * vứt. Bindings chỉ sinh qua `getBindings()` (gán `_bindings`), nên `_bindings === null` là không có gì
  * để xoá. `?disable=lazydispose` tắt.
  */

@@ -443,7 +443,7 @@ export function createMergeRoomsCommand(
       `Gộp phòng ${nameOfRoom(absorbed, context)} ${formatAreaM2(absorbed.areaM2)} vào phòng ` +
         `${nameOfRoom(target, context)} ${formatAreaM2(target.areaM2)}; phòng sau khi gộp rộng ` +
         `${formatAreaM2(mergedM2)}` +
-        (rehomed.length === 0 ? '.' : `, kèm ${formatCount(rehomed.length)} đồ đạc đổi phòng.`),
+        (rehomed.length === 0 ? '.' : `, kèm ${formatCount(rehomed.length)} đồ nội thất đổi phòng.`),
       changes,
       context,
     ),
@@ -570,7 +570,7 @@ export function createSplitRoomCommand(
       ROOM_FLOOR_COMMAND_TYPES.splitRoom,
       `Tách phòng ${nameOfRoom(room, context)} ${formatAreaM2(room.areaM2)} thành ${formatAreaM2(firstM2)} và ` +
         `phòng mới "${newRoom.name}" ${displayCodeIn(context.graph, newRoom.id)} ${formatAreaM2(secondM2)}` +
-        (rehomed.length === 0 ? '.' : `, kèm ${formatCount(rehomed.length)} đồ đạc sang phòng mới.`),
+        (rehomed.length === 0 ? '.' : `, kèm ${formatCount(rehomed.length)} đồ nội thất sang phòng mới.`),
       changes,
       context,
     ),

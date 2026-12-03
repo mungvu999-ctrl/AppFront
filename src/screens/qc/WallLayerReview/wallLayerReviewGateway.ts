@@ -674,7 +674,7 @@ export const buildDrawWallCommand = (
  * `ToolCommandRequest` là "con đường duy nhất từ thanh công cụ tới dữ liệu"
  * (`toolMachine.ts:213`): nó chỉ nêu TÊN của hàm dựng lệnh và đầu vào, còn việc
  * gọi hàm nào là của tầng này. Hai loại lớp tường nhận là `wall.draw` (kết thúc
- * một cử chỉ vẽ) và `wall.split` (kết thúc một cử chỉ cắt); ô mở và đồ đạc
+ * một cử chỉ vẽ) và `wall.split` (kết thúc một cử chỉ cắt); ô mở và đồ nội thất
  * thuộc lớp khác nên rơi vào `null` chứ không bị dựng nhầm ở đây.
  */
 export function toolOutcomeToCommand(

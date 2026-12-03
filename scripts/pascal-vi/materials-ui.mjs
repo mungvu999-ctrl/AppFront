@@ -443,7 +443,7 @@ export const MATERIALS_UI_VI = {
   [`${UI}action-menu/structure-tools.tsx`]: [["iconSrc: '/icons/floor.webp', label: 'Slab' }", "iconSrc: '/icons/floor.webp', label: 'Sàn' }"]],
   [`${UI}panels/node-display.ts`]: [
     NODE_TYPE_SLAB,
-    ["label: 'Item' }", "label: 'Đồ vật' }"],
+    ["label: 'Item' }", "label: 'Nội thất' }"],
     ["label: 'Wall' }", "label: 'Tường' }"],
     ["label: 'Door' }", "label: 'Cửa đi' }"],
     ["label: 'Window' }", "label: 'Cửa sổ' }"],

@@ -131,8 +131,8 @@ describe('I2 — phương án cuối', () => {
 });
 
 describe('F6 — tầng cưỡng bức thử mẫu thư viện trước mẫu dựng sẵn', () => {
-  it('hộp AI tự chồng đồ đạc, cỡ thật không chồng thêm: chọn mẫu thư viện của vai ở cỡ thật (forced), không mẫu dựng sẵn', () => {
-    // R2 cn08: sofa trượt công năng → cũ: luôn mẫu dựng sẵn (vân nhoè, lạc bộ). Vùng đồ đạc trùng đúng hộp (boxHit = 1,7 m²).
+  it('hộp AI tự chồng đồ nội thất, cỡ thật không chồng thêm: chọn mẫu thư viện của vai ở cỡ thật (forced), không mẫu dựng sẵn', () => {
+    // R2 cn08: sofa trượt công năng → cũ: luôn mẫu dựng sẵn (vân nhoè, lạc bộ). Vùng đồ nội thất trùng đúng hộp (boxHit = 1,7 m²).
     const sofaZone: SetZone = { cx: 0, cy: 0, w: 2.2, d: 0.85, rotationDeg: 0, kind: 'table' };
     const m = mem('s', 'sofa', ['sofa-deep'], { current: 'sofa-old', stock: 'sofa', box: { cx: 0, cy: 0, w: 2, d: 0.85, rot: 0 }, shownOf: () => [1.0, 0.85, 0.85] });
     const d = roomSetOf('r', [m], new Map(), ctxOf(), [sofaZone]).get('s');
@@ -140,7 +140,7 @@ describe('F6 — tầng cưỡng bức thử mẫu thư viện trước mẫu d�
     expect(d?.forced).toMatch(/ngoài công năng/);
   });
 
-  it('F7: cỡ thật chồng thêm đồ đạc ngoài hộp → ẩn (null), không đè', () => {
+  it('F7: cỡ thật chồng thêm đồ nội thất ngoài hộp → ẩn (null), không đè', () => {
     const wide: SetZone = { cx: 0, cy: 0, w: 6, d: 6, rotationDeg: 0, kind: 'table' };
     const m = mem('s', 'sofa', ['sofa-deep'], { current: 'sofa-old', stock: 'sofa', box: { cx: 0, cy: 0, w: 1.8, d: 0.6, rot: 0 }, shownOf: () => [1.0, 0.6, 0.6] });
     expect(roomSetOf('r', [m], new Map(), ctxOf(), [wide]).get('s')?.to).toBeNull();
@@ -177,15 +177,15 @@ describe('F8 — không mẫu nào của vai vừa hộp → mẫu nhỏ hơn c�
     expect(roomSetOf('r', [closet({ smaller: [] })], new Map(), ctx8, []).get('w')?.to).toBeNull();
   });
 
-  it('mẫu nhỏ hơn cũng chồng thêm đồ đạc → ẩn, không đè', () => {
+  it('mẫu nhỏ hơn cũng chồng thêm đồ nội thất → ẩn, không đè', () => {
     const sofa: SetZone = { cx: 0, cy: 0, w: 3, d: 3, rotationDeg: 0, kind: 'sofa' };
     // Hộp tự chồng sofa 0,18 m², kệ cỡ thật chồng 0,21 m² → không nhận.
     expect(roomSetOf('r', [closet()], new Map(), ctx8, [sofa]).get('w')?.to).toBeNull();
   });
 });
 
-describe('Codex M17-9 P2 — ngân sách đồ đạc tách khỏi tường ở tầng cưỡng bức', () => {
-  it('cỡ thật bớt chồng tường nhưng chồng thêm đồ đạc → không nhận (ẩn)', () => {
+describe('Codex M17-9 P2 — ngân sách đồ nội thất tách khỏi tường ở tầng cưỡng bức', () => {
+  it('cỡ thật bớt chồng tường nhưng chồng thêm đồ nội thất → không nhận (ẩn)', () => {
     // Hộp 2,4 × 0,6 tâm (0,0) chồng tường bên x ∈ [1,0; 1,4] (0,24 m²); sofa cỡ thật rộng 2,0 không chạm tường nhưng sâu 0,9
     // chồng bàn (kind) y ∈ [0,5; 0,6] 0,2 m² ≤ 0,24 — luật gộp cũ nhận (đổi chồng tường lấy chồng đồ), luật tách không nhận.
     const wall: SetZone = { cx: 1.2, cy: 0, w: 0.4, d: 3, rotationDeg: 0 };

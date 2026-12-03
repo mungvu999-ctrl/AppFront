@@ -206,7 +206,7 @@ describe('sceneDressing (I3) — sàn, tường, vật liệu cảnh', () => {
     }
   });
 
-  it('hai phong cách cho sàn phòng gỗ và gỗ đồ đạc khác nhau', () => {
+  it('hai phong cách cho sàn phòng gỗ và gỗ đồ nội thất khác nhau', () => {
     const room = { usage: 'livingRoom', finish: 'wood' } as const;
     const refs = new Set(SCENE_STYLE_IDS.map((id) => floorMaterialOf(room, SCENE_STYLES[id])));
     expect(refs.size).toBeGreaterThan(1);

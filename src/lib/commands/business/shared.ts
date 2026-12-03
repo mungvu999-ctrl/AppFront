@@ -290,7 +290,7 @@ export const FURNITURE_KIND_LABELS: Readonly<Record<FurnitureKind, string>> = {
   washingMachine: 'máy giặt',
   shower: 'buồng tắm đứng',
   stair: 'thang',
-  other: 'đồ đạc khác',
+  other: 'đồ nội thất khác',
 };
 
 /** Every furniture kind, in the order the interface lists them. */

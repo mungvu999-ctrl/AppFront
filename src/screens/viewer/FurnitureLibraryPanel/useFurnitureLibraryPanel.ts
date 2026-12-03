@@ -20,7 +20,7 @@
  * | Định dạng (A15/P-01) | `formatNumber`/`formatLength`/`formatFileSize` |
  * | Kéo thả (I-03) | `useDragDropSession` — panel KHÔNG tự nuôi `reduceDragDrop` |
  * | Đặt được hay không (R-08) | `validateAddFurniture`, tiêm làm `DragDropDeps.validateDrop` |
- * | Thêm/xoá đồ đạc (S-07) | `createAddFurnitureCommand` / `createDeleteFurnitureCommand` |
+ * | Thêm/xoá đồ nội thất (S-07) | `createAddFurnitureCommand` / `createDeleteFurnitureCommand` |
  * | Điều phối lệnh (S-05) | `runTransaction` qua `SpatialPort` cài bằng `commit` |
  * | Hoàn tác + toast (A8/D-05) | `commit` ghi `lastCommitLabel`; `useUndoableToast` ở vỏ tự hiện |
  * | So le lưới (mục B) | `staggerSchedule` + `useMotionConditions` — không số trễ viết tay |
@@ -185,7 +185,7 @@ export function useFurnitureLibraryPanel(
   const latestRef = useRef({ items, onModelDropped: options.onModelDropped });
   latestRef.current = { items, onModelDropped: options.onModelDropped };
 
-  /** Mục thư viện của phiên kéo đang mở — `DragSession` chỉ giữ mã đồ đạc. */
+  /** Mục thư viện của phiên kéo đang mở — `DragSession` chỉ giữ mã đồ nội thất. */
   const draggedItemIdRef = useRef<string | null>(null);
 
   /* ---------------------------------------------------------------------- */

@@ -30,6 +30,9 @@ import type { Registration, Seq } from './sources';
 import { drawGroundFloor, drawOthers, flyFrom, miniCams, SPREAD } from './spread';
 import { NEEDS } from './timeline';
 
+/** Knob: story progress before a photographed chapter at which its opening frames are fetched (~1.5 screens). */
+const PRIME_AHEAD = 0.05;
+
 export interface StageInput {
   readonly ctx: CanvasRenderingContext2D;
   readonly layer: CanvasRenderingContext2D;
@@ -124,7 +127,10 @@ export function createStage(input: StageInput): Stage {
         target.rotate(reg.rot * t);
         target.translate(-cx, -cy);
       }
-      drawSheet(kit, cam, { d: 1, intro: 1, q: 1, under: 0 });
+      // The print photographed in A carries its own labels, a little off the inked ones: the ink's labels and
+      // annotation leave before the cross-fade, or every room read twice through the match cut (LP-03).
+      const lab = 1 - smooth(span(p, CH.cut[0], XFADE[0]));
+      drawSheet(kit, cam, { d: 1, intro: 1, q: 1, under: 0, annot: lab, labels: lab });
       if (t1 !== undefined && t === 0) hits.plans.push({ cam, floor: t1, off });
     }
     const room = ui.room;
@@ -255,6 +261,12 @@ export function createStage(input: StageInput): Stage {
     if (p >= NEEDS.b.prefetchAt) {
       input.b?.start();
       input.clay?.start();
+    }
+    // Opening frames a little before each photographed chapter (frames.ts: the rest comes with the playhead).
+    if (p >= NEEDS.a.from - PRIME_AHEAD) input.a?.prime();
+    if (p >= NEEDS.b.from - PRIME_AHEAD) {
+      input.b?.prime();
+      input.clay?.prime();
     }
     const hold = scrolling && p < NEEDS.a.from - 0.04;
     for (const s of [input.a, input.b, input.clay]) s?.pause(hold);
