@@ -269,3 +269,18 @@ export const sortByDisplayCode = <T extends { readonly id: string }>(
 
 /** Checks whether a string is a valid id of any entity kind. */
 export const isValidId = (id: string): boolean => readKindFromId(id) !== null;
+
+/**
+ * QA-19: mã hiển thị (`W-012`) khớp chữ người gõ vào ô tìm — không phân biệt hoa thường, bỏ `#`,
+ * khoảng trắng và gạch, và số không cần đệm 0 (`12`, `w12`, `#W-012` đều ra `W-012`). Ô trống khớp hết.
+ */
+export const matchesDisplayCode = (code: string, query: string): boolean => {
+  const compact = (text: string): string => text.toUpperCase().replace(/[#\s-]/g, '');
+  const wanted = compact(query);
+  if (wanted === '') {
+    return true;
+  }
+  const have = compact(code);
+  const unpadded = have.replace(/^([A-Z]*)0+(?=\d)/, '$1');
+  return have.includes(wanted) || unpadded.includes(wanted.replace(/^([A-Z]*)0+(?=\d)/, '$1'));
+};

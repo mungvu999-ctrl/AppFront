@@ -100,7 +100,7 @@ import { describeError, toAppError } from '@/lib/errors';
 import { readWireError } from '@/lib/errors/wireError';
 import { formatLength } from '@/lib/format/measure';
 import { formatNumber, MISSING_VALUE } from '@/lib/format/number';
-import { isScaleMissing, provisionalScaleNoticeOf, scaleStateOf } from '@/lib/viewmodel/provisionalScale';
+import { isScaleAbsurd, isScaleMissing, provisionalScaleNoticeOf, scaleStateOf } from '@/lib/viewmodel/provisionalScale';
 import {
   ACCEPT_MACHINE_CONFIRM,
   ACCEPT_MACHINE_LABEL,
@@ -396,10 +396,7 @@ export function useScaleCalibration(
     return parsed.ok ? parsed.value : null;
   }, [realLengthText]);
 
-  /**
-   * Hai vế đang xét: hàng đã chọn thắng, vì chọn một chuỗi kích thước là một
-   * câu trả lời dứt khoát; đoạn vẽ tay chỉ nói lên điều gì khi đã có chiều dài.
-   */
+  /** Hai vế đang xét: hàng đã chọn thắng (câu trả lời dứt khoát); đoạn vẽ tay chỉ có nghĩa khi đã có chiều dài. */
   /* Không có chuỗi kích thước thì chỉ còn đoạn tham chiếu — cùng luật `effectiveMethod` của panel (G52 14-C-016). */
   const computedMethod: ScaleCalibrationMethod = rawRows.length === 0 ? 'referenceLine' : method;
   const numerator: Millimetres | null =
@@ -767,6 +764,7 @@ export function useScaleCalibration(
     dragRef,
     setApplyOutcome,
     setApplyNotice,
+    navigate,
   });
 
   const canEdit = can('edit', 'layer', { roles });
@@ -1023,7 +1021,8 @@ export function useScaleCalibration(
     const isMachineProposal = proposedRatio !== null && (isAutoSuggestion || isRowProposal);
     // R9 (phản biện X F5): số máy chỉ ước / chưa xác định không áp bằng nút chính.
     const machineGate = machineScaleGateOf(isMachineProposal, floorLayer.scaleState, floorLayer.scaleReasons);
-    const canApply = proposedRatio !== null && machineGate === null;
+    const isAbsurd = proposedRatio !== null && isScaleAbsurd(planSizeAt(layerDocument, proposedRatio)); // QA-14
+    const canApply = proposedRatio !== null && machineGate === null && !isAbsurd;
 
     return {
       state,
@@ -1089,7 +1088,7 @@ export function useScaleCalibration(
           realLengthError:
             realLengthText.trim() !== '' && (typedLength === null || typedLength <= 0)
               ? COPY.realLengthInvalid
-              : null,
+              : isAbsurd ? COPY.scaleAbsurd : null,
           realLengthHint:
             nearestOcrValue === null ? null : realLengthHint(formatNumber(nearestOcrValue)),
           resultLabel: proposedRatio === null ? null : formatScaleDensity(proposedRatio),
@@ -1116,7 +1115,7 @@ export function useScaleCalibration(
         applyScope: effectiveApplyScope,
         applyScopeOptions,
         canApply,
-        ...(canApply ? {} : { applyMissingHint: machineGate === null ? COPY.applyMissingHint : MEASURE_FIRST_HINT }),
+        ...(canApply ? {} : { applyMissingHint: isAbsurd ? COPY.scaleAbsurd : machineGate === null ? COPY.applyMissingHint : MEASURE_FIRST_HINT }),
         ...(isMachineProposal && machineGate === null ? { applyLabel: COPY.machineApplyLabel } : {}),
         ...(machineGate === null
           ? {}

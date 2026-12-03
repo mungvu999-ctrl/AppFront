@@ -35,6 +35,7 @@ const ADVANCED_TITLE = 'Thông số nâng cao';
 const LENGTH_FACT = 'Dài';
 const THICKNESS_FACT = 'Dày';
 const HEIGHT_LABEL = 'Chiều cao';
+const HEIGHT_INPUT_LABEL = 'Chiều cao tường';
 const CONFIDENCE_SCORE_LABEL = 'Điểm tin cậy';
 const MATERIAL_LABEL = 'Vật liệu';
 const MATERIAL_PLAIN_LABEL = 'Tường thường';
@@ -152,6 +153,8 @@ export function WallLayerInspector(props: WallLayerInspectorProps) {
   const tier = wallConfidenceTierOf(row?.isReviewed ?? false, row?.isLowConfidence ?? false, row?.confidence ?? inspector.confidence);
   /* P03: cùng điều kiện với đổi độ dày (vai sửa, không khoá tỷ lệ); tường cong vẫn chỉ đọc. */
   const lengthEdit = !isViewerRole && lockText === null && panel.onChangeLength !== undefined ? (inspector.lengthEdit ?? null) : null;
+  /* QA-17: chiều cao không phụ thuộc tỷ lệ — chỉ cần vai sửa. */
+  const heightEdit = !isViewerRole && panel.onChangeHeight !== undefined ? (inspector.heightEdit ?? null) : null;
 
   return (
     <>
@@ -241,7 +244,19 @@ export function WallLayerInspector(props: WallLayerInspectorProps) {
 
       <QcInspectorSection title={ATTRIBUTES_TITLE}>
         <ValueRow label={KIND_LABEL} value={inspector.kindLabel} />
-        <ValueRow label={HEIGHT_LABEL} value={inspector.heightLabel} />
+        {heightEdit === null ? (
+          <ValueRow label={HEIGHT_LABEL} value={inspector.heightLabel} />
+        ) : (
+          <div className="flex flex-col">
+            <span className={FIELD_LABEL}>{HEIGHT_LABEL}</span>
+            <LengthField
+              edit={heightEdit}
+              key={`${inspector.id}:h:${heightEdit.valueText}`}
+              label={HEIGHT_INPUT_LABEL}
+              onCommit={(heightMm) => panel.onChangeHeight?.(inspector.id, heightMm)}
+            />
+          </div>
+        )}
         {isViewerRole || panel.onChangeMaterial === undefined ? (
           <ValueRow label={MATERIAL_LABEL} value={inspector.isGlass === true ? MATERIAL_GLASS_LABEL : MATERIAL_PLAIN_LABEL} />
         ) : (

@@ -771,13 +771,14 @@ describe('P04 cụm C — thanh tra phòng chỉ mời việc làm được (SCR
     expect(await screen.findByText('Không có tên nào cần chuẩn hoá — mọi tên phòng đã đúng kiểu câu.')).toBeInTheDocument();
   });
 
-  it('[BUG-624] diện tích không chiếm chỗ của tên trên hàng: nằm ở title và tên đọc của hàng', async () => {
+  it('[BUG-624 → QA-21] hàng hiện diện tích ngắn (không hậu tố); câu đầy đủ ở title và tên đọc của hàng', async () => {
     await renderSettled('partial');
     const [firstRow] = screen.getAllByRole('option');
     const area = firstRow?.getAttribute('title') ?? '';
 
     expect(area).toMatch(/m²/u);
-    expect(firstRow?.textContent).not.toContain(area);
+    expect(firstRow?.textContent).toMatch(/\d+,\d{2} m²/u);
+    expect(firstRow?.textContent).not.toContain('thông thuỷ');
     expect(firstRow?.getAttribute('aria-label')).toContain(area);
   });
 

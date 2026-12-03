@@ -72,9 +72,12 @@ export function CustomThicknessField({
 export function LengthField({
   edit,
   onCommit,
+  label = LENGTH_INPUT_LABEL,
 }: {
   readonly edit: { readonly valueText: string; readonly unit: 'mm' | 'm' };
   readonly onCommit: (lengthMm: number) => void;
+  /** Tên truy cập của ô; mặc định "Chiều dài tường" (QA-17 dùng lại cho "Chiều cao tường"). */
+  readonly label?: string;
 }) {
   const [text, setText] = useState(edit.valueText);
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +110,7 @@ export function LengthField({
         <input
           aria-describedby={error === null ? undefined : errorId}
           aria-invalid={error !== null}
-          aria-label={LENGTH_INPUT_LABEL}
+          aria-label={label}
           className="h-9 min-w-0 flex-1 rounded-md border border-border-default bg-bg-surface px-2 text-[14px] tabular-nums text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           inputMode="decimal"
           onBlur={commit}

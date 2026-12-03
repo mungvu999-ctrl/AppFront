@@ -145,7 +145,7 @@ import type {
 } from '@/domain/spatial/types';
 import type { PointMm } from '@/domain/units/compare';
 import { millimetresPerPixel, pixels, scaleFromRatio, type Scale } from '@/domain/units/scale';
-import { millimetres } from '@/domain/units/types';
+import { millimetres, squareMetres } from '@/domain/units/types';
 import { createColoringMode, type PaintSubject } from '@/lib/coloring/modes';
 import type { ColorTokenName } from '@/lib/coloring/scales';
 import {
@@ -231,6 +231,9 @@ import {
  * Hai câu từ chối của gộp/tách BẮT BUỘC nói ra bước đi tiếp cụ thể: một lời từ
  * chối không kèm việc phải làm thì người duyệt đứng lại giữa màn.
  */
+/** QA-22: đường bao máy dựng lệch vài phần trăm so với vùng dò lại — chấp nhận tới 10 % hụt. */
+const MERGE_AREA_FLOOR_RATIO = 0.9;
+
 export const ROOM_LABEL_TEXT = {
   mergeNeedsWallRemoved:
     'Chưa gộp được: giữa hai phòng vẫn còn một đoạn tường ngăn. Sang lớp tường xoá đoạn tường đó rồi quay lại đây gộp.',
@@ -739,6 +742,8 @@ export interface RoomLabelMeasures {
   readonly areaText: string;
   /** Số phụ theo tim tường, chỉ khi số chính là thông thuỷ; vắng khi không. */
   readonly centerlineAreaText?: string;
+  /** QA-21: số chính không hậu tố ("9,53 m²") cho hàng danh sách — cột hẹp không đủ chỗ cho "thông thuỷ". */
+  readonly areaShortText?: string;
   readonly perimeterText: string;
   readonly labelAnchorMm: PointMm;
   readonly labelBoxPx: RoomLabelBoxPx | null;
@@ -797,6 +802,12 @@ export function measureRoom(
           centerlineAreaText: provisionalMeasureText(`${centerline} ${CENTERLINE_AREA_SUFFIX}`, scaleStatus, scaleSource, scaleState),
         }
       : { areaText: provisionalMeasureText(centerline, scaleStatus, scaleSource, scaleState) }),
+    areaShortText: provisionalMeasureText(
+      hasClear && room.clearAreaM2 !== undefined ? formatArea(room.clearAreaM2) : centerline,
+      scaleStatus,
+      scaleSource,
+      scaleState,
+    ),
     perimeterText: provisionalMeasureText(formatLength(computePerimeter(outlineMm)), scaleStatus, scaleSource, scaleState),
     labelAnchorMm:
       rect === null ? computeCentroid(outlineMm) : computeCentroid(cornersOfRectangle(rect)),
@@ -852,19 +863,22 @@ export function summaryOf(
   scaleStatus?: 'unresolved',
   scaleSource?: ScaleSource,
   scaleState?: WireScaleState,
+  /** QA-24: phòng mà ranh không còn tường khép kín ({@link roomGeometryNotices}). */
+  openRoomIds?: ReadonlySet<RoomId>,
 ): RoomLabelSummaryViewModel {
+  /* QA-23: tổng phải là tổng của đúng con số từng dòng hiện — dòng hiện thông thuỷ thì tổng cũng thông thuỷ, và nói ra. */
+  const allClear = rooms.length > 0 && rooms.every((room) => room.clearAreaM2 !== undefined);
+  const total = allClear
+    ? `${formatArea(squareMetres(rooms.reduce((sum, room) => sum + (room.clearAreaM2 ?? 0), 0)))} ${CLEAR_AREA_SUFFIX}`
+    : formatArea(totalArea(rooms.map((room) => room.outline.map(toPointMm))));
   return {
-    totalAreaText: provisionalMeasureText(
-      formatArea(totalArea(rooms.map((room) => room.outline.map(toPointMm)))),
-      scaleStatus,
-      scaleSource,
-      scaleState,
-    ),
+    totalAreaText: provisionalMeasureText(total, scaleStatus, scaleSource, scaleState),
     roomCount: rooms.length,
     unnamedCount: rooms.filter((room) => !hasRoomName(room)).length,
-    unclosedRoomCount: new Set(
-      violations.filter((violation) => violation.ruleCode === 'ROOM-NOT-CLOSED').map((violation) => violation.entityId),
-    ).size,
+    unclosedRoomCount: new Set([
+      ...violations.filter((violation) => violation.ruleCode === 'ROOM-NOT-CLOSED').map((violation) => violation.entityId),
+      ...(openRoomIds ?? []),
+    ]).size,
   };
 }
 
@@ -1007,52 +1021,6 @@ export function hasRoomName(room: Pick<Room, 'name' | 'source'>): boolean {
   return name !== '' && !(room.source === 'ai' && MACHINE_PLACEHOLDER_NAME.test(name));
 }
 
-/** Đường bao vượt mặt ngoài tường bao quá ngưỡng này thì gắn cờ (sai số nét vẽ nằm dưới nó). */
-const OUTLINE_SPILL_TOLERANCE_MM = 150;
-
-/**
- * Phòng có tâm trong nhà nhưng có đỉnh nằm ngoài hộp bao mặt ngoài tường của tầng — đường bao tràn ra ngoài (K10).
- * Không có tường thì không có gì để so, trả tập rỗng.
- * ponytail: hộp bao chữ nhật, nhà hình chữ L lõm vào thì không bắt được; đổi sang đa giác tường bao khi cần.
- */
-export function roomsSpillingOutside(rooms: readonly Room[], walls: readonly Wall[]): ReadonlySet<RoomId> {
-  if (walls.length === 0) {
-    return new Set();
-  }
-
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-
-  for (const wall of walls) {
-    const half = wall.thicknessMm / 2;
-
-    for (const point of [wall.centreline.start, wall.centreline.end]) {
-      minX = Math.min(minX, point.x - half);
-      minY = Math.min(minY, point.y - half);
-      maxX = Math.max(maxX, point.x + half);
-      maxY = Math.max(maxY, point.y + half);
-    }
-  }
-
-  const t = OUTLINE_SPILL_TOLERANCE_MM;
-  const outside = (p: Point): boolean => p.x < minX - t || p.x > maxX + t || p.y < minY - t || p.y > maxY + t;
-  const centreOf = (outline: readonly Point[]): Point => {
-    const xs = outline.map((p) => p.x);
-    const ys = outline.map((p) => p.y);
-
-    return { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2 };
-  };
-
-  /* Chỉ phòng THUỘC nhà (tâm nằm trong tường bao) mà có đỉnh chạy ra ngoài; phòng nằm hẳn ngoài là chuyện khác. */
-  return new Set(
-    rooms
-      .filter((room) => room.outline.length > 0 && !outside(centreOf(room.outline)) && room.outline.some(outside))
-      .map((room) => room.id),
-  );
-}
-
 /**
  * Ba chấm trạng thái.
  *
@@ -1087,11 +1055,13 @@ export function toRoomLabelRow(room: Room, options: ToRoomLabelRowOptions): Room
   return {
     id: room.id,
     codeLabel,
-    name: room.name,
+    /* QA-21: tên máy đặt viết thường ("lô gia") — hiện kiểu câu (A6), cùng cách nhãn trên bản vẽ. */
+    name: sentenceCase(room.name),
     hasName,
     usage: room.usage,
     usageLabel: ROOM_USAGE_LABELS[room.usage],
     areaText: options.measures.areaText,
+    ...(options.measures.areaShortText === undefined ? {} : { areaShortText: options.measures.areaShortText }),
     ...(options.measures.centerlineAreaText !== undefined
       ? { centerlineAreaText: options.measures.centerlineAreaText }
       : {}),
@@ -1377,7 +1347,10 @@ export function buildMergeRoomCommand(
    * nuốt cả phần móng tường ngăn, nên diện tích của nó LUÔN ≥ tổng hai phần.
    * Nhỏ hơn nghĩa là vùng vừa chọn không phải phòng gộp.
    */
-  if (computeArea(candidate.outline) < target.areaM2 + absorbed.areaM2 - AREA_TOLERANCE_M2) {
+  /* QA-22: vùng dò lại đo theo MẶT TRONG tường; so với diện tích thông thuỷ của hai phòng (cùng gốc đo), không so
+     với `areaM2` theo tim tường — gốc khác nhau làm phòng gộp thật luôn "nhỏ hơn tổng" và bị từ chối. */
+  const clearOf = (room: Room): number => room.clearAreaM2 ?? computeArea(room.outline.map(toPointMm));
+  if (computeArea(candidate.outline) < (clearOf(target) + clearOf(absorbed)) * MERGE_AREA_FLOOR_RATIO - AREA_TOLERANCE_M2) {
     return refuse(type, [ROOM_LABEL_TEXT.mergeAreaMismatch]);
   }
 

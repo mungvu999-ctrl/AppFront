@@ -247,6 +247,7 @@ export function QcWorkspace({
 }
 
 export const QC_UNDO_LABEL = 'Hoàn tác';
+export const QC_REDO_LABEL = 'Làm lại';
 export const QC_NO_CHANGES_LABEL = 'Chưa có thay đổi';
 const QC_UNDO_EMPTY_HINT = 'Chưa có thao tác để hoàn tác';
 const QC_STATUS_BAR_LABEL = 'Thanh trạng thái';
@@ -254,6 +255,8 @@ const QC_STATUS_BAR_LABEL = 'Thanh trạng thái';
 interface QcStatusBarProps {
   /** Vắng: nút "Hoàn tác" vẫn đứng cùng chỗ nhưng tắt (màn chưa có ngăn hoàn tác). */
   readonly onUndo?: (() => void) | undefined;
+  /** QA-18: có thì hiện nút "Làm lại" ngay sau "Hoàn tác"; vắng = màn chưa nối làm lại, không có nút. */
+  readonly onRedo?: (() => void) | undefined;
   /** Trạng thái lưu đã định dạng; vắng thì "Chưa có thay đổi"; `false` = màn đã nói ở QcPanelHead, không lặp. */
   readonly saveLabel?: string | false | null | undefined;
   readonly saveFailed?: boolean;
@@ -264,7 +267,7 @@ interface QcStatusBarProps {
 }
 
 /** Thanh trạng thái đáy chung: Hoàn tác trái, trạng thái lưu phải, cùng chỗ ở cả sáu màn. */
-export function QcStatusBar({ onUndo, saveLabel, saveFailed = false, children, floating = false }: QcStatusBarProps) {
+export function QcStatusBar({ onUndo, onRedo, saveLabel, saveFailed = false, children, floating = false }: QcStatusBarProps) {
   return (
     <div
       aria-label={QC_STATUS_BAR_LABEL}
@@ -288,6 +291,16 @@ export function QcStatusBar({ onUndo, saveLabel, saveFailed = false, children, f
       >
         {QC_UNDO_LABEL}
       </button>
+      {onRedo === undefined ? null : (
+        <button
+          className="rounded-md px-2 py-0.5 text-body font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
+          onClick={onRedo}
+          title="Ctrl+Shift+Z"
+          type="button"
+        >
+          {QC_REDO_LABEL}
+        </button>
+      )}
       {/* U49: chữ thanh đáy 14 px, kể cả dòng gợi ý và phím tắt của màn (vốn 12 px); một dòng, gợi ý cắt trước. */}
       <div className={cn('flex min-w-0 items-center gap-3 [&_.text-caption]:text-body', !floating && 'flex-1')}>{children}</div>
       {saveLabel === false || (floating && (saveLabel == null || saveLabel === QC_NO_CHANGES_LABEL)) ? null : <span

@@ -120,7 +120,6 @@ import {
   noticesOfRoom,
   roomCodeLabel,
   roomsOfLevel,
-  roomsSpillingOutside,
   runRoomCommand,
   runRoomRules,
   scaleOfLevel,
@@ -138,6 +137,8 @@ import {
   type RoomLabelReviewGateway,
   scaleSegmentOf,
 } from './roomLabelReviewGateway';
+import { mergeCandidatesOf, openRoomIdsOf, roomGeometryNotices, roomsSpillingOutside } from './roomGeometry';
+export { mergeCandidatesOf } from './roomGeometry';
 import { SAVE_BLOCKED_LABEL, useFloorLayerReadFailure } from '../shared/floorLayerReadFailure';
 import { SCALE_LOCK_REASON } from '../shared/floorReviewGateModel';
 import { useProvisionalScaleNotice } from '../shared/provisionalScaleNotice';
@@ -145,7 +146,6 @@ import { useScaleLock } from '../shared/useScaleLock';
 import { arrowStepHandler } from '../WallLayerReview/listArrowKeys';
 import { layerGateOf } from '../ObjectLayerReview/layerGate';
 import type {
-  RoomLabelMergeCandidate,
   RoomLabelNormalizePreview,
   RoomLabelReviewProps,
   RoomLabelScreenState,
@@ -225,7 +225,6 @@ export type UseRoomLabelReviewResult = RoomLabelReviewProps;
 /* Hằng của riêng hook.                                                        */
 /* -------------------------------------------------------------------------- */
 
-const NO_CANDIDATES: readonly RoomLabelMergeCandidate[] = [];
 
 /**
  * Tỷ lệ dùng khi tầng CHƯA hiệu chỉnh.
@@ -315,21 +314,6 @@ export function deriveRoomLabelScreenState(input: {
   return input.unnamedCount === 0 && input.visibleRooms.every((room) => room.status === 'confirmed')
     ? 'success'
     : 'partial';
-}
-
-/** Phòng khác của cùng tầng — nguyên liệu của danh sách "gộp với…". */
-export function mergeCandidatesOf(
-  rooms: readonly Room[],
-  selectedRoomId: RoomId | null,
-  codes?: ReadonlyMap<string, string>,
-): readonly RoomLabelMergeCandidate[] {
-  if (selectedRoomId === null) {
-    return NO_CANDIDATES;
-  }
-
-  return rooms
-    .filter((room) => room.id !== selectedRoomId)
-    .map((room) => ({ id: room.id, codeLabel: roomCodeLabel(room.id, codes), name: room.name }));
 }
 
 /**
@@ -565,16 +549,21 @@ export function useRoomLabelReview(
 
   const backgroundImageUrl = background?.imageUrl ?? null;
   const spillingRoomIds = useMemo(() => roomsSpillingOutside(rooms, walls), [rooms, walls]);
+  /* QA-24: đọc lại ranh phòng với tường HIỆN TẠI — xoá tường bao thì phòng hở, nói ra ngay. */
+  const openRoomIds = useMemo(() => openRoomIdsOf(rooms, walls), [rooms, walls]);
 
   const allRows = useMemo<readonly RoomLabelViewModel[]>(
     () =>
       rooms.map((room) =>
         toRoomLabelRow(room, {
           measures: measures.get(room.id) ?? measureRoom(room, scale, scaleStatus, scaleSource, scaleState),
-          notices: noticesOfRoom(violations, room.id, ruleRouteHref).filter(
-            /* G4a-30: tỷ lệ tạm thì diện tích chưa có, không nhắc "thiếu m²" trái với panel. */
-            (notice) => scaleStatus === undefined || notice.ruleCode !== 'ROOM-AREA-BELOW-MINIMUM',
-          ),
+          notices: [
+            ...roomGeometryNotices(room, rooms, openRoomIds, ruleRouteHref, roomCodes),
+            ...noticesOfRoom(violations, room.id, ruleRouteHref).filter(
+              /* G4a-30: tỷ lệ tạm thì diện tích chưa có, không nhắc "thiếu m²" trái với panel. */
+              (notice) => scaleStatus === undefined || notice.ruleCode !== 'ROOM-AREA-BELOW-MINIMUM',
+            ),
+          ],
           backgroundImageUrl,
           scale,
           codes: roomCodes,
@@ -584,6 +573,7 @@ export function useRoomLabelReview(
     [
       backgroundImageUrl,
       measures,
+      openRoomIds,
       roomCodes,
       rooms,
       ruleRouteHref,
@@ -597,8 +587,8 @@ export function useRoomLabelReview(
   );
 
   const summary = useMemo<RoomLabelSummaryViewModel>(
-    () => summaryOf(rooms, violations, scaleStatus, scaleSource, scaleState),
-    [rooms, scaleSource, scaleState, scaleStatus, violations],
+    () => summaryOf(rooms, violations, scaleStatus, scaleSource, scaleState, openRoomIds),
+    [openRoomIds, rooms, scaleSource, scaleState, scaleStatus, violations],
   );
 
   /* Cờ Z/S-20: một phòng chiếm >80 % sàn thường là khung tên bản vẽ bị dò thành phòng (B1-9). */

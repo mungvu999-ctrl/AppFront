@@ -174,6 +174,17 @@ export const IMPLAUSIBLE_MEDIAN_THICKNESS_MM = 50;
 /** Khung bản vẽ (cạnh dài của khối tường) dưới mức này thì gần như chắc tỷ lệ sai: căn hộ không gọn hơn 3 m. */
 export const TINY_FOOTPRINT_MM = 3000;
 
+/** QA-14: cạnh dài khối tường quá mức này (gấp 5 ngưỡng cảnh báo 40 m) thì tỷ lệ chắc chắn sai — khoá nút, không chỉ cảnh báo. */
+export const ABSURD_FOOTPRINT_MM = 200_000;
+
+/**
+ * QA-14: tỷ lệ cho ra căn dài hàng trăm mét — không ai cố ý nhập vậy. Chỉ xét cỡ căn: tường dày vô lý vẫn
+ * chỉ CẢNH BÁO (NGHIEM-3, người dùng là kỹ sư và có thể đúng), cỡ căn > 200 m thì chắc chắn sai số.
+ */
+export function isScaleAbsurd(planSize: { readonly widthMm: number; readonly heightMm: number } | null): boolean {
+  return planSize !== null && Math.max(planSize.widthMm, planSize.heightMm) > ABSURD_FOOTPRINT_MM;
+}
+
 /**
  * Tỷ lệ máy đo mà hình ra vô lý (Codex P1): trung vị độ dày tường < 50 mm, hoặc khung bản vẽ
  * < 3 m. Coi như chưa có tỷ lệ. Không có tường / không biết khung thì không đoán.

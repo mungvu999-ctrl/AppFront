@@ -74,7 +74,8 @@ import { WallLayerStatusBar, type WallLayerStatusBarProps } from './WallLayerSta
 import { WallLayerToolRail, type WallLayerToolRailProps } from './WallLayerToolRail';
 import type { WallLayerCanvasProps, WallLayerReviewProps } from './types';
 import type { WallOpeningLayerToggle } from './wallLayerHatch';
-import { approveAllLabelOf, type WallReviewQueue } from './wallReviewQueue';
+import { WallApproveAllButton } from './WallApproveAllButton';
+import { approveAllLabelOf, approveEverythingConfirmOf, approveEverythingLabelOf, type WallReviewQueue } from './wallReviewQueue';
 
 export interface WallLayerReviewViewProps extends WallLayerReviewProps {
   readonly toolRail: WallLayerToolRailProps;
@@ -169,12 +170,25 @@ export function WallLayerReview({
   /* U17/U32: duyệt hết đoạn máy chắc chắn — nút phụ ở đáy cột, ngay trên cổng (cổng vẫn là nút chính duy nhất). */
   const onApproveConfident = panel.isViewerRole || panel.scaleLock != null ? undefined : queue?.onApproveConfident;
   const confidentCount = queue?.confidentCount ?? 0;
-  const approveConfident =
-    onApproveConfident !== undefined && confidentCount > 0 ? (
-      <Button fullWidth onClick={onApproveConfident} size="sm" variant="secondary">
-        {approveAllLabelOf(confidentCount)}
-      </Button>
-    ) : null;
+  /* QA-16: "Duyệt hết" mọi đoạn còn chờ, hỏi lại khi còn đoạn máy chưa chắc. */
+  const onApproveAll = panel.isViewerRole || panel.scaleLock != null ? undefined : queue?.onApproveAll;
+  const pendingCount = queue?.pendingCount ?? 0;
+  const approveConfident = (
+    <>
+      {onApproveConfident !== undefined && confidentCount > 0 && confidentCount < pendingCount ? (
+        <Button fullWidth onClick={onApproveConfident} size="sm" variant="secondary">
+          {approveAllLabelOf(confidentCount)}
+        </Button>
+      ) : null}
+      {onApproveAll !== undefined && pendingCount > 0 ? (
+        <WallApproveAllButton
+          confirmText={approveEverythingConfirmOf(pendingCount, confidentCount)}
+          label={approveEverythingLabelOf(pendingCount)}
+          onApproveAll={onApproveAll}
+        />
+      ) : null}
+    </>
+  );
   const left = isCollapsed ? null : (
     <WallLayerLeftPanel
       extras={leftPanel}
@@ -248,7 +262,7 @@ export function WallLayerReview({
         rail={<WallLayerToolRail {...toolRail} readOnly={panel.isViewerRole || panel.scaleLock != null} />}
         inspector={<WallLayerInspectorPanel display={display} legend={legend} panel={panel} queue={queue} />}
         selectionKey={panel.selectedWallId}
-        status={<WallLayerStatusBar {...statusBar} onUndo={panel.isViewerRole ? undefined : panel.onUndo} readOnly={panel.isViewerRole} />}
+        status={<WallLayerStatusBar {...statusBar} onRedo={panel.isViewerRole ? undefined : panel.onRedo} onUndo={panel.isViewerRole ? undefined : panel.onUndo} readOnly={panel.isViewerRole} />}
       />
     </QcScreenFrame>
   );
