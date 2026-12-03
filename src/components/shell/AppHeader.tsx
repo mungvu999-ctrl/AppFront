@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { getButtonStyles } from '@/components/ui/buttonVariants';
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/routes/paths';
-import { PROJECT_STEPS, stepPath, stepStateText, type ProjectStepState } from '@/routes/projectSteps';
+import { nextStepIndex, PROJECT_STEPS, stepPath, stepStateText, type ProjectStepState } from '@/routes/projectSteps';
 import { BrandMark } from './BrandMark';
 import { setFlowGateSlot, useFlowGateOwned } from './flowGateStore';
 import { ProjectNav } from './ProjectNav';
@@ -53,6 +53,8 @@ export interface AppHeaderProps {
   readonly project: AppHeaderProject | null;
   /** Dự án vừa rời (N4-05): ở màn Quản trị hiện lối "Về dự án …". */
   readonly returnProject?: { readonly id: string; readonly name: string } | null | undefined;
+  /** Các dự án khác (N1) cho mục "Đổi dự án" trong menu tên dự án (NAV-03); vắng/rỗng thì không có mục. */
+  readonly otherProjects?: readonly { readonly id: string; readonly name: string }[] | undefined;
   readonly onSignOut: () => void;
 }
 
@@ -110,9 +112,9 @@ function ProjectStepBar({ project }: { readonly project: AppHeaderProject }) {
   const gateOwned = useFlowGateOwned();
   // Bước đang đứng xong → nút chính; chưa xong → nút phụ (màn tự có nút chính trong thân trang).
   const currentDone = project.stepStates?.[project.stepIndex] === 'done';
-  // UX-07: ở Tải bản vẽ mà bản vẽ đã xử lý xong thì việc kế tiếp là Duyệt tầng, không mời "Tiếp: Xử lý" lần nữa.
-  const skipToReview = project.stepIndex === 0 && project.stepStates?.[1] === 'done';
-  const nextIndex = skipToReview ? 2 : project.stepIndex + 1;
+  // UX-07/HT-01: bỏ qua bước sau đã xong — Tải bản vẽ đã xử lý → Duyệt tầng; mọi tầng đã duyệt → Mô hình 3D.
+  const nextIndex = nextStepIndex(project.stepIndex, project.stepStates);
+  const skipToReview = nextIndex > project.stepIndex + 1;
   const next = PROJECT_STEPS[nextIndex];
   // Màn ngoài bước: quay lại bước đầu tiên chưa xong (hết bước thì về bước cuối).
   const firstOpen = PROJECT_STEPS.findIndex((_, index) => project.stepStates?.[index] !== 'done');
@@ -180,7 +182,7 @@ function ProjectStepBar({ project }: { readonly project: AppHeaderProject }) {
   );
 }
 
-export function AppHeader({ accountInitials, accountLabel, showAdmin, notificationBell, project, returnProject, onSignOut }: AppHeaderProps) {
+export function AppHeader({ accountInitials, accountLabel, showAdmin, notificationBell, project, returnProject, otherProjects, onSignOut }: AppHeaderProps) {
   const adminActive = useMatch('/admin/*') !== null;
   const location = useLocation();
   const [confirmOut, setConfirmOut] = useState(false);
@@ -239,6 +241,23 @@ export function AppHeader({ accountInitials, accountLabel, showAdmin, notificati
             </summary>
             <div className="absolute left-4 top-full z-30 mt-1 min-w-[200px] rounded-md border border-border-default bg-bg-surface p-1 shadow-float">
               <ProjectNav projectId={project.id} pathname={location.pathname} search={location.search} />
+              {otherProjects !== undefined && otherProjects.length > 0 && (
+                <nav aria-label="Đổi dự án" className="mt-1 max-h-64 overflow-y-auto border-t border-border-default pt-1">
+                  <p className="px-2.5 py-1 text-[12px] text-text-muted">Đổi dự án</p>
+                  <ul className="flex flex-col gap-0.5">
+                    {otherProjects.map((other) => (
+                      <li key={other.id}>
+                        <Link
+                          to={ROUTES.project.upload(other.id)}
+                          className={cn('flex min-h-11 fine:min-h-8 items-center truncate rounded-md px-2.5 text-[13px] text-text-secondary hover:bg-bg-sunken hover:text-text-primary', FOCUS_RING)}
+                        >
+                          {other.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
             </div>
           </details>
         )}

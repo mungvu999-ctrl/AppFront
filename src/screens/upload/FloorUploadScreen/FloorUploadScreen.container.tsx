@@ -36,6 +36,9 @@ import {
 import { Toast, useToast } from '@/components/feedback/Toast';
 import { useDetectFurniture } from '@/hooks/useDetectFurniture';
 import { useSession } from '@/hooks/useSession';
+import { ROUTES } from '@/routes/paths';
+import { FloorDrawingSetEntry } from '@/screens/qc/FloorManager/FloorDrawingSetEntry';
+import { useDrawingSetEntry } from '@/screens/qc/FloorManager/useDrawingSetEntry';
 import type { ProjectRole } from '@/types/project';
 
 import { FloorUploadScreenView } from './FloorUploadScreen';
@@ -96,8 +99,23 @@ function WiredFloorUpload(props: FloorUploadScreenContainerProps) {
     ...(props.now !== undefined ? { now: props.now } : {}),
   });
   const furniture = useDetectFurniture(props.projectId);
+  // BUN-01: "Tải cả bộ hồ sơ" mở được từ đây như từ Duyệt tầng — cùng công tắc, cùng quyền, cùng lượt đọc N52.
+  const showDrawingSetEntry = useDrawingSetEntry(props.projectId, { canEdit: model.canEdit });
+  const onNavigate = props.onNavigate;
 
-  return <FloorUploadScreenView {...model} detectFurniture={furniture} />;
+  return (
+    <FloorUploadScreenView
+      {...model}
+      detectFurniture={furniture}
+      drawingSetEntry={
+        showDrawingSetEntry && onNavigate !== undefined ? (
+          <FloorDrawingSetEntry
+            onOpen={() => onNavigate(ROUTES.project.drawingSets(props.projectId))}
+          />
+        ) : undefined
+      }
+    />
+  );
 }
 
 /** `<FloorUploadScreenContainer projectId={...} />` — màn tải bản vẽ thật, đã nối. */

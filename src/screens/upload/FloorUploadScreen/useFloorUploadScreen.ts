@@ -56,13 +56,12 @@ import { PROJECT_NOT_FOUND_DESCRIPTION } from '@/components/feedback/ProjectSpat
 import type { SelectOption } from '@/components/ui/Select';
 import { alignFloors, ceilingElevationMm } from '@/domain/axes/alignFloors';
 import type { FloorPlan } from '@/domain/axes/alignFloors';
-import { PROJECT_LIMITS } from '@/domain/project/limits';
 import type { LevelId } from '@/domain/spatial/types';
-import { millimetres, millimetresToMetres } from '@/domain/units/types';
+import { millimetres } from '@/domain/units/types';
 import type { Millimetres } from '@/domain/units/types';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { can } from '@/lib/auth/permissions';
-import { BYTES_PER_UNIT, formatFileSize } from '@/lib/format/bytes';
+import { formatFileSize } from '@/lib/format/bytes';
 import { formatLength } from '@/lib/format/measure';
 import { formatNumber, formatPercent, MISSING_VALUE, parseNumber } from '@/lib/format/number';
 import { getAppAnnouncer } from '@/lib/input/announcer';
@@ -71,16 +70,33 @@ import { durationMs } from '@/lib/motion/tokens';
 import { cachedProjectName } from '@/lib/query/cachedProjectName';
 import { queryKeys } from '@/lib/query/queryKeys';
 import type { SevenState } from '@/lib/testing/sevenStateScenarios';
-import { hashBlobSha256Hex, MAX_PDF_PAGE_COUNT, MAX_UPLOAD_FILE_SIZE_BYTES } from '@/lib/upload';
+import { MAX_PDF_PAGE_COUNT, MAX_UPLOAD_FILE_SIZE_BYTES } from '@/lib/upload';
 import type { UploadBranch, UploadRejection, UploadTask, UploadTaskState } from '@/lib/upload';
 import { ROUTES } from '@/routes/paths';
 import { PICKER_UPLOAD_EXTENSIONS } from '@/lib/upload/validate';
 import type { ProjectRole } from '@/types/project';
 
-import { CAD_NOT_SUPPORTED_SENTENCE, type FloorUploadGateway } from './floorUploadGateway';
+import type { FloorUploadGateway } from './floorUploadGateway';
 import { processedNoticeOf, rerunProblemOf } from './processedNotice';
 import { useApartmentSplit } from './useApartmentSplit';
 import { type SheetUpload, useSheetRegions } from './useSheetRegions';
+import type { FloorUploadFloorExtras, FloorUploadScreenProps } from './floorUploadFloorTypes';
+import { useInlineAddFloor } from './useInlineAddFloor';
+import {
+  displacedSentence,
+  drawingDisplayName,
+  duplicateSentence,
+  elevationProblemFor,
+  floorGoneSentence,
+  type PendingReplace,
+  rejectionSentence,
+  replaceConfirmOf,
+  replacesDrawing,
+  sameContentFloor,
+  sameContentSentence,
+  sameNameSentence,
+  sizeOverCap,
+} from './floorUploadText';
 import { usePdfPageThumbnails } from './usePdfPageThumbnails';
 import type {
   FloorUploadActions,
@@ -91,7 +107,6 @@ import type {
   FloorUploadInlineError,
   FloorUploadModel,
   FloorUploadRowModel,
-  FloorUploadScreenViewProps,
   FloorUploadStatus,
   FloorUploadTrayItemModel,
   FloorUploadTrayModel,
@@ -165,74 +180,6 @@ const STATUS_VARIANTS = Object.freeze({
 /* -------------------------------------------------------------------------- */
 /* Lời phàn nàn — vị ngữ thuần, khuôn `useCreateProjectModal.ts:111-136`.       */
 /* -------------------------------------------------------------------------- */
-
-/** `null` khi cao độ dùng được; câu tiếng Việt khi không. */
-function elevationProblemFor(elevationMm: Millimetres | null): string | null {
-  if (elevationMm === null) {
-    return null;
-  }
-
-  const elevationM = millimetresToMetres(elevationMm);
-
-  if (elevationM < PROJECT_LIMITS.elevationMinM || elevationM > PROJECT_LIMITS.elevationMaxM) {
-    return (
-      `Cao độ vượt giới hạn cho phép (${formatNumber(PROJECT_LIMITS.elevationMinM)} ` +
-      `đến ${formatNumber(PROJECT_LIMITS.elevationMaxM)} mét).`
-    );
-  }
-
-  return null;
-}
-
-/** Một chữ số lẻ — đúng độ chính xác `formatFileSize` hiện từ KB trở lên. */
-const SHOWN_DECIMAL_STEPS = 10;
-
-/**
- * Dung lượng của một tệp vượt trần. Tệp chỉ hơn trần vài byte thì hai số làm tròn trùng nhau và câu
- * "vượt trần" tự mâu thuẫn, nên làm tròn LÊN tới chữ số lẻ đang hiện — hơn trần đúng một bậc (BUG-302).
- */
-function sizeOverCap(sizeBytes: number, maxSizeBytes: number): string {
-  const label = formatFileSize(sizeBytes);
-
-  if (label !== formatFileSize(maxSizeBytes)) {
-    return label;
-  }
-
-  let unitBytes = 1;
-
-  while (unitBytes * BYTES_PER_UNIT <= sizeBytes) {
-    unitBytes *= BYTES_PER_UNIT;
-  }
-
-  const stepBytes = unitBytes / SHOWN_DECIMAL_STEPS;
-
-  return formatFileSize(Math.ceil(sizeBytes / stepBytes) * stepBytes);
-}
-
-/** Câu cho một tệp bị từ chối. Số lấy từ chính lời từ chối, không viết tay (R-71). */
-function rejectionSentence(reason: UploadRejection): string {
-  switch (reason.kind) {
-    case 'tooLarge':
-      return (
-        `Tệp nặng ${sizeOverCap(reason.sizeBytes, reason.maxSizeBytes)}, vượt trần ` +
-        `${formatFileSize(reason.maxSizeBytes)} của một tệp. Hãy giảm độ phân giải ảnh hoặc xuất lại ` +
-        `thành PDF rồi chọn lại.`
-      );
-    case 'unsupportedFormat':
-      // `.dwg` bị từ chối ngay ở bước kiểm tệp (FIX-P0-13): cùng câu BE trả cho `CAD_NOT_SUPPORTED`.
-      if (reason.extension === '.dwg') return CAD_NOT_SUPPORTED_SENTENCE;
-      return (
-        `Định dạng ${reason.extension === '' ? 'chưa rõ' : reason.extension} chưa nhận được. ` +
-        `Định dạng hỗ trợ: ${reason.acceptedExtensions.join(', ')}.`
-      );
-    case 'tooManyPages':
-      return `Tệp có ${formatNumber(reason.pageCount, { grouping: false })} trang, vượt trần ${formatNumber(reason.maxPageCount, { grouping: false })} trang.`;
-    case 'unreadable':
-      return `Không đọc được nội dung tệp ${reason.extension === '' ? 'này' : reason.extension}.`;
-    case 'empty': return 'Tệp rỗng (0 B). Hãy chọn tệp khác.';
-    case 'typeMismatch': return `Nội dung tệp không phải ảnh PNG hay JPEG thật dù đuôi là ${reason.extension}. Hãy chọn tệp khác.`;
-  }
-}
 
 /** Lỗi kiểm tra tệp không bao giờ thử lại được: cùng một tệp sẽ bị từ chối y hệt. */
 function rejectionError(reason: UploadRejection): FloorUploadInlineError {
@@ -394,7 +341,7 @@ const LOAD_FAILURE_FALLBACK = 'Không tải được danh sách tầng của d�
 
 export function useFloorUploadScreen(
   options: UseFloorUploadScreenOptions,
-): FloorUploadScreenViewProps {
+): FloorUploadScreenProps {
   const { gateway, projectId } = options;
   const roles = options.roles ?? DEFAULT_ROLES;
   const queryClient = useQueryClient();
@@ -431,7 +378,8 @@ export function useFloorUploadScreen(
   // dưới chính khoá của nó — breadcrumb nêu tên dự án ở mọi lối vào (BUG-165).
   // ponytail: lượt đọc tầng (`floor.list`) cũng là #24; hai lượt chỉ xảy ra khi mở thẳng.
   const projectName = cachedProjectName(queryClient, projectId);
-  useQuery({
+  // Lượt đọc tắt khi đã có tên, nhưng vẫn nghe khoá này (header đã nạp): dự án đã duyệt → lối chính là Mô hình 3D (HT-01).
+  const projectDetail = useQuery({
     queryKey: queryKeys.project.detail(projectId),
     queryFn: async ({ signal }) => {
       const result = await gateway.readProject({ projectId, signal });
@@ -472,6 +420,10 @@ export function useFloorUploadScreen(
   // Danh sách tầng mới nhất cho lời gọi về muộn của một lượt tải (closure giữ bản cũ).
   const floorsRef = useRef<readonly Floor[]>(floors);
   floorsRef.current = floors;
+  const inlineAddFloor = useInlineAddFloor(gateway, projectId, floors);
+  const isReviewDone = projectDetail.data?.status === 'approved';
+  // QA-04: lượt thay bản vẽ của tầng đã có, chờ người dùng đồng ý (A9).
+  const [pendingReplace, setPendingReplace] = useState<PendingReplace | null>(null);
 
   // Chưa có tầng thì không có chỗ gán tệp, và tệp chỉ sống trong màn — đi thêm tầng là mất nó:
   // vùng thả không mời thả, nút chính nói lý do, trạng thái rỗng dẫn tới Quản lý tầng (BUG-298).
@@ -901,7 +853,7 @@ export function useFloorUploadScreen(
     });
   };
 
-  const acceptFilesForFloor = (floorId: string, files: readonly File[]): void => {
+  const placeFilesOnFloor = (floorId: string, files: readonly File[]): void => {
     const file = files[0];
 
     if (!canDrop || file === undefined) {
@@ -909,6 +861,16 @@ export function useFloorUploadScreen(
     }
 
     acceptFile(file, new Set(takenFloorIds()), floorId);
+  };
+
+  const acceptFilesForFloor = (floorId: string, files: readonly File[]): void => {
+    if (!canDrop || files[0] === undefined) return;
+    const floor = floors.find((candidate) => candidate.id === floorId);
+    if (replacesDrawing(floor, attachmentByFloor.get(floorId), null)) {
+      setPendingReplace({ kind: 'floorFiles', floorId, files });
+      return;
+    }
+    placeFilesOnFloor(floorId, files);
   };
 
   const acceptFiles = (files: readonly File[]): void => {
@@ -978,7 +940,7 @@ export function useFloorUploadScreen(
     }
   }, [floorsQuery.data]);
 
-  const reassign = (fileId: string, floorId: string | null): void => {
+  const moveFileToFloor = (fileId: string, floorId: string | null): void => {
     const attachment = findAttachment(fileId);
 
     // `branch === null`: tệp chưa qua (hoặc đã trượt) lượt kiểm phía máy — tệp bị từ chối không
@@ -1018,6 +980,45 @@ export function useFloorUploadScreen(
       startUpload({ ...attachment, floorId, isAutoMatched: false }, floorId);
     }
   };
+
+  const reassign = (fileId: string, floorId: string | null): void => {
+    const attachment = findAttachment(fileId);
+
+    if (!canEdit || attachment === null || attachment.branch === null) {
+      return;
+    }
+
+    const floor = floors.find((candidate) => candidate.id === floorId);
+    if (
+      floorId !== null &&
+      attachment.floorId !== floorId &&
+      replacesDrawing(floor, attachmentByFloor.get(floorId), fileId)
+    ) {
+      setPendingReplace({ kind: 'reassign', fileId, floorId });
+      return;
+    }
+
+    moveFileToFloor(fileId, floorId);
+  };
+
+  const confirmReplace = (): void => {
+    if (pendingReplace === null) return;
+    setPendingReplace(null);
+    if (pendingReplace.kind === 'reassign')
+      moveFileToFloor(pendingReplace.fileId, pendingReplace.floorId);
+    else placeFilesOnFloor(pendingReplace.floorId, pendingReplace.files);
+  };
+
+  const pendingReplaceFloor =
+    pendingReplace === null
+      ? undefined
+      : floors.find((floor) => floor.id === pendingReplace.floorId);
+  const pendingReplaceFileName =
+    pendingReplace === null
+      ? undefined
+      : pendingReplace.kind === 'reassign'
+        ? findAttachment(pendingReplace.fileId)?.file.name
+        : pendingReplace.files[0]?.name;
 
   // Một tờ nhiều tầng: cùng tệp gắn vào từng tầng có khung, mỗi bản một `crop`. Tệp gốc
   // nhường chỗ; tệp khác đang ở tầng đích về khay như `reassign` (NO-393).
@@ -1362,7 +1363,7 @@ export function useFloorUploadScreen(
     return cache.get(attachment.id) ?? null;
   }, []);
 
-  const pageThumbnails = usePdfPageThumbnails(gateway, projectId, attachments, floors.length >= 2 ? 1 : 2);
+  const pageThumbnails = usePdfPageThumbnails(gateway, projectId, attachments);
 
   /** Ảnh để khoanh vùng: blob của ảnh, ảnh nhỏ của trang PDF đang chọn; `null` khi chưa có. */
   const sheetPreviewOf = useCallback(
@@ -1408,7 +1409,8 @@ export function useFloorUploadScreen(
     return {
       id: attachment.id,
       name: attachment.file.name,
-      previewUrl: previewUrlFor(attachment),
+      // PDF: ảnh trang đang chọn, có khi máy chủ trả ảnh nhỏ (QA-02).
+      previewUrl: sheetPreviewOf(attachment),
       sizeLabel,
       pageCountLabel,
       // Tệp CAD hỏng (vd. 422 chưa hỗ trợ) không chạy nhánh nào: không quảng cáo độ chính xác (BUG-304).
@@ -1421,7 +1423,7 @@ export function useFloorUploadScreen(
       ...(thumbnails === undefined ? {} : { pageThumbnails: thumbnails }),
       ...(attachment.crop === undefined ? {} : { crop: attachment.crop }),
     };
-  }, [pageThumbnails, previewUrlFor]);
+  }, [pageThumbnails, sheetPreviewOf]);
 
   const statusVariantFor = (attachment: Attachment | null, status: FloorUploadStatus) =>
     status === 'attached' && attachment !== null && attachment.isAutoMatched
@@ -1630,7 +1632,9 @@ export function useFloorUploadScreen(
     footer,
     // Lý do hiện theo bản mới nhất, không theo bản chụp lúc bấm (G3-22).
     blockNotice: blockNotice === null ? replaceNotice : { ...blockNotice, reasons: blockReasons },
-    processedNotice: isReprocess ? processedNoticeOf(floors, attachments.length) : null,
+    processedNotice: isReprocess
+      ? processedNoticeOf(floors, attachments.length, isReviewDone)
+      : null,
     splitPrompt: split.splitPrompt,
     apartments: split.apartments,
     sheetRegions: sheet.model,
@@ -1670,12 +1674,21 @@ export function useFloorUploadScreen(
     onRetryLoad: () => {
       void floorsQuery.refetch();
     },
-    onAddFloors:
-      canEdit && options.onNavigate !== undefined
-        ? () => options.onNavigate?.(ROUTES.project.floors(projectId))
-        : undefined,
+    // QA-05: thêm tầng tại chỗ; cổng không tạo được tầng thì dẫn sang Quản lý tầng như cũ.
+    onAddFloors: !canEdit
+      ? undefined
+      : inlineAddFloor.isAvailable
+        ? inlineAddFloor.open
+        : options.onNavigate === undefined
+          ? undefined
+          : () => options.onNavigate?.(ROUTES.project.floors(projectId)),
     onOpenReview:
-      options.onNavigate === undefined ? undefined : () => options.onNavigate?.(ROUTES.project.floors(projectId)),
+      options.onNavigate === undefined
+        ? undefined
+        : () =>
+            options.onNavigate?.(
+              isReviewDone ? ROUTES.project.viewer(projectId) : ROUTES.project.floors(projectId),
+            ),
     onBackToProjects:
       options.onNavigate === undefined ? undefined : () => options.onNavigate?.(ROUTES.dashboard),
     // Xác nhận "đúng tầng" chỉ gỡ cờ ghép tự động; tệp đã tải không tải lại.
@@ -1706,7 +1719,21 @@ export function useFloorUploadScreen(
       ),
   };
 
-  return { ...model, ...actions };
+  const extras: FloorUploadFloorExtras = {
+    isReviewDone,
+    addFloor: inlineAddFloor.model,
+    replaceConfirm:
+      pendingReplaceFloor === undefined || pendingReplaceFileName === undefined
+        ? null
+        : replaceConfirmOf(pendingReplaceFloor.name, pendingReplaceFileName),
+    onAddFloorChange: inlineAddFloor.change,
+    onConfirmAddFloor: inlineAddFloor.confirm,
+    onCancelAddFloor: inlineAddFloor.cancel,
+    onConfirmReplace: confirmReplace,
+    onCancelReplace: () => setPendingReplace(null),
+  };
+
+  return { ...model, ...actions, ...extras };
 }
 
 /** Một tệp rời tầng về khay: thôi tải, thôi chờ mạng, chờ người gán lại. */
@@ -1720,61 +1747,6 @@ function toTray(): Partial<Attachment> {
     awaitingNetwork: false,
     wasCancelled: false,
   };
-}
-
-/** Câu báo khi một tệp bị đẩy về khay vì tầng của nó nhận tệp khác (NO-393). */
-/** Tên tệp máy chủ lưu dạng mã băm (`4ea5b72d….jpg`): không nói gì với người dùng, thay bằng "Bản vẽ tầng N". */
-const HASHED_FILE_NAME = /^[0-9a-f-]{16,}(\.[a-z0-9]+)?$/iu;
-
-function drawingDisplayName(fileName: string, floorName: string): string {
-  return HASHED_FILE_NAME.test(fileName) ? `Bản vẽ ${floorName.toLocaleLowerCase('vi')}` : fileName;
-}
-
-/** Cùng tệp vừa được đưa vào lần nữa (P01). */
-function sameContentSentence(floorName: string): string {
-  return `Tệp này giống hệt bản vẽ đang dùng của ${floorName}. Gán tầng nếu vẫn muốn tải lại.`;
-}
-
-/**
- * Tầng có bản vẽ đang dùng giống hệt `file` theo SHA-256 (P01), hoặc `null`.
- *
- * Chỉ băm khi máy chủ có dấu băm để so (`contentSha256`, lượt tải cũ không có); lỗi đọc
- * tệp thì coi như không trùng — báo trùng là gợi ý, không được chặn việc tải.
- */
-async function sameContentFloor(file: File, floors: readonly Floor[]): Promise<Floor | null> {
-  const hashed = floors.filter((floor) => floor.drawings.some((drawing) => drawing.contentSha256 !== undefined));
-
-  if (hashed.length === 0) {
-    return null;
-  }
-
-  try {
-    const sha256 = await hashBlobSha256Hex(file);
-
-    return hashed.find((floor) => floor.drawings.some((drawing) => drawing.contentSha256 === sha256)) ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function duplicateSentence(fileName: string): string {
-  return `${fileName} đã có trong danh sách; bỏ qua bản trùng.`;
-}
-
-/** Tệp mới trùng tên với bản vẽ máy chủ đang giữ của một tầng (P01). */
-function sameNameSentence(fileName: string, floorName: string): string {
-  return `${fileName} trùng tên với bản vẽ đang có của ${floorName}; gán vào tầng ấy sẽ thay bản cũ.`;
-}
-
-function displacedSentence(fileName: string): string {
-  return `${fileName} đã về khay tệp chưa gán tầng vì tầng ấy đã có tệp khác`;
-}
-
-/** Câu báo khi tầng của một tệp đã bị xoá ở nơi khác: tệp về khay chờ gán lại (BUG-572). */
-function floorGoneSentence(floorName: string | undefined, fileName: string): string {
-  const floor = floorName === undefined ? 'Tầng đã chọn' : floorName;
-
-  return `${floor} đã bị xoá ở nơi khác; ${fileName} đã về khay tệp chưa gán tầng, hãy gán cho tầng khác.`;
 }
 
 /** Khung một tệp vừa nhận, trước khi lượt kiểm tra trả lời. */

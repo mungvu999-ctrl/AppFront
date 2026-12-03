@@ -76,6 +76,29 @@ describe('AppHeader', () => {
     expect(next.className).toContain('bg-accent ');
   });
 
+  it('[HT-01] Tải bản vẽ của dự án đã duyệt hết: nút đi tiếp là "Tiếp: Mô hình 3D", bước 4 chưa xong', () => {
+    renderHeader({
+      project: {
+        id: 'p1',
+        name: null,
+        stepIndex: 0,
+        stepStates: ['done', 'done', 'done', 'todo', 'todo', 'todo'],
+      },
+    });
+    expect(screen.queryByRole('link', { name: /Tiếp: Duyệt tầng/ })).toBeNull();
+    expect(screen.getByRole('link', { name: /Tiếp: Mô hình 3D/ })).toHaveAttribute(
+      'href',
+      ROUTES.project.viewer('p1'),
+    );
+    expect(screen.getByRole('link', { name: 'Bước 4: Mô hình 3D, chưa xong' })).toBeInTheDocument();
+  });
+
+  it('[NAV-03] menu tên dự án có mục "Đổi dự án" mở dự án khác', () => {
+    renderHeader({ project: { id: 'p1', name: 'Nhà A', stepIndex: 0 }, otherProjects: [{ id: 'p2', name: 'Nhà B' }] });
+    const switcher = screen.getByRole('navigation', { name: 'Đổi dự án' });
+    expect(within(switcher).getByRole('link', { name: 'Nhà B' })).toHaveAttribute('href', ROUTES.project.upload('p2'));
+  });
+
   it('[UX-44] có lối "Thành viên" thấy ngay cạnh tên dự án', () => {
     renderHeader({ project: { id: 'p1', name: 'Nhà A', stepIndex: 2 } });
     const hrefs = screen.getAllByRole('link', { name: 'Thành viên' }).map((link) => link.getAttribute('href'));

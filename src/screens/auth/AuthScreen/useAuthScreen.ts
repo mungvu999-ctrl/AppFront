@@ -55,7 +55,7 @@ import type { SevenState } from '@/lib/testing/sevenStateScenarios';
    khối nên Rollup phải giữ cả cuốn từ điển trong chunk vào. Đừng "dọn" về default. */
 import { auth as AUTH_MESSAGES } from '@/i18n/vi.json';
 
-import { fillTemplate, RECOVERY_LOCKOUT_SECONDS } from '../recoveryShared';
+import { fillTemplate, lockoutSentence, RECOVERY_LOCKOUT_SECONDS } from '../recoveryShared';
 import { useLockout } from '../useLockout';
 
 import {
@@ -292,7 +292,7 @@ function classifyFailure(error: unknown): { failure: AuthFailure; field?: AuthFi
  * which owns the rest of the product's error wording, so a dropped connection
  * reads the same here as it does anywhere else and no raw code reaches a person.
  */
-export function noticeFor(failure: AuthFailure): AuthNotice | null {
+export function noticeFor(failure: AuthFailure, lockoutSecondsLeft?: number): AuthNotice | null {
   switch (failure.kind) {
     case 'invalidCredentials':
       return {
@@ -316,7 +316,7 @@ export function noticeFor(failure: AuthFailure): AuthNotice | null {
       return {
         tone: 'attention',
         title: AUTH_MESSAGES.errors.tooManyAttempts.title,
-        message: AUTH_MESSAGES.errors.tooManyAttempts.description,
+        message: lockoutSecondsLeft === undefined ? AUTH_MESSAGES.errors.tooManyAttempts.description : lockoutSentence(lockoutSecondsLeft),
       };
     case 'signedInOffline':
       return { tone: 'attention', message: AUTH_MESSAGES.notices.signedInOffline };
@@ -484,7 +484,7 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
   const [failure, setFailure] = useState<AuthFailure | null>(null);
   const [phase, setPhase] = useState<Phase>('idle');
   const [isCollapsed, setCollapsedState] = useState(false);
-  const { isLocked, lockedKey, lock } = useLockout();
+  const { isLocked, lockedKey, lock, secondsLeft } = useLockout();
   const isLockedOut = isLocked && lockedKey === values.email.trim().toLowerCase(); // AppBack locks per (email, IP): another account is free (BUG-10)
 
   /**
@@ -713,7 +713,7 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
     }
 
     if (failure !== null) {
-      return noticeFor(failure);
+      return noticeFor(failure, isLockedOut ? secondsLeft : undefined);
     }
 
     // Only at rest: the session THIS attempt opens turns `onReturnToApp` on before the reply
@@ -727,7 +727,7 @@ export function useAuthScreen(options: UseAuthScreenOptions): {
     }
 
     return openingNotice === undefined ? null : INITIAL_NOTICES[openingNotice];
-  }, [failure, onReturnToApp, openingNotice, phase]);
+  }, [failure, isLockedOut, onReturnToApp, openingNotice, phase, secondsLeft]);
 
   const isSubmitting = phase === 'submitting';
 

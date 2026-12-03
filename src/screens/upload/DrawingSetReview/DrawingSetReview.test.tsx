@@ -186,6 +186,11 @@ describe('chọn tệp: giới hạn nói rõ, không gửi byte nào khi vượ
     const ui = userEvent.setup({ delay: null, applyAccept: false });
 
     renderScreen({ gateway, onNavigate });
+    // BUN-01: bộ đã tải nằm ở tab "Đã tải", cạnh tab "Chọn tệp".
+    expect(
+      (await screen.findByRole('tab', { name: /Chọn tệp/u })).getAttribute('aria-selected'),
+    ).toBe('true');
+    await ui.click(await screen.findByRole('tab', { name: /Đã tải/u }));
     await ui.click(await screen.findByRole('button', { name: 'Tiếp tục' }));
     expect(onNavigate).toHaveBeenCalledWith(`/projects/project-1/drawing-sets/${setId}`);
   });

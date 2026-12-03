@@ -9,10 +9,12 @@ import type { FloorUploadGateway } from './floorUploadGateway';
  * Đang thả tệp mới (xử lý lại) thì im, để khối điều kiện bên phải dẫn lượt đó.
  * ponytail: #24 không có số mục đã duyệt từng tầng, nên chỉ nói số tầng đã xử lý — không "đang chờ duyệt" (BUG-62).
  */
-export function processedNoticeOf(floors: readonly Floor[], pendingFiles: number): string | null {
+export function processedNoticeOf(floors: readonly Floor[], pendingFiles: number, isReviewDone = false): string | null {
   if (pendingFiles > 0) return null;
   const processed = floors.filter((floor) => floor.drawings.length > 0 && (floor.areaM2 ?? 0) > 0).length;
   if (processed === 0) return null;
+  // HT-01: dự án đã duyệt thì không còn "chờ duyệt" — việc tiếp là Mô hình 3D.
+  if (isReviewDone) return `Đã xử lý và duyệt ${processed}/${floors.length} tầng; việc tiếp là Mô hình 3D. Muốn xử lý lại thì bấm Xử lý lại, hoặc thả bản vẽ mới vào tầng; máy sẽ hỏi trước.`;
   return `Đã xử lý ${processed}/${floors.length} tầng; tiến độ duyệt xem ở Duyệt tầng. Muốn xử lý lại (vd. sau khi đổi cài đặt nhận diện) thì bấm Xử lý lại, hoặc thả bản vẽ mới vào tầng; máy sẽ hỏi trước.`;
 }
 

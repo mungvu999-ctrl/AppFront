@@ -17,7 +17,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMockApiClient } from '@/api/__mocks__/client';
-import type { ApiResult, Progress } from '@/api/client';
+import type { ApiResult, CreateFloorInput, Floor, Progress } from '@/api/client';
 import { ApiErrorBodySchema } from '@/api/schemas/errors';
 import { PROJECT_NOT_FOUND_DESCRIPTION } from '@/components/feedback/ProjectSpatialGate';
 import { ProgressSchema } from '@/api/schemas';
@@ -1107,6 +1107,11 @@ describe('useFloorUploadScreen — lệnh "chờ đồng bộ" của tệp chờ
     act(() => {
       result.current.onReassign(fileIdOn(result, 2), 'L3');
     });
+    // QA-04: thay bản vẽ/tệp đang có của tầng phải đồng ý trước.
+    expect(result.current.replaceConfirm?.confirmLabel).toBe('Thay bản vẽ');
+    act(() => {
+      result.current.onConfirmReplace?.();
+    });
 
     await waitForQueue(async () => {
       expect(await queuedUploads()).toEqual([
@@ -1392,6 +1397,11 @@ describe('useFloorUploadScreen — hàng đợi ngoại tuyến và hàng chờ 
     act(() => {
       result.current.onReassign(result.current.floors[2]?.file?.id ?? '', 'L3');
     });
+    // QA-04: thay bản vẽ/tệp đang có của tầng phải đồng ý trước.
+    expect(result.current.replaceConfirm?.confirmLabel).toBe('Thay bản vẽ');
+    act(() => {
+      result.current.onConfirmReplace?.();
+    });
 
     await waitFor(() => {
       expect(result.current.tray.items.map((item) => item.name)).toEqual(['mat-bang-tang-3.png']);
@@ -1448,6 +1458,11 @@ describe('useFloorUploadScreen — hàng đợi ngoại tuyến và hàng chờ 
 
     act(() => {
       result.current.onReassign(secondId, 'L3');
+    });
+    // QA-04: thay bản vẽ/tệp đang có của tầng phải đồng ý trước.
+    expect(result.current.replaceConfirm?.confirmLabel).toBe('Thay bản vẽ');
+    act(() => {
+      result.current.onConfirmReplace?.();
     });
 
     await waitFor(() => {
@@ -1696,7 +1711,57 @@ describe('useFloorUploadScreen — nút chính', () => {
       result.current.onAddFloors?.();
     });
 
-    expect(harness.navigations).toEqual([ROUTES.project.floors(PROJECT_ID)]);
+    // QA-05: "Thêm tầng" mở ô tại chỗ, không chuyển trang.
+    expect(harness.navigations).toHaveLength(0);
+    expect(result.current.addFloor).toMatchObject({
+      name: 'Tầng 1',
+      elevation: '0,00',
+      error: null,
+    });
+  });
+
+  it('QA-05: thêm tầng tại chỗ — kiểm tên, tạo qua cổng, đóng ô khi xong', async () => {
+    const createFloor = vi.fn(async (input: CreateFloorInput) => ({
+      ok: true as const,
+      data: input.body as unknown as Floor,
+    }));
+    const harness = createHarness({ createFloor });
+    const { result } = renderScreen(harness.options);
+
+    await waitFor(() => {
+      expect(result.current.floors).toHaveLength(4);
+    });
+
+    act(() => {
+      result.current.onAddFloors?.();
+    });
+    act(() => {
+      result.current.onAddFloorChange?.('name', '');
+    });
+    act(() => {
+      result.current.onConfirmAddFloor?.();
+    });
+    expect(result.current.addFloor?.error).toBe('Nhập tên tầng.');
+    expect(createFloor).not.toHaveBeenCalled();
+
+    act(() => {
+      result.current.onAddFloorChange?.('name', 'Tầng mái');
+      result.current.onAddFloorChange?.('elevation', '13,2');
+    });
+    act(() => {
+      result.current.onConfirmAddFloor?.();
+    });
+
+    await waitFor(() => {
+      expect(result.current.addFloor).toBeNull();
+    });
+    expect(createFloor).toHaveBeenCalledWith(
+      expect.objectContaining({
+        projectId: PROJECT_ID,
+        body: expect.objectContaining({ name: 'Tầng mái', elevationMm: 13200, order: 4 }),
+      }),
+    );
+    expect(harness.navigations).toHaveLength(0);
   });
 });
 
@@ -2549,6 +2614,11 @@ describe('useFloorUploadScreen — UX41 tải bản vẽ', () => {
     act(() => {
       result.current.onFilesForFloor?.('L1', [makeFile('ch-05.png')]);
     });
+    // QA-04: thay bản vẽ/tệp đang có của tầng phải đồng ý trước.
+    expect(result.current.replaceConfirm?.confirmLabel).toBe('Thay bản vẽ');
+    act(() => {
+      result.current.onConfirmReplace?.();
+    });
     await waitFor(() => {
       expect(harness.uploads.size).toBe(1);
     });
@@ -2697,6 +2767,11 @@ describe('useFloorUploadScreen — UX41 tải bản vẽ', () => {
 
     act(() => {
       result.current.onFilesForFloor?.('L1', [makeFile('bang-tinh-doi-duoi.png')]);
+    });
+    // QA-04: thay bản vẽ/tệp đang có của tầng phải đồng ý trước.
+    expect(result.current.replaceConfirm?.confirmLabel).toBe('Thay bản vẽ');
+    act(() => {
+      result.current.onConfirmReplace?.();
     });
 
     await waitFor(() => {

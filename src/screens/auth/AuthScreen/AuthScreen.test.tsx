@@ -770,10 +770,8 @@ describe('AuthScreen — submitting', () => {
     type(passwordField(), PASSWORD);
     fireEvent.keyDown(passwordField(), { key: 'Enter' });
 
-    const sentence = await screen.findByText(AUTH_MESSAGES.errors.tooManyAttempts.description);
-
-    // The lockout is a fixed 60 s whatever `Retry-After` says, and no number is promised.
-    expect(sentence.textContent).not.toMatch(/\d/u);
+    // REG-07: the lockout is a fixed 60 s whatever `Retry-After` says, and the strip counts it down.
+    expect(await screen.findByText('Hãy đợi 60 giây rồi đăng nhập lại.')).toBeInTheDocument();
     expect(submitButton()).toBeDisabled();
   });
 
@@ -784,12 +782,12 @@ describe('AuthScreen — submitting', () => {
     type(emailField(), EMAIL);
     type(passwordField(), PASSWORD);
     fireEvent.keyDown(passwordField(), { key: 'Enter' });
-    await screen.findByText(AUTH_MESSAGES.errors.tooManyAttempts.description);
+    await screen.findByText(/^Hãy đợi \d+ giây rồi đăng nhập lại\.$/u);
     expect(submitButton()).toBeDisabled();
 
     type(emailField(), 'nguoi.khac@vidu.vn');
     expect(submitButton()).toBeEnabled();
-    expect(screen.queryByText(AUTH_MESSAGES.errors.tooManyAttempts.description)).toBeNull();
+    expect(screen.queryByText(/^Hãy đợi \d+ giây/u)).toBeNull();
 
     type(emailField(), ` ${EMAIL.toUpperCase()} `);
     expect(submitButton()).toBeDisabled();

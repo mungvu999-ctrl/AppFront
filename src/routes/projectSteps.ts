@@ -18,7 +18,7 @@ export interface ProjectStep {
 export const PROJECT_STEPS: readonly ProjectStep[] = [
   { id: 'upload', label: 'Tải bản vẽ', path: ROUTES.project.upload, segments: ['upload'] },
   { id: 'pipeline', label: 'Xử lý', path: ROUTES.project.pipeline, segments: ['pipeline'] },
-  // "Tải cả bộ hồ sơ" mở từ Duyệt tầng và quay về đó; breadcrumb ghi "Duyệt tầng" (BUG-25).
+  // "Tải cả bộ hồ sơ" mở từ Duyệt tầng hoặc Tải bản vẽ (BUN-01); xác nhận xong tạo tầng nên thuộc bước Duyệt tầng (BUG-25).
   { id: 'floors', label: 'Duyệt tầng', path: ROUTES.project.floors, segments: ['floors', 'drawing-sets'] },
   { id: 'viewer', label: 'Mô hình 3D', path: ROUTES.project.viewer, segments: ['3d'] },
   { id: 'rules', label: 'Quy chuẩn', path: ROUTES.project.rules, segments: ['rules'] },
@@ -64,8 +64,8 @@ export function projectLocationOf(pathname: string): ProjectLocation | null {
   if (match?.[1] === undefined) return null;
   const projectId = decodeURIComponent(match[1]);
   const segment = match[2] ?? '';
-  // Màn phụ sáng ô bước của nó: chất lượng ảnh → bước 1.
-  if (segment === 'quality') return { projectId, stepIndex: 0 };
+  // Màn phụ sáng ô bước của nó: chất lượng ảnh là kết quả tiền xử lý, mở từ Xử lý/Tỷ lệ → bước 2 (QA-39).
+  if (segment === 'quality') return { projectId, stepIndex: 1 };
   const stepIndex = PROJECT_STEPS.findIndex((step) => step.segments.includes(segment));
   if (stepIndex === -1) return OFF_STEP_SEGMENTS.includes(segment) ? { projectId, stepIndex } : null;
   if (segment !== 'floors' || match[3] === undefined) return { projectId, stepIndex };
@@ -114,8 +114,9 @@ export function stepPath(
 /**
  * Trạng thái sáu bước suy từ #24 (đã có ở header, không gọi thêm API). Chỉ khẳng định
  * điều dữ liệu cho biết chắc: có bản vẽ → bước 1 xong; có tầng đã xử lý (`areaM2`)
- * → bước 2 xong; dự án đã duyệt → bốn bước đầu xong; xử lý lỗi hoặc đang chạy →
- * bước 2 còn việc. Chưa biết thì để "chưa tới", không đoán "xong".
+ * → bước 2 xong; dự án đã duyệt → ba bước đầu xong; xử lý lỗi hoặc đang chạy →
+ * bước 2 còn việc. Chưa biết thì để "chưa tới", không đoán "xong": #24 không cho biết
+ * Mô hình 3D đã mở lần nào, nên bước 4 không bao giờ "đã xong" từ đây (HT-01).
  */
 export function projectStepStates(input: {
   readonly status?: string | undefined;
@@ -132,12 +133,22 @@ export function projectStepStates(input: {
       if (input.status === 'error' || input.status === 'processing') return 'attention';
       return approved || input.hasProcessedFloor === true ? 'done' : 'todo';
     }
-    if (step.id === 'floors' || step.id === 'viewer') {
+    if (step.id === 'floors') {
       if (!approved) return 'todo';
       return input.everyDrawnFloorProcessed === false ? 'attention' : 'done';
     }
     return 'todo';
   });
+}
+
+/**
+ * Bước mà nút "Tiếp" của thanh bước mời sang: bước đầu tiên SAU bước đang đứng còn chưa xong, để
+ * không mời làm lại bước đã xong (UX-07: Tải bản vẽ → Duyệt tầng khi đã xử lý; HT-01: → Mô hình 3D
+ * khi mọi tầng đã duyệt). Mọi bước sau đều xong → bước liền kề.
+ */
+export function nextStepIndex(stepIndex: number, stepStates: readonly ProjectStepState[] | undefined): number {
+  const open = PROJECT_STEPS.findIndex((_step, index) => index > stepIndex && stepStates?.[index] !== 'done');
+  return open === -1 ? stepIndex + 1 : open;
 }
 
 /** Tên màn ngoài sáu bước, theo đoạn đường sau `/projects/:projectId/`. */

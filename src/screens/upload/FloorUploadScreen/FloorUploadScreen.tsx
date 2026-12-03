@@ -52,6 +52,8 @@ import { Toggle } from '@/components/ui/Toggle';
 
 import { FloorUploadCard } from './FloorUploadCard';
 import { FloorUploadDropZone } from './FloorUploadDropZone';
+import { FloorUploadAddFloorForm, FloorUploadReplaceDialog } from './FloorUploadFloorDialogs';
+import type { FloorUploadScreenProps } from './floorUploadFloorTypes';
 import { FloorUploadGatePanel } from './FloorUploadGatePanel';
 import { FloorUploadSheetRegions } from './FloorUploadSheetRegions';
 import { FloorUploadSplitPanel } from './FloorUploadSplitPanel';
@@ -62,6 +64,8 @@ import type { FloorUploadActions, FloorUploadRowModel, FloorUploadScreenViewProp
 
 const PROCESSED_TITLE = 'Bản vẽ đã xử lý';
 const OPEN_REVIEW_LABEL = 'Về Duyệt tầng';
+/** HT-01: mọi tầng đã duyệt — cùng mẫu nhãn với nút "Tiếp" của thanh bước. */
+const OPEN_VIEWER_LABEL = 'Tiếp: Mô hình 3D';
 const FURNITURE_LABEL = 'Nhận diện đồ nội thất';
 const FURNITURE_DESCRIPTION =
   'Bật: dựng cả giường, tủ, sofa… từ bản vẽ. Tắt: chỉ dò tường, cửa và phòng. Áp dụng cho lượt xử lý tiếp theo.';
@@ -146,7 +150,7 @@ function statusOf(
 }
 
 /** Màn tải bản vẽ như một hàm của props — test và story dựng thẳng cái này. */
-export function FloorUploadScreenView(props: FloorUploadScreenViewProps) {
+export function FloorUploadScreenView(props: FloorUploadScreenProps) {
   const { blockNotice, footer, state, tray } = props;
   const actions = actionsOf(props);
   const gate = deriveUploadGate(props);
@@ -269,7 +273,9 @@ export function FloorUploadScreenView(props: FloorUploadScreenViewProps) {
         {props.processedNotice != null && state !== 'error' && (
           // UX-07: bản vẽ đã xử lý → lối chính là Duyệt tầng; tải lại là lựa chọn phụ, có hỏi trước.
           <InlineAlert
-            {...(props.onOpenReview ? { action: { label: OPEN_REVIEW_LABEL, onClick: props.onOpenReview } } : {})}
+            {...(props.onOpenReview
+              ? { action: { label: props.isReviewDone === true ? OPEN_VIEWER_LABEL : OPEN_REVIEW_LABEL, onClick: props.onOpenReview } }
+              : {})}
             level="verified"
             message={props.processedNotice}
             title={PROCESSED_TITLE}
@@ -354,6 +360,15 @@ export function FloorUploadScreenView(props: FloorUploadScreenViewProps) {
                   }}
                   model={props.sheetRegions}
                 />
+                {props.drawingSetEntry}
+                {props.addFloor != null && (
+                  <FloorUploadAddFloorForm
+                    model={props.addFloor}
+                    onCancel={props.onCancelAddFloor}
+                    onChange={props.onAddFloorChange}
+                    onConfirm={props.onConfirmAddFloor}
+                  />
+                )}
                 {body}
                 <FloorUploadTray actions={actions} tray={tray} />
               </div>
@@ -381,6 +396,11 @@ export function FloorUploadScreenView(props: FloorUploadScreenViewProps) {
           </div>
         )}
       </div>
+      <FloorUploadReplaceDialog
+        model={props.replaceConfirm ?? null}
+        onCancel={props.onCancelReplace}
+        onConfirm={props.onConfirmReplace}
+      />
     </div>
   );
 }

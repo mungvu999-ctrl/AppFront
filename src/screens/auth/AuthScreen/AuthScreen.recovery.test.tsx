@@ -103,7 +103,7 @@ describe('AuthScreen — failures read by wire code', () => {
   it.each([
     ['RATE_LIMITED', { code: 'RATE_LIMITED', retryAfterSeconds: 5 }],
     ['a 429 with no code', { retryAfterSeconds: 5 }],
-  ])('locks the button for a fixed minute on %s, promising no number', async (_label, body) => {
+  ])('locks the button for a fixed minute on %s and counts it down (REG-07)', async (_label, body) => {
     vi.useFakeTimers();
     setup({ signIn: wireFailure(429, body) });
 
@@ -112,15 +112,15 @@ describe('AuthScreen — failures read by wire code', () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
-    const sentence = screen.getByText(AUTH.errors.tooManyAttempts.description);
-
-    expect(sentence.textContent).not.toMatch(/\d/u);
+    // The count is the screen's own 60 s lock, not `Retry-After`.
+    expect(screen.getByText('Hãy đợi 60 giây rồi đăng nhập lại.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: AUTH.actions.signIn })).toBeDisabled();
 
     // `Retry-After: 5` does not open it early.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10_000);
     });
+    expect(screen.getByText('Hãy đợi 50 giây rồi đăng nhập lại.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: AUTH.actions.signIn })).toBeDisabled();
 
     await act(async () => {
