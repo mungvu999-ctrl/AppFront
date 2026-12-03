@@ -53,7 +53,8 @@ export function mountMobileViewerPascal(
     import('@/lib/pascal/sceneStandard'),
     import('@/lib/pascal/sceneLibrary').then(({ ensureSceneLibraryFor }) => ensureSceneLibraryFor(options.graph.furniture, undefined, scene.signal)),
     import('@/lib/pascal/sceneConcept').then(async ({ conceptSceneOptions, loadSceneConcept }) => {
-      if (projectId === undefined) return { sceneOptions: {}, notice: null };
+      // Không dự án = không concept: như `sceneConceptOf`, không tự bày (QA-28).
+      if (projectId === undefined) return { sceneOptions: { furnish: 'off' as const }, notice: null };
       const concept = await (options.loadConcept?.() ?? loadSceneConcept(projectId));
       return { sceneOptions: conceptSceneOptions(concept), notice: concept.notice };
     }),

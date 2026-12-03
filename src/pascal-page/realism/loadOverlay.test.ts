@@ -1,7 +1,7 @@
 /** @vitest-environment node */
 import { describe, expect, it, vi } from 'vitest';
 
-import { installLoadOverlay, LOAD_CAP_MS, LOAD_QUIET_MS, loadDone, PILL_STYLE } from './loadOverlay';
+import { installLoadOverlay, LOAD_CAP_MS, LOAD_QUIET_MS, loadDone, loadProgress, PILL_STYLE } from './loadOverlay';
 
 const idle = { builds: 5, buildsDone: 5, started: 3, done: 3, lastActivityAt: 1000 };
 
@@ -21,6 +21,18 @@ describe('loadDone', () => {
   });
   it('quá LOAD_CAP_MS thì gỡ dù còn việc', () => {
     expect(loadDone({ ...idle, done: 0 }, 5, 3, 0, 0, LOAD_CAP_MS)).toBe(true);
+  });
+});
+
+describe('loadProgress', () => {
+  it('việc đang dở lúc mở nhãn nằm trong mẫu: tử không bao giờ vượt mẫu (QA-27 "124/105")', () => {
+    const base = { builds: 10, buildsDone: 4, started: 8, done: 2, lastActivityAt: 0 };
+    const f0 = { started: 30, done: 20 };
+    // Mọi việc dở lúc mở đã xong, không thêm việc mới.
+    const now = { builds: 10, buildsDone: 10, started: 8, done: 8, lastActivityAt: 0 };
+    expect(loadProgress(now, base, { started: 30, done: 30 }, f0)).toEqual({ done: 22, total: 22 });
+    // Ngay lúc mở: 0 xong trên số việc đang dở.
+    expect(loadProgress(base, base, f0, f0)).toEqual({ done: 0, total: 22 });
   });
 });
 

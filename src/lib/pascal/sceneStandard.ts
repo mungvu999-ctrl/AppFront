@@ -1,7 +1,7 @@
 /**
- * Cảnh chuẩn — một bộ luật cho mọi đường vào 3D (editor3d, di động `/m/du-an/:id`, so phiên bản trực quan): tự bày bật
- * như editor3d khi dự án chưa có concept (`furnishModeOf(undefined) === 'on'` ở bridge) và sửa cảnh cho đồ AI chưa xác
- * nhận (`repairScene`). Tách khỏi `toPascal.ts` để tránh import vòng toPascal ↔ sceneRepair.
+ * Cảnh chuẩn — một bộ luật cho mọi đường vào 3D (editor3d, di động `/m/du-an/:id`, so phiên bản trực quan): tự bày theo
+ * `furnish` nơi gọi truyền (mọi viewer truyền từ `sceneConceptOf`, nay luôn `'off'` — QA-28; thiếu thì bật, cho test luật
+ * bày) và sửa cảnh cho đồ AI chưa xác nhận (`repairScene`). Tách khỏi `toPascal.ts` để tránh import vòng toPascal ↔ sceneRepair.
  */
 
 import type { SpatialGraph } from '@/domain/spatial/types';

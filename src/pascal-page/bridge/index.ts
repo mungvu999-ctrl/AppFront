@@ -55,7 +55,7 @@ export const BRIDGE_NOT_FOUND_ERROR = 'Không tìm thấy dự án này, hoặc 
 export const BRIDGE_LOAD_ERROR = 'Không tải được mô hình của dự án. Bấm Thử lại hoặc tải lại trang.';
 export const BRIDGE_EMPTY_ERROR = 'Dự án chưa có mô hình để mở trong 3D.';
 // Concept AI (N47) dùng chung với lịch sử phiên bản + viewer di động (`sceneConcept.ts`).
-export { CONCEPT_FALLBACK_NOTICE, furnishModeOf } from '@/lib/pascal/sceneConcept';
+export { CONCEPT_FALLBACK_NOTICE } from '@/lib/pascal/sceneConcept';
 
 /** Câu khi lượt gửi N16 hỏng mà không có dải khối nào nêu lý do. */
 export const BRIDGE_SAVE_FAILED = 'Lưu thất bại. Kiểm tra mạng rồi sửa tiếp để thử lại.';
@@ -500,7 +500,7 @@ export function usePascalProjectBridge(
       sceneTrace.built({
         reason: missingFloors.current.size === 0 ? reason : `${reason}:missingFloors=${missingFloors.current.size}`,
         style: options.style.id,
-        furnish: options.furnish ?? 'on',
+        furnish: options.furnish ?? 'off',
         raw,
         repairsEnabled: !raw,
         nLevels: stored.levels.length,
