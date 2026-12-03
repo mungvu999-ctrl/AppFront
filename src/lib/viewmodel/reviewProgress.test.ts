@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createSampleBuilding, sampleLevelId } from '@/domain/spatial/__fixtures__/sampleBuilding';
 import { normalizeSpatial, type NormalizedSpatial } from '@/domain/spatial/normalize';
 
-import { NO_UNREVIEWED, unreviewedTallyOf } from './reviewProgress';
+import { NO_UNREVIEWED, PENDING_EMPTY_LEVEL, pendingReviewTextOf, unreviewedTallyOf } from './reviewProgress';
 
 /** Đồ thị mẫu với cờ duyệt đặt lại: mọi thực thể đã duyệt, trừ các id trong `pending`. */
 function graphWith(pending: (id: string) => boolean): NormalizedSpatial {
@@ -54,5 +54,16 @@ describe('unreviewedTallyOf (BUG-06/28/29)', () => {
     expect(tally.count).toBe(3);
     expect(tally.levelId).toBe(level);
     expect(tally.breakdown).toBe('2 kích thước, 1 nội thất');
+  });
+});
+
+describe('pendingReviewTextOf (QA-12)', () => {
+  it('tầng duyệt hết thì null, tầng không có đối tượng nào (AI hỏng) không phải "đã duyệt xong"', () => {
+    const graph = graphWith(() => false);
+
+    expect(pendingReviewTextOf(graph, sampleLevelId(1))).toBeNull();
+    expect(pendingReviewTextOf({ ...graph, byLevel: { ...graph.byLevel, [sampleLevelId(1)]: [] } }, sampleLevelId(1))).toBe(
+      PENDING_EMPTY_LEVEL,
+    );
   });
 });

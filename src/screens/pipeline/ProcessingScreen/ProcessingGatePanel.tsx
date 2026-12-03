@@ -26,6 +26,7 @@ const AI_DONE_LABEL = 'AI xử lý xong';
 // UX-28: lúc đang chạy không ghi "AI xử lý xong 5/6" cạnh "đang chạy bước 6/6".
 const AI_RUNNING_LABEL = 'Đã xong';
 const SCALE_LABEL = 'Tỷ lệ bản vẽ';
+const LOW_CONFIDENCE_LINK = 'Xem các chỗ chưa chắc';
 const CONFIDENCE_LABEL = 'Độ tin cậy';
 const ADVISORY_LABEL = 'khuyến nghị';
 
@@ -193,6 +194,15 @@ export function ProcessingGatePanel({
                 <span className="text-text-primary">{CONFIDENCE_LABEL}</span>{' '}
                 <span className="text-[12px] text-text-secondary">{ADVISORY_LABEL}</span>
                 <p className="text-[13px] text-text-secondary">{lowConfidence}</p>
+                {props.summary?.isLowConfidenceClear !== true && props.summary?.onReviewLowConfidence !== undefined ? (
+                  <button
+                    className="mt-0.5 rounded text-[13px] font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid"
+                    onClick={props.summary.onReviewLowConfidence}
+                    type="button"
+                  >
+                    {LOW_CONFIDENCE_LINK}
+                  </button>
+                ) : null}
               </div>
             </li>
           ) : null}

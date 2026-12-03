@@ -206,6 +206,8 @@ export interface ProcessingSummaryViewModel {
   readonly scaleStateNote?: string;
   readonly onReviewWalls: () => void;
   readonly onCalibrateScale: () => void;
+  /** AI-06: tới màn duyệt đối tượng của tầng đầu tiên còn chỗ máy chưa chắc (bộ lọc ấy tự bật ở đó). */
+  readonly onReviewLowConfidence?: () => void;
   /** UX-30: người chỉ muốn ngắm thì đi thẳng tới 3D, cạnh lối đi tiếp chính. */
   readonly onOpenViewer3d?: () => void;
 }
@@ -320,6 +322,8 @@ export interface ProcessingRunRowViewModel {
   readonly tone: 'done' | 'failed' | 'running';
   /** Giờ bắt đầu (hoặc giờ tạo) kèm ngày, ví dụ "14:05 · 18/10/2026". */
   readonly timeLabel: string;
+  /** QA-11: mốc xong (hay hỏng) của từng bước đã qua, theo thứ tự pipeline; vắng với lượt cũ. */
+  readonly steps?: readonly { readonly label: string; readonly timeLabel: string }[];
 }
 
 /* -------------------------------------------------------------------------- */

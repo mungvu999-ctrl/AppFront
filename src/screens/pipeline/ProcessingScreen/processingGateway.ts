@@ -851,7 +851,7 @@ export function toExtractionSummary(
   const lowConfidenceCount =
     confidenceThreshold === null
       ? 0
-      : [...walls, ...openings, ...furniture, ...rooms].filter(
+      : [...openings, ...furniture].filter( // AI-06: khớp bộ lọc "chưa chắc" của màn duyệt đối tượng; tường, phòng duyệt hết ở bước riêng
           (item) => !item.reviewed && item.confidence < confidenceThreshold,
         ).length;
   // R9: tỷ lệ đọc từ bản vẽ (`determined`) không phải lý do xem lại — cùng luật readiness của máy chủ mới.

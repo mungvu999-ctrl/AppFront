@@ -23,7 +23,8 @@ describe('toExtractionSummary (R-1)', () => {
     const summary = toExtractionSummary(document, 0.75);
 
     expect(summary.furnitureCount).toBe(2);
-    expect(summary.lowConfidenceCount).toBe(2);
+    // AI-06: tường tin cậy thấp không tính — câu dẫn tới màn duyệt đối tượng.
+    expect(summary.lowConfidenceCount).toBe(1);
   });
 
   it('máy không đo được tỷ lệ (scaleSource project_default) thì cờ scaleMissing — chip "Chưa có tỷ lệ"', () => {

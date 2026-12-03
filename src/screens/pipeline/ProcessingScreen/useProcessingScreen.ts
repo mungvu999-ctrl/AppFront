@@ -97,7 +97,7 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { can } from '@/lib/auth/permissions';
 import { formatCalendarDate, formatClockTime, formatDuration } from '@/lib/format/datetime';
 import { formatArea } from '@/lib/format/measure';
-import { SCALE_PROPOSED_LABEL, SCALE_STATE_VIEWS } from '@/lib/viewmodel/provisionalScale';
+import { areaLabelOf, SCALE_STATE_VIEWS } from '@/lib/viewmodel/provisionalScale';
 import { formatNumber, formatPercent } from '@/lib/format/number';
 import type { HttpError } from '@/lib/http/types';
 import { MILLISECONDS_PER_SECOND } from '@/lib/motion/tokens';
@@ -130,6 +130,7 @@ import type {
   ProcessingRawStepProgress,
   SubscribeProgressHandlers,
 } from './processingGateway';
+import { stepTimesOf } from './runSteps';
 import { storeysDoneSentence } from './storeyCount';
 import { useLatestUploads } from './useLatestUploads';
 import type {
@@ -733,10 +734,11 @@ export interface ProcessingScreenHookResult extends ProcessingScreenProps {
 const READ_NO_FLOORS = async () => ({ ok: true as const, data: [] });
 
 /** N5-08 — một lượt N7b thành một dòng của danh sách lượt. */
-function toRunRow(run: PipelineRun): ProcessingRunRowViewModel {
+export function toRunRow(run: PipelineRun): ProcessingRunRowViewModel {
   const at = Date.parse(run.startedAt ?? run.createdAt);
   const timeLabel = `${formatClockTime(at)} · ${formatCalendarDate(at)}`;
-  const base = { id: run.runId, floorName: run.floorName, timeLabel };
+  const steps = stepTimesOf(run.stepEndedAt);
+  const base = { id: run.runId, floorName: run.floorName, timeLabel, ...(steps.length > 0 ? { steps } : {}) };
 
   if (run.status === 'completed') return { ...base, statusLabel: 'Hoàn tất', tone: 'done' };
   if (run.status === 'failed') {
@@ -1594,6 +1596,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
     const actions = {
       onReviewWalls: goTo(ROUTES.project.walls, reviewIndex < 0 ? doneIndex : reviewIndex),
       onCalibrateScale: goTo(ROUTES.project.scale, noScaleIndex < 0 ? doneIndex : noScaleIndex),
+      onReviewLowConfidence: goTo(ROUTES.project.objects, extractions.findIndex((part) => (part?.lowConfidenceCount ?? 0) > 0)),
       onOpenViewer3d: () => navigate(ROUTES.project.viewer(projectId)),
       ...(reviewReasons.length > 0 ? { reviewReasons } : {}),
       ...(reviewChecks.length > 0 ? { reviewChecks } : {}),
@@ -1655,11 +1658,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
         `${countLabel(shown.openingCount, UNIT.opening)}, ${countLabel(shown.furnitureCount, UNIT.furniture)}`,
         countLabel(shown.dimensionCount, UNIT.dimensionChain),
         countLabel(shown.roomCount, UNIT.room),
-        shownParts.some((part) => part.hasScale === false)
-          ? shownParts.some((part) => part.scaleMissing === true)
-            ? 'Chưa có tỷ lệ'
-            : SCALE_PROPOSED_LABEL
-          : formatArea(totalArea(shown.roomOutlinesMm)),
+        areaLabelOf(shownParts, formatArea(totalArea(shown.roomOutlinesMm))),
       ],
       ...(total.dimensionCount !== 0
         ? {}
@@ -1768,7 +1767,8 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
       : undefined;
 
   const errorAlert = useMemo<ProcessingErrorAlertViewModel | undefined>(() => {
-    if (state !== 'error') {
+    // STB-12/AI-10: một tầng đọc hỏng tạm (API 500, mất mạng) cũng báo, kèm Thử lại — không im lặng hiện số cũ.
+    if (state !== 'error' && !records.some(isPendingReadFailure)) {
       return undefined;
     }
 

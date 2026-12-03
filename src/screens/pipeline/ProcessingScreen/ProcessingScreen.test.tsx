@@ -909,6 +909,21 @@ describe('ProcessingScreen — mặt cắt trong dãy chip tầng (NO-628)', () 
   });
 });
 
+describe('ProcessingScreen — cảnh báo chỗ máy chưa chắc (AI-06)', () => {
+  it('bấm được để tới màn duyệt; hết chỗ chưa chắc thì không còn liên kết', () => {
+    const onReviewLowConfidence = vi.fn();
+    const summary = { ...SAMPLE_SUMMARY, lowConfidenceSentence: '3 chỗ máy chưa chắc, nên xem lại.', onReviewLowConfidence };
+    const { unmount } = renderWithProviders(<ProcessingScreen {...scenarioFor('success')} summary={summary} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Xem các chỗ chưa chắc' }));
+    expect(onReviewLowConfidence).toHaveBeenCalledTimes(1);
+    unmount();
+
+    renderWithProviders(<ProcessingScreen {...scenarioFor('success')} summary={{ ...summary, isLowConfidenceClear: true }} />);
+    expect(screen.queryByRole('button', { name: 'Xem các chỗ chưa chắc' })).not.toBeInTheDocument();
+  });
+});
+
 describe('ProcessingScreen — tỷ lệ là điều kiện chặn (quyết định chủ dự án, Z/S-10)', () => {
   it('xong mà 0 số kích thước: nút chính là "Đặt tỷ lệ", "Sang Duyệt tầng" chỉ là nút phụ', () => {
     const onCalibrateScale = vi.fn();

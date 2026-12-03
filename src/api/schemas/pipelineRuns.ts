@@ -29,6 +29,8 @@ export const PipelineRunSchema = z
     startedAt: isoDateTimeSchema.optional(),
     status: z.enum(PIPELINE_RUN_STATUSES),
     step: z.string().min(1),
+    /** QA-11: giờ xong (hay hỏng) của từng bước đã qua, khoá là id bước; vắng với lượt cũ. */
+    stepEndedAt: z.record(z.string().min(1), isoDateTimeSchema).optional(),
     supersededBy: z.string().min(1).optional(),
     updatedAt: isoDateTimeSchema,
     uploadId: z.string().min(1),
