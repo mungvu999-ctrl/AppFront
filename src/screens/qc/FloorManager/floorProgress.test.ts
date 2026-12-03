@@ -7,6 +7,7 @@ import { THICKNESS_FIXTURE_LEVELS, THICKNESS_FIXTURE_WALLS } from '../ThicknessS
 import { thicknessGraphOf } from '../ThicknessStandardization/thicknessStandardizationGateway';
 
 import { FLOOR_MANAGER_FIXTURE_ROWS } from './floorManagerFixture';
+import type { FloorRowVm } from './floorManagerTypes';
 import { elevationSignedText, floorStepOf, heightText, nextTaskOf } from './floorProgress';
 import { floorScaleMissingOf, hasNoSharedAxes } from './useFloorManager';
 
@@ -144,5 +145,14 @@ describe('việc tiếp theo phần còn chưa duyệt (BUG-28/62)', () => {
 
     expect(task?.floorId).toBe(drawn[1]!.id);
     expect(task?.conditions).toEqual([`${drawn[1]!.name}: duyệt 3 phòng`]);
+  });
+
+  it('[DT-08] "Duyệt tường" mở bước 1 Tỷ lệ khi tỷ lệ chưa được người xác nhận', () => {
+    const pendingRows = (scaleState: FloorRowVm['scaleState']) =>
+      drawn.map((row) => ({ ...row, scaleState, pendingReviewText: '3 tường' }));
+
+    expect(nextTaskOf(pendingRows('measured'))?.screen).toBe('scale');
+    expect(nextTaskOf(pendingRows('estimated'))?.screen).toBe('scale');
+    expect(nextTaskOf(pendingRows('confirmed'))?.screen).toBe('walls');
   });
 });

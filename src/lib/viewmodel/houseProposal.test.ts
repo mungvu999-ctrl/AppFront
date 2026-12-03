@@ -7,6 +7,7 @@ import {
   confidenceLabelOf,
   HOUSE_ASSUMED_HINT,
   HOUSE_NO_DRAWING_TEXT,
+  HOUSE_REVIEWED_TEXT,
   HOUSE_SECTION_TEXT,
   storeyConfidenceLabelOf,
   type HouseProjectFloor,
@@ -265,6 +266,15 @@ describe('chữ và tóm tắt', () => {
     expect(summary).toMatchObject({ acceptableCount: 2, needsLookCount: 2 });
     expect(summary.headline).toBe('2 tầng có giá trị nhận được, 2 tầng cần xem.');
     expect(summary).not.toHaveProperty('oneClickCount');
+  });
+
+  it('[QA-13] tầng đã duyệt xong: không đề xuất, không đếm "cần xem"', () => {
+    const asked = entry('F1', { storeyNo: 1, heightMm: 3300, heightSource: 'dims', heightConfidence: 0.5 });
+    const rows = rowsOf([{ ...STACK[0]!, reviewed: true }, STACK[1]!, STACK[2]!], asked);
+
+    expect(rows[0]).toMatchObject({ hasProposal: false, needsLook: false, noProposalText: HOUSE_REVIEWED_TEXT });
+    expect(summarise(rows)).toMatchObject({ needsLookCount: 0, isEmpty: true });
+    expect(summarise(rowsOf(STACK, asked)).needsLookCount).toBe(1);
   });
 
   it('không có gì khác và không có gì cần xem → rỗng', () => {

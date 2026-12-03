@@ -104,12 +104,13 @@ import type { CommandContext } from '@/lib/commands/business/shared';
 import { PROJECT_NOT_FOUND_DESCRIPTION } from '@/components/feedback/ProjectSpatialGate';
 import { describeError, toAppError } from '@/lib/errors';
 import { readWireError } from '@/lib/errors/wireError';
+import { formatClockTime } from '@/lib/format/datetime';
 import { formatArea, formatLength } from '@/lib/format/measure';
 import { formatNumber, formatPercent, MISSING_VALUE, parseNumber } from '@/lib/format/number';
 import { getAppAnnouncer, type Announcer } from '@/lib/input/announcer';
 import type { ShortcutRegistry } from '@/lib/input/shortcutRegistry';
 import { runExclusive } from '@/lib/mutations/entityQueue';
-import type { NotificationBus } from '@/lib/mutations/notificationBus';
+import type { NotificationAction, NotificationBus } from '@/lib/mutations/notificationBus';
 import { applyInvalidation } from '@/lib/query/invalidation';
 import { cachedProjectName } from '@/lib/query/cachedProjectName';
 import { queryKeys } from '@/lib/query/queryKeys';
@@ -138,7 +139,6 @@ import {
   createFloorManagerDispatchDeps,
   createFloorManagerGateway,
   createFloorUndoTicket,
-  createRemoveFloorCommand,
   createRenameFloorCommand,
   createReorderLevelsCommand,
   duplicateFloorToastDescription,
@@ -184,6 +184,7 @@ import type {
   UseFloorManagerResult,
 } from './floorManagerTypes';
 import { QC_NOT_GRADED } from './floorManagerTypes';
+import { createRemoveFloorCommands } from './floorRemoveCommands';
 import { bandLabel, countText, elevationRefusedLabelOf, elevationSignedText, floorCountText, heightText } from './floorFormat';
 import { useFloorVersionConflict } from './useFloorVersionConflict';
 
@@ -201,6 +202,7 @@ export const FLOOR_MANAGER_TEXT = {
   heightRefusedTitle: 'Chưa đổi được chiều cao tầng',
   heightTooLow: 'Chiều cao tầng không nhỏ hơn 2 m. Nhập lại một giá trị từ 2 m trở lên.',
   persistFailedTitle: 'Chưa lưu được thay đổi tầng',
+  persistRetryLabel: 'Thử lại',
   shortcutUndo: 'Hoàn tác thay đổi tầng gần nhất',
   uploadDrawingHint:
     'Tải bản vẽ lên ở màn hình bản vẽ của tầng này; danh sách tầng chỉ cho biết tầng nào còn thiếu.',
@@ -628,6 +630,7 @@ export function useFloorManager(
   const [hasUnsavedContents, setHasUnsavedContents] = useState(false);
   const [ownCollapsed, setOwnCollapsed] = useState(options.initialCollapsed ?? false);
   const [isAutoElevation, setIsAutoElevation] = useState(false);
+  const [savedAt, setSavedAt] = useState<number | null>(null); // giờ máy chủ nhận lượt ghi gần nhất (A7, DT-04)
   const [drafts, setDrafts] = useState<Readonly<Record<string, FloorRowDraft>>>({});
 
   /*
@@ -863,12 +866,8 @@ export function useFloorManager(
 
   /** Nói ra một điều người dùng phải biết: toast (thấy được) VÀ aria-live (nghe được). */
   const say = useCallback(
-    (title: string, sentence: string): void => {
-      notifications.publish({
-        type: FLOOR_PERSIST_FAILED_NOTIFICATION_TYPE,
-        title,
-        description: sentence,
-      });
+    (title: string, sentence: string, action?: NotificationAction): void => {
+      notifications.publish({ type: FLOOR_PERSIST_FAILED_NOTIFICATION_TYPE, title, description: sentence, action });
       announce(sentence);
     },
     [announce, notifications],
@@ -886,9 +885,10 @@ export function useFloorManager(
   /** Nói ra một lượt ghi máy chủ KHÔNG xong — cấm im lặng, cấm bịa một lượt lưu. */
   const versionConflict = useFloorVersionConflict(announce, () => { hasReadRef.current = false; void floorListQuery.refetch(); }); // lượt đọc như lúc gắn: nạp bản máy chủ vào kho
   const reportFailure = useCallback(
-    (error: unknown, label?: string): void => {
+    (error: unknown, label?: string, retry?: () => void): void => {
       failureCountRef.current += 1;
-      if (!versionConflict.report(error, label)) say(FLOOR_MANAGER_TEXT.persistFailedTitle, floorErrorSentence(error));
+      // STB-05: lỗi mạng/máy chủ có "Thử lại"; xung đột phiên bản đi đường riêng (tải lại bản mới nhất).
+      if (!versionConflict.report(error, label)) say(FLOOR_MANAGER_TEXT.persistFailedTitle, floorErrorSentence(error), retry && { label: FLOOR_MANAGER_TEXT.persistRetryLabel, onClick: retry });
     },
     [say, versionConflict],
   );
@@ -1014,6 +1014,7 @@ export function useFloorManager(
    * Request ĐẦU hỏng → lùi cả bước, cục bộ, không gửi thêm gì. Request sau hỏng
    * (máy chủ đã nhận request đầu) → giữ bước, chỉ nói ra.
    */
+  const executeStepRef = useRef<((build: (context: CommandContext) => FloorStepPlan | null) => Promise<void>) | null>(null);
   const executeStep = useCallback(
     (build: (context: CommandContext) => FloorStepPlan | null): Promise<void> =>
       runExclusive(queueKey, async () => {
@@ -1042,6 +1043,7 @@ export function useFloorManager(
         const failure = await sendInOrder(plan.requests);
 
         if (failure === null) {
+          setSavedAt(gateway.now());
           await plan.onSynced?.();
 
           return;
@@ -1061,12 +1063,14 @@ export function useFloorManager(
           }
         }
 
-        reportFailure(failure.error, plan.label);
+        // Request đầu hỏng: bước đã lùi nên "Thử lại" chạy lại cả bước. Request sau hỏng thì máy chủ đã nhận một phần: không chạy lại.
+        reportFailure(failure.error, plan.label, failure.index === 0 ? () => void executeStepRef.current?.(build) : undefined);
       }).catch((error: unknown) => {
         reportFailure(error);
       }),
-    [dispatchBundle, invalidate, notifications, projectId, queueKey, readContext, reportFailure, run, runAll],
+    [dispatchBundle, gateway, invalidate, notifications, projectId, queueKey, readContext, reportFailure, run, runAll],
   );
+  useEffect(() => void (executeStepRef.current = executeStep), [executeStep]);
 
   /** Kế hoạch nghịch đảo của một bước, dựng SAU khi đồ thị đã lùi cục bộ. */
   const inverseRequestsOf = useCallback(
@@ -1635,16 +1639,16 @@ export function useFloorManager(
       void executeStep((context) => {
         const level = levelsOf(context.graph).find((entry) => String(entry.id) === floorId);
         const result =
-          level === undefined ? null : createRemoveFloorCommand({ levelId: level.id }, context);
+          level === undefined ? null : createRemoveFloorCommands({ levelId: level.id }, context);
 
         if (level === undefined || result === null || !result.ok) {
           return null;
         }
 
         return {
-          commands: [result.data],
-          label: result.data.description,
-          requests: [removeRequest(floorId)],
+          commands: result.commands,
+          label: result.commands[0]?.description ?? '',
+          requests: [removeRequest(floorId), ...patchRequestsOf(result.commands)],
           onApplied: (stepId) => {
             setHasUnsavedContents(true);
 
@@ -1661,7 +1665,7 @@ export function useFloorManager(
         };
       });
     },
-    [executeStep, publishUndoTicket, removeRequest, selectedFloorId],
+    [executeStep, patchRequestsOf, publishUndoTicket, removeRequest, selectedFloorId],
   );
 
   const onReorderFloors = useCallback(
@@ -1896,7 +1900,7 @@ export function useFloorManager(
     for (const row of rows) {
       const counts = countsByLevel.get(row.id);
 
-      if (counts === undefined) {
+      if (counts === undefined || row.isSection) { // UX-02: như thẻ dự án, mặt cắt không vào tổng (NO-482)
         continue;
       }
 
@@ -2008,5 +2012,6 @@ export function useFloorManager(
     unsupportedNotices,
     axisMismatchNotice,
     projectName,
+    savedText: savedAt === null ? null : `Đã lưu lúc ${formatClockTime(new Date(savedAt))}`,
   };
 }

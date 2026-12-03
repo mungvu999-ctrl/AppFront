@@ -199,15 +199,15 @@ function hasKnownRevisions(
 
 /**
  * Câu đầu danh sách khi tầng đã sửa sau bản mới nhất (không hàng nào là "Hiện tại"); `null` khi có
- * hàng hiện tại hay chưa có hàng nào. Sửa tay không sinh phiên bản (HOP-DONG-MOI §5), nên đây là
- * chỗ duy nhất người dùng biết phục hồi bản mới nhất sẽ bỏ phần sửa ấy.
+ * hàng hiện tại hay chưa có hàng nào. Sửa tay không sinh phiên bản (HOP-DONG-MOI §5), nhưng N19 chụp bản "trước
+ * khi phục hồi" (`AppBack versions/service.py _apply_restore`): phục hồi không mất phần sửa ấy (QA-26).
  */
 export function unsavedEditsNotice(rows: readonly Pick<VersionRowModel, 'label' | 'isCurrent'>[]): string | null {
   const latest = rows[0];
 
   if (latest === undefined || rows.some((row) => row.isCurrent)) return null;
 
-  return `Tầng đã sửa sau ${latest.label}, phần sửa này chưa lưu thành phiên bản. Phục hồi về ${latest.label} sẽ bỏ phần sửa ấy.`;
+  return `Tầng đã sửa sau ${latest.label}, phần sửa này chưa thành phiên bản riêng. Phục hồi bất kỳ bản nào cũng tự lưu phần sửa ấy thành một phiên bản trước, nên không mất.`;
 }
 
 /**
@@ -232,7 +232,7 @@ export function buildVersionRows(context: BuildRowsContext): readonly VersionRow
   // HOP-DONG-MOI §5: hiện tại ⇔ `floorRevision` bằng revision của tầng. Chỉ khi chưa biết revision
   // (tầng chưa nạp, N17 chưa có `floorRevision`) mới tạm coi bản mới nhất là hiện tại. Biết rồi mà không
   // bản nào khớp = tầng đã sửa sau bản mới nhất: không hàng nào "Hiện tại", bản mới nhất phục hồi được
-  // (bỏ phần sửa tay), và `unsavedEditsNotice` nói điều đó ở đầu danh sách.
+  // (phần sửa tay được N19 chụp thành bản "trước"), và `unsavedEditsNotice` nói điều đó ở đầu danh sách.
   const revisionsKnown = hasKnownRevisions(history, summaries, currentRevision);
 
   return history.map((entry, index): VersionRowBuild => {

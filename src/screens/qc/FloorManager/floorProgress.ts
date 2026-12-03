@@ -69,6 +69,9 @@ export function floorStepOf(row: FloorRowVm): FloorStepVm {
 
 const DONE_LABEL = 'Đã duyệt xong';
 
+/** Trình duyệt tường mở ở bước 1 Tỷ lệ khi tỷ lệ chưa được người xác nhận (DT-08). */
+const screenOf = (row: FloorRowVm): 'scale' | 'walls' => (row.scaleState === 'confirmed' ? 'walls' : 'scale');
+
 export interface NextTaskVm {
   readonly floorId: string;
   readonly kind: 'upload' | 'scale' | 'review';
@@ -76,6 +79,8 @@ export interface NextTaskVm {
   readonly reason: string;
   readonly conditions: readonly string[];
   readonly actionLabel: string;
+  /** Màn nút mở: tỷ lệ chưa được người xác nhận thì vào bước 1 Tỷ lệ, không thẳng bước Tường (DT-08). */
+  readonly screen: 'scale' | 'walls';
   readonly doneCount: number;
   readonly totalCount: number;
   readonly meterText: string;
@@ -105,6 +110,7 @@ export function nextTaskOf(rows: readonly FloorRowVm[], canEdit = true): NextTas
       reason: `${target.name} ở cao độ ${elevationSignedText(target.elevationMm)}. Tải bản vẽ để AI đọc tường, phòng của tầng này.`,
       conditions: missing.slice(0, MAX_CONDITIONS).map((row) => `${row.name}: tải bản vẽ`),
       actionLabel: `Tải bản vẽ ${target.name}`,
+      screen: 'walls',
       doneCount,
       totalCount: rows.length,
       meterText,
@@ -123,6 +129,7 @@ export function nextTaskOf(rows: readonly FloorRowVm[], canEdit = true): NextTas
       reason: 'Bạn chỉ có quyền xem dự án này. Mở từng tầng để xem tường, phòng máy đọc được.',
       conditions: [],
       actionLabel: `Xem tường ${first.name}`,
+      screen: 'walls',
       doneCount,
       totalCount: rows.length,
       meterText,
@@ -139,6 +146,7 @@ export function nextTaskOf(rows: readonly FloorRowVm[], canEdit = true): NextTas
       reason: `Máy không đo được tỷ lệ của ${formatNumber(scaleMissing.length, { fractionDigits: 0 })} tầng, nên kích thước đang sai. Đặt tỷ lệ trước, rồi mới duyệt tường.`,
       conditions: scaleMissing.slice(0, MAX_CONDITIONS).map((row) => `${row.name}: đặt tỷ lệ`),
       actionLabel: `Đặt tỷ lệ ${scaleTarget.name} (còn ${formatNumber(scaleMissing.length, { fractionDigits: 0 })} tầng)`,
+      screen: 'scale',
       doneCount: scaledCount,
       totalCount: rows.length,
       meterText: `${formatNumber(scaledCount, { fractionDigits: 0 })}/${formatNumber(rows.length, { fractionDigits: 0 })} tầng có tỷ lệ`,
@@ -158,6 +166,7 @@ export function nextTaskOf(rows: readonly FloorRowVm[], canEdit = true): NextTas
       reason: 'Không còn đối tượng nào chưa duyệt. Sang Mô hình 3D để xem lại và xuất.',
       conditions: [],
       actionLabel: `Xem lại ${first.name}`,
+      screen: screenOf(first),
       doneCount: rows.length,
       totalCount: rows.length,
       meterText: reviewMeterText,
@@ -171,6 +180,7 @@ export function nextTaskOf(rows: readonly FloorRowVm[], canEdit = true): NextTas
     reason: 'Mọi tầng đã có bản vẽ. Duyệt những gì AI đọc được trước khi sang Mô hình 3D.',
     conditions: pending.slice(0, MAX_CONDITIONS).map((row) => `${row.name}: duyệt ${row.pendingReviewText ?? ''}`),
     actionLabel: `Duyệt tường ${reviewTarget.name}`,
+    screen: screenOf(reviewTarget),
     doneCount: reviewedCount,
     totalCount: rows.length,
     meterText: reviewMeterText,
