@@ -1532,16 +1532,7 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
       expect(result.current.floors[2]?.file).not.toBeNull();
     });
 
-    act(() => {
-      for (const upload of harness.uploads.values()) {
-        upload.finish({ percent: 100, status: 'done' });
-      }
-    });
-
-    await waitFor(() => {
-      expect(result.current.floors[2]?.status).toBe('attached');
-    });
-
+    // Xoá lúc tệp còn đang tải (chưa nằm trên máy chủ).
     const fileId = result.current.floors[2]?.file?.id ?? '';
 
     act(() => {
@@ -1559,8 +1550,42 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
     await waitFor(() => {
       expect(result.current.floors[2]?.file).not.toBeNull();
     });
-    // B-V4-03: trả về ĐÚNG trạng thái lúc xoá — "chờ xử lý" thì treo mãi.
-    expect(result.current.floors[2]?.status).toBe('attached');
+    // Lượt tải bị chính lần xoá cắt ngang chạy lại.
+    expect(result.current.floors[2]?.status).toBe('uploading');
+  });
+
+  it('BUG-59/60: tệp đã tải xong lên máy chủ không còn "Gán cho tầng khác" hay "Xoá" giả', async () => {
+    const harness = createHarness();
+    const { result } = renderScreen(harness.options);
+
+    await waitFor(() => {
+      expect(result.current.floors).toHaveLength(4);
+    });
+    act(() => {
+      result.current.onFilesDropped([makeFile('mat-bang-tang-2.png')]);
+    });
+    await waitFor(() => {
+      expect(result.current.floors[2]?.file).not.toBeNull();
+    });
+    act(() => {
+      for (const upload of harness.uploads.values()) upload.finish({ percent: 100, status: 'done' });
+    });
+    await waitFor(() => {
+      expect(result.current.floors[2]?.status).toBe('attached');
+    });
+
+    const row = result.current.floors[2];
+    expect(row?.canRemoveFile).toBe(false);
+    expect(row?.reassignOptions).toEqual([]);
+
+    // Gọi thẳng cũng không làm gì: máy chủ chưa có lượt xoá/chuyển bản vẽ, giao diện không được nói đã làm.
+    act(() => {
+      result.current.onRemoveFile(row?.file?.id ?? '');
+      result.current.onReassign(row?.file?.id ?? '', 'L3');
+    });
+    expect(result.current.floors[2]?.file?.name).toBe('mat-bang-tang-2.png');
+    expect(result.current.floors[3]?.file).toBeNull();
+    expect(harness.toasts).toHaveLength(0);
   });
 });
 

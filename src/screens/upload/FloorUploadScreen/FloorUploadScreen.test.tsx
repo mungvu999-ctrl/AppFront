@@ -813,7 +813,7 @@ describe('FloorUploadScreen — tệp chọn trước lượt kiểm mạng đ�
     expect(counterStatusText()).toBe('2 / 4 tầng đã có bản vẽ');
   });
 
-  it('[11F-B-001] gỡ tệp duy nhất của tầng: bộ đếm giảm 1 và lý do chặn "chưa có bản vẽ." trở lại', async () => {
+  it('BUG-60: tệp đã tải xong không có "Xoá bản vẽ" (máy chủ chưa xoá được), bộ đếm giữ nguyên', async () => {
     const gateway = createFloorUploadGateway(createMockApiClient(), {
       networkMonitor: createNetworkMonitor({ ping: () => new Promise<boolean>(() => undefined) }),
     });
@@ -840,18 +840,10 @@ describe('FloorUploadScreen — tệp chọn trước lượt kiểm mạng đ�
 
     expect(counterStatusText()).toBe('2 / 4 tầng đã có bản vẽ');
 
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Tuỳ chọn của tầng Tầng 2' }));
-      await clock.advance(SETTLE_STEP_MS);
-    });
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Xoá bản vẽ mat-bang-tang-2.png' }));
-      await clock.advance(SETTLE_STEP_MS);
-    });
-
-    // UFU:985-1010 blockReasons đọc attachmentByFloor: tầng hết tệp thì bộ đếm giảm 1.
-    expect(counterStatusText()).toBe('1 / 4 tầng đã có bản vẽ');
-    expect(document.querySelector('[data-floor-id="L2"]')?.textContent).toContain('Chưa có bản vẽ');
+    // Không còn lựa chọn nào nên menu tuỳ chọn của tầng cũng không có.
+    expect(screen.queryByRole('button', { name: 'Tuỳ chọn của tầng Tầng 2' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Xoá bản vẽ mat-bang-tang-2.png' })).toBeNull();
+    expect(counterStatusText()).toBe('2 / 4 tầng đã có bản vẽ');
   });
 
   it('tệp chọn lúc ngoại tuyến thật tự tải khi mạng về, bộ đếm lên 2 / 4 (NO-389)', async () => {

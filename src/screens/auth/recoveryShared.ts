@@ -10,6 +10,7 @@
 import { MIN_PASSWORD_LENGTH } from '@/api/schemas';
 import { describeError, toAppError } from '@/lib/errors';
 import { readWireError } from '@/lib/errors/wireError';
+import { formatNumber } from '@/lib/format/number';
 
 /* Nhập THEO TÊN, không default — xem ghi chú ở `AuthScreen/useAuthScreen.ts`. */
 import { auth as AUTH_MESSAGES, errors as ERROR_MESSAGES } from '@/i18n/vi.json';
@@ -20,6 +21,14 @@ import { auth as AUTH_MESSAGES, errors as ERROR_MESSAGES } from '@/i18n/vi.json'
  * dài hơn và không hứa số giây nào.
  */
 export const RECOVERY_LOCKOUT_SECONDS = 60;
+
+/**
+ * Câu của dải khoá đăng nhập, đếm ngược theo giây (REG-07). Số là của khoá 60 s chính màn giữ — đúng lúc
+ * nút mở lại — không phải `Retry-After` (bị kẹp ≤ 10 s, nói ngắn hơn khoá thật).
+ */
+export function lockoutSentence(secondsLeft: number): string {
+  return `Hãy đợi ${formatNumber(secondsLeft, { grouping: false })} giây rồi đăng nhập lại.`;
+}
 
 export type RecoveryFailure =
   | { readonly kind: 'tokenInvalid' }

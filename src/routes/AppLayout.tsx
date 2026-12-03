@@ -63,6 +63,15 @@ async function fetchProjectDetail(projectId: string, signal: AbortSignal) {
   return readProjectDetail(createAppApiClient().projects, { projectId, signal });
 }
 
+/** N1 (danh sách dự án) cho ô "Đổi dự án" trên header (NAV-03); cùng khoá và cùng cổng với trang Dự án, nạp lười. */
+async function fetchProjectSummaries(signal: AbortSignal) {
+  const [{ createProjectsGateway }, { createAppApiClient }] = await Promise.all([
+    import('@/screens/dashboard/ProjectDashboard/projectsGateway'),
+    import('@/api/appClient'),
+  ]);
+  return createProjectsGateway(createAppApiClient()).listSummaries(signal);
+}
+
 const LazyNotificationBell = lazy(() =>
   import('@/screens/system/NotificationCenter').then((m) => ({ default: m.NotificationBellContainer })),
 );
@@ -163,6 +172,12 @@ export function AppLayout() {
     }
   }, [floorPathKey, location?.floorId, routerLocation.pathname]);
   const floors = detail.data?.floors;
+  const summaries = useQuery({
+    queryKey: queryKeys.project.summaries(),
+    queryFn: projectId === '' ? skipToken : ({ signal }) => fetchProjectSummaries(signal),
+    staleTime: 60_000,
+  });
+  const otherProjects = summaries.data?.projects.filter((project) => project.id !== projectId).map(({ id, name }) => ({ id, name }));
   let lastFloorPath: string | undefined;
   try {
     lastFloorPath = projectId === '' ? undefined : (sessionStorage.getItem(floorPathKey) ?? undefined);
@@ -257,6 +272,7 @@ export function AppLayout() {
               : { id: location.projectId, name: projectName, stepIndex: location.stepIndex, floorId: location.floorId, layerIndex: location.layerIndex, blocker, lastFloorPath, stepStates }
           }
           returnProject={returnProject}
+          otherProjects={otherProjects}
           onSignOut={handleSignOut}
         />
       )}
