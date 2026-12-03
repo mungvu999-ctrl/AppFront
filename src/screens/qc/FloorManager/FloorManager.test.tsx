@@ -956,6 +956,18 @@ describe('[K34] công tắc "Các tầng là các căn hộ riêng"', () => {
     await act(async () => {
       fireEvent.click(toggle);
     });
+    // APT-02: tắt thì hỏi trước; "Để nguyên" không gửi gì, "Chồng thành một nhà" mới gửi.
+    expect(onToggleSeparateUnits).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Để nguyên' }));
+    });
+    expect(onToggleSeparateUnits).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(toggle);
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Chồng thành một nhà' }));
+    });
     expect(onToggleSeparateUnits).toHaveBeenCalledWith(false);
   });
 

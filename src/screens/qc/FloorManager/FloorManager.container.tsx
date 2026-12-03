@@ -184,6 +184,7 @@ function WiredFloorManager(props: FloorManagerContainerProps) {
     releaseDraft: result.releaseFloorDraft,
     canEdit: result.canEdit,
     api: props.proposalApi ?? (props.gateway === undefined ? undefined : null),
+    notifications: props.notifications,
   });
 
   const showDrawingSetEntry = useDrawingSetEntry(props.projectId, {
@@ -235,6 +236,7 @@ function WiredFloorManager(props: FloorManagerContainerProps) {
       unsupportedNotices={result.unsupportedNotices}
       axisMismatchNotice={result.axisMismatchNotice}
       projectName={result.projectName}
+      savedText={result.savedText}
       onOpenViewer={props.onOpenViewer}
       {...(props.separateUnits === undefined
         ? {}

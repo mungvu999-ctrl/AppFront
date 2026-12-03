@@ -409,12 +409,12 @@ describe('F-08 — phục hồi qua bộ lưu theo tầng và replaceFloorLayer'
     const [model, actions] = setup.result.current;
 
     expect(model.unsavedNotice).toBe(
-      'Tầng đã sửa sau v3, phần sửa này chưa lưu thành phiên bản. Phục hồi về v3 sẽ bỏ phần sửa ấy.',
+      'Tầng đã sửa sau v3, phần sửa này chưa thành phiên bản riêng. Phục hồi bất kỳ bản nào cũng tự lưu phần sửa ấy thành một phiên bản trước, nên không mất.',
     );
     const { container } = renderWithProviders(<VersionHistory model={model} actions={actions} />);
 
     expect(container.querySelector('nav[aria-label="Danh sách phiên bản"]')?.textContent).toContain(
-      'Phục hồi về v3 sẽ bỏ phần sửa ấy',
+      'tự lưu phần sửa ấy thành một phiên bản trước',
     );
     expect(screen.getByRole('button', { name: 'Phục hồi về v3' })).toBeInTheDocument();
   });

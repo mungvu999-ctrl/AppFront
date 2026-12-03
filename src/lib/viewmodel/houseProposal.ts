@@ -49,6 +49,7 @@ export const HOUSE_ASSUMED_HINT = 'Giá trị thường gặp, máy không đọ
 const TYPE_IT_TEXT = 'Nếu biết giá trị đúng, gõ vào bảng tầng.';
 const NO_PROPOSAL_TEXT = 'Máy chưa có đề xuất cho tầng này';
 export const HOUSE_NO_DRAWING_TEXT = 'Chưa có bản vẽ. Tải bản vẽ cho tầng này để máy đề xuất.';
+export const HOUSE_REVIEWED_TEXT = 'Tầng đã duyệt xong, máy không đề xuất thêm.';
 export const HOUSE_SECTION_TEXT = 'Bạn đã đánh dấu bản vẽ này là mặt cắt. Máy đọc cốt trên nó để đối chiếu với các tầng.';
 
 /* -------------------------------------------------------------------------- */
@@ -63,6 +64,7 @@ export interface HouseProjectFloor {
   readonly elevationMm: number;
   readonly heightMm: number;
   readonly hasDrawing?: boolean; // `false`: chưa có bản vẽ — câu hỏi của máy (vd `NO_TEXT`) không có căn cứ, bỏ (BUG-05).
+  readonly reviewed?: boolean; // `true`: tầng đã duyệt xong — máy không đề xuất, không đếm "cần xem" (QA-13).
 }
 
 /** Một ô số (cao độ hoặc chiều cao) của một dòng. */
@@ -503,7 +505,7 @@ export function toHouseProposalRows(
   // một tầng Ghi đè bị đẩy lên rồi mất cờ — ca hiếm, số đối chiếu chỉ để tham khảo.
   const draft = stack.map((floor, index) => {
     const entry = byFloorId.get(floor.id);
-    return entry === undefined || floor.hasDrawing === false ? null : proposedRow({ floors: stack, index, stackedMm: [], newHeights: new Map() }, entry);
+    return entry === undefined || floor.hasDrawing === false || floor.reviewed === true ? null : proposedRow({ floors: stack, index, stackedMm: [], newHeights: new Map() }, entry);
   });
   const newHeights = new Map(
     draft.flatMap((row) => (row?.height.acceptable === true && row.height.proposedMm !== null ? [[row.floorId, row.height.proposedMm]] : [])),
@@ -516,6 +518,7 @@ export function toHouseProposalRows(
       return sectionRow(floor, entry);
     }
     if (floor.hasDrawing === false) return { ...noProposalRow(floor), noProposalText: HOUSE_NO_DRAWING_TEXT, needsDrawing: true };
+    if (floor.reviewed === true) return { ...noProposalRow(floor), noProposalText: HOUSE_REVIEWED_TEXT };
     return entry === undefined ? noProposalRow(floor) : proposedRow({ floors: stack, index: stack.indexOf(floor), stackedMm, newHeights }, entry);
   });
 }
