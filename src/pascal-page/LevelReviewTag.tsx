@@ -19,7 +19,9 @@ export function LevelReviewTag({ levelId }: { readonly levelId: string }) {
   const label = levelReviewLabel(pending);
   if (label === undefined) return null;
   return (
+    // Nằm TRONG nút tầng: chữ nhãn không được đổi tên truy cập của nút ("Tầng 1", không phải "Tầng 1 Chưa duyệt").
     <span
+      aria-hidden="true"
       data-level-not-built-tag=""
       data-level-review-tag={pending === null ? 'done' : 'pending'}
       title={label.title}
