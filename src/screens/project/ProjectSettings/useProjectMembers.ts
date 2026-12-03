@@ -139,8 +139,8 @@ export interface UseProjectMembersOptions {
   readonly queryClient: QueryClient;
   /** Tên các thành viên hiện có, để đặt tên người trong hộp thoại và toast. */
   readonly memberNames: Readonly<Record<string, string>>;
-  /** G3-13: id của quản trị viên duy nhất (nếu dự án chỉ có một), để chặn gỡ người đó. */
-  readonly soleAdminId?: string | null | undefined;
+  /** G3-13 + BUG-64: id của người duy nhất sửa được dự án (nếu chỉ có một), để chặn gỡ người đó. */
+  readonly soleEditorId?: string | null | undefined;
   /** N4-02: quản trị hệ thống mời được email chưa có tài khoản ngay tại đây. */
   readonly canInvite?: boolean | undefined;
   /** N4-03: chỉ quản trị hệ thống đổi được vai (không phải của chính mình). */
@@ -157,7 +157,7 @@ export interface UseProjectMembersOptions {
 
 interface RemoveTarget {
   readonly id: string;
-  readonly isSoleAdmin: boolean;
+  readonly isSoleEditor: boolean;
   readonly name: string;
   readonly isSelf: boolean;
 }
@@ -395,7 +395,7 @@ export function useProjectMembers(
 
     setRemoveTarget({
       id: userId,
-      isSoleAdmin: userId === options.soleAdminId,
+      isSoleEditor: userId === options.soleEditorId,
       name: options.memberNames[userId] ?? '',
       isSelf: userId === options.currentUserId,
     });
@@ -409,7 +409,7 @@ export function useProjectMembers(
   };
 
   const confirmRemoveMember = (): void => {
-    if (removeTarget === null || isRemoving || removeTarget.isSoleAdmin) return;
+    if (removeTarget === null || isRemoving || removeTarget.isSoleEditor) return;
 
     const target = removeTarget;
     setRemoving(true);
@@ -519,19 +519,19 @@ export function useProjectMembers(
     removeTarget === null
       ? null
       : {
-          title: removeTarget.isSoleAdmin
+          title: removeTarget.isSoleEditor
             ? `Chưa gỡ được ${removeTarget.name}`
             : `Gỡ ${removeTarget.name} khỏi dự án?`,
-          message: removeTarget.isSoleAdmin
-            ? `${removeTarget.name} là quản trị viên duy nhất của dự án. Gỡ người này thì dự án không còn ai quản trị. Hãy thêm một quản trị viên khác trước.`
+          message: removeTarget.isSoleEditor
+            ? `${removeTarget.name} là người duy nhất sửa được dự án này. Gỡ người này thì dự án không còn ai quản lý. Hãy cho một người khác quyền sửa trước.`
             : removeTarget.isSelf
             ? 'Bạn sẽ mất quyền xem dự án này. Muốn quay lại phải nhờ người khác thêm lại.'
             : 'Người này sẽ không còn truy cập được dự án. Muốn quay lại phải thêm lại.',
           error: removeError,
           confirmLabel: SENTENCES.remove,
-          cancelLabel: removeTarget.isSoleAdmin ? SENTENCES.close : SENTENCES.keep,
+          cancelLabel: removeTarget.isSoleEditor ? SENTENCES.close : SENTENCES.keep,
           isRunning: isRemoving,
-          isBlocked: removeTarget.isSoleAdmin,
+          isBlocked: removeTarget.isSoleEditor,
         };
 
   return {

@@ -69,8 +69,10 @@ function LinkRow({ row, isCopied, onCopy, onRevoke }: LinkRowProps) {
       </div>
 
       {row.canRevoke && (
+        // BUG-65: "…" vì nút chỉ mở câu hỏi; tên khác nút xác nhận để không ai (người hay công cụ) bấm nhầm nút
+        // dưới lớp phủ — cú bấm ấy rơi vào lớp phủ, huỷ câu hỏi và không gửi gì.
         <Button variant="ghost" size="sm" onClick={onRevoke} className="self-start">
-          Thu hồi
+          Thu hồi…
         </Button>
       )}
     </li>

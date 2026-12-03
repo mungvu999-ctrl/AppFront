@@ -447,7 +447,7 @@
     "descriptions": {
       "profile": "Tên, ảnh đại diện và thông tin liên hệ.",
       "appearance": "Chủ đề sáng, tối, hoặc theo hệ thống.",
-      "notifications": "Việc nào báo qua thư điện tử, việc nào báo trong ứng dụng.",
+      "notifications": "Bật hay tắt từng loại thông báo trong ứng dụng.",
       "shortcuts": "Những phím tắt đang có hiệu lực trong ứng dụng.",
       "password": "Đổi mật khẩu đăng nhập.",
       "sessions": "Những máy đang đăng nhập vào tài khoản này.",

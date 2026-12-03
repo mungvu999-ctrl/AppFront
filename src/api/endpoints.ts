@@ -183,6 +183,8 @@ export const ENDPOINTS = {
   members: {
     add: (projectId: string): string => `${PROJECTS_ROOT}/${projectId}/members`,
     remove: (projectId: string, userId: string): string => `${PROJECTS_ROOT}/${projectId}/members/${userId}`,
+    /** SHR-02: đổi quyền riêng trong dự án (`PATCH`, cùng đường với `remove`). */
+    update: (projectId: string, userId: string): string => `${PROJECTS_ROOT}/${projectId}/members/${userId}`,
   },
   /**
    * Phép đo đã ghim của một dự án, lưu KÈM dự án làm hồ sơ — LG-3.

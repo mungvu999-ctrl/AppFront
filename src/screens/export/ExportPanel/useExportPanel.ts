@@ -127,6 +127,7 @@ export interface UseExportPanelOptions {
   readonly onNavigate?: (href: string) => void;
   /** Mở hộp thoại chia sẻ (`ShareDialogContainer`). Container quyết định mở gì (R-73). */
   readonly onShare?: () => void;
+  readonly onExported?: (fileName: string) => void;
 }
 
 /**
@@ -580,6 +581,7 @@ export function useExportPanel(options: UseExportPanelOptions): ExportPanelProps
       // Lời màn đã hứa (`DESTINATION_CAPTION`): xuất xong là tệp về thư mục tải xuống.
       // Nút ở hàng là "tải lại" — lượt tải đầu là việc của đây (B-V12-05).
       gateway.deliver(file);
+      options.onExported?.(file.fileName);
       gateway.track({
         formatId,
         outcome: 'success',
@@ -934,9 +936,7 @@ export function useExportPanel(options: UseExportPanelOptions): ExportPanelProps
   }, [onNavigate, preflight]);
 
   const onShareOption = options.onShare;
-  const onShare = useCallback((): void => {
-    onShareOption?.();
-  }, [onShareOption]);
+  const onShare = useCallback((): void => onShareOption?.(), [onShareOption]);
 
   // Liên kết chia sẻ là v2 (BE-BIND #47–#49): tắt thì nút "chia sẻ" rời DOM.
   const shareAction = SHARE_LINKS_SUPPORTED && onShareOption !== undefined ? onShare : null;

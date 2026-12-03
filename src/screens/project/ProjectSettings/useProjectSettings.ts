@@ -85,6 +85,7 @@ import {
   type ProjectMembersActions,
   type ProjectMembersModel,
 } from './useProjectMembers';
+import { soleEditorIdOf } from './soleEditor';
 
 /** Tái xuất để bốn thẻ (view thuần, R-60) không phải nhập thẳng từ tầng dữ liệu. */
 export { PROJECT_SETTINGS_LIMITS };
@@ -1199,10 +1200,9 @@ export function useProjectSettings(options: UseProjectSettingsOptions): ProjectS
     [snapshot],
   );
 
-  const soleAdminId = useMemo(() => {
-    const admins = (snapshot?.members ?? []).filter((member) => member.role === 'admin');
-    return admins.length === 1 ? (admins[0]?.id ?? null) : null;
-  }, [snapshot]);
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+
+  const soleEditorId = useMemo(() => soleEditorIdOf(snapshot?.members ?? [], pendingIds), [snapshot, pendingIds]);
 
   const {
     setMemberEmail,
@@ -1222,7 +1222,7 @@ export function useProjectSettings(options: UseProjectSettingsOptions): ProjectS
     canEdit,
     queryClient,
     memberNames,
-    soleAdminId,
+    soleEditorId,
     canInvite: canDelete,
     canChangeRole: canDelete,
     memberRoles,
@@ -1391,7 +1391,6 @@ export function useProjectSettings(options: UseProjectSettingsOptions): ProjectS
     conflictMessage,
   ]);
 
-  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   const gatewayRef = useRef(gateway);
   gatewayRef.current = gateway;
   const memberKey = (snapshot?.members ?? []).map((member) => member.id).join(',');
