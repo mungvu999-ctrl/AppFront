@@ -88,6 +88,7 @@ import {
   createId,
   displayCodesOf,
   keepDisplayCodes,
+  matchesDisplayCode,
   sortByDisplayCode,
   type EntityKind,
   type IdByKind,
@@ -227,63 +228,17 @@ import { arrowStepHandler } from './listArrowKeys';
 import { useFrameState } from '@/hooks/useFrameState';
 import { useWallReviewQueue } from './useWallReviewQueue';
 import { wallTagOf } from './wallTag';
+import { readWallCodeMemory, writeWallCodeMemory } from './wallCodeMemory';
+import { WALL_LAYER_TEXT } from './wallLayerText';
+import { createChangeWallHeightCommand } from '@/lib/commands/business/wallCommands';
 import { nextUnreviewedWallId, sortByReviewQueue, type WallReviewQueue, type WallReviewReason } from './wallReviewQueue';
 
 /* -------------------------------------------------------------------------- */
 /* Chuỗi của màn.                                                              */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Mọi câu người dùng đọc, gom một chỗ.
- *
- * Viết thẳng tiếng Việt như mọi màn khác của repo (`src/i18n/vi.json` là từ
- * điển kiểm tra, không phải bảng dịch lúc chạy). Chữ thường kiểu câu theo A6,
- * trừ mã tường và tên phím — hai ngoại lệ A6 cho phép.
- */
-export const WALL_LAYER_TEXT = {
-  /*
-   * Bốn câu dưới đây từng TRÔI khỏi `src/i18n/vi.json`: mã nói một đằng, từ
-   * điển kiểm tra nói một nẻo, và không cổng nào bắt được vì `vi.json` không
-   * phải bảng dịch lúc chạy. Bản trong từ điển là bản khớp đặc tả, nên mã đi
-   * theo từ điển — xem `vi.json#wallLayerReview.state`.
-   */
-  emptyNotice:
-    'Chưa phát hiện được đoạn tường nào ở tầng này. Bạn có thể vẽ tường thủ công bằng phím W, hoặc quay lại bước Xử lý để chạy nhận dạng lại.',
-  viewerRoleNotice:
-    'Bạn đang xem với vai người xem, nên không duyệt hay sửa được đoạn tường nào. Nhờ người có quyền sửa dự án duyệt giúp.',
-  mergeLabel: 'Nối đoạn',
-  mergeDescription: 'Nối hai đoạn tường đang chọn thành một.',
-  /** Nhãn ô đánh dấu bật/tắt tim tường (BC-17). */
-  /** Nhãn khối điều hướng tầng của panel trái (BC-05). */
-  floorNavLabel: 'Tầng của bản vẽ',
-  /** Nhãn nút thu gọn / mở lại hai panel (BT-16). */
-  collapsePanelsLabel: 'Thu gọn hai panel',
-  expandPanelsLabel: 'Mở lại hai panel',
-  shortcutNext: 'Xuống tường tiếp theo.',
-  shortcutPrevious: 'Lên tường phía trên.',
-  /*
-   * `shortcutApprove` đã BỊ XOÁ, không phải bỏ quên.
-   *
-   * Nó mô tả một phím duyệt chưa từng được đăng ký: `rg 'shortcutApprove'`
-   * chỉ ra đúng một chỗ khai và không một `useShortcut` nào dùng. Đặc tả không
-   * đòi phím duyệt, và `Enter` trên nút "Duyệt đoạn này" đang có tiêu điểm đã
-   * là đường bàn phím đúng (xem ghi chú "Bàn phím" ở đầu file) — nên chỗ sửa
-   * là xoá câu mô tả, không phải dựng thêm một phím để câu mô tả có việc.
-   * Khoá `wallLayerReview.shortcuts.approve` trong `vi.json` để nguyên: lượt
-   * này chỉ được THÊM khoá vào từ điển, không được xoá.
-   */
-  shortcutDelete: 'Xoá đoạn tường đang chọn.',
-  shortcutUndo: 'Hoàn tác thao tác gần nhất.',
-  /** U43: mỗi phím 1/2/3 ghi đúng số mm của nó, không ba dòng giống nhau. */
-  shortcutThickness: (mm: number): string => `Đặt độ dày ${mm} mm cho đoạn tường đang chọn, hoặc cho nét đang vẽ.`,
-  shortcutTool: 'Vẽ tường.',
-  shortcutToolSelect: 'Công cụ chọn.',
-  shortcutToolMeasure: 'Công cụ đo.',
-  shortcutToolSplit: 'Tách đoạn tường.',
-  shortcutArrowNext: 'Chọn dòng kế tiếp trong danh sách.',
-  shortcutArrowPrevious: 'Chọn dòng phía trên trong danh sách.',
-  shortcutApproveNext: 'Duyệt đoạn đang chọn rồi sang đoạn chưa duyệt kế tiếp.',
-} as const;
+export { WALL_LAYER_TEXT } from './wallLayerText';
+export { readWallCodeMemory, writeWallCodeMemory } from './wallCodeMemory';
 
 /* -------------------------------------------------------------------------- */
 /* Hai trường thoả thuận thêm với người viết view — NAY ĐỌC TỪ CHÍNH VIEW.     */
@@ -382,6 +337,7 @@ const WALL_DELETE_NOTIFICATION_TYPE = 'wallLayerReview.deleteWall';
 const WALL_UNDO_REFUSED_NOTIFICATION_TYPE = 'wallLayerReview.undoRefused';
 /** "Nối đoạn" không nối được — trước đây bấm xong không có phản hồi gì (G4a-12). */
 const WALL_MERGE_REFUSED_NOTIFICATION_TYPE = 'wallLayerReview.mergeRefused';
+const WALL_HEIGHT_REFUSED_NOTIFICATION_TYPE = 'wallLayerReview.heightRefused';
 /* `mergeWalls` (domain/walls/edit.ts) đòi thẳng hàng, cùng dày/loại/cao độ; khe hở bao nhiêu cũng được. */
 const WALL_MERGE_REFUSED_TEXT = 'Chỉ nối được hai đoạn thẳng hàng, cùng độ dày và cùng loại.';
 /** Nét vẽ bị từ chối (không nối tường nào, quá ngắn…) — nói ngay, cả ở thanh trạng thái lẫn toast (#9). */
@@ -492,42 +448,6 @@ const railToolOf = (tool: ToolId): WallLayerToolId =>
 /* -------------------------------------------------------------------------- */
 
 /** Tường của một tầng, theo đúng thứ tự đồ thị giữ chúng. */
-/*
- * U07: nhãn `#W-xxx` đã hiện của một tầng, giữ qua lần tải lại (localStorage, theo dự án + tầng).
- * Nguồn chính là `displayCodesOf` đọc từ mã (giống nhau trên mọi máy, thêm tường không đánh lại
- * số); bộ nhớ này chỉ đỡ trường hợp XOÁ tường, khi thứ tự làm các tường sau lùi một số.
- * ponytail: chỉ trên trình duyệt này — máy khác vẫn lùi số sau khi xoá. Đường nâng cấp: máy chủ cấp mã hiển thị.
- */
-const wallCodeMemoryKey = (projectId: string, levelId: string): string => `wall-codes:${projectId}:${levelId}`;
-
-export function readWallCodeMemory(projectId: string, levelId: string | null): ReadonlyMap<string, string> {
-  if (levelId === null) {
-    return new Map();
-  }
-
-  try {
-    const raw = localStorage.getItem(wallCodeMemoryKey(projectId, levelId));
-    const parsed: unknown = raw === null ? null : JSON.parse(raw);
-
-    return Array.isArray(parsed)
-      ? new Map(parsed.filter((pair): pair is [string, string] => Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'string'))
-      : new Map();
-  } catch {
-    return new Map();
-  }
-}
-
-export function writeWallCodeMemory(projectId: string, levelId: string | null, codes: ReadonlyMap<string, string>): void {
-  if (levelId === null || codes.size === 0) {
-    return;
-  }
-
-  try {
-    localStorage.setItem(wallCodeMemoryKey(projectId, levelId), JSON.stringify([...codes]));
-  } catch {
-    /* Hết chỗ hoặc bị chặn: nhãn chỉ ổn định trong phiên, như trước. */
-  }
-}
 
 export function wallsOfLevel(
   graph: NormalizedSpatial | null,
@@ -863,16 +783,23 @@ export function useWallLayerReview(
         geometryReasons.get(wall.id) ?? (wall.confidence < confidenceThreshold ? 'uncertain' : null),
     [confidenceThreshold, geometryReasons],
   );
+  /* QA-19: tìm theo mã hiển thị — áp sau bộ lọc, cho cả danh sách lẫn J/K. */
+  const [codeQuery, setCodeQuery] = useState('');
   const visibleWalls = useMemo(
     /* MỘT hàng đợi (Z/S-15): không chuẩn trước, đã duyệt cuối — danh sách, J/K và tự chuyển cùng thứ tự. */
     () =>
       sortByReviewQueue(
-        sortByDisplayCode(applyWallFilters(thicknessFilteredWalls, filters, confidenceThreshold, suspectIds), wallCodes),
+        sortByDisplayCode(
+          applyWallFilters(thicknessFilteredWalls, filters, confidenceThreshold, suspectIds).filter((wall) =>
+            matchesDisplayCode(wallCodes.get(wall.id) ?? wall.id, codeQuery),
+          ),
+          wallCodes,
+        ),
         confidenceThreshold,
         suspectIds,
         reasonOf,
       ),
-    [confidenceThreshold, filters, reasonOf, suspectIds, wallCodes, thicknessFilteredWalls],
+    [codeQuery, confidenceThreshold, filters, reasonOf, suspectIds, wallCodes, thicknessFilteredWalls],
   );
 
   /* ---------------------------------------------------------------------- */
@@ -1255,6 +1182,30 @@ export function useWallLayerReview(
 
   const notifications = options.notifications ?? appNotificationBus;
 
+  /* QA-17: ô "Chiều cao" — lệnh từ chối (≤ 0, cắt qua đầu cửa) thì nói lý do, không im lặng. */
+  const onChangeHeight = useCallback(
+    (wallId: WallId, heightMm: number) => {
+      void run((context) => {
+        const result = createChangeWallHeightCommand({ wallId, heightMm }, context);
+
+        if (!result.ok) {
+          notifications.publish({
+            type: WALL_HEIGHT_REFUSED_NOTIFICATION_TYPE,
+            title: result.error.reasons.join(' '),
+            description: '',
+          });
+        }
+
+        return result.ok ? result.data : null;
+      }).then((ok) => {
+        if (ok) {
+          setFlashingWallId(wallId);
+        }
+      });
+    },
+    [notifications, run],
+  );
+
   const onMerge = useCallback(
     (wallId: WallId, otherWallId: WallId) => {
       void run((context) => {
@@ -1303,6 +1254,24 @@ export function useWallLayerReview(
 
     applyUndo();
   }, [applyUndo]);
+
+  /* QA-18: làm lại — cùng ngăn xếp S-06, chiều ngược của `applyUndo`. */
+  const onRedo = useCallback(() => {
+    if (!canEdit) {
+      return;
+    }
+
+    const transition = dispatchBundle.history.redo();
+
+    if (transition === null) {
+      return;
+    }
+
+    dispatchBundle.deps.spatial.applyPatches(transition.patches);
+    setSelection(transition.selection.selectedIds);
+    autosave.notifyChange();
+    invalidate();
+  }, [autosave, canEdit, dispatchBundle, invalidate, setSelection]);
 
   /* ---------------------------------------------------------------------- */
   /* Xoá (D-05) — tức thì, không hộp thoại, kèm vé hoàn tác 15 s (U35).      */
@@ -1738,9 +1707,16 @@ export function useWallLayerReview(
             ? { valueText: String(Math.round(lengthMm)), unit: 'mm' as const }
             : { valueText: formatNumber(millimetresToMetres(millimetres(lengthMm)), { fractionDigits: 2 }), unit: 'm' as const };
 
+    /* QA-17: chiều cao là số thật (mm), không phụ thuộc tỷ lệ — luôn sửa được. */
+    const heightEdit =
+      lengthUnit === 'mm'
+        ? { valueText: String(Math.round(wall.heightMm)), unit: 'mm' as const }
+        : { valueText: formatNumber(millimetresToMetres(millimetres(wall.heightMm)), { fractionDigits: 2 }), unit: 'm' as const };
+
     return {
       ...toWallInspector(wall, level, wallCodes, floorLayer.scaleStatus, lengthUnit, floorLayer.scaleSource, confidenceThreshold, suspectIds, floorLayer.scaleState),
       lengthEdit,
+      heightEdit,
     };
   }, [confidenceThreshold, floorLayer.scaleSource, floorLayer.scaleState, floorLayer.scaleStatus, lengthUnit, level, selectedWallId, suspectIds, wallById, wallCodes]);
 
@@ -1885,6 +1861,14 @@ export function useWallLayerReview(
       description: WALL_LAYER_TEXT.shortcutUndo,
       onTrigger: onUndo,
     },
+    { ...shortcutOptions, enabled: canEdit },
+  );
+  useShortcut(
+    { id: 'wallLayerReview.redo', combo: 'Mod+Shift+Z', scope: 'canvas', description: WALL_LAYER_TEXT.shortcutRedo, onTrigger: onRedo },
+    { ...shortcutOptions, enabled: canEdit },
+  );
+  useShortcut(
+    { id: 'wallLayerReview.redoY', combo: 'Mod+Y', scope: 'canvas', description: WALL_LAYER_TEXT.shortcutRedo, onTrigger: onRedo },
     { ...shortcutOptions, enabled: canEdit },
   );
 
@@ -2664,6 +2648,7 @@ export function useWallLayerReview(
     onSkip,
     onOpenRowMenu,
     onChangeThickness,
+    onChangeHeight,
     onChangeLength,
     onChangeMaterial,
     onDelete,
@@ -2673,6 +2658,7 @@ export function useWallLayerReview(
     onHover,
     onToggleFilter,
     onUndo,
+    onRedo,
     onToggleCollapsed,
   };
 
@@ -2818,6 +2804,8 @@ export function useWallLayerReview(
     onToggleOpeningLayer,
     flashingWallId,
     onToggleSelect,
+    codeQuery,
+    onChangeCodeQuery: setCodeQuery,
     ruleIssues,
   };
 

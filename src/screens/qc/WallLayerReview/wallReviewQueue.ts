@@ -101,6 +101,10 @@ export interface WallReviewQueue {
   readonly confidentCount?: number | undefined;
   /** U17: duyệt mọi đoạn máy chắc chắn trong MỘT bước hoàn tác; vắng = không có nút. */
   readonly onApproveConfident?: (() => void) | undefined;
+  /** QA-16: số đoạn chưa duyệt của cả tầng (mọi nhóm). */
+  readonly pendingCount?: number | undefined;
+  /** QA-16: duyệt mọi đoạn chưa duyệt trong MỘT bước hoàn tác; vắng = không có nút. */
+  readonly onApproveAll?: (() => void) | undefined;
   /** Mở màn Độ dày tường của tầng (nút "Đưa N tường về chuẩn"); vắng = không có nút. */
   readonly onOpenThickness?: (() => void) | undefined;
 }
@@ -279,6 +283,17 @@ export function confidentWallsOf(
 
 /** Câu nhật ký hoàn tác (và nhãn nút) của lượt duyệt hàng loạt. */
 export const approveAllLabelOf = (count: number): string => `Duyệt ${mm(count)} đoạn máy chắc chắn`;
+
+/** QA-16: nhãn nút (và câu nhật ký hoàn tác) của lượt duyệt mọi đoạn còn chờ. */
+export const approveEverythingLabelOf = (count: number): string => `Duyệt hết ${mm(count)} đoạn`;
+
+/** QA-16: còn đoạn máy chưa chắc thì hỏi lại trước khi duyệt hết; `null` = không cần hỏi. */
+export const approveEverythingConfirmOf = (pendingCount: number, confidentCount: number): string | null => {
+  const unsure = pendingCount - confidentCount;
+  return unsure <= 0
+    ? null
+    : `Còn ${mm(unsure)} đoạn máy chưa chắc (độ dày lạ hoặc hình nghi vấn). Duyệt hết nghĩa là bạn xác nhận cả những đoạn này. Bạn vẫn hoàn tác được ngay sau đó.`;
+};
 
 /** Câu nhật ký hoàn tác của lượt đổi hàng loạt. */
 export const bulkLabelOf = (count: number): string => `Đổi ${mm(count)} tường về chuẩn`;

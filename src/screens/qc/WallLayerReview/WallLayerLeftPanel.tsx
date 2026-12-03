@@ -48,6 +48,9 @@ export interface WallLayerLeftPanelExtras {
   readonly onToggleSelect: (wallId: WallRowViewModel['id']) => void;
   /** Lỗi quy chuẩn của lớp tường trên tầng này (P03) — dải lỗi đang chỉ + danh sách gấp. */
   readonly ruleIssues?: QcRuleIssuesProps | undefined;
+  /** QA-19: ô tìm theo mã ("W-012", "12"); vắng = không có ô. */
+  readonly codeQuery?: string | undefined;
+  readonly onChangeCodeQuery?: ((query: string) => void) | undefined;
 }
 
 export interface WallLayerLeftPanelProps {
@@ -71,6 +74,9 @@ const THICKNESS_GROUP = 'Độ dày tường';
 const COLUMN_CODE = 'Đoạn';
 const COLUMN_LENGTH = 'Dài, mm';
 const COLUMN_THICKNESS = 'Dày';
+
+const CODE_SEARCH_LABEL = 'Tìm tường theo mã';
+const CODE_SEARCH_PLACEHOLDER = 'Tìm mã, ví dụ W-012';
 
 export function WallLayerLeftPanel({ panel, extras, queue, queueNumbers, thickness }: WallLayerLeftPanelProps) {
   const { filters, onToggleFilter } = panel;
@@ -128,7 +134,18 @@ export function WallLayerLeftPanel({ panel, extras, queue, queueNumbers, thickne
           showActiveCount
           variant="flat"
         />
-        <span className="flex-1" />
+        {extras.onChangeCodeQuery === undefined ? (
+          <span className="flex-1" />
+        ) : (
+          <input
+            aria-label={CODE_SEARCH_LABEL}
+            className="h-8 min-w-0 flex-1 rounded-md border border-border-default bg-bg-surface px-2 text-body-sm text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
+            onChange={(event) => extras.onChangeCodeQuery?.(event.target.value)}
+            placeholder={CODE_SEARCH_PLACEHOLDER}
+            type="search"
+            value={extras.codeQuery ?? ''}
+          />
+        )}
         {ruleIssues === undefined ? null : <QcRuleIssuesBadge {...ruleIssues} />}
       </div>
 

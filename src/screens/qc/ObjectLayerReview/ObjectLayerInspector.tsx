@@ -106,7 +106,7 @@ const HOST_WALL_LABEL = 'Tường chứa nó';
 const CONFIDENCE_LABEL = 'Độ tin cậy';
 const UNATTACHED_BADGE = 'Chưa gắn vào tường nào';
 /** Nội thất không áp tường nào — chỗ đứng bình thường của nó, không phải việc phải làm (B-V6-13). */
-const FREE_STANDING_LABEL = 'Không gắn tường';
+const FREE_STANDING_LABEL = 'Đặt tự do (đồ rời)';
 const ATTACH_NEAREST_LABEL = 'Gắn vào tường gần nhất';
 
 /** Thân panel: `null` khi chưa chọn gì (panel trống "Tầng này" do `ObjectLayerInspectorPanel` dựng). */

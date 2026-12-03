@@ -105,6 +105,7 @@ export const COPY = {
   ratioEntryNotice: (ratio: string, density: string): string =>
     `Tỷ lệ 1:${ratio} ứng với 1 px ≈ ${density} mm. Bấm Xác nhận tỷ lệ để lưu.`,
   // UX-R4 U11: brochure không ghi số kích thước nhưng in diện tích căn — suy tỷ lệ từ diện tích.
+  scaleAbsurd: 'Số này cho ra căn dài hàng trăm mét — chắc chắn nhập sai. Kiểm lại số (thừa số 0? sai đơn vị?).',
   applyMissingHint: 'Thiếu: nhập rộng × dài của căn, hoặc kéo một đoạn rồi nhập chiều dài.',
   // BUG-38: cùng lời với ô độ dài tường.
   sizeEntryInvalid: 'Nhập số mm lớn hơn 0.',

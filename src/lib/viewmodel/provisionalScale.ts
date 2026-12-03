@@ -14,6 +14,9 @@ export type ScaleStatus = 'unresolved' | undefined;
 export type ScaleSource = 'pipeline' | 'project_default';
 
 /** Tầng chưa có tỷ lệ thật: chặn mọi thao tác dựa vào số đo cho tới khi đặt tỷ lệ. */
+/** BUG-50: người dùng đã bấm xác nhận số máy (N16 `scaleReasons` có `userAccepted`, K4) — đã xác nhận, dù số vẫn là số ước. */
+export const isScaleUserAccepted = (reasons: readonly string[] | undefined): boolean => reasons?.includes('userAccepted') === true;
+
 export function isScaleMissing(source: ScaleSource | undefined): boolean {
   return source === 'project_default';
 }
@@ -188,6 +191,17 @@ export const IMPLAUSIBLE_MEDIAN_THICKNESS_MM = 50;
 
 /** Khung bản vẽ (cạnh dài của khối tường) dưới mức này thì gần như chắc tỷ lệ sai: căn hộ không gọn hơn 3 m. */
 export const TINY_FOOTPRINT_MM = 3000;
+
+/** QA-14: cạnh dài khối tường quá mức này (gấp 5 ngưỡng cảnh báo 40 m) thì tỷ lệ chắc chắn sai — khoá nút, không chỉ cảnh báo. */
+export const ABSURD_FOOTPRINT_MM = 200_000;
+
+/**
+ * QA-14: tỷ lệ cho ra căn dài hàng trăm mét — không ai cố ý nhập vậy. Chỉ xét cỡ căn: tường dày vô lý vẫn
+ * chỉ CẢNH BÁO (NGHIEM-3, người dùng là kỹ sư và có thể đúng), cỡ căn > 200 m thì chắc chắn sai số.
+ */
+export function isScaleAbsurd(planSize: { readonly widthMm: number; readonly heightMm: number } | null): boolean {
+  return planSize !== null && Math.max(planSize.widthMm, planSize.heightMm) > ABSURD_FOOTPRINT_MM;
+}
 
 /**
  * Tỷ lệ máy đo mà hình ra vô lý (Codex P1): trung vị độ dày tường < 50 mm, hoặc khung bản vẽ

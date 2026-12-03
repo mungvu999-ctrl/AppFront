@@ -292,3 +292,18 @@ export const displayLabelIn = (graph: NormalizedSpatial, id: string): string => 
  */
 export const displayCodeIn = (graph: NormalizedSpatial, id: string): string =>
   kindOfPrefix(id) === undefined ? id : `#${displayLabelIn(graph, id)}`;
+
+/**
+ * QA-20: câu do tầng thuần viết (luật, kiểm ô mở) không có đồ thị nên ghi mã nội bộ
+ * (`W-03HCEYE9…`). Đổi mọi mã có thật trong đồ thị sang mã người đọc (`#W-003`) — một chốt
+ * dùng chung trước khi câu tới màn. Mã đã có `#` (đã là mã hiển thị) và chữ không phải mã giữ nguyên.
+ */
+export const humanizeIds = (graph: NormalizedSpatial, text: string): string =>
+  text.replace(/(?<![#\w])[A-Z]-[0-9A-Z]{4,}\b/g, (token) => (graph.byId[token] === undefined ? token : displayCodeIn(graph, token)));
+
+/** QA-20: một phát hiện của luật với câu và gợi ý đã đổi sang mã người đọc. */
+export const humanizeFinding = <T extends { readonly message: string; readonly suggestion: string }>(graph: NormalizedSpatial, finding: T): T => ({
+  ...finding,
+  message: humanizeIds(graph, finding.message),
+  suggestion: humanizeIds(graph, finding.suggestion),
+});

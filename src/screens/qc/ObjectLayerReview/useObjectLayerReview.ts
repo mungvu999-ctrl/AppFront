@@ -55,7 +55,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { displayCodesOf, keepDisplayCodes, sortByDisplayCode } from '@/domain/spatial/ids';
-import { denormalizeSpatial } from '@/domain/spatial/normalize';
+import { denormalizeSpatial, humanizeIds } from '@/domain/spatial/normalize';
 import type { EntityId, FurnitureKind, FurnitureVariant, Level, SwingDirection, WallId } from '@/domain/spatial/types';
 import type { RelativePosition } from '@/domain/openings/types';
 import { millimetres } from '@/domain/units/types';
@@ -803,7 +803,9 @@ export function useObjectLayerReview(
   /** Lệnh bị từ chối thì nói ra, không im lặng (BUG-590). */
   const refuse = useCallback(
     (title: string) => {
-      notifications.publish({ type: REFUSED_NOTIFICATION_TYPE, title, description: '' });
+      /* QA-20: lý do từ tầng thuần có thể mang mã nội bộ — đổi sang mã người đọc trước khi hiện. */
+      const current = useStore.getState().spatial;
+      notifications.publish({ type: REFUSED_NOTIFICATION_TYPE, title: current === null ? title : humanizeIds(current, title), description: '' });
     },
     [notifications],
   );

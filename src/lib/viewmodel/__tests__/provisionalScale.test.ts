@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  isScaleAbsurd,
   MISSING_SCALE_MESSAGE,
   PROVISIONAL_MEASURE_TEXT,
   isMeasuredScaleImplausible,
@@ -83,5 +84,13 @@ describe('provisionalScale', () => {
     expect(SCALE_STATE_VIEWS.check).toEqual({ name: 'Tỷ lệ cần kiểm', statusCode: 'attention', action: 'Xác nhận tỷ lệ' });
     expect(SCALE_STATE_VIEWS.confirmed.statusCode).toBe('verified');
     expect(MISSING_SCALE_MESSAGE.startsWith(SCALE_STATE_VIEWS.missing.name)).toBe(true);
+  });
+});
+
+describe('isScaleAbsurd (QA-14)', () => {
+  it('căn dài hàng trăm mét là phi lý; căn thường hay chưa đo được thì không', () => {
+    expect(isScaleAbsurd({ widthMm: 498_200, heightMm: 444_200 })).toBe(true);
+    expect(isScaleAbsurd({ widthMm: 12_000, heightMm: 40_500 })).toBe(false);
+    expect(isScaleAbsurd(null)).toBe(false);
   });
 });

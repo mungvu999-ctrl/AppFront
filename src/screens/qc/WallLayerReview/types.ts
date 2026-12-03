@@ -113,6 +113,8 @@ import type { Confidence, Point, WallId } from '@/domain/spatial/types';
 import type { MillimetresPerPixel } from '@/domain/units/types';
 import type { ViewStatusCode } from '@/lib/viewmodel/types';
 
+import type { WallEditActions, WallInspectorHeightEdit } from './wallEditTypes';
+
 /* -------------------------------------------------------------------------- */
 /* Bảy trạng thái (A11/R-63).                                                  */
 /* -------------------------------------------------------------------------- */
@@ -250,7 +252,7 @@ export interface WallInspectorAdvanced {
  * chưa chọn tường nào — view vẽ trạng thái rỗng của panel thanh tra, không
  * phải một `WallInspectorViewModel` giả với chuỗi rỗng.
  */
-export interface WallInspectorViewModel {
+export interface WallInspectorViewModel extends WallInspectorHeightEdit {
   readonly id: WallId;
   /** Ví dụ `"#W-014"`. */
   readonly codeLabel: string;
@@ -262,10 +264,7 @@ export interface WallInspectorViewModel {
   readonly isLongWall?: boolean;
   /** Chiều dài đã định dạng — ví dụ `"4.250,00 mm"` (`formatLength(..., { unit: 'mm', fractionDigits: 2 })`). */
   readonly lengthLabel: string;
-  /**
-   * Ô sửa chiều dài (P03): số đang có ở đúng đơn vị của dự án, chưa phân cách nghìn. Vắng/`null`
-   * = chỉ đọc (tường cong, chưa có tỷ lệ).
-   */
+  /** Ô sửa chiều dài (P03): số theo đơn vị dự án, chưa phân cách nghìn. Vắng/`null` = chỉ đọc (tường cong, chưa có tỷ lệ). */
   readonly lengthEdit?: { readonly valueText: string; readonly unit: 'mm' | 'm' } | null;
   /** Chiều cao đã định dạng — ví dụ `"3,00 m"`. */
   readonly heightLabel: string;
@@ -343,7 +342,7 @@ export interface WallLayerCanvasProps {
  *    `emptyNotice`/`errorMessage`/`viewerRoleNotice` đều `null` — đây là cách
  *    `loading` tách khỏi `empty` dù cả hai đều "rows rỗng, total 0".
  */
-export interface WallLayerViewProps {
+export interface WallLayerViewProps extends WallEditActions {
   readonly state: WallLayerScreenState;
   readonly rows: readonly WallRowViewModel[];
   readonly reviewCounter: WallReviewCounter;

@@ -55,8 +55,8 @@ export interface RoomLabelCanvasRoomFigureProps {
  * Z/S-20: phòng tô rất nhạt (0,12) để bản vẽ gốc đọc được; phòng đang chọn 0,2 cộng viền nhấn 2px.
  * K15: không phóng hình khi chọn — đường bao phải nằm đúng chỗ người dùng đang kiểm.
  */
-const ROOM_FILL_OPACITY = 0.12;
-const ROOM_SELECTED_FILL_OPACITY = 0.2;
+const ROOM_FILL_OPACITY = 0.2; // QA-21: 12 % trông như không tô
+const ROOM_SELECTED_FILL_OPACITY = 0.3;
 
 /** Khoảng cách từ mép trên phòng tới tâm nhãn khi dời nhãn (G4a-29). */
 const TOP_LABEL_INSET_PX = ROOM_LABEL_NAME_FONT_PX + ROOM_LABEL_LINE_OFFSET_PX + 4;

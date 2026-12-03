@@ -196,9 +196,8 @@ export const ROOM_LABEL_MIN_LABEL_BOX_HEIGHT_PX =
   ROOM_LABEL_NAME_FONT_SIZE_PX + ROOM_LABEL_CODE_FONT_SIZE_PX;
 
 /**
- * Mọi thứ view cần để vẽ ảnh cắt 1:1 của vùng ghi tên phòng, đặt cạnh
- * `ConfidenceMeter`. `sourcePx` là khung cắt TRÊN ẢNH GỐC; `displayWidthPx`/
- * `displayHeightPx` là kích thước Ô HIỂN THỊ, luôn bằng
+ * Ảnh cắt 1:1 vùng ghi tên phòng, cạnh `ConfidenceMeter`. `sourcePx` là khung cắt TRÊN ẢNH GỐC;
+ * `displayWidthPx`/`displayHeightPx` là kích thước Ô HIỂN THỊ, luôn bằng
  * {@link ROOM_LABEL_CROP_DISPLAY_WIDTH_PX}/{@link ROOM_LABEL_CROP_DISPLAY_HEIGHT_PX}.
  */
 export interface RoomLabelCropViewModel {
@@ -267,6 +266,7 @@ export interface RoomLabelViewModel {
   readonly usageLabel: string;
   /** Ví dụ `"18,40 m²"` (`formatArea`, `src/lib/format/measure.ts`); có `clearAreaM2` thì `"16,90 m² thông thuỷ"`. */
   readonly areaText: string;
+  readonly areaShortText?: string; // QA-21: số chính không hậu tố ("9,53 m²") cho hàng danh sách
   /** Số phụ theo tim tường (`"18,40 m² tim tường"`), chỉ khi `areaText` là thông thuỷ. */
   readonly centerlineAreaText?: string;
   /** Ví dụ `"17.600 mm"` (`formatLength`, chu vi tính bằng `computePerimeter`). */

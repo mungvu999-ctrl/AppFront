@@ -3,11 +3,11 @@
 import { useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/Button';
+import { checkMeasureInput, MAX_WALL_LENGTH_MM } from '@/lib/input/measureInput';
 
 import { CUSTOM_MAX_MM, CUSTOM_MIN_MM, parseCustomThickness } from './customThickness';
 
 const LENGTH_INPUT_LABEL = 'Chiều dài tường';
-const LENGTH_ERROR = 'Nhập một số lớn hơn 0.';
 const CUSTOM_INPUT_LABEL = 'Độ dày khác, mm';
 const CUSTOM_APPLY_LABEL = 'Áp dụng';
 const CUSTOM_RANGE_ERROR = `Nhập số từ ${CUSTOM_MIN_MM} đến ${CUSTOM_MAX_MM} mm.`;
@@ -72,9 +72,15 @@ export function CustomThicknessField({
 export function LengthField({
   edit,
   onCommit,
+  label = LENGTH_INPUT_LABEL,
+  maxMm = MAX_WALL_LENGTH_MM,
 }: {
   readonly edit: { readonly valueText: string; readonly unit: 'mm' | 'm' };
   readonly onCommit: (lengthMm: number) => void;
+  /** Tên truy cập của ô; mặc định "Chiều dài tường" (QA-17 dùng lại cho "Chiều cao tường"). */
+  readonly label?: string;
+  /** Trần của ô (mm); mặc định trần chiều dài tường (BUG-61). */
+  readonly maxMm?: number;
 }) {
   const [text, setText] = useState(edit.valueText);
   const [error, setError] = useState<string | null>(null);
@@ -87,18 +93,17 @@ export function LengthField({
       return;
     }
 
-    /* mm: "4.250" là bốn nghìn hai trăm năm mươi (dấu chấm nghìn); dấu phẩy luôn là thập phân. */
-    const compact = text.replace(/\s/g, '');
-    const value = Number((edit.unit === 'mm' ? compact.replace(/\./g, '') : compact).replace(',', '.'));
+    /* BUG-61: một phép kiểm chung cho mọi ô số — chữ, ≤ 0 và quá trần đều báo ngay dưới ô. */
+    const checked = checkMeasureInput(text, { maxMm, defaultUnit: edit.unit });
 
-    if (text.trim() === '' || !Number.isFinite(value) || value <= 0) {
-      setError(LENGTH_ERROR);
+    if (!checked.ok) {
+      setError(checked.error);
       return;
     }
 
     setError(null);
     committedRef.current = text;
-    onCommit(edit.unit === 'm' ? value * 1000 : value);
+    onCommit(checked.valueMm);
   };
 
   return (
@@ -107,7 +112,7 @@ export function LengthField({
         <input
           aria-describedby={error === null ? undefined : errorId}
           aria-invalid={error !== null}
-          aria-label={LENGTH_INPUT_LABEL}
+          aria-label={label}
           className="h-9 min-w-0 flex-1 rounded-md border border-border-default bg-bg-surface px-2 text-[14px] tabular-nums text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           inputMode="decimal"
           onBlur={commit}

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 
 import { formatNumber, parseNumber } from '@/lib/format/number';
 import { durationMs } from '@/lib/motion';
@@ -127,6 +127,24 @@ export function useNumericField({ value, onChange, min, max, unit, resetKey, fra
       if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, [localValue, isTyping, commit, commitOnBlur]);
+
+  /*
+   * BUG-63: ô bị tháo khi đang gõ dở (bấm link mà ô không kịp nhận blur — bàn phím, link chặn đổi tiêu
+   * điểm) thì số hợp lệ vẫn được ghi, không mất im lặng. Dọn ở `useLayoutEffect` vì nó chạy TRƯỚC mọi
+   * dọn `useEffect` của màn cha — nơi bộ tự lưu chụp và xả lượt cuối khi rời trang.
+   */
+  const unmountRef = useRef({ isTyping, localValue, onChange, validate });
+  unmountRef.current = { isTyping, localValue, onChange, validate };
+  useLayoutEffect(
+    () => () => {
+      const pending = unmountRef.current;
+      const parsed = parseNumber(pending.localValue);
+      if (pending.isTyping && pending.validate(parsed, pending.localValue) === null && parsed !== lastCommittedRef.current) {
+        pending.onChange?.(parsed);
+      }
+    },
+    [],
+  );
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalValue(e.target.value);

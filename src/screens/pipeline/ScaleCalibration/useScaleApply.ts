@@ -18,6 +18,7 @@ import {
 import type { MillimetresPerPixel } from '@/domain/units/scale';
 import type { FloorLayerSaveBlock, ScaleEvidence, useFloorLayerAutosave } from '@/hooks/useAutosave';
 import { toAppError } from '@/lib/errors';
+import { ROUTES } from '@/routes/paths';
 import { useStore } from '@/store';
 
 import { levelIn } from './ratioMarks';
@@ -67,6 +68,8 @@ export interface ScaleApplyOptions {
   readonly dragRef: { readonly current: { readonly start: PixelPoint; readonly end: PixelPoint } | null };
   readonly setApplyOutcome: Dispatch<SetStateAction<ApplyOutcome>>;
   readonly setApplyNotice: Dispatch<SetStateAction<string | null>>;
+  /** QA-15: "Vẫn dùng số máy" lưu xong thì sang bước kế (Tường) — người dùng đã chọn đi tiếp. */
+  readonly navigate?: (path: string) => void;
 }
 
 /** Trạng thái và hành động của lượt áp cho panel và hai hộp thoại. */
@@ -84,6 +87,7 @@ export function useScaleApply({
   dragRef,
   setApplyOutcome,
   setApplyNotice,
+  navigate,
 }: ScaleApplyOptions) {
   const { isFloorBlocked, reloadFloor, saveBlock: layerSaveBlock, saveScale } = floorAutosave;
   /* 409 của thân CHỈ tỷ lệ không khoá lớp nên bộ lưu không dựng dải; màn tự dựng dải "Tải lại",
@@ -149,10 +153,16 @@ export function useScaleApply({
   const [isAcceptMachineOpen, setAcceptMachineOpen] = useState(false);
   const onRequestAcceptMachine = useCallback(() => setAcceptMachineOpen(true), []);
   const onCancelAcceptMachine = useCallback(() => setAcceptMachineOpen(false), []);
+  /** QA-15: lượt áp đang chạy là lượt "Vẫn dùng số máy". */
+  const acceptingMachineRef = useRef(false);
+  const navigateRef = useRef(navigate);
+  navigateRef.current = navigate;
 
   const onApply = useCallback(() => {
     const ratio = proposedRatioRef.current;
     const evidence = proposalEvidenceRef.current;
+    const isMachineAccept = acceptingMachineRef.current;
+    acceptingMachineRef.current = false;
 
     if (ratio === null) {
       return;
@@ -206,6 +216,9 @@ export function useScaleApply({
         }
         setApplyOutcome('success');
         setApplying(false);
+        if (isMachineAccept) {
+          navigateRef.current?.(ROUTES.project.walls(projectId, floorId));
+        }
       },
       (error: unknown) => {
         const kind = toAppError(error).kind;
@@ -232,6 +245,7 @@ export function useScaleApply({
 
   const onConfirmAcceptMachine = useCallback(() => {
     setAcceptMachineOpen(false);
+    acceptingMachineRef.current = true;
     onApply();
   }, [onApply]);
 

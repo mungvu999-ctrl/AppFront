@@ -27,7 +27,7 @@ import { isAttached, type AttachedOpening, type TracedOpening } from '@/domain/o
 import { validateOpening } from '@/domain/openings/validate';
 import { outlineContains } from '@/domain/rooms/area';
 import { isIdOfKind } from '@/domain/spatial/ids';
-import { displayCodeIn } from '@/domain/spatial/normalize';
+import { displayCodeIn, humanizeIds } from '@/domain/spatial/normalize';
 import type {
   BoundingBox,
   Furniture,
@@ -167,7 +167,7 @@ const criticalReasonsFor = (
 
   return validateOpening(opening, solid, siblings)
     .filter((violation) => violation.severity === 'critical')
-    .map((violation) => violation.message);
+    .map((violation) => humanizeIds(context.graph, violation.message));
 };
 
 /** The wall list a new opening is offered, with the ones it could never sit on left out. */

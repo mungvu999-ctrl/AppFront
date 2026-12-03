@@ -26,6 +26,7 @@ import {
 } from './wallLayerReviewGateway';
 import {
   approveAllLabelOf,
+  approveEverythingLabelOf,
   bulkLabelOf,
   confidentWallsOf,
   bulkPlanOf,
@@ -198,6 +199,25 @@ export function useWallReviewQueue(input: UseWallReviewQueueInput): WallReviewQu
     });
   }, [canEdit, confident, dispatchBundle, gateway, invalidate, wallCodes]);
 
+  /* QA-16: mọi đoạn chưa duyệt của cả tầng — "Duyệt hết", một bước hoàn tác. */
+  const pending = useMemo(() => walls.filter((wall) => !wall.reviewed), [walls]);
+
+  const onApproveAll = useCallback(() => {
+    if (!canEdit || pending.length === 0) {
+      return;
+    }
+
+    const commands = pending.map((wall) => buildApproveWallCommand(wall, gateway.actorId, wallCodes));
+    const label = approveEverythingLabelOf(commands.length);
+
+    dispatchBundle.setLabel(label);
+    void runTransaction(commands, dispatchBundle.deps, { label }).then((result) => {
+      if (result.ok) {
+        invalidate();
+      }
+    });
+  }, [canEdit, dispatchBundle, gateway, invalidate, pending, wallCodes]);
+
   const selectedRef = useRef(selectedWallId);
   selectedRef.current = selectedWallId;
   const shortcutOptions = input.registry === undefined ? {} : { registry: input.registry };
@@ -245,6 +265,8 @@ export function useWallReviewQueue(input: UseWallReviewQueueInput): WallReviewQu
     onBulkStandardize,
     confidentCount: confident.length,
     ...(canEdit ? { onApproveConfident } : {}),
+    pendingCount: pending.length,
+    ...(canEdit ? { onApproveAll } : {}),
     onOpenThickness: input.onOpenThickness,
   };
 }

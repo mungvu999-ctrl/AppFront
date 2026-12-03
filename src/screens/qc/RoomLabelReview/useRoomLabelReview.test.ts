@@ -62,12 +62,13 @@ import {
   measureRoom,
   provisionalMeasureText,
   roomCodeLabel,
-  roomsSpillingOutside,
+  summaryOf,
   ROOM_LABEL_TEXT,
   ROOM_NAME_TARGETS,
   ROOM_NORMALIZE_COMMAND_TYPE,
   usageOfRoomName,
 } from './roomLabelReviewGateway';
+import { roomsAdjacent, roomsSpillingOutside } from './roomGeometry';
 import {
   ROOM_LABEL_REVIEW_SCENARIOS,
   ROOM_LABEL_SCENARIO_COLLAPSED,
@@ -274,12 +275,23 @@ describe('phép ghép thuần của màn Duyệt tên phòng', () => {
     expect(deriveRoomLabelScreenState(base)).toBe('empty');
   });
 
-  it('danh sách gộp bỏ chính phòng đang chọn', () => {
+  it('danh sách gộp bỏ chính phòng đang chọn, chỉ giữ phòng kề (QA-22)', () => {
     const candidates = mergeCandidatesOf(ROOM_LABEL_FIXTURE_ROOMS, ROOM_R005.id);
+    const ids = new Set(candidates.map((entry) => entry.id));
 
-    expect(candidates).toHaveLength(ROOM_LABEL_FIXTURE_TOTAL - 1);
-    expect(candidates.some((entry) => entry.id === ROOM_R005.id)).toBe(false);
+    expect(candidates.length).toBeGreaterThan(0);
+    expect(candidates.length).toBeLessThan(ROOM_LABEL_FIXTURE_TOTAL);
+    expect(ids.has(ROOM_R005.id)).toBe(false);
+    for (const room of ROOM_LABEL_FIXTURE_ROOMS.filter((entry) => entry.id !== ROOM_R005.id)) {
+      expect(ids.has(room.id)).toBe(roomsAdjacent(ROOM_R005, room));
+    }
     expect(candidates[0]?.codeLabel).toBe(roomCodeLabel(candidates[0]?.id as RoomId));
+  });
+
+  it('QA-23: tổng diện tích cộng đúng số thông thuỷ từng dòng hiện, và nói rõ là thông thuỷ', () => {
+    const rooms = ROOM_LABEL_FIXTURE_ROOMS.slice(0, 2).map((room, index) => ({ ...room, clearAreaM2: squareMetres(index === 0 ? 9.53 : 1.47) }));
+
+    expect(summaryOf(rooms, []).totalAreaText).toBe('11,00 m² thông thuỷ');
   });
 
   it('[BUG-408] câu giải thích diện tích bằng lời thường, không lộ công thức dây giày', () => {
@@ -860,7 +872,8 @@ describe('sáu trường thanh tra', () => {
     expect(model.nameSuggestions).toHaveLength(ROOM_NAME_TARGETS.length);
     expect(model.usageOptions.map((option) => option.label)).toEqual([...ROOM_NAME_TARGETS]);
     expect(model.areaCaption).not.toBe('');
-    expect(model.mergeCandidates).toHaveLength(ROOM_LABEL_FIXTURE_TOTAL - 1);
+    /* QA-22: chỉ phòng kề R-005 (bộ mẫu xếp phòng thành một dãy: hai phòng hai bên). */
+    expect(model.mergeCandidates).toHaveLength(2);
     /* Bộ mẫu không có tường ngăn nào, nên chưa có điểm cắt — và nó nói ra bằng `null`. */
     expect(model.splitPointMm).toBeNull();
     expect(model.viewerRoleNotice).toBeNull();
