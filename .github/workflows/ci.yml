@@ -24,10 +24,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Bốn cổng, đúng các bước của `pnpm verify`. Job e2e `visual` đã bỏ (02/11/2026): bộ e2e là test
-# của từng đợt làm việc, chạy tại máy bằng `pnpm e2e`, không phải cổng merge. Ngoại lệ là hai job e2e nhỏ:
-# `e2e-stability` (hai spec Pascal) và `e2e-smoke` (K-53: vỏ app + bảng route + luồng F1 tải → duyệt → xuất;
-# xem khối chú thích trên job đó). `test-pascal` (bun test bốn gói vendor) là cổng từ NHA-23 (xem chú thích trên job).
+# Bốn cổng, đúng các bước của `pnpm verify`. CI không chạy e2e: job `visual` bỏ 02/11/2026, hai job nhỏ
+# `e2e-stability` và `e2e-smoke` bỏ 03/12/2026 theo quyết định của chủ dự án. Bộ e2e chạy tại máy bằng `pnpm e2e`.
+# `test-pascal` (bun test bốn gói vendor) là cổng từ NHA-23 (xem chú thích trên job).
 #
 # KHÔNG cổng nào `needs:` cổng nào. Đây là lựa chọn, không phải thiếu sót.
 #
@@ -199,84 +198,6 @@ jobs:
       - run: pnpm build
       # Ngân sách gzip, đọc từ `dist/` mà bước trên vừa dựng.
       - run: pnpm size
-
-  # Độ ổn định trang 3D Pascal (thư viện/concept về chậm, lỗi, đổi tầng, không ghi ngoài ý muốn) bằng máy chủ giả.
-  # Bắt buộc như các cổng khác. KHÔNG đặt `E2E_SKIP_PASCAL`: biến đó bỏ lượt dựng vách ngăn Pascal
-  # (`public/assets/pascal`), mà `/editor3d.html` cần nó. `scripts/run-playwright.mjs` tự dựng vách ngăn + Vite.
-  #
-  # `playwright.config.ts` đặt `channel: 'chrome'` (Chrome thật), nên cài `chrome` chứ không `chromium`; cờ GPU không
-  # đặt thêm: trang dùng WebGPURenderer có dự phòng WebGL2, headless Linux chạy SwiftShader (không có GPU/WebGPU thật).
-  # `--retries=1` (config mặc định 2 retry × test 8 phút vượt hạn job); hạn 25 phút, upload chạy cả khi job đỏ.
-  e2e-stability:
-    runs-on: ubuntu-24.04
-    # Trần heap tường minh: mặc định Node chỉ ~2 GB trên runner, OOM build 13/11, typecheck 17/11 (L8-N04).
-    env:
-      NODE_OPTIONS: --max-old-space-size=6144
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-        with:
-          version: 9
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
-      - run: node -e "const v=require('v8');console.log('heap_size_limit_MB='+Math.round(v.getHeapStatistics().heap_size_limit/2**20))"
-      - run: pnpm exec playwright install --with-deps chrome
-      - run: pnpm e2e e2e/pascal-stability.spec.ts e2e/pascal-edit-path.spec.ts --workers=1 --retries=1
-        env:
-          E2E_PORT: '5191'
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        with:
-          name: playwright-report
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: ignore
-          retention-days: 3
-
-  # K-53: cổng e2e nhỏ cho luồng F1 (tải bản vẽ → duyệt → xuất), trên máy chủ giả như `e2e-stability`.
-  # Spec: `smoke.spec.ts` (vỏ app) · `smoke-grid.spec.ts` (bảng route: mọi màn mở được, không trắng, không lỗi
-  # console) · `v4v5/upload.spec.ts` (tải) · `v4v5/quality.spec.ts` (duyệt chất lượng) · `v12a/export.spec.ts` (xuất).
-  # Chạy đủ mọi bài của năm spec, không `--grep-invert`: 4 bài từng bị loại tạm (smoke-grid `projectScale`/`projectRooms`,
-  # upload `U03:`, export `.glb`) là bài lỗi thời sau đổi giao diện/luồng, đã sửa ở nhánh fix/e2e-* (K-53).
-  # Bài đỏ thì sửa, không loại khỏi lệnh và không dùng `.skip` trong spec (R-46).
-  # Đo tại máy (22/11/2026, 52 bài, 2 worker, retries=1, fail-on-flaky): 4/4 lượt ấm xanh, 61-66 s mỗi lượt (lượt đầu
-  # lạnh đỏ 2 bài login vì máy chủ dev chưa ấm; `run-playwright.mjs` có bước làm ấm nên CI không gặp).
-  # Đo lại sau khi bỏ `--grep-invert` (22/11/2026, 56 bài, 2 worker, retries=0, gộp ba nhánh fix/e2e-*): 3 lượt liên tiếp
-  # xanh 56/56, ~50 s chạy bài; một lượt trước đó đỏ 1 bài vì WebSocket HMR `ERR_NO_BUFFER_SPACE` (máy hết socket, hạ tầng).
-  # Chưa là check bắt buộc (K-52): chờ 7 ngày xanh liên tiếp trên master.
-  e2e-smoke:
-    runs-on: ubuntu-24.04
-    env:
-      NODE_OPTIONS: --max-old-space-size=6144
-    timeout-minutes: 12
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
-        with:
-          version: 9
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chrome
-      - run: pnpm e2e e2e/smoke.spec.ts e2e/smoke-grid.spec.ts e2e/v4v5/upload.spec.ts e2e/v4v5/quality.spec.ts e2e/v12a/export.spec.ts --workers=2 --retries=1
-        env:
-          E2E_PORT: '5192'
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
-        with:
-          name: playwright-report-smoke
-          path: |
-            playwright-report/
-            test-results/
-          if-no-files-found: ignore
-          retention-days: 3
 
   # K-53: `bun test` bốn gói vendor Pascal (core, viewer, nodes, editor). `pnpm verify` không gọi script này.
   # Là cổng (bỏ `continue-on-error` ở NHA-23): đỏ suốt từ trước vì bun không phân giải được `@pascal-app/core`
