@@ -139,7 +139,7 @@ test.describe('Viewer role on the upload screen @J-INTAKE', () => {
         await signInAs(page, 'viewer', ROUTES.project.upload(PROJECT_ID));
         // The screen has painted when its breadcrumb names it (precondition, not the AC).
         await expect(page.getByRole('navigation', { name: 'Đường dẫn trang' })).toContainText(
-          'Tải lên bản vẽ',
+          'Tải bản vẽ',
           {
             timeout: FIRST_PAINT_TIMEOUT_MS,
           },

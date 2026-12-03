@@ -112,7 +112,7 @@ test('"Tải ảnh nét hơn" quay về màn tải lên của cùng dự án', a
 
   await expect.poll(() => pathOf(page.url())).toBe(ROUTES.project.upload(PROJECT_ID));
   // Breadcrumb dùng chung (BUG-079): `nav` tên "Đường dẫn trang", cấp cuối là tên màn.
-  await expect(page.getByRole('navigation', { name: 'Đường dẫn trang' })).toContainText('Tải lên bản vẽ');
+  await expect(page.getByRole('navigation', { name: 'Đường dẫn trang' })).toContainText('Tải bản vẽ');
 });
 
 test('vai Người xem đọc được báo cáo nhưng hai nút hành động biến khỏi màn; cụm thu phóng nói tiếng Việt (B-V1-48)', async ({
