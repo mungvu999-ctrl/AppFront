@@ -350,9 +350,7 @@ export function roomsOfLevel(graph: NormalizedSpatial | null, levelId: LevelId):
   return rooms;
 }
 
-/**
- * Phòng của một tầng ở dạng `totalFloorArea` đọc: đường bao (mm) và diện tích thông thuỷ máy chủ gửi (nếu có).
- */
+/** Phòng của một tầng ở dạng `totalFloorArea` đọc: đường bao (mm) và thông thuỷ máy chủ gửi (nếu có). */
 export function roomAreasOfLevel(graph: NormalizedSpatial | null, levelId: LevelId): FloorAreaRoom[] {
   return roomsOfLevel(graph, levelId).map((room) => ({
     outline: room.outline.map((corner) => ({ x: millimetres(corner.x), y: millimetres(corner.y) })),
