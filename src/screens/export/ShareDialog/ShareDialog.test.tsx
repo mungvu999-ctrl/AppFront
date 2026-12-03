@@ -399,6 +399,19 @@ describe('A9 — thu hồi không hoàn tác được nên hỏi trước (B-V3-
     });
     expect(result.current[0].pendingRevokeUrl).toBeNull();
   });
+
+  it('BUG-65: nút ở dòng và nút xác nhận mang hai tên khác nhau; bấm nút xác nhận gọi thu hồi', async () => {
+    const ShareDialogView = await loadShareDialogView();
+    const confirmRevoke = vi.fn();
+    const props = buildShareDialogProps('success', {}, { confirmRevoke });
+    renderWithProviders(
+      <ShareDialogView {...props} model={{ ...props.model, pendingRevokeUrl: props.model.rows[0]?.url ?? 'x' }} />,
+    );
+
+    expect(screen.getAllByRole('button', { name: 'Thu hồi…' }).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Thu hồi liên kết' }));
+    expect(confirmRevoke).toHaveBeenCalledTimes(1);
+  });
 });
 
 /* ==========================================================================

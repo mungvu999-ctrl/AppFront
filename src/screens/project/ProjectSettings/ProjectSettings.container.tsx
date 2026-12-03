@@ -30,6 +30,7 @@ import { useSession } from '@/hooks/useSession';
 import { ROUTES } from '@/routes/paths';
 import type { ProjectRole } from '@/types/project';
 
+import { useMemberAccess } from './memberAccess';
 import { ProjectSettingsView } from './ProjectSettings';
 import { createAppProjectSettingsGateway } from './projectSettingsGateway';
 import { useProjectSettings, type ProjectSettingsTabId } from './useProjectSettings';
@@ -95,7 +96,9 @@ function WiredProjectSettings(props: ProjectSettingsContainerProps) {
     ...(props.onTabChange !== undefined ? { onTabChange: props.onTabChange } : {}),
   });
 
-  return <ProjectSettingsView {...model} />;
+  const changeAccess = useMemberAccess({ projectId: props.projectId, onToast: props.onToast });
+
+  return <ProjectSettingsView {...model} onChangeAccess={changeAccess} />;
 }
 
 /** `<ProjectSettingsContainer projectId={...} />` — màn cài đặt thật, đã nối. */

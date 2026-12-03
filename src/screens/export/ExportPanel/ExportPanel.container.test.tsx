@@ -165,7 +165,8 @@ describe('B-V12-05 — xuất xong thì tệp tải về máy, đúng lời màn
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     );
 
-    const { result } = renderHook(() => useExportPanel({ projectId: PROJECT_ID, gateway }), { wrapper });
+    const onExported = vi.fn();
+    const { result } = renderHook(() => useExportPanel({ projectId: PROJECT_ID, gateway, onExported }), { wrapper });
 
     act(() => {
       result.current.onSelectFormat('spatial-json');
@@ -178,6 +179,8 @@ describe('B-V12-05 — xuất xong thì tệp tải về máy, đúng lời màn
       expect(deliver).toHaveBeenCalledTimes(1);
     });
     expect(deliver.mock.calls[0]?.[0]).toMatchObject({ fileName: expect.stringMatching(/\.json$/u) });
+    // UX-03: xuất xong có lời báo trên trang (container biến nó thành toast).
+    expect(onExported).toHaveBeenCalledWith(expect.stringMatching(/\.json$/u));
   });
 });
 

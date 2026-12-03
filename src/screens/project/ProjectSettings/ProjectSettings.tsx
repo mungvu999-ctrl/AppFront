@@ -57,6 +57,7 @@ import { cn } from '@/lib/utils';
 
 import { DangerZoneTab } from './DangerZoneTab';
 import { GeneralTab } from './GeneralTab';
+import type { ChangeMemberAccess } from './memberAccess';
 import { MembersTab } from './MembersTab';
 import { ProjectSettingsReloadDialog } from './ProjectSettingsReloadDialog';
 import { UnitsTab } from './UnitsTab';
@@ -177,7 +178,7 @@ function scrollToGroup(id: ProjectSettingsTabId): void {
 }
 
 /** Màn cài đặt như một hàm của props — test và story dựng thẳng cái này. */
-export function ProjectSettingsView(props: ProjectSettingsViewProps) {
+export function ProjectSettingsView(props: ProjectSettingsViewProps & { readonly onChangeAccess?: ChangeMemberAccess }) {
   const { state } = props;
   const isCollapsed = state === 'collapsed';
   const showForm = state !== 'error' && state !== 'loading';

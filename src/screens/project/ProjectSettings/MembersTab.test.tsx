@@ -682,8 +682,24 @@ describe('thành viên trong useProjectSettings', () => {
     expect(onSelfRemoved).not.toHaveBeenCalled();
   });
 
-  it('G3-13: quản trị viên duy nhất thì hộp thoại chặn, không có nút Gỡ, không gọi máy chủ', async () => {
-    const server = await createFakeServer();
+  it('BUG-64: chủ dự án là kỹ sư gỡ được admin "Chỉ xem" — admin hệ thống không phải người sửa duy nhất', async () => {
+    const server = await createFakeServer({ members: [ENGINEER_USER, { ...ADMIN_USER, projectRole: 'viewer' }] });
+    const hook = await mount(server, { currentUserId: ENGINEER_USER.id });
+
+    act(() => {
+      hook.result.current.requestRemoveMember(ADMIN_USER.id);
+    });
+    expect(hook.result.current.memberRemoveDialog?.isBlocked).toBe(false);
+
+    await act(async () => {
+      hook.result.current.confirmRemoveMember();
+      await clock.flushMicrotasks();
+    });
+    expect(server.membersRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it('G3-13: người sửa duy nhất thì hộp thoại chặn, không có nút Gỡ, không gọi máy chủ', async () => {
+    const server = await createFakeServer({ members: [ADMIN_USER, { ...ENGINEER_USER, projectRole: 'viewer' }] });
     const hook = await mount(server, { currentUserId: ADMIN_USER.id });
 
     act(() => {
@@ -691,7 +707,7 @@ describe('thành viên trong useProjectSettings', () => {
     });
 
     expect(hook.result.current.memberRemoveDialog).toMatchObject({ isBlocked: true, cancelLabel: 'Đóng' });
-    expect(hook.result.current.memberRemoveDialog?.message).toContain('quản trị viên duy nhất');
+    expect(hook.result.current.memberRemoveDialog?.message).toContain('người duy nhất sửa được dự án');
 
     await act(async () => {
       hook.result.current.confirmRemoveMember();

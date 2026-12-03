@@ -24,6 +24,10 @@ if (import.meta.env.DEV) {
   installFeatureFlagDevPanel();
 }
 
+// LOG-01: lỗi JS chưa bắt và promise bị reject tới `/api/telemetry`. Nạp lười để sender không
+// vào gói màn đầu (trần 175 KiB); lỗi xảy ra trước khi gói này tới thì không được đếm.
+void import('./lib/telemetry/clientErrors').then(({ installClientErrorReporting }) => installClientErrorReporting());
+
 /**
  * The application shell: navigation, data, motion — three things, one place.
  *

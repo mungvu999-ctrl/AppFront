@@ -216,7 +216,7 @@ export function AccountSettings({ vm }: AccountSettingsProps) {
               <AccountBlock
                 id="account-notifications"
                 title="Báo cho tôi khi…"
-                description="Việc nào báo trong ứng dụng, việc nào gửi thư"
+                description="Bật hay tắt từng loại thông báo trong ứng dụng"
                 isLoading={isLoading}
               >
                 <NotificationsSection {...vm.tables.notifications} />

@@ -158,6 +158,8 @@ function WiredExportPanel(props: WiredExportPanelProps) {
     exportAlreadyConfirmed: routeState?.exportConfirmed === true,
     onNavigate,
     onShare: () => setShareOpen(true),
+    // UX-03: xuất xong (tệp đã giao cho trình duyệt) thì có lời báo trên trang, không chỉ tải lặng lẽ.
+    onExported: (fileName) => props.onToast?.({ message: `Đã xuất ${fileName}; tệp đã về thư mục tải xuống` }),
     projectId: props.projectId,
     ...(props.isCompact !== undefined ? { isCompact: props.isCompact } : {}),
   });
