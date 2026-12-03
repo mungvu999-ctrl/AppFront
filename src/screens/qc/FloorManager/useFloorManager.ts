@@ -630,8 +630,7 @@ export function useFloorManager(
   const [hasUnsavedContents, setHasUnsavedContents] = useState(false);
   const [ownCollapsed, setOwnCollapsed] = useState(options.initialCollapsed ?? false);
   const [isAutoElevation, setIsAutoElevation] = useState(false);
-  /** Giờ máy chủ nhận lượt ghi tầng gần nhất — câu "Đã lưu lúc hh:mm" (A7, DT-04). */
-  const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [savedAt, setSavedAt] = useState<number | null>(null); // giờ máy chủ nhận lượt ghi gần nhất (A7, DT-04)
   const [drafts, setDrafts] = useState<Readonly<Record<string, FloorRowDraft>>>({});
 
   /*
@@ -868,12 +867,7 @@ export function useFloorManager(
   /** Nói ra một điều người dùng phải biết: toast (thấy được) VÀ aria-live (nghe được). */
   const say = useCallback(
     (title: string, sentence: string, action?: NotificationAction): void => {
-      notifications.publish({
-        type: FLOOR_PERSIST_FAILED_NOTIFICATION_TYPE,
-        title,
-        description: sentence,
-        action,
-      });
+      notifications.publish({ type: FLOOR_PERSIST_FAILED_NOTIFICATION_TYPE, title, description: sentence, action });
       announce(sentence);
     },
     [announce, notifications],
@@ -893,9 +887,8 @@ export function useFloorManager(
   const reportFailure = useCallback(
     (error: unknown, label?: string, retry?: () => void): void => {
       failureCountRef.current += 1;
-      // STB-05: lỗi mạng/máy chủ có nút "Thử lại"; xung đột phiên bản đi đường riêng (tải lại bản mới nhất).
-      const action = retry === undefined ? undefined : { label: FLOOR_MANAGER_TEXT.persistRetryLabel, onClick: retry };
-      if (!versionConflict.report(error, label)) say(FLOOR_MANAGER_TEXT.persistFailedTitle, floorErrorSentence(error), action);
+      // STB-05: lỗi mạng/máy chủ có "Thử lại"; xung đột phiên bản đi đường riêng (tải lại bản mới nhất).
+      if (!versionConflict.report(error, label)) say(FLOOR_MANAGER_TEXT.persistFailedTitle, floorErrorSentence(error), retry && { label: FLOOR_MANAGER_TEXT.persistRetryLabel, onClick: retry });
     },
     [say, versionConflict],
   );
@@ -1070,25 +1063,14 @@ export function useFloorManager(
           }
         }
 
-        // Request đầu hỏng: bước đã lùi, "Thử lại" chạy lại cả bước. Request sau hỏng: gửi lại phần còn lại.
-        const rest = plan.requests.slice(failure.index);
-        const resend = (): Promise<void> =>
-          runExclusive(queueKey, async () => {
-            const again = await sendInOrder(rest);
-            if (again === null) {
-              setSavedAt(gateway.now());
-              await plan.onSynced?.();
-            } else reportFailure(again.error, plan.label);
-          });
-        reportFailure(failure.error, plan.label, () => void (failure.index === 0 ? executeStepRef.current?.(build) : resend()));
+        // Request đầu hỏng: bước đã lùi nên "Thử lại" chạy lại cả bước. Request sau hỏng thì máy chủ đã nhận một phần: không chạy lại.
+        reportFailure(failure.error, plan.label, failure.index === 0 ? () => void executeStepRef.current?.(build) : undefined);
       }).catch((error: unknown) => {
         reportFailure(error);
       }),
     [dispatchBundle, gateway, invalidate, notifications, projectId, queueKey, readContext, reportFailure, run, runAll],
   );
-  useEffect(() => {
-    executeStepRef.current = executeStep;
-  }, [executeStep]);
+  useEffect(() => void (executeStepRef.current = executeStep), [executeStep]);
 
   /** Kế hoạch nghịch đảo của một bước, dựng SAU khi đồ thị đã lùi cục bộ. */
   const inverseRequestsOf = useCallback(
@@ -1663,7 +1645,6 @@ export function useFloorManager(
           return null;
         }
 
-        // REV-10: tầng phía trên dồn xuống cùng bước; PATCH cao độ của chúng đi sau lượt xoá.
         return {
           commands: result.commands,
           label: result.commands[0]?.description ?? '',
@@ -1919,8 +1900,7 @@ export function useFloorManager(
     for (const row of rows) {
       const counts = countsByLevel.get(row.id);
 
-      // UX-02: mặt cắt không phải tầng — tổng khớp thẻ dự án (máy chủ cũng bỏ dòng mặt cắt, NO-482).
-      if (counts === undefined || row.isSection) {
+      if (counts === undefined || row.isSection) { // UX-02: như thẻ dự án, mặt cắt không vào tổng (NO-482)
         continue;
       }
 

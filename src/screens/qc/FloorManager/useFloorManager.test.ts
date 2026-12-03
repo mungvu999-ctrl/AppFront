@@ -1486,8 +1486,8 @@ describe('hoàn tác gọi máy chủ', () => {
 
     expect(stackReadings(storeGraph())).toEqual(before);
     expect(mounted.result.current.historyStepCount()).toBe(0);
-    /* Chỉ lượt xoá cục bộ mở một bước zundo; lượt lùi thì không. */
-    expect(useStore.temporal.getState().pastStates.length).toBe(pastBefore + 1);
+    /* Chỉ lượt xoá cục bộ mở bước zundo (xoá + dồn tầng = hai lệnh, REV-10); lượt lùi thì không. */
+    expect(useStore.temporal.getState().pastStates.length).toBe(pastBefore + 2);
   });
 
   it('#11 hỏng thì vé "Đã xoá…" bị rút: chỉ còn câu lỗi, không còn nút hoàn tác một bước đã lùi (BUG-53)', async () => {
