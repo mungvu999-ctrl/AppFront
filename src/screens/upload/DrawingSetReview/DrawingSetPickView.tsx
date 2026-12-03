@@ -5,10 +5,11 @@
  * không byte nào được gửi khi bộ còn vượt trần. Tệp không nhận được nằm lại trong danh sách với lý do.
  */
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 
 import { InlineAlert } from '@/components/feedback/InlineAlert';
 import { Button } from '@/components/ui/Button';
+import { Tabs } from '@/components/ui/Tabs';
 import { formatFileSize } from '@/lib/format/bytes';
 import { formatNumber } from '@/lib/format/number';
 
@@ -33,6 +34,9 @@ const TEXT = {
   batchTitle: 'Bộ hồ sơ vượt giới hạn',
   recentTitle: 'Bộ hồ sơ đang dở',
   open: 'Tiếp tục',
+  tabsLabel: 'Tải cả bộ hồ sơ',
+  uploadedTab: 'Đã tải',
+  noRecent: 'Chưa có bộ hồ sơ nào đang dở. Bộ đã tải lên mà máy đang đọc hoặc chờ duyệt sẽ hiện ở đây.',
 } as const;
 
 export interface RecentSetVm {
@@ -50,6 +54,7 @@ const pagesText = (pages: number): string => `${formatNumber(pages, { fractionDi
 
 export function DrawingSetPickView({ onOpenSet, pick, recentSets }: DrawingSetPickViewProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<'pick' | 'uploaded'>('pick');
   const { entries, uploading } = pick;
 
   if (uploading !== null) {
@@ -69,7 +74,7 @@ export function DrawingSetPickView({ onOpenSet, pick, recentSets }: DrawingSetPi
     );
   }
 
-  return (
+  const picker = (
     <section aria-label="Chọn tệp của bộ hồ sơ" className="flex flex-col gap-4">
       <p className="text-[14px] text-text-secondary">{TEXT.readingFiles}</p>
       <p className="text-[13px] text-text-secondary">{LIMITS_LINE}</p>
@@ -143,8 +148,13 @@ export function DrawingSetPickView({ onOpenSet, pick, recentSets }: DrawingSetPi
           </ul>
         </>
       )}
+    </section>
+  );
 
-      {recentSets.length === 0 ? null : (
+  const uploaded =
+    recentSets.length === 0 ? (
+      <p className="text-[14px] text-text-secondary">{TEXT.noRecent}</p>
+    ) : (
         <section aria-label={TEXT.recentTitle} className="flex flex-col gap-2">
           <h2 className="text-[14px] font-semibold text-text-primary">{TEXT.recentTitle}</h2>
           <ul className="flex flex-col gap-1">
@@ -164,7 +174,20 @@ export function DrawingSetPickView({ onOpenSet, pick, recentSets }: DrawingSetPi
             ))}
           </ul>
         </section>
-      )}
-    </section>
+    );
+
+  // BUN-01: hai tab — chọn tệp mới, hay mở lại bộ đã tải lên.
+  return (
+    <Tabs
+      activeId={tab}
+      aria-label={TEXT.tabsLabel}
+      onChange={(next) => {
+        setTab(next === 'uploaded' ? 'uploaded' : 'pick');
+      }}
+      tabs={[
+        { id: 'pick', label: TEXT.choose, content: picker },
+        { id: 'uploaded', label: TEXT.uploadedTab, content: uploaded, ...(recentSets.length > 0 ? { badge: recentSets.length } : {}) },
+      ]}
+    />
   );
 }

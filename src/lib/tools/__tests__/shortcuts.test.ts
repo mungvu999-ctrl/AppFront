@@ -221,6 +221,11 @@ describe('resolving a key press', () => {
     expect(modifierForShortcut(' ')?.modifier).toBe('panOverride');
   });
 
+  it('ignores a key event with no key, as browser autofill sends (QA-01)', () => {
+    expect(normaliseKey(undefined)).toBe('');
+    expect(() => resolveKeyDown({ key: undefined as unknown as string }, CANVAS)).not.toThrow();
+  });
+
   it('holds the space bar as an overlay and never activates the pan tool with it', () => {
     const pressed = resolveKeyDown({ key: ' ' }, CANVAS);
 

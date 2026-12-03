@@ -21,25 +21,20 @@ const pdf = (id: string, pageCount: number | null, size = 10): PageThumbnailSour
 afterEach(cleanup);
 
 describe('wantsPageThumbnails', () => {
-  it('chỉ nhận PDF nhiều trang vừa trần thân', () => {
+  it('nhận mọi PDF có trang vừa trần thân, kể cả PDF một trang (QA-02)', () => {
     expect(wantsPageThumbnails(pdf('a', 2))).toBe(true);
-    expect(wantsPageThumbnails(pdf('a', 1))).toBe(false);
+    expect(wantsPageThumbnails(pdf('a', 1))).toBe(true);
     expect(wantsPageThumbnails(pdf('a', null))).toBe(false);
     expect(wantsPageThumbnails({ ...pdf('a', 3), branch: 'raster' })).toBe(false);
     expect(wantsPageThumbnails(pdf('a', 3, PAGE_THUMBNAILS_MAX_BYTES + 1))).toBe(false);
   });
-
-  it('minPages 1 (dự án nhiều tầng) nhận cả PDF một trang', () => {
-    expect(wantsPageThumbnails(pdf('a', 1), 1)).toBe(true);
-    expect(wantsPageThumbnails(pdf('a', null), 1)).toBe(false);
-  });
 });
 
 describe('usePdfPageThumbnails', () => {
-  it('hỏi máy chủ một lần cho mỗi PDF nhiều trang và giữ ảnh theo mã tệp', async () => {
+  it('hỏi máy chủ một lần cho mỗi PDF và giữ ảnh theo mã tệp', async () => {
     const readPageThumbnails = vi.fn(async () => [PNG, PNG]);
     const gateway = { readPageThumbnails } as unknown as FloorUploadGateway;
-    const sources = [pdf('two', 2), pdf('one', 1)];
+    const sources = [pdf('two', 2), pdf('none', null)];
     const { result, rerender } = renderHook(({ list }) => usePdfPageThumbnails(gateway, 'prj', list), {
       initialProps: { list: sources },
     });
@@ -49,14 +44,14 @@ describe('usePdfPageThumbnails', () => {
 
     expect(readPageThumbnails).toHaveBeenCalledTimes(1);
     expect(readPageThumbnails).toHaveBeenCalledWith({ file: sources[0]?.file, projectId: 'prj' });
-    expect(result.current.has('one')).toBe(false);
+    expect(result.current.has('none')).toBe(false);
   });
 
   it('các bản gắn cùng một tệp dùng chung một lượt hỏi', async () => {
     const readPageThumbnails = vi.fn(async () => [PNG]);
     const gateway = { readPageThumbnails } as unknown as FloorUploadGateway;
     const sheet = pdf('src', 1);
-    const { result, rerender } = renderHook(({ list }) => usePdfPageThumbnails(gateway, 'prj', list, 1), {
+    const { result, rerender } = renderHook(({ list }) => usePdfPageThumbnails(gateway, 'prj', list), {
       initialProps: { list: [sheet] },
     });
 

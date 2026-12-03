@@ -44,13 +44,19 @@ import { TOOL_IDS } from './toolMachine';
  */
 export type ShortcutCode = string;
 
-/** The code a raw `KeyboardEvent.key` maps onto. */
-export const normaliseKey = (key: string): ShortcutCode => {
+/**
+ * The code a raw `KeyboardEvent.key` maps onto.
+ *
+ * `key` can be missing at runtime: Chrome's password autofill fires `keydown`/`keyup`
+ * events with no `key`, which threw two TypeErrors on every /login (QA-01). Such an
+ * event names no key, so it maps onto the empty code that no binding uses.
+ */
+export const normaliseKey = (key: string | undefined): ShortcutCode => {
   if (key === ' ' || key === 'Spacebar') {
     return 'SPACE';
   }
 
-  return key.toUpperCase();
+  return key?.toUpperCase() ?? '';
 };
 
 /**

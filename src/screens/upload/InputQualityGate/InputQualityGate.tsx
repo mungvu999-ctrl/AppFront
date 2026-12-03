@@ -59,7 +59,7 @@ import type { InputQualityGateViewProps } from './types';
 
 const BREADCRUMB_PROJECTS = 'Dự án';
 const BREADCRUMB_QUALITY = 'Chất lượng ảnh';
-const PAGE_EYEBROW = 'Bước 1 · Tải bản vẽ';
+const PAGE_EYEBROW = 'Bước 2 · Xử lý'; // QA-39: kết quả tiền xử lý, cùng ô bước với thanh bước
 const PAGE_TITLE = 'Chất lượng ảnh';
 const IMAGE_TITLE = 'Ảnh bản vẽ';
 

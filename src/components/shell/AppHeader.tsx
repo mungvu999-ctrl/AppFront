@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/Button';
 import { getButtonStyles } from '@/components/ui/buttonVariants';
 import { cn } from '@/lib/utils';
 import { ROUTES } from '@/routes/paths';
-import { PROJECT_STEPS, stepPath, stepStateText, type ProjectStepState } from '@/routes/projectSteps';
+import { nextStepIndex, PROJECT_STEPS, stepPath, stepStateText, type ProjectStepState } from '@/routes/projectSteps';
 import { BrandMark } from './BrandMark';
 import { setFlowGateSlot, useFlowGateOwned } from './flowGateStore';
 import { ProjectNav } from './ProjectNav';
@@ -110,9 +110,9 @@ function ProjectStepBar({ project }: { readonly project: AppHeaderProject }) {
   const gateOwned = useFlowGateOwned();
   // Bước đang đứng xong → nút chính; chưa xong → nút phụ (màn tự có nút chính trong thân trang).
   const currentDone = project.stepStates?.[project.stepIndex] === 'done';
-  // UX-07: ở Tải bản vẽ mà bản vẽ đã xử lý xong thì việc kế tiếp là Duyệt tầng, không mời "Tiếp: Xử lý" lần nữa.
-  const skipToReview = project.stepIndex === 0 && project.stepStates?.[1] === 'done';
-  const nextIndex = skipToReview ? 2 : project.stepIndex + 1;
+  // UX-07/HT-01: bỏ qua bước sau đã xong — Tải bản vẽ đã xử lý → Duyệt tầng; mọi tầng đã duyệt → Mô hình 3D.
+  const nextIndex = nextStepIndex(project.stepIndex, project.stepStates);
+  const skipToReview = nextIndex > project.stepIndex + 1;
   const next = PROJECT_STEPS[nextIndex];
   // Màn ngoài bước: quay lại bước đầu tiên chưa xong (hết bước thì về bước cuối).
   const firstOpen = PROJECT_STEPS.findIndex((_, index) => project.stepStates?.[index] !== 'done');

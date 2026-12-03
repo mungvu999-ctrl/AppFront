@@ -43,7 +43,7 @@
  */
 
 import { createAppApiClient } from '@/api/appClient';
-import type { ApiClient, ApiResult, DrawingCrop, Floor, Project } from '@/api/client';
+import type { ApiClient, ApiResult, CreateFloorInput, DrawingCrop, Floor, Project } from '@/api/client';
 import { describeError, toAppError } from '@/lib/errors';
 import type { AppError } from '@/lib/errors';
 import { createUuid } from '@/lib/http/ids';
@@ -156,6 +156,8 @@ export interface FloorUploadGateway {
    * đường dẫn), để breadcrumb vẫn nêu tên (BUG-165).
    */
   readonly readProject: (input: ReadProjectFloorsInput & { readonly signal?: AbortSignal }) => Promise<ApiResult<Project>>;
+  /** #16: tạo một tầng ngay trên màn này (QA-05). Vắng thì "Thêm tầng" dẫn sang Quản lý tầng như cũ. */
+  readonly createFloor?: (input: CreateFloorInput) => Promise<ApiResult<Floor>>;
   /** Nhận hay từ chối một tệp: dung lượng → định dạng → (chỉ PDF) số trang. */
   readonly validateFile: (file: UploadCandidate) => Promise<UploadValidation>;
   /** Đoán tầng từ một cái tên. Trượt là câu trả lời bình thường, không phải lỗi. */
@@ -271,6 +273,8 @@ export function createFloorUploadGateway(
 
     readProject: ({ projectId, signal }) =>
       client.projects.read({ projectId, ...(signal !== undefined ? { signal } : {}) }),
+
+    createFloor: (input) => client.floors.create(input),
 
     validateFile: (file) => validateUploadFile(file),
 

@@ -104,6 +104,15 @@ describe('scope priority', () => {
     expect(activateWallTool).toHaveBeenCalledTimes(1);
   });
 
+  it('passes over a keydown with no key, as password autofill fires on /login (QA-01)', () => {
+    const registry = devRegistry();
+    registerGlobalShortcuts(registry, globalHandlers());
+    const autofill = { ...keyEvent('x'), key: undefined as unknown as string };
+
+    expect(() => registry.handleKeyDown(autofill, { tagName: 'INPUT' })).not.toThrow();
+    expect(registry.handleKeyDown(autofill, null)).toBe(false);
+  });
+
   it('lets an open dialog swallow keys bound on lower floors', () => {
     const registry = devRegistry();
     const activateWallTool = vi.fn();
