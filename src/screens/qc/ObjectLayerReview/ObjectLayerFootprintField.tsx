@@ -1,14 +1,15 @@
 /**
  * Rộng × sâu của nội thất đứng tự do (B3): hai ô số (mm) gọi `furniture.resize`, nút "Xoay 90°"
- * gọi `furniture.rotate`. Lỗ mở dùng cùng hai ô cho rộng × cao, không nút xoay (BUG-51). Ghi khi rời ô hoặc Enter; số không hợp lệ thì trả về số cũ, lệnh
- * vẫn là nơi phán quyết (lý do từ chối tới qua toast của hook).
+ * gọi `furniture.rotate`. Lỗ mở dùng cùng hai ô cho rộng × cao, không nút xoay (BUG-51). Ghi khi rời ô hoặc Enter; số không hợp lệ
+ * (chữ, ≤ 0, quá trần) thì báo ngay dưới ô (BUG-62, `checkMeasureInput`), lệnh vẫn là nơi phán quyết cuối (toast của hook).
  */
 
 import { RotateCw } from 'lucide-react';
-import { useEffect, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 
 import { Button } from '@/components/ui/Button';
 import { FieldRow } from '@/components/ui/FieldRow';
+import { checkMeasureInput, MAX_OBJECT_SIDE_MM } from '@/domain/units/inputCheck';
 
 import type { FootprintLabels } from './objectLayerResize';
 
@@ -46,21 +47,28 @@ export function ObjectLayerFootprintField({
 }: ObjectLayerFootprintFieldProps) {
   const [width, setWidth] = useState(String(widthMm));
   const [depth, setDepth] = useState(String(depthMm));
+  const [error, setError] = useState<string | null>(null);
+  const errorId = useId();
 
   /* Số mới từ đồ thị (hoàn tác, đối tượng khác) thay chữ đang gõ. */
   useEffect(() => setWidth(String(widthMm)), [widthMm, objectId]);
   useEffect(() => setDepth(String(depthMm)), [depthMm, objectId]);
+  useEffect(() => setError(null), [objectId]);
 
   const commit = () => {
-    const nextWidth = Number(width);
-    const nextDepth = Number(depth);
+    const first = checkMeasureInput(width, { maxMm: MAX_OBJECT_SIDE_MM });
+    const second = checkMeasureInput(depth, { maxMm: MAX_OBJECT_SIDE_MM });
 
-    if (!(nextWidth > 0) || !(nextDepth > 0)) {
-      setWidth(String(widthMm));
-      setDepth(String(depthMm));
+    /* BUG-62: số sai không bị nuốt im lặng — giữ chữ đang gõ và nói lý do ngay dưới ô. */
+    if (!first.ok || !second.ok) {
+      setError(!first.ok ? `${labels.first}: ${first.error}` : !second.ok ? `${labels.second}: ${second.error}` : null);
 
       return;
     }
+
+    setError(null);
+    const nextWidth = first.valueMm;
+    const nextDepth = second.valueMm;
 
     if (nextWidth !== widthMm || nextDepth !== depthMm) {
       onResize(objectId, { widthMm: nextWidth, depthMm: nextDepth });
@@ -80,6 +88,8 @@ export function ObjectLayerFootprintField({
       <div className="flex flex-col items-start gap-2">
         <div className="flex items-center gap-1.5">
           <input
+            aria-describedby={error === null ? undefined : errorId}
+            aria-invalid={error !== null}
             aria-label={labels.first}
             className={INPUT_CLASSES}
             inputMode="numeric"
@@ -94,6 +104,8 @@ export function ObjectLayerFootprintField({
             ×
           </span>
           <input
+            aria-describedby={error === null ? undefined : errorId}
+            aria-invalid={error !== null}
             aria-label={labels.second}
             className={INPUT_CLASSES}
             inputMode="numeric"
@@ -105,6 +117,11 @@ export function ObjectLayerFootprintField({
             value={depth}
           />
         </div>
+        {error === null ? null : (
+          <p className="text-caption text-state-violation" id={errorId} role="alert">
+            {error}
+          </p>
+        )}
         {onRotate === undefined ? null : (
           <Button
             iconBefore={<RotateCw aria-hidden="true" className="h-4 w-4" />}

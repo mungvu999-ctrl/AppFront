@@ -106,6 +106,12 @@ describe('[UX-22] floorPendingText', () => {
     expect(floorPendingText(gate, 'check')).toBe('Còn 28 tường, 34 cửa và nội thất chưa duyệt; tỷ lệ chưa xác nhận');
   });
 
+  it('BUG-50: người đã xác nhận số máy (userAccepted) thì không nhắc "tỷ lệ chưa xác nhận"', () => {
+    const gate = floorReviewGateOf({ walls: count(5, 5), objects: count(0, 0), rooms: count(2, 2) });
+    expect(floorPendingText(gate, 'measured', true)).toBeNull();
+    expect(floorPendingText(gate, 'measured')).toBe('Còn tỷ lệ chưa xác nhận');
+  });
+
   it('xong cả và tỷ lệ đã xác nhận thì không nhắc', () => {
     const gate = floorReviewGateOf({ walls: count(5, 5), objects: count(0, 0), rooms: count(2, 2) });
     expect(floorPendingText(gate, 'confirmed')).toBeNull();

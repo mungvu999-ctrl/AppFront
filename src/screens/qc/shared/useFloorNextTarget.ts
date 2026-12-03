@@ -29,7 +29,7 @@ export type FloorNextTarget =
 const nextStepLabel = (label: string): string => `Tiếp: ${label}`;
 
 export function useFloorNextTarget(projectId: string, floorId: string, pathname: string): FloorNextTarget & { readonly hereUnfinished: boolean } {
-  const { graph, scale } = useFloorReview(projectId, floorId);
+  const { graph, scale, scaleAccepted } = useFloorReview(projectId, floorId);
   const nextFloor = useNextFloor(projectId, floorId);
   const gate = useMemo(() => floorReviewGateOf(floorReviewCountsOf(graph, floorId)), [floorId, graph]);
   const scaleRoute = ROUTES.project.scale(projectId, floorId);
@@ -50,7 +50,7 @@ export function useFloorNextTarget(projectId: string, floorId: string, pathname:
     return { kind: 'go', to: LAYER_ROUTES[after.key](projectId, floorId), name: after.label, action: nextStepLabel(after.label), pending: null, reason: null, hereUnfinished };
   }
   if (nextFloor === null) {
-    return { kind: 'go', to: ROUTES.project.viewer(projectId), name: VIEWER_NAME, action: `Sang ${VIEWER_NAME}`, pending: graph === null ? null : floorPendingText(gate, scale), reason: null, hereUnfinished };
+    return { kind: 'go', to: ROUTES.project.viewer(projectId), name: VIEWER_NAME, action: `Sang ${VIEWER_NAME}`, pending: graph === null ? null : floorPendingText(gate, scale, scaleAccepted), reason: null, hereUnfinished };
   }
   return { kind: 'go', to: ROUTES.project.walls(projectId, nextFloor.id), name: nextFloor.label, action: `Sang ${nextFloor.label}`, pending: null, reason: null, hereUnfinished };
 }

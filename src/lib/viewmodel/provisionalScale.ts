@@ -14,6 +14,9 @@ export type ScaleStatus = 'unresolved' | undefined;
 export type ScaleSource = 'pipeline' | 'project_default';
 
 /** Tầng chưa có tỷ lệ thật: chặn mọi thao tác dựa vào số đo cho tới khi đặt tỷ lệ. */
+/** BUG-50: người dùng đã bấm xác nhận số máy (N16 `scaleReasons` có `userAccepted`, K4) — đã xác nhận, dù số vẫn là số ước. */
+export const isScaleUserAccepted = (reasons: readonly string[] | undefined): boolean => reasons?.includes('userAccepted') === true;
+
 export function isScaleMissing(source: ScaleSource | undefined): boolean {
   return source === 'project_default';
 }

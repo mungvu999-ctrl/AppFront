@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { wallConfidenceToken } from '@/components/canvas/materialMap';
 import { Badge } from '@/components/ui/Badge';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { MAX_WALL_HEIGHT_MM } from '@/domain/units/inputCheck';
 import { WALL_KIND_LABELS } from '@/lib/commands/business/shared';
 
 import { QcInspectorSection } from '../shared/QcInspectorSection';
@@ -253,6 +254,7 @@ export function WallLayerInspector(props: WallLayerInspectorProps) {
               edit={heightEdit}
               key={`${inspector.id}:h:${heightEdit.valueText}`}
               label={HEIGHT_INPUT_LABEL}
+              maxMm={MAX_WALL_HEIGHT_MM}
               onCommit={(heightMm) => panel.onChangeHeight?.(inspector.id, heightMm)}
             />
           </div>

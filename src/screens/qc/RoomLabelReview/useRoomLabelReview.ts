@@ -118,7 +118,6 @@ import {
   levelOf,
   measureRoom,
   noticesOfRoom,
-  roomCodeLabel,
   roomsOfLevel,
   runRoomCommand,
   runRoomRules,

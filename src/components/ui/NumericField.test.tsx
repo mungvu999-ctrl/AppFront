@@ -53,6 +53,21 @@ describe('NumericField', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Giá trị không nhỏ hơn 2 m.');
   });
 
+  it('BUG-63: unmounting mid-edit (no blur) still reports a valid typed value; an invalid one is dropped', () => {
+    const onChange = vi.fn();
+    const first = render(<NumericField value={600} unit="mm" aria-label="Chiều dài tường tối thiểu" commitOnBlur onChange={onChange} />);
+    fireEvent.focus(screen.getByRole('textbox'));
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '900' } });
+    first.unmount();
+    expect(onChange).toHaveBeenCalledWith(900);
+
+    onChange.mockClear();
+    const second = render(<NumericField value={600} max={800} unit="mm" aria-label="Ngưỡng" commitOnBlur onChange={onChange} />);
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '900' } });
+    second.unmount();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('commitOnBlur reports only the final value on blur, not each keystroke (BUG-37)', () => {
     vi.useFakeTimers();
     try {
