@@ -113,7 +113,6 @@ export function Tooltip({ label, kbd, children, disabled = false, side = 'top' }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- `handleHide` chỉ chạm ref và setState
   }, [isVisible]);
 
   // Anchor sát mép phải/trái (bánh răng cuối ngăn thông báo): tooltip căn giữa sẽ tràn
