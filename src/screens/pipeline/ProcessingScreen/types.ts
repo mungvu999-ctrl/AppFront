@@ -206,6 +206,8 @@ export interface ProcessingSummaryViewModel {
   readonly scaleStateNote?: string;
   readonly onReviewWalls: () => void;
   readonly onCalibrateScale: () => void;
+  /** AI-06: tới màn duyệt đối tượng của tầng đầu tiên còn chỗ máy chưa chắc (bộ lọc ấy tự bật ở đó). */
+  readonly onReviewLowConfidence?: () => void;
   /** UX-30: người chỉ muốn ngắm thì đi thẳng tới 3D, cạnh lối đi tiếp chính. */
   readonly onOpenViewer3d?: () => void;
 }

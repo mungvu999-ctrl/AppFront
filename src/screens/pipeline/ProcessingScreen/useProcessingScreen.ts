@@ -1596,6 +1596,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
     const actions = {
       onReviewWalls: goTo(ROUTES.project.walls, reviewIndex < 0 ? doneIndex : reviewIndex),
       onCalibrateScale: goTo(ROUTES.project.scale, noScaleIndex < 0 ? doneIndex : noScaleIndex),
+      onReviewLowConfidence: goTo(ROUTES.project.objects, extractions.findIndex((part) => (part?.lowConfidenceCount ?? 0) > 0)),
       onOpenViewer3d: () => navigate(ROUTES.project.viewer(projectId)),
       ...(reviewReasons.length > 0 ? { reviewReasons } : {}),
       ...(reviewChecks.length > 0 ? { reviewChecks } : {}),
@@ -1766,7 +1767,8 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
       : undefined;
 
   const errorAlert = useMemo<ProcessingErrorAlertViewModel | undefined>(() => {
-    if (state !== 'error') {
+    // STB-12/AI-10: một tầng đọc hỏng tạm (API 500, mất mạng) cũng báo, kèm Thử lại — không im lặng hiện số cũ.
+    if (state !== 'error' && !records.some(isPendingReadFailure)) {
       return undefined;
     }
 
