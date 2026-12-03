@@ -56,7 +56,6 @@ import {
 } from '@/lib/commands/business/shared';
 import { changeForAdd, changeForRemove, changeForUpdate } from '@/lib/commands/createCommand';
 import type { Command, EntityChange, EntityChangeOfKind } from '@/lib/commands/types';
-import { formatLength } from '@/lib/format/measure';
 import { err, ok, type Result } from '@/lib/http/types';
 
 import { sameValue } from './diff';
@@ -74,6 +73,7 @@ import {
   type PascalIdBook,
 } from './toSpatial';
 import type { PascalNode, PascalNodeType, PascalScene } from './types';
+import { wallBelowOpening } from './wallBelowOpening';
 
 /** Vì sao một lượt thay đổi của Pascal không thành lệnh được. */
 export type PascalRefusalCode = 'PASCAL_NO_CHANGE' | 'PASCAL_UNKNOWN_NODE' | 'PASCAL_WALL_BELOW_OPENING';
@@ -410,43 +410,6 @@ const describe = (changes: readonly EntityChange[]): string => {
 };
 
 /**
- * #20 (A9) — tường không được thấp hơn đỉnh ô mở cao nhất trên nó.
- *
- * Chỉ soát những tường mà lượt này chạm tới: tường đổi, và tường chứa ô mở
- * đổi. Câu trả về là lời từ chối; `validateCommit` hoàn lại lượt sửa và nói
- * câu ấy cho người dùng, nên không có gì đã ghi phải hoàn tác bằng tay.
- */
-const wallBelowOpening = (
-  changes: readonly EntityChange[],
-  after: ReturnType<typeof toSpatialGraph>['graph'],
-): string | null => {
-  const touched = new Set<string>();
-
-  for (const change of changes) {
-    const entity = change.after;
-
-    if (entity === null || entity === undefined) continue;
-    if (change.kind === 'wall') touched.add(entity.id);
-    if (change.kind === 'opening' && 'wallId' in entity) touched.add(entity.wallId);
-  }
-
-  for (const wall of after.walls) {
-    if (!touched.has(wall.id)) continue;
-
-    const tops = after.openings
-      .filter((opening) => opening.wallId === wall.id)
-      .map((opening) => opening.sillHeightMm + opening.heightMm);
-    const highest = Math.max(...tops);
-
-    if (tops.length > 0 && wall.heightMm < highest) {
-      return `Tường cao ${formatLength(wall.heightMm)}, thấp hơn đỉnh ô mở cao nhất trên nó (${formatLength(highest)}). Hạ ô mở trước, hoặc giữ tường cao ít nhất ${formatLength(highest)}.`;
-    }
-  }
-
-  return null;
-};
-
-/**
  * Dựng lệnh cho một lượt thay đổi của Pascal.
  *
  * Trả lời từ chối khi lượt ấy không đổi gì (`PASCAL_NO_CHANGE`) hoặc khi nó
@@ -538,6 +501,22 @@ export const createPascalEditCommand = (input: PascalEditInput): PascalEditResul
 
     if (change !== null) {
       changes.push(change);
+    }
+  }
+
+  /* QA-34 — đổi cao độ nền (`baseElevation`) của một tầng dời mọi tầng xếp trên nó (`stackedElevationsOf`). Chỉ ghi
+     tầng vừa sửa thì lần nạp sau tầng trên giữ cao độ cũ và chồng vào tầng vừa nâng. Tầng nào cao độ lệch từ 1 mm cũng
+     vào cùng lệnh — chỉ khi lượt này có sửa tầng, nên sửa tường không bao giờ chạm tầng. */
+  if (changes.some((change) => change.kind === 'level')) {
+    for (const level of after.levels) {
+      const before = graphEntity(input.graph, level.id);
+
+      if (seen.has(level.id) || before === undefined || !isEntityOfKind('level', before)) continue;
+      if (Math.abs(before.elevationMm - level.elevationMm) < 1) continue;
+      seen.add(level.id);
+      const change = changeBetween('level', before, level);
+
+      if (change !== null) changes.push(change);
     }
   }
 

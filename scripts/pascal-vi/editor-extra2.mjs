@@ -103,6 +103,14 @@ export const EDITOR_EXTRA2_VI = {
   ],
   [`${UI}controls/metric-control.tsx`]: [
     ['{Number(displayValue.toFixed(precision)).toFixed(precision)}', "{Number(displayValue.toFixed(precision)).toFixed(precision).replace('.', ',')}"],
+    // QA-34/XS-11: ô đang sửa cũng dấu phẩy ("0,00", trước "0.00"); số gõ có dấu phẩy vẫn đọc đúng ở nhánh dự phòng.
+    ['useState(displayValue.toFixed(precision))', "useState(displayValue.toFixed(precision).replace('.', ','))"],
+    ['setInputValue(displayValue.toFixed(precision))', "setInputValue(displayValue.toFixed(precision).replace('.', ','))"],
+    ['setInputValue(toDisplayValue(value).toFixed(precision))', "setInputValue(toDisplayValue(value).toFixed(precision).replace('.', ','))"],
+    ['setInputValue(toDisplayValue(newV).toFixed(precision))', "setInputValue(toDisplayValue(newV).toFixed(precision).replace('.', ','))"],
+    ['Number.parseFloat(inputValue)', "Number.parseFloat(inputValue.replace(',', '.'))"],
+    ['parseMeasurement(inputValue, spec, {', "parseMeasurement(inputValue.replace(',', '.'), spec, {"],
+    ['measurementHint(inputValue, spec, {', "measurementHint(inputValue.replace(',', '.'), spec, {"],
   ],
   [`${UI}controls/slider-control.tsx`]: [
     ['{Number(displayValue.toFixed(precision)).toFixed(precision)}', "{Number(displayValue.toFixed(precision)).toFixed(precision).replace('.', ',')}"],

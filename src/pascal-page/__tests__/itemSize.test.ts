@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatMm, isRigidItem, parseMm, resizedScale, sizeMmOf } from '../itemSize';
+import { formatMm, formatSizeM, isRigidItem, parseMm, resizedScale, sizeMmOf } from '../itemSize';
 
 describe('itemSize', () => {
   it('mm = dimensions × scale × 1000, làm tròn; định dạng nhóm nghìn kiểu Việt', () => {
@@ -39,5 +39,13 @@ describe('itemSize', () => {
   it('chặn ≤ 0, quá 10.000 mm, NaN, và giữ tỉ lệ đẩy trục khác quá trần', () => {
     for (const mm of [0, -5, 10_001, Number.NaN]) expect(resizedScale([1, 1, 1], [1, 1, 1], 0, mm, true, true).ok).toBe(false);
     expect(resizedScale([1, 3, 1], [1, 1, 1], 0, 4000, true, true).ok).toBe(false);
+  });
+});
+
+describe('formatSizeM (QA-33)', () => {
+  it('bảng thông tin đồ vật: Dài × Rộng × Cao bằng mm, nhóm nghìn kiểu Việt — không còn "0.9×1.4×0.35"', () => {
+    // Hộp bao Pascal [x rộng, y cao, z sâu] = [0,9; 1,4; 0,35] m → giống thẻ kích thước.
+    expect(formatSizeM([0.9, 1.4, 0.35])).toBe('900 × 350 × 1.400 mm');
+    expect(formatSizeM([2.0884, 0.8, 1.05])).toBe('2.088 × 1.050 × 800 mm');
   });
 });

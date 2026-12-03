@@ -39,22 +39,21 @@ export function BackToProjectCard({ href, projectName, save }: BackToProjectCard
 }
 
 /**
- * UX-R2 K35: trang mở để XEM mô hình — bảng công cụ dựng thu gọn (upstream page.tsx). Nút này mở
- * nó ở thẻ "Dựng"; bảng đang mở thì nút ẩn đi (thanh dọc vẫn đóng/mở được như cũ).
+ * QA-36: "Sửa mô hình" về trình duyệt tường 2D của tầng đang xem (trước: chỉ mở bảng Dựng của 3D, và ẩn khi thanh bên
+ * mở). Bảng Dựng vẫn ở thanh dọc ("Dựng"). Luôn hiện; chưa biết tầng nào (`href` null) thì không có gì để mở.
  */
-export function EditModelButton({ collapsed, onOpen }: { readonly collapsed: boolean; readonly onOpen: () => void }) {
-  if (!collapsed) return null;
+export function EditModelButton({ href }: { readonly href: string | null }) {
+  if (href === null) return null;
   return (
-    <button
+    <a
       className={`${CARD} ${FOCUS_OUT} inline-flex cursor-pointer gap-1.5 whitespace-nowrap px-2.5 font-medium transition-colors duration-120 hover:bg-[var(--pa-sunken)] motion-reduce:transition-none`}
-      onClick={onOpen}
-      title="Sửa mô hình"
-      type="button"
+      href={href}
+      title="Sửa mô hình: về bước Tường (2D) của tầng đang xem"
     >
       <PencilRuler aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
       {/* UX41 U58 + Editor3D 01/11: < 1200px chỉ còn biểu tượng (thanh 1024 tràn); tên vẫn đọc được (sr-only) và ở title. */}
       <span className="@max-[1200px]/appbar:sr-only" data-appfront-head-label="">Sửa mô hình</span>
-    </button>
+    </a>
   );
 }
 

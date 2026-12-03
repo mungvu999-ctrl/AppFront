@@ -42,6 +42,7 @@ import { sceneRepairStore } from '../sceneRepairStore';
 import { scaleStatusOf } from '../useScaleStatus';
 import { resolveBackHref } from './backHref';
 import { createDerivedHistory, recordDerived, restoreDerived, touchedTargetFor } from './derivedHistory';
+import { type FloorPatch, queueFloorPatches } from './floorPatches';
 import { markNotBuilt, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
 import { loadStackShifts, type StackShifts } from './stackShifts';
 import type { PascalBridge, PascalConfirm, PascalNotice, PascalSaveStatus, PascalSceneGraph } from './types';
@@ -420,6 +421,9 @@ export function usePascalProjectBridge(
     },
     [showAlert],
   );
+  /* QA-34: trường tầng (cao độ nền, chiều cao, tên) mà lượt sửa 3D đã đổi, chờ PATCH ở `onSave`. */
+  const floorPatches = useRef(new Map<string, FloorPatch>());
+  const onCommitted = useCallback((command: Parameters<typeof queueFloorPatches>[1]) => queueFloorPatches(floorPatches.current, command), []);
   const { onSceneCommit, validateCommit, hasPendingEdit, confirmMassDelete, takeSuggestionAccepted, rebaseOnRebuilt } = usePascalEdits({
     spatial,
     loadedScene,
@@ -428,6 +432,7 @@ export function usePascalProjectBridge(
     onMassDelete,
     onUnsaved,
     onNotice,
+    onCommitted,
     ...(session.user?.id === undefined ? {} : { actorId: session.user.id }),
   });
 
@@ -633,6 +638,20 @@ export function usePascalProjectBridge(
         /* Ngoại tuyến: PUT chưa đi, bản sửa chỉ nằm trong RAM. Ném để editor giữ cờ "chưa lưu" (không nói "đã lưu");
            tầng lưu của cầu tự thử lại mỗi 5 s và chip ở thẻ trên cùng báo `offline`, nên lỗi này chỉ là tín hiệu nội bộ. */
         if (autosave.getState() === 'offline') throw new Error(BRIDGE_OFFLINE);
+        /* QA-34/35: lượt PUT lớp không mang trường tầng — PATCH tầng (#34) rồi mới để editor nói "đã lưu"; hỏng thì giữ
+           lại hàng chờ cho lượt lưu sau và ném, chỉ báo không nói "đã lưu" khi máy chủ chưa nhận. */
+        const patches = [...floorPatches.current.values()];
+        floorPatches.current.clear();
+        const client = load.client;
+        const failed: FloorPatch[] = [];
+        for (const patch of patches) {
+          const result = client === undefined ? null : await client.spatial.patchFloor({ projectId, floorId: patch.floorId, body: patch.body });
+          if (result?.ok !== true) failed.push(patch);
+        }
+        if (failed.length > 0) {
+          for (const patch of failed) if (!floorPatches.current.has(patch.floorId)) floorPatches.current.set(patch.floorId, patch);
+          throw new Error(BRIDGE_SAVE_FAILED);
+        }
       });
       lastSave = pending;
       try {
@@ -641,7 +660,7 @@ export function usePascalProjectBridge(
         endSpan(saveSpan);
       }
     },
-    [autosave, isFloorBlocked, onSceneCommit, readOnly, rebuildFromStore, repairsStale, revertToStore, takeSuggestionAccepted, touchedTargetOf, validateCommit],
+    [autosave, isFloorBlocked, load.client, onSceneCommit, projectId, readOnly, rebuildFromStore, repairsStale, revertToStore, takeSuggestionAccepted, touchedTargetOf, validateCommit],
   );
 
   /* Đã xác nhận xoá nhiều: mở cổng cho đúng các node ấy rồi lưu (bản sao nông để không trúng phán

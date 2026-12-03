@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { EditModelButton, ProjectStepsCard } from '../BackToProjectCard';
 import { setUnresolved } from '../scaleUnresolved';
@@ -62,13 +62,11 @@ describe('ProjectStepsCard', () => {
   });
 });
 
-describe('EditModelButton (UX-R2 K35)', () => {
-  it('bảng dựng đang thu gọn: nút "Sửa mô hình" mở nó; bảng đang mở thì không hiện', () => {
-    const onOpen = vi.fn();
-    const { rerender } = render(<EditModelButton collapsed onOpen={onOpen} />);
-    screen.getByRole('button', { name: 'Sửa mô hình' }).click();
-    expect(onOpen).toHaveBeenCalledTimes(1);
-    rerender(<EditModelButton collapsed={false} onOpen={onOpen} />);
-    expect(screen.queryByRole('button', { name: 'Sửa mô hình' })).toBeNull();
+describe('EditModelButton (QA-36)', () => {
+  it('"Sửa mô hình" là liên kết về bước Tường 2D; chưa biết tầng thì không hiện', () => {
+    const { rerender } = render(<EditModelButton href="/projects/p1/floors/L1/layers/walls" />);
+    expect(screen.getByRole('link', { name: 'Sửa mô hình' })).toHaveAttribute('href', '/projects/p1/floors/L1/layers/walls');
+    rerender(<EditModelButton href={null} />);
+    expect(screen.queryByRole('link', { name: 'Sửa mô hình' })).toBeNull();
   });
 });
