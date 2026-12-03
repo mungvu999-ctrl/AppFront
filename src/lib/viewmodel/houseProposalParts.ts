@@ -12,6 +12,8 @@ import { compareNearly } from '@/domain/units/compare';
 import { formatElevation, formatLength } from '@/lib/format/measure';
 import { formatNumber } from '@/lib/format/number';
 
+import type { ViewStatusCode } from './types';
+
 const MINUS_SIGN = '−';
 
 /* -------------------------------------------------------------------------- */
@@ -179,4 +181,45 @@ export function storeyTextOf(label: string | undefined, storeyNo: number | undef
       : `Tầng ${formatNumber(storeyNo, { fractionDigits: 0, grouping: false })}`;
   }
   return (label === undefined ? undefined : STOREY_TEXTS.get(label)) ?? UNKNOWN_STOREY_TEXT;
+}
+
+/* Độ chắc và chữ — chuyển từ `houseProposal.ts` (trần độ dài file), nguyên văn; `houseProposal.ts` tái xuất. */
+
+/** Từ mức này trở lên: máy khá chắc. */
+export const HOUSE_CONFIDENCE_HIGH = 0.9;
+/** Dưới mức này: dòng cần xem. */
+export const HOUSE_CONFIDENCE_LOW = 0.7;
+
+export function statusOfConfidence(confidence: number | null | undefined): ViewStatusCode {
+  if (confidence === null || confidence === undefined || confidence >= HOUSE_CONFIDENCE_HIGH) {
+    return 'neutral';
+  }
+  return confidence >= HOUSE_CONFIDENCE_LOW ? 'attention' : 'violation';
+}
+
+/**
+ * Chữ của chip một ô số: lời lấy từ LOẠI NGUỒN, độ chắc chỉ chọn màu chip (`statusOfConfidence`) và
+ * tách "Chưa chắc". "Hai nguồn khớp" chỉ khi máy đọc cả mặt bằng lẫn mặt cắt và khá chắc.
+ */
+export function confidenceLabelOf(confidence: number, source: string | undefined): string {
+  const { kind } = sourceOf(source);
+
+  if (kind === 'assumed') {
+    return 'Giá trị thường gặp';
+  }
+  if (kind === 'unknown') {
+    return 'Nguồn chưa rõ';
+  }
+  if (confidence < HOUSE_CONFIDENCE_LOW) {
+    return 'Chưa chắc';
+  }
+  if (source === 'plan+section') {
+    return confidence >= HOUSE_CONFIDENCE_HIGH ? 'Hai nguồn khớp' : 'Đọc trên hai nguồn';
+  }
+  return 'Một nguồn';
+}
+
+/** Chữ của chip ô tầng. Dây chỉ có `storeyConfidence` (không có nguồn), nên không bao giờ nói "hai nguồn". */
+export function storeyConfidenceLabelOf(confidence: number, storeyText: string): string {
+  return storeyText !== UNKNOWN_STOREY_TEXT && confidence >= HOUSE_CONFIDENCE_HIGH ? 'Máy khá chắc' : 'Chưa chắc';
 }
