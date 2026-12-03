@@ -100,7 +100,7 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
       {draft.imageUrl === undefined ? (
         <div className="flex h-40 items-center justify-center rounded-md bg-bg-sunken text-[13px] text-text-secondary">{TEXT.noPreview}</div>
       ) : (
-        <ViewImage alt={`Hình cắt từ ${sourceLabel}`} roof={vm.roof} src={draft.imageUrl} />
+        <ViewImage alt={`Hình cắt từ ${sourceLabel}`} crop={draft.crop} roof={vm.roof} src={draft.imageUrl} />
       )}
       {vm.roof === null ? null : <RoofLinesText roof={vm.roof} />}
       {vm.cropNote === null ? null : <p className="text-[13px] text-text-secondary">{vm.cropNote}</p>}
