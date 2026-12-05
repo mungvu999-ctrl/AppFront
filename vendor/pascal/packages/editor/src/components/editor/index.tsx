@@ -1151,10 +1151,13 @@ const ViewerCanvas = memo(function ViewerCanvas({
         )}
 
         {/* 3D viewer — always mounted, hidden via CSS to avoid destroying the WebGL context */}
+        {/* AppFront (M3D-001): the routed 3D page names its viewport like the in-app viewer (ViewerViewport.tsx). */}
         <div
+          aria-label="Khung nhìn mô hình"
           className="relative min-w-0 flex-1 overflow-hidden"
           data-pascal-viewer-3d
           ref={viewer3dRef}
+          role="region"
           style={{ display: show3d ? undefined : 'none' }}
         >
           <DeleteCursorLayer

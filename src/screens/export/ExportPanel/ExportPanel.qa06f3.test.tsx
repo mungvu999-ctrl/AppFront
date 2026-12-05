@@ -44,6 +44,8 @@ describe('QA-06b F3 — màn Xuất', () => {
     const { rerender } = render(<ExportPanel {...props} />);
     rerender(<ExportPanel {...props} exportedFiles={[buildSampleExportedFile({ fileName: 'x.glb' })]} />);
     expect(screen.getByRole('status').textContent).toBe('Đã xuất x.glb');
+    // EXP-001: dòng ấy hiện trên màn, không chỉ cho trình đọc màn hình.
+    expect(screen.getByRole('status').className).not.toContain('sr-only');
   });
 
   it('30-E-013: footer đổi sang tiến độ thì focus ở trong màn, không rơi về body', () => {

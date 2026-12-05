@@ -51,7 +51,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { DrawingCrop, Floor } from '@/api/client';
+import type { Floor } from '@/api/client';
 import { PROJECT_NOT_FOUND_DESCRIPTION } from '@/components/feedback/ProjectSpatialGate';
 import type { SelectOption } from '@/components/ui/Select';
 import { alignFloors, ceilingElevationMm } from '@/domain/axes/alignFloors';
@@ -59,11 +59,12 @@ import type { FloorPlan } from '@/domain/axes/alignFloors';
 import type { LevelId } from '@/domain/spatial/types';
 import { millimetres } from '@/domain/units/types';
 import type { Millimetres } from '@/domain/units/types';
+import { appNotificationBus } from '@/hooks/useNotifications';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { can } from '@/lib/auth/permissions';
 import { formatFileSize } from '@/lib/format/bytes';
 import { formatLength } from '@/lib/format/measure';
-import { formatNumber, formatPercent, MISSING_VALUE, parseNumber } from '@/lib/format/number';
+import { formatNumber, formatPercent, MISSING_VALUE } from '@/lib/format/number';
 import { getAppAnnouncer } from '@/lib/input/announcer';
 import { staggerDelayMs } from '@/lib/motion/stagger';
 import { durationMs } from '@/lib/motion/tokens';
@@ -71,11 +72,21 @@ import { cachedProjectName } from '@/lib/query/cachedProjectName';
 import { queryKeys } from '@/lib/query/queryKeys';
 import type { SevenState } from '@/lib/testing/sevenStateScenarios';
 import { MAX_PDF_PAGE_COUNT, MAX_UPLOAD_FILE_SIZE_BYTES } from '@/lib/upload';
-import type { UploadBranch, UploadRejection, UploadTask, UploadTaskState } from '@/lib/upload';
+import type { UploadRejection, UploadTask, UploadTaskState } from '@/lib/upload';
 import { ROUTES } from '@/routes/paths';
 import { PICKER_UPLOAD_EXTENSIONS } from '@/lib/upload/validate';
 import type { ProjectRole } from '@/types/project';
 
+import {
+  type Attachment,
+  awaitsConfirm,
+  emptyAttachment,
+  isAwaitingPage,
+  pageIndexOf,
+  statusOfTask,
+  toTray,
+  visibleProblem,
+} from './floorUploadAttachment';
 import type { FloorUploadGateway } from './floorUploadGateway';
 import { processedNoticeOf, rerunProblemOf } from './processedNotice';
 import { useApartmentSplit } from './useApartmentSplit';
@@ -195,83 +206,10 @@ function rejectionError(reason: UploadRejection): FloorUploadInlineError {
 /* Tệp đang giữ trong màn.                                                     */
 /* -------------------------------------------------------------------------- */
 
-/** Một tệp người dùng vừa đưa vào, cùng mọi thứ màn biết về nó. */
-interface Attachment {
-  readonly id: string;
-  readonly file: File;
-  /** `null` nghĩa là đang nằm trong khay chưa gán tầng. */
-  readonly floorId: string | null;
-  readonly branch: UploadBranch | null;
-  readonly pageCount: number | null;
-  readonly selectedPage: string | null;
-  /** Tầng do `guessFloorFromFileName` chọn, chưa ai xác nhận. */
-  readonly isAutoMatched: boolean;
-  readonly status: FloorUploadStatus;
-  readonly percent: number;
-  readonly problem: FloorUploadInlineError | null;
-  /**
-   * Đã gán tầng nhưng chọn lúc ngoại tuyến: chờ mạng về để tự tải (NO-389).
-   * `File` chỉ sống trong bộ nhớ của màn — tải lại trang là mất, nên câu báo
-   * nói rõ điều đó.
-   */
-  readonly awaitingNetwork: boolean;
-  /** Người dùng vừa bấm "Huỷ" lượt tải này: thẻ mở "Thử lại" thay vì bắt xoá rồi chọn lại (BUG-534). */
-  readonly wasCancelled?: boolean;
-  /**
-   * Lỗi người dùng đã bấm "Đóng": câu ẩn đi, nhưng lỗi vẫn là lỗi — "Thử lại" còn nguyên (BUG-535).
-   * So bằng tham chiếu: lượt tải sau dựng `problem` mới, nên lỗi mới lại hiện ra.
-   */
-  readonly dismissedProblem?: FloorUploadInlineError | null;
-  /** Vùng của tầng này trên tờ nhiều tầng; vắng = cả trang. */
-  readonly crop?: DrawingCrop;
-}
-
-/** Lỗi còn hiện trên thẻ/khay: mọi lỗi trừ đúng lỗi người dùng đã đóng. */
-function visibleProblem(attachment: Attachment | null): FloorUploadInlineError | null {
-  return attachment === null || attachment.problem === attachment.dismissedProblem
-    ? null
-    : attachment.problem;
-}
-
 const PICK_PAGE_SENTENCE = 'Hãy chọn trang bản vẽ để bắt đầu tải';
 const AWAIT_NETWORK_KEY = 'floorUpload.notices.awaitNetwork';
 const AWAIT_NETWORK_SENTENCE =
   'Đang ngoại tuyến: tệp sẽ tự tải lên khi có mạng trở lại; nếu tải lại trang thì cần chọn lại tệp';
-
-/** Trang PDF người dùng chọn (đếm từ 1) thành `pageIndex` (đếm từ 0); vắng thì `undefined`. */
-function pageIndexOf(attachment: Attachment): number | undefined {
-  if (attachment.branch !== 'pdf' || attachment.selectedPage === null) {
-    return undefined;
-  }
-
-  const page = parseNumber(attachment.selectedPage);
-
-  return page === undefined ? undefined : page - 1;
-}
-
-/** PDF nhiều trang chưa chọn trang: ghép tầng được, nhưng chưa tải. */
-function isAwaitingPage(attachment: Attachment): boolean {
-  return (
-    attachment.branch === 'pdf' &&
-    (attachment.pageCount ?? 0) > 1 &&
-    pageIndexOf(attachment) === undefined
-  );
-}
-
-/** Trạng thái hàng suy ra từ trạng thái một lượt tải. */
-function statusOfTask(taskState: UploadTaskState): FloorUploadStatus {
-  switch (taskState.status) {
-    case 'done':
-      return 'attached';
-    case 'failed':
-      return 'error';
-    case 'uploading':
-      return 'uploading';
-    case 'queued':
-    case 'cancelled':
-      return 'waiting';
-  }
-}
 
 /* -------------------------------------------------------------------------- */
 /* Cách xếp thu gọn — cùng mốc `ProjectSettings` và `ProjectDashboard` dùng.    */
@@ -354,6 +292,8 @@ export function useFloorUploadScreen(
   const [replaceNotice, setReplaceNotice] = useState<FloorUploadBlockNotice | null>(null);
   const [scrollToken, setScrollToken] = useState(0);
   const [isSubmitting, setSubmitting] = useState(false);
+  /** UPL-001: "Bắt đầu xử lý" đã tải các tầng tự gán và chờ chúng tải xong để đi tiếp. */
+  const [submitQueued, setSubmitQueued] = useState(false);
 
   const tasksRef = useRef(new Map<string, UploadTask>());
   // Lệnh hàng đợi ngoại tuyến của từng tệp đang chờ mạng — nhiều nhất một lệnh
@@ -685,7 +625,8 @@ export function useFloorUploadScreen(
       ...(pageIndex !== undefined ? { pageIndex } : {}),
       ...(attachment.crop !== undefined ? { crop: attachment.crop } : {}),
       onProgress: (taskState) => {
-        applyTaskState(attachment.id, floorId, taskState);
+        // Lượt đã huỷ (chuyển tầng, gỡ tệp) không được ghi trạng thái/tầng cũ lên tệp đang tải lượt mới.
+        if (tasksRef.current.get(attachment.id) === task) applyTaskState(attachment.id, floorId, taskState);
       },
     });
 
@@ -702,7 +643,7 @@ export function useFloorUploadScreen(
     });
 
     void task.start().then((finalState) => {
-      applyTaskState(attachment.id, floorId, finalState);
+      if (tasksRef.current.get(attachment.id) === task) applyTaskState(attachment.id, floorId, finalState);
     });
   };
 
@@ -847,7 +788,12 @@ export function useFloorUploadScreen(
 
       patchAttachment(id, next);
 
-      if (match !== null) {
+      // UPL-001: tệp tên không chỉ ra tầng mà rơi vào tầng trống đầu tiên (U28) thì CHƯA tải. Tải xong là máy chủ
+      // giữ bản vẽ cho tầng (mở luôn lượt chạy) và không có lệnh gỡ — chuyển tầng sau đó để lại một tệp trên hai
+      // tầng. Tải khi xác nhận, chuyển tầng hay bấm xử lý. Tệp đoán được tầng theo tên vẫn tải ngay.
+      const placedBlind = next.isAutoMatched === true && guessed === null && free.length > 1;
+
+      if (match !== null && !placedBlind) {
         startUpload({ ...emptyAttachment(id, file), ...next }, match.id);
       }
     });
@@ -1251,6 +1197,18 @@ export function useFloorUploadScreen(
       return;
     }
 
+    // UPL-001: bấm xử lý là đồng ý các tầng tự gán — tải chúng, rồi tự đi tiếp khi tải xong (effect dưới).
+    const unconfirmed = attachments.filter(awaitsConfirm);
+
+    if (unconfirmed.length > 0) {
+      for (const attachment of unconfirmed) {
+        patchAttachment(attachment.id, { isAutoMatched: false });
+        startUpload({ ...attachment, isAutoMatched: false }, attachment.floorId);
+      }
+      setSubmitQueued(true);
+      return;
+    }
+
     if (!canSubmit) {
       // Nút chính KHÔNG bị vô hiệu hoá âm thầm: nó bấm được, và bấm lúc còn
       // thiếu thì nêu tên tầng cùng mã tầng để view cuộn tới đó.
@@ -1297,6 +1255,14 @@ export function useFloorUploadScreen(
     setSubmitting(true);
     setBlockNotice(null);
     setReplaceNotice(null);
+    // UPL-004: cú bấm phải nói tầng nào bị bỏ qua; toast sống qua lượt chuyển sang màn xử lý.
+    if (skippedFloors.length > 0) {
+      appNotificationBus.publish({
+        description: '',
+        title: `Bỏ qua tầng chưa có bản vẽ: ${skippedFloors.map((floor) => floor.name).join(', ')}.`,
+        type: 'upload.skipped-floors',
+      });
+    }
     if (!isReprocess) return options.onNavigate?.(ROUTES.project.pipeline(projectId));
     // Không có tệp mới thì không lượt tải nào tự mở lượt chạy: nhờ máy chủ chạy lại (QA-06).
     void rerunProblemOf(gateway, projectId).then((problem) => {
@@ -1306,6 +1272,15 @@ export function useFloorUploadScreen(
       options.onToast?.({ message: problem });
     });
   };
+
+  // Lượt bấm xếp hàng đi tiếp khi không còn tệp đang tải; lỗi tải thì `submit` nêu lý do chặn như mọi lần bấm.
+  const submitRef = useRef(submit);
+  submitRef.current = submit;
+  useEffect(() => {
+    if (!submitQueued || attachments.some((attachment) => attachment.status === 'uploading')) return;
+    setSubmitQueued(false);
+    submitRef.current();
+  }, [attachments, submitQueued]);
 
   /* ---------------------------------------------------------------------- */
   /* Mô hình.                                                                */
@@ -1658,7 +1633,8 @@ export function useFloorUploadScreen(
     onCancelUpload: (fileId) => {
       if (!canEdit) return;
       cancelTask(fileId);
-      patchAttachment(fileId, { wasCancelled: true });
+      // Lượt đã huỷ không còn báo trạng thái về (chốt trong `startUpload`), nên tự hạ về "chờ".
+      patchAttachment(fileId, { percent: 0, status: 'waiting', wasCancelled: true });
     },
     onRetryUpload: (fileId) => {
       const attachment = findAttachment(fileId);
@@ -1691,9 +1667,13 @@ export function useFloorUploadScreen(
             ),
     onBackToProjects:
       options.onNavigate === undefined ? undefined : () => options.onNavigate?.(ROUTES.dashboard),
-    // Xác nhận "đúng tầng" chỉ gỡ cờ ghép tự động; tệp đã tải không tải lại.
+    // Xác nhận "đúng tầng" gỡ cờ ghép tự động và tải tệp đang chờ xác nhận (UPL-001); tệp đã tải không tải lại.
     onConfirmMatch: (fileId) => {
-      if (canEdit) patchAttachment(fileId, { isAutoMatched: false });
+      const attachment = findAttachment(fileId);
+
+      if (!canEdit || attachment === null) return;
+      patchAttachment(fileId, { isAutoMatched: false });
+      if (awaitsConfirm(attachment)) startUpload({ ...attachment, isAutoMatched: false }, attachment.floorId);
     },
     // Lỗi của một tệp đóng lại một mình; không hàng nào khác đổi.
     ...split.actions,
@@ -1734,34 +1714,4 @@ export function useFloorUploadScreen(
   };
 
   return { ...model, ...actions, ...extras };
-}
-
-/** Một tệp rời tầng về khay: thôi tải, thôi chờ mạng, chờ người gán lại. */
-function toTray(): Partial<Attachment> {
-  return {
-    floorId: null,
-    isAutoMatched: false,
-    status: 'waiting',
-    percent: 0,
-    problem: null,
-    awaitingNetwork: false,
-    wasCancelled: false,
-  };
-}
-
-/** Khung một tệp vừa nhận, trước khi lượt kiểm tra trả lời. */
-function emptyAttachment(id: string, file: File): Attachment {
-  return {
-    id,
-    file,
-    floorId: null,
-    branch: null,
-    pageCount: null,
-    selectedPage: null,
-    isAutoMatched: false,
-    status: 'waiting',
-    percent: 0,
-    problem: null,
-    awaitingNetwork: false,
-  };
 }

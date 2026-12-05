@@ -9,6 +9,7 @@ import {
   type WallEvent,
   type WallNode,
 } from '@pascal-app/core'
+import { useViewer } from '@pascal-app/viewer'
 import { BufferGeometry, Mesh, MeshBasicMaterial, type Object3D, Vector3 } from 'three'
 import { faceHostStrategy, floorStrategy, wallStrategy } from './placement-strategies'
 import type { PlacementContext, SpatialValidators } from './placement-types'
@@ -458,6 +459,14 @@ describe('wallStrategy.move', () => {
 })
 
 describe('floorStrategy.move', () => {
+  // AppFront: bun shares one store across test files; a building selected by an earlier file
+  // (possibly a partial node without `position`) would snap these moves in its frame.
+  beforeEach(() => {
+    useViewer.setState((state) => ({
+      selection: { ...state.selection, buildingId: null, levelId: null },
+    }))
+  })
+
   function makeGridEvent(x: number, y: number, z: number): GridEvent {
     return {
       position: [x, y, z],

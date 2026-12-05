@@ -508,7 +508,7 @@ function openBook(projectId: string): SaverBook {
       hasUnsavedChanges: () =>
         useStore.getState().unsavedFloorIds.some((id) => created.saver?.getBlock(id)?.kind !== 'reload') ||
         pendingBeforeAttach(),
-      sendBeacon: () => undefined,
+      sendBeacon: () => void created.engine.saveNow().catch(() => undefined), // SAV-001: PUT lớp là `keepalive`
     }),
   );
   book = created;
