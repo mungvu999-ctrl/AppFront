@@ -21,6 +21,7 @@ import {
   closestMeasurementExtrusionHeight,
   collectMeasurementAxisSurfaceIntersections,
   collectMeasurementSurfaceRoots,
+  isMeasurementClickDrag,
   isMeasurementSurfaceMaterialVisible,
   localNormalToPreviewFrame,
   measurementIntersectionWorldNormal,
@@ -581,5 +582,20 @@ describe('measurement draft vertex affordances', () => {
     expect(normal.x).toBeCloseTo(0)
     expect(normal.y).toBeCloseTo(1)
     expect(normal.z).toBeCloseTo(0)
+  })
+})
+
+describe('isMeasurementClickDrag (AppFront M3D-004)', () => {
+  test('a click at its own press point is a measure click, whatever the camera flag says', () => {
+    expect(isMeasurementClickDrag({ x: 100, y: 100 }, { x: 100, y: 100 })).toBe(false)
+    expect(isMeasurementClickDrag({ x: 100, y: 100 }, { x: 103, y: 102 })).toBe(false)
+  })
+
+  test('a release away from the press is an orbit drag', () => {
+    expect(isMeasurementClickDrag({ x: 100, y: 100 }, { x: 140, y: 100 })).toBe(true)
+  })
+
+  test('no primary press seen (e.g. a synthetic click) is not a drag', () => {
+    expect(isMeasurementClickDrag(null, { x: 10, y: 10 })).toBe(false)
   })
 })

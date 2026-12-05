@@ -261,6 +261,18 @@ export function measurementVertexSnapAnchors(
     .map((neighborIndex) => [...points[neighborIndex]!] as MeasurementPoint)
 }
 
+/**
+ * AppFront (M3D-004): a click is an orbit drag only if the pointer moved since its own press.
+ * `useViewer.cameraDragging` cannot tell: a right-click without orbit leaves it stuck `true`.
+ */
+export function isMeasurementClickDrag(
+  pressedAt: { x: number; y: number } | null,
+  releasedAt: { x: number; y: number },
+  tolerance = VERTEX_DRAG_ACTIVATION_PX,
+): boolean {
+  return pressedAt !== null && Math.hypot(releasedAt.x - pressedAt.x, releasedAt.y - pressedAt.y) > tolerance
+}
+
 export function selectClosestMeasurementVertexIndex(
   screenDistances: readonly number[],
   threshold = VERTEX_HANDLE_DISTANCE_PX,
@@ -1880,8 +1892,12 @@ export const MeasurementTool: FC = () => {
     }
     cancelVertexGesture.current = () => clearVertexGesture(false)
 
+    // AppFront (M3D-004): press position of the primary button, read by `onClick` instead of `cameraDragging`.
+    let primaryPressedAt: { x: number; y: number } | null = null
+
     const onPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 || useViewer.getState().cameraDragging) return
+      if (event.button === 0) primaryPressedAt = { x: event.clientX, y: event.clientY }
+      if (event.button !== 0 || !event.isPrimary) return
       const draft = useMeasurementDraft.getState()
       if (draft.owner !== '3d' || draft.stage !== 'collecting' || draft.vertexDrag) return
       if (draft.kind === 'distance') return
@@ -2067,7 +2083,8 @@ export const MeasurementTool: FC = () => {
     }
 
     const onClick = (event: MouseEvent) => {
-      if (event.button !== 0 || useViewer.getState().cameraDragging) return
+      if (event.button !== 0) return
+      if (isMeasurementClickDrag(primaryPressedAt, { x: event.clientX, y: event.clientY })) return
       const draft = useMeasurementDraft.getState()
       if (draft.owner && draft.owner !== '3d') return
       consume(event)

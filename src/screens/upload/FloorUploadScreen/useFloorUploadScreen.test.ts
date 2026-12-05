@@ -17,6 +17,7 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createMockApiClient } from '@/api/__mocks__/client';
+import { appNotificationBus } from '@/hooks/useNotifications';
 import type { ApiResult, CreateFloorInput, Floor, Progress } from '@/api/client';
 import { ApiErrorBodySchema } from '@/api/schemas/errors';
 import { PROJECT_NOT_FOUND_DESCRIPTION } from '@/components/feedback/ProjectSpatialGate';
@@ -2791,10 +2792,13 @@ describe('useFloorUploadScreen — UX41 tải bản vẽ', () => {
     expect(result.current.footer.canSubmit).toBe(true);
 
     // Tầng 1 đã có bản vẽ: lần bấm đầu chỉ hỏi lại (xử lý lại mất việc đã duyệt), lần hai mới đi.
+    const publish = vi.spyOn(appNotificationBus, 'publish');
+
     act(() => {
       result.current.onSubmit();
     });
     expect(harness.navigations).toHaveLength(0);
+    expect(publish).not.toHaveBeenCalled();
 
     act(() => {
       result.current.onSubmit();
@@ -2804,6 +2808,11 @@ describe('useFloorUploadScreen — UX41 tải bản vẽ', () => {
     await waitFor(() => {
       expect(harness.navigations).toHaveLength(1);
     });
+    // UPL-004: chính cú bấm nêu tên tầng bị bỏ qua (toast sống qua lượt sang màn xử lý).
+    expect(publish).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Bỏ qua tầng chưa có bản vẽ: Tầng hầm, Tầng 2, Tầng 3.' }),
+    );
+    publish.mockRestore();
   });
 
   it('U28: chọn đúng một tệp không đoán được tầng thì tệp vào tầng trống đầu tiên, kèm lời nhắc', async () => {
@@ -2820,6 +2829,90 @@ describe('useFloorUploadScreen — UX41 tải bản vẽ', () => {
 
     expect(result.current.floors[0]?.isAutoMatched).toBe(true);
     expect(result.current.tray.items).toHaveLength(0);
+  });
+
+  it('UPL-001: tệp đặt vào tầng trống đầu tiên chưa tải; "Gán cho tầng khác" chỉ tải lên tầng đích', async () => {
+    const harness = createHarness();
+    const { result } = await ready(harness.options);
+
+    act(() => {
+      result.current.onFilesChosen([makeFile('ch-04.jpg', 16, 'image/jpeg')]);
+    });
+    await waitFor(() => {
+      expect(result.current.floors[0]?.file?.name).toBe('ch-04.jpg');
+    });
+    // Tải xong là máy chủ giữ bản vẽ cho tầng đầu, không gỡ được: chưa được tải trước khi người dùng chắc tầng.
+    expect(harness.uploads.size).toBe(0);
+
+    const fileId = result.current.floors[0]?.file?.id ?? '';
+    const target = result.current.floors[2]?.floorId ?? '';
+
+    act(() => {
+      result.current.onReassign(fileId, target);
+    });
+    expect(harness.uploads.size).toBe(1);
+    act(() => {
+      harness.uploads.get(fileId)?.finish({ percent: 100, status: 'done' });
+    });
+
+    await waitFor(() => {
+      expect(result.current.floors[2]?.statusLabel).toBe('Đã có bản vẽ');
+    });
+    expect(result.current.floors[0]?.file).toBeNull();
+  });
+
+  it('UPL-001: "Bắt đầu xử lý" với tầng tự gán chưa tải thì tải nó rồi tự sang màn xử lý khi tải xong', async () => {
+    const harness = createHarness();
+    const { result } = await ready(harness.options);
+
+    act(() => {
+      result.current.onFilesChosen([makeFile('ch-04.jpg', 16, 'image/jpeg')]);
+    });
+    await waitFor(() => {
+      expect(result.current.floors[0]?.file?.name).toBe('ch-04.jpg');
+    });
+    const fileId = result.current.floors[0]?.file?.id ?? '';
+
+    act(() => {
+      result.current.onSubmit();
+    });
+    expect(harness.uploads.size).toBe(1);
+    expect(harness.navigations).toHaveLength(0);
+
+    act(() => {
+      harness.uploads.get(fileId)?.finish({ percent: 100, status: 'done' });
+    });
+    await waitFor(() => {
+      expect(harness.navigations).toEqual([ROUTES.project.pipeline(PROJECT_ID)]);
+    });
+  });
+
+  it('UPL-001: lượt tải đã huỷ (chuyển tầng giữa chừng) không ghi trạng thái cũ lên lượt mới', async () => {
+    const harness = createHarness();
+    const { result } = await ready(harness.options);
+
+    act(() => {
+      result.current.onFilesChosen([makeFile('ch-04.jpg', 16, 'image/jpeg')]);
+    });
+    await waitFor(() => {
+      expect(result.current.floors[0]?.file?.name).toBe('ch-04.jpg');
+    });
+    const fileId = result.current.floors[0]?.file?.id ?? '';
+
+    act(() => {
+      result.current.onConfirmMatch?.(fileId);
+    });
+    const first = harness.uploads.get(fileId);
+
+    act(() => {
+      result.current.onReassign(fileId, result.current.floors[2]?.floorId ?? '');
+    });
+    expect(first?.cancelled()).toBe(true);
+    act(() => {
+      first?.finish({ percent: 100, status: 'done' });
+    });
+
+    expect(result.current.floors[2]?.statusLabel).not.toBe('Đã có bản vẽ');
   });
 
   it('U53: dự án một tầng không bắt xác nhận ghép tầng', async () => {
