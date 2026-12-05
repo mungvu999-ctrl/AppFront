@@ -36,6 +36,8 @@ export interface Attachment {
   readonly dismissedProblem?: FloorUploadInlineError | null;
   /** Vùng của tầng này trên tờ nhiều tầng; vắng = cả trang. */
   readonly crop?: DrawingCrop;
+  /** Lượt tải máy chủ cấp cho lần tải gần nhất; để huỷ đúng lượt chạy của nó khi tệp rời tầng. */
+  readonly uploadId?: string;
 }
 
 /** Lỗi còn hiện trên thẻ/khay: mọi lỗi trừ đúng lỗi người dùng đã đóng. */
