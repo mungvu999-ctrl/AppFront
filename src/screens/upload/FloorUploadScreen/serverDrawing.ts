@@ -10,13 +10,21 @@ import { createAppHttpClient } from '@/api/appClient';
 import { ENDPOINTS } from '@/api/endpoints';
 
 /** DELETE gỡ bản vẽ, đi thẳng `createAppHttpClient` như `memberAccess.ts` (không nới `ApiClient` đã chạm trần độ dài). */
-export async function sendRemoveDrawing(input: { readonly projectId: string; readonly floorId: string }): Promise<ApiResult<void>> {
-  const result = await createAppHttpClient().delete<unknown>(ENDPOINTS.drawings.removeDrawing(input.projectId, input.floorId));
+export async function sendRemoveDrawing(input: {
+  readonly projectId: string;
+  readonly floorId: string;
+}): Promise<ApiResult<void>> {
+  const result = await createAppHttpClient().delete<unknown>(
+    ENDPOINTS.drawings.removeDrawing(input.projectId, input.floorId),
+  );
   return result.ok ? { ok: true, data: undefined } : (result as ApiResult<void>);
 }
 
 /** Tệp của phiên đã tải xong lên một tầng: máy chủ đang giữ nó làm bản vẽ của tầng đó. */
-export function isOnServer(attachment: { readonly floorId: string | null; readonly status: string }): boolean {
+export function isOnServer(attachment: {
+  readonly floorId: string | null;
+  readonly status: string;
+}): boolean {
   return attachment.floorId !== null && attachment.status === 'attached';
 }
 
@@ -35,5 +43,6 @@ export async function removeServerDrawing(
   onFailure: (sentence: string) => void,
 ): Promise<void> {
   const result = await gateway.removeDrawing?.({ projectId, floorId });
-  if (result !== undefined && !result.ok) onFailure(gateway.describeApiFailure(result.error).sentence);
+  if (result !== undefined && !result.ok)
+    onFailure(gateway.describeApiFailure(result.error).sentence);
 }
