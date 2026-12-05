@@ -54,6 +54,7 @@ import { applyInvalidation } from '@/lib/query/invalidation';
 import { queryKeys } from '@/lib/query/queryKeys';
 import type { SevenState } from '@/lib/testing/sevenStateScenarios';
 import { useSaveIndicator } from '@/hooks/useSaveIndicator';
+import { ruleSettingsQueryKey } from '@/screens/rules/RuleSettings/ruleSettingsGateway';
 import type { ProjectRole } from '@/types/project';
 
 import {
@@ -1042,9 +1043,9 @@ export function useProjectSettings(options: UseProjectSettingsOptions): ProjectS
         adoptSavedParts(succeeded, changes, toDraft(outcome.snapshot));
       }
 
-      if (succeeded.includes('general')) {
-        invalidateProjectQueries('renameProject');
-      }
+      if (succeeded.includes('general')) invalidateProjectQueries('renameProject');
+      // NO-883: luật chưa lưu đi theo loại công trình — đọc lại cấu hình luật khi loại vừa lưu.
+      if (succeeded.includes('units') && changes.buildingType !== undefined) void queryClient.invalidateQueries({ queryKey: ruleSettingsQueryKey(projectId) });
     }
 
     recordRejections(failures, sentDraft);

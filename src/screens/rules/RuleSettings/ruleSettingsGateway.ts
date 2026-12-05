@@ -248,8 +248,10 @@ export function createRuleSettingsGateway(seed: RuleSettingsGatewaySeed = {}): R
     },
 
     read: async ({ projectId, signal }) => {
-      const client = await getClient();
-      const result = await client.ruleConfig.read({
+      // NO-883: chưa lưu lần nào thì là bộ luật khớp loại công trình, không phải mặc định trơn. Nạp lười
+      // như `appClient`: bộ đọc kéo theo bộ luật sẵn (đo kích thước gói).
+      const [client, { readProjectRuleConfig }] = await Promise.all([getClient(), import('@/api/projectRuleConfig')]);
+      const result = await readProjectRuleConfig(client, {
         projectId,
         ...(signal !== undefined ? { signal } : {}),
       });

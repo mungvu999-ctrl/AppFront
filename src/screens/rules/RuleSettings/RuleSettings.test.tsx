@@ -33,6 +33,7 @@ import type { ApiClient } from '@/api/client';
 import type { ProjectRuleConfig } from '@/api/schemas/ruleConfig';
 
 import { ALL_RULES } from '@/domain/rules/defaults';
+import { RULE_PRESETS } from '@/domain/rules/presets';
 import { createSampleBuilding } from '@/domain/spatial/__fixtures__/sampleBuilding';
 import { normalizeSpatial } from '@/domain/spatial/normalize';
 import { appNotificationBus } from '@/hooks/useNotifications';
@@ -702,6 +703,8 @@ interface HookSetup {
   readonly isCompact?: boolean;
   readonly onToast?: (toast: RuleSettingsToast) => void;
   readonly onDiscardToasts?: () => void;
+  /** NO-883: loại công trình N5 trả về; vắng thì như bộ mẫu (`residential`). */
+  readonly buildingType?: 'office' | 'industrial' | 'commercial';
 }
 
 function setupHook(setup: HookSetup = {}) {
@@ -710,7 +713,19 @@ function setupHook(setup: HookSetup = {}) {
     setup.replace ??
       (async (input) => ({ ok: true, data: wireConfig(input.baseVersion + 1, input.body.overrides as ProjectRuleConfig['overrides']) })),
   );
-  const client: ApiClient = { ...createMockApiClient(), ruleConfig: { read, replace } };
+  const base = createMockApiClient();
+  const buildingType = setup.buildingType;
+  const projectSettings: ApiClient['projectSettings'] =
+    buildingType === undefined
+      ? base.projectSettings
+      : {
+          ...base.projectSettings,
+          read: async (input) => {
+            const settings = await base.projectSettings.read(input);
+            return settings.ok ? { ok: true, data: { ...settings.data, buildingType } } : settings;
+          },
+        };
+  const client: ApiClient = { ...base, projectSettings, ruleConfig: { read, replace } };
   const gateway = createRuleSettingsGateway({ client });
   const queryClient = createTestQueryClient();
 
@@ -807,6 +822,45 @@ describe('F-10 — useRuleSettings nối N21/N22', () => {
 
     expect(replace.mock.calls.map(([input]) => input.baseVersion)).toEqual([3, 4]);
     expect(useStore.getState().ruleConfigRevision).toBe(5);
+  });
+
+  it('NO-883: dự án Văn phòng chưa lưu — bộ "Văn phòng" là bộ đang chọn, kiểm luật dùng nó, lưu đầu ghi bộ ấy + chỉnh sửa', async () => {
+    const office = RULE_PRESETS.find((preset) => preset.label === 'Văn phòng');
+    const { result, replace } = setupHook({ buildingType: 'office', read: async () => ({ ok: true, data: wireConfig(0) }) });
+    // Lượt đọc N21 kéo thêm bộ đọc nạp lười và N5: chờ tới khi store nhận cấu hình, không đếm nhịp.
+    await vi.waitFor(async () => {
+      await advance(0);
+      expect(useStore.getState().ruleConfigProjectId).toBe('P-1');
+    });
+
+    // Hiển thị: nút "Văn phòng" ở trạng thái đang chọn (`aria-pressed` = không luật nào đổi).
+    expect(result.current.model.presets.find((preset) => preset.label === 'Văn phòng')?.changedRuleCount).toBe(0);
+    expect(result.current.model.presets.find((preset) => preset.label === 'Nhà ở')?.changedRuleCount).toBeGreaterThan(0);
+    // Kiểm luật: cấu hình trong store (thứ bộ chạy luật đọc) là bộ Văn phòng, chưa lưu gì.
+    expect(useStore.getState().ruleConfig.overrides).toEqual(office?.config.overrides);
+    expect(useStore.getState().ruleConfigRevision).toBe(0);
+    expect(replace).not.toHaveBeenCalled();
+
+    act(() => result.current.onToggleRule('WALL-THICKNESS', false));
+    await advance(AFTER_DEBOUNCE_MS);
+
+    expect(replace).toHaveBeenCalledTimes(1);
+    expect(replace.mock.calls[0]?.[0]).toMatchObject({
+      baseVersion: 0,
+      body: { overrides: { ...office?.config.overrides, 'WALL-THICKNESS': { enabled: false } } },
+    });
+  });
+
+  it('NO-883: cấu hình đã lưu thắng bộ luật của loại công trình', async () => {
+    const saved = { 'WALL-THICKNESS': { enabled: false } };
+    const { result } = setupHook({ buildingType: 'office', read: async () => ({ ok: true, data: wireConfig(2, saved) }) });
+    await vi.waitFor(async () => {
+      await advance(0);
+      expect(useStore.getState().ruleConfigProjectId).toBe('P-1');
+    });
+
+    expect(useStore.getState().ruleConfig.overrides).toEqual(saved);
+    expect(result.current.model.presets.find((preset) => preset.label === 'Văn phòng')?.changedRuleCount).toBeGreaterThan(0);
   });
 
   it('409: dải tải lại, tự lưu `failed`, không gửi lại sau 5 s, không resolveConflict', async () => {
