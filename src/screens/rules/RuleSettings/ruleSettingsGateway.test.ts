@@ -12,6 +12,7 @@ import { createMockApiClient } from '@/api/__mocks__/client';
 import type { ApiClient } from '@/api/client';
 import { ProjectRuleConfigSchema, type ProjectRuleConfig } from '@/api/schemas/ruleConfig';
 import type { RuleConfig } from '@/domain/rules/config';
+import { RULE_PRESETS } from '@/domain/rules/presets';
 import type { HttpError } from '@/lib/http';
 
 import { createRuleSettingsGateway, describeRuleConfigSaveError } from './ruleSettingsGateway';
@@ -62,6 +63,30 @@ describe('read (N21)', () => {
     expect(loaded.config.overrides).toEqual({ 'WALL-THICKNESS': { enabled: false } });
     expect(gateway.lastRevision('P-1')).toBe(4);
     expect(gateway.lastRevision('P-2')).toBeUndefined();
+  });
+
+  it('NO-883: chưa lưu lần nào → bộ luật khớp loại công trình (Văn phòng); đã lưu → bản lưu, không đọc cài đặt', async () => {
+    const base = createMockApiClient();
+    const settings = await base.projectSettings.read({ projectId: 'project-1' });
+    if (!settings.ok) throw new Error('mock projectSettings.read hỏng');
+    const settingsRead = vi
+      .fn<ApiClient['projectSettings']['read']>()
+      .mockResolvedValue({ ok: true, data: { ...settings.data, buildingType: 'office' } });
+    const read = vi.fn<RuleConfigApi['read']>().mockResolvedValueOnce({ ok: true, data: wire(0) });
+    read.mockResolvedValueOnce({ ok: true, data: wire(2, { 'WALL-THICKNESS': { enabled: false } }) });
+    const client: ApiClient = { ...clientWith({ read }), projectSettings: { ...base.projectSettings, read: settingsRead } };
+    const gateway = createRuleSettingsGateway({ client });
+    const office = RULE_PRESETS.find((preset) => preset.label === 'Văn phòng');
+
+    const unsaved = await gateway.read({ projectId: 'P-1' });
+    expect(unsaved.revision).toBe(0);
+    expect(unsaved.config.overrides).toEqual(office?.config.overrides);
+    expect(settingsRead).toHaveBeenCalledWith({ projectId: 'P-1' });
+
+    settingsRead.mockClear();
+    const saved = await gateway.read({ projectId: 'P-1' });
+    expect(saved.config.overrides).toEqual({ 'WALL-THICKNESS': { enabled: false } });
+    expect(settingsRead).not.toHaveBeenCalled();
   });
 
   it('lỗi ném CHÍNH object HttpError', async () => {
