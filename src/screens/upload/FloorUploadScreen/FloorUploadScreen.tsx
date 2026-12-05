@@ -401,6 +401,11 @@ export function FloorUploadScreenView(props: FloorUploadScreenProps) {
         onCancel={props.onCancelReplace}
         onConfirm={props.onConfirmReplace}
       />
+      <FloorUploadReplaceDialog
+        model={props.manualEditLossConfirm ?? null}
+        onCancel={props.onCancelManualEditLoss}
+        onConfirm={props.onConfirmManualEditLoss}
+      />
     </div>
   );
 }
