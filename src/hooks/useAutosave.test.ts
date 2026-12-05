@@ -664,8 +664,8 @@ describe('useFloorLayerAutosave', () => {
     await tick();
   });
 
-  it('guards beforeunload while a floor is unsaved', async () => {
-    const { client } = spyClient();
+  it('guards beforeunload while a floor is unsaved, and SAV-001: sends the edit inside the 800 ms window', async () => {
+    const { client, writeLayer } = spyClient();
 
     loadSample();
     renderHook(() => useFloorLayerAutosave({ apiClient: client, floorId: FLOOR_A, projectId: PROJECT }));
@@ -674,8 +674,14 @@ describe('useFloorLayerAutosave', () => {
 
     const event = new Event('beforeunload', { cancelable: true });
 
-    window.dispatchEvent(event);
+    await act(async () => {
+      window.dispatchEvent(event);
+      // Không `tick`: trang sắp chết, chỉ microtask kịp chạy trước khi nó đi.
+      for (let turn = 0; turn < 50; turn += 1) await Promise.resolve();
+      expect(writeLayer).toHaveBeenCalledTimes(1);
+    });
     expect(event.defaultPrevented).toBe(true);
+    await tick();
   });
 
   it('U14: tab quay lại, tầng sạch mà máy chủ có bản mới → nạp ngay, không đợi 409', async () => {

@@ -50,15 +50,21 @@ const buildSavedResult = (lastSavedAt: number | undefined, now: number): SaveInd
   return { detail: absoluteLabel, label: relativeLabel, state: 'saved' };
 };
 
+const isRetrying = (autosave: Autosave): boolean => autosave.getLastError?.() !== undefined;
+
 const buildSaveIndicatorResult = (
   state: AutosaveState,
   lastSavedAt: number | undefined,
   now: number,
   failedLabel?: string | null,
+  retrying = false,
 ): SaveIndicatorResult => {
   switch (state) {
     case 'dirty':
-      return { detail: autosaveMessages.dirty, label: autosaveMessages.dirty, state };
+      // Lượt lưu vừa hỏng tạm (5xx) và đang chờ thử lại: chưa lưu, không phải "chờ đồng bộ" (SAV-004).
+      return retrying
+        ? { detail: autosaveMessages.retrying, label: autosaveMessages.retrying, state }
+        : { detail: autosaveMessages.dirty, label: autosaveMessages.dirty, state };
     case 'saving':
       return { detail: autosaveMessages.saving, label: autosaveMessages.saving, state };
     case 'failed':
@@ -121,6 +127,7 @@ export function useSaveIndicator(autosave: Autosave, options: UseSaveIndicatorOp
       autosave.getLastSavedAt(),
       (current.now ?? Date.now)(),
       current.failedLabel,
+      isRetrying(autosave),
     );
 
     if (state === 'saved') {
@@ -129,10 +136,10 @@ export function useSaveIndicator(autosave: Autosave, options: UseSaveIndicatorOp
       return;
     }
 
-    if (state === 'failed' || state === 'offline') {
+    if (state === 'failed' || state === 'offline' || (state === 'dirty' && previous === 'saving' && isRetrying(autosave))) {
       announcer.announce(result.label, 'assertive');
     }
   }, [state, autosave]);
 
-  return buildSaveIndicatorResult(state, autosave.getLastSavedAt(), now(), options.failedLabel);
+  return buildSaveIndicatorResult(state, autosave.getLastSavedAt(), now(), options.failedLabel, isRetrying(autosave));
 }

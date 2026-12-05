@@ -163,6 +163,33 @@ describe('useSaveIndicator', () => {
     );
   });
 
+  it('SAV-004: a save waiting to retry after a 5xx shows and speaks "not saved", never "pending sync"', () => {
+    let lastError: unknown;
+    const autosave = { ...createFakeAutosave(), getLastError: () => lastError };
+    const announcer = { announce: vi.fn(), destroy: vi.fn() };
+
+    autosave.emit('saving');
+    const { result } = renderHook(() => useSaveIndicator(autosave, { announcer }));
+
+    act(() => {
+      lastError = new Error('500');
+      autosave.emit('dirty');
+    });
+
+    expect(result.current.label).toBe('Chưa lưu — sẽ tự thử lưu lại sau ít giây');
+    expect(announcer.announce).toHaveBeenCalledWith('Chưa lưu — sẽ tự thử lưu lại sau ít giây', 'assertive');
+
+    act(() => {
+      lastError = undefined;
+      autosave.emit('saving');
+    });
+    act(() => {
+      autosave.emit('dirty');
+    });
+
+    expect(result.current.label).toBe('Có thay đổi chờ đồng bộ');
+  });
+
   it("speaks and shows the caller's failedLabel instead of the retry promise", () => {
     const autosave = createFakeAutosave();
     const announcer = { announce: vi.fn(), destroy: vi.fn() };

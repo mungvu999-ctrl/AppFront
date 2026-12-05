@@ -22,6 +22,8 @@ export interface CreateAutosaveOptions<TChanges> {
 }
 
 export interface Autosave {
+  /** Lỗi của lượt lưu cuối, xoá khi lưu được; `dirty` kèm lỗi = đang chờ thử lại (SAV-004). Tuỳ chọn cho bản giả. */
+  getLastError?: () => unknown;
   getLastSavedAt: () => number | undefined;
   getState: () => AutosaveState;
   notifyChange: () => void;

@@ -175,7 +175,7 @@ export function ExportPanel(props: ExportPanelProps) {
 
   const isLoading = status === 'loading';
 
-  // Xuất xong thì đọc to tên tệp mới (30-E-012); lần mount đầu không đọc lịch sử cũ.
+  // Xuất xong thì đọc to VÀ hiện tên tệp mới (30-E-012, EXP-001); lần mount đầu không đọc lịch sử cũ.
   const [announcement, setAnnouncement] = useState('');
   const lastFileId = useRef(exportedFiles[0]?.id);
   useEffect(() => {
@@ -248,11 +248,11 @@ export function ExportPanel(props: ExportPanelProps) {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-bg-app">
-      <div role="status" aria-live="polite" className="sr-only">
-        {announcement}
-      </div>
       <div className="mx-auto flex w-full max-w-[1344px] flex-1 flex-col gap-6 px-4 pb-6 pt-6 xl:px-8">
         {head(true)}
+        <p aria-live="polite" className={announcement === '' ? 'sr-only' : 'text-body text-text-primary'} role="status">
+          {announcement}
+        </p>
 
         {/* Lỗi đặt ngay trên các thẻ (thiết lập giữ nguyên bên dưới): nguyên nhân + gợi ý + Thử lại,
             mã lỗi trong "Chi tiết kỹ thuật"; nút "Về dự án" ở chân trang là lối ra thứ hai. */}
