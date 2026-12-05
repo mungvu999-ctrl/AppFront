@@ -1,9 +1,9 @@
 /**
- * FIX-098/NO-099 — nhãn tiếng Việt của `ACTIVITY_KIND_LABELS` phải phủ đủ 27 `kind` mà
+ * FIX-098/NO-099 — nhãn tiếng Việt của `ACTIVITY_KIND_LABELS` phải phủ đủ 29 `kind` mà
  * `ActivityKind` (`apps/api/access/kinds.py:21-47`) phát ra, không chỉ 11 mã cũ và phần lớn
  * không khớp mã BE nào (`'wall.edit'`, `'room.edit'`…).
  *
- * Danh sách 27 mã dưới đây CHÉP TĨNH từ `apps/api/access/kinds.py:21-47` (R-35: không đối
+ * Danh sách 29 mã dưới đây CHÉP TĨNH từ `apps/api/access/kinds.py:21-47` (R-35: không đối
  * chiếu bằng cách nhập chính file Python, vì đây là bài kiểm TypeScript và mã Python không
  * nạp được ở đây) — đúng khuôn "kind chép tĩnh vào test kèm nguồn kinds.py:<dòng>" của T5.
  */
@@ -20,12 +20,14 @@ import { createTestQueryClient } from '@/lib/testing/render';
 import { FILTER_ALL } from './types';
 import { buildPermissionMatrix } from './userManagementGateway';
 import type { UserManagementGateway } from './userManagementGateway';
-import { ACTIVITY_KIND_LABELS, useUserManagement } from './useUserManagement';
+import { ACTIVITY_KIND_LABELS } from './activityKindLabels';
+import { useUserManagement } from './useUserManagement';
 
 /** `apps/api/access/kinds.py:21-47`, đúng thứ tự khai báo. */
 const BE_ACTIVITY_KINDS: readonly string[] = [
   'floor.upload',
   'floor.upload_complete',
+  'floor.drawing_remove',
   'floor.create',
   'floor.delete',
   'floor.edit',
@@ -36,6 +38,7 @@ const BE_ACTIVITY_KINDS: readonly string[] = [
   'project.settings_update',
   'member.add',
   'member.remove',
+  'member.role_change',
   'version.restore',
   'version.label',
   'rules.config_update',
@@ -54,8 +57,8 @@ const BE_ACTIVITY_KINDS: readonly string[] = [
 ];
 
 describe('ACTIVITY_KIND_LABELS — FIX-098/NO-099', () => {
-  it('đủ đúng 27 kind của kinds.py, không thiếu không thừa', () => {
-    expect(BE_ACTIVITY_KINDS).toHaveLength(27);
+  it('đủ đúng 29 kind của kinds.py, không thiếu không thừa', () => {
+    expect(BE_ACTIVITY_KINDS).toHaveLength(29);
     expect(Object.keys(ACTIVITY_KIND_LABELS).sort()).toEqual([...BE_ACTIVITY_KINDS].sort());
   });
 

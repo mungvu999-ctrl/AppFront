@@ -43,6 +43,7 @@
  */
 
 import { createAppApiClient } from '@/api/appClient';
+import { sendRemoveDrawing } from './serverDrawing';
 import type { ApiClient, ApiResult, CreateFloorInput, DrawingCrop, Floor, Project } from '@/api/client';
 import { describeError, toAppError } from '@/lib/errors';
 import type { AppError } from '@/lib/errors';
@@ -159,6 +160,8 @@ export interface FloorUploadGateway {
   readonly readProject: (input: ReadProjectFloorsInput & { readonly signal?: AbortSignal }) => Promise<ApiResult<Project>>;
   /** #16: tạo một tầng ngay trên màn này (QA-05). Vắng thì "Thêm tầng" dẫn sang Quản lý tầng như cũ. */
   readonly createFloor?: (input: CreateFloorInput) => Promise<ApiResult<Floor>>;
+  /** BUG-59/60: gỡ bản vẽ đang dùng của tầng ở máy chủ. Vắng (fake) thì xoá/gán lại chỉ đổi màn như cũ. */
+  readonly removeDrawing?: (input: { readonly projectId: string; readonly floorId: string }) => Promise<ApiResult<void>>;
   /** Nhận hay từ chối một tệp: dung lượng → định dạng → (chỉ PDF) số trang. */
   readonly validateFile: (file: UploadCandidate) => Promise<UploadValidation>;
   /** Đoán tầng từ một cái tên. Trượt là câu trả lời bình thường, không phải lỗi. */
@@ -444,5 +447,5 @@ export function createFloorUploadGateway(
 
 /** Cổng dựng trên client thật của ứng dụng — thứ container gọi. */
 export function createAppFloorUploadGateway(): FloorUploadGateway {
-  return createFloorUploadGateway(createAppApiClient());
+  return { ...createFloorUploadGateway(createAppApiClient()), removeDrawing: sendRemoveDrawing };
 }

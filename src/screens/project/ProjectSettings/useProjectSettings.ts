@@ -538,6 +538,7 @@ const BUILDING_TYPE_OPTIONS: readonly SelectOption[] = [
   { value: 'residential', label: 'Nhà ở' },
   { value: 'commercial', label: 'Thương mại' },
   { value: 'industrial', label: 'Công nghiệp' },
+  { value: 'office', label: 'Văn phòng' }, // BUG-58
   { value: 'mixed', label: 'Hỗn hợp' },
   { value: 'other', label: 'Khác' },
 ];

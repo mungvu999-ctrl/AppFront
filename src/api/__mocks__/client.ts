@@ -516,7 +516,12 @@ export const createMockHttpTransport =
   (next: (input: URL | RequestInfo, init?: RequestInit) => Promise<Response>) =>
   async (input: URL | RequestInfo, init?: RequestInit): Promise<Response> => {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
-    const match = MEASUREMENTS_PATH.exec(new URL(url, 'http://mock.invalid').pathname);
+    const pathname = new URL(url, 'http://mock.invalid').pathname;
+    // BUG-59/60: gỡ bản vẽ của tầng — bộ mẫu không giữ bản vẽ của lượt tải trong phiên, nên chỉ trả 204 như máy chủ.
+    if ((init?.method ?? 'GET').toUpperCase() === 'DELETE' && /\/floors\/[^/]+\/drawing$/u.test(pathname)) {
+      return new Response(null, { status: 204 });
+    }
+    const match = MEASUREMENTS_PATH.exec(pathname);
 
     if (match === null) {
       return next(input, init);

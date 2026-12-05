@@ -80,6 +80,7 @@ describe('hằng — khớp HOP-DONG-MOI §2', () => {
       'residential',
       'commercial',
       'industrial',
+      'office',
       'mixed',
       'other',
     ]);
