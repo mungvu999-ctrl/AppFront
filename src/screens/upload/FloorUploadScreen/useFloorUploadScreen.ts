@@ -941,14 +941,15 @@ export function useFloorUploadScreen(
     }
   }, [floorsQuery.data]);
 
-  const dropServerDrawing = (floorId: string): void => {
+  /** Gỡ bản vẽ của tầng ở máy chủ; lời hứa xong khi lệnh gỡ trả lời, để hoàn tác tải lại SAU lệnh gỡ. */
+  const dropServerDrawing = (floorId: string): Promise<void> => {
     const notify = (sentence: string): void => {
       getAppAnnouncer().announce(sentence);
       options.onToast?.({ message: sentence });
     };
-    void removeServerDrawing(gateway, projectId, floorId, notify).then(() =>
-      queryClient.invalidateQueries({ queryKey: queryKeys.floor.list(projectId) }),
-    );
+    return removeServerDrawing(gateway, projectId, floorId, notify).then(() => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.floor.list(projectId) });
+    });
   };
 
   const moveFileToFloor = (fileId: string, floorId: string | null): void => {
@@ -962,7 +963,7 @@ export function useFloorUploadScreen(
 
     cancelTask(fileId);
     // BUG-59: tệp đã lên máy chủ rời tầng cũ → gỡ bản vẽ ấy ở tầng cũ, không để cả hai tầng cùng có.
-    if (isOnServer(attachment) && attachment.floorId !== floorId && attachment.floorId !== null) dropServerDrawing(attachment.floorId);
+    if (isOnServer(attachment) && attachment.floorId !== floorId && attachment.floorId !== null) void dropServerDrawing(attachment.floorId);
 
     // Một tầng, một tệp (NO-393) — cùng luật ghép tự động (`claimed`): tệp gán
     // sau thay tệp đang ở tầng ấy, tệp cũ về khay, thôi tải và thôi chờ mạng.
@@ -1101,7 +1102,7 @@ export function useFloorUploadScreen(
     setAttachments((previous) => previous.filter((attachment) => attachment.id !== fileId));
     // BUG-60: tệp đã lên máy chủ thì gỡ thật ở máy chủ; hoàn tác tải lại tệp vẫn còn trong bộ nhớ.
     const removedFromServer = isOnServer(removed) && gateway.removeDrawing !== undefined;
-    if (removedFromServer && removed.floorId !== null) dropServerDrawing(removed.floorId);
+    const dropped = removedFromServer && removed.floorId !== null ? dropServerDrawing(removed.floorId) : null;
 
     // A8 + D-05: xoá xảy ra NGAY, không hộp thoại xác nhận; đường về là một vé
     // 8 giây do chính vé giữ, nên ở đây không có bộ đếm thời gian nào.
@@ -1133,9 +1134,10 @@ export function useFloorUploadScreen(
 
         // Tệp đang chờ mạng cũng phải chạy lại: mạng có thể đã về trong lúc
         // nó bị xoá, và effect tải lại chỉ chạy khi mạng ĐỔI (NO-389).
-        if ((removed.status === 'uploading' || removed.awaitingNetwork || removedFromServer) && removed.floorId !== null) {
-          startUpload(removed, removed.floorId);
-        }
+        const floorId = removed.floorId;
+        // Hoàn tác bấm trước khi lệnh gỡ trả lời: tải lại sau nó, không để lệnh gỡ xoá bản vừa tải lại.
+        if (floorId !== null && dropped !== null) void dropped.then(() => startUpload(removed, floorId));
+        else if (floorId !== null && (removed.status === 'uploading' || removed.awaitingNetwork)) startUpload(removed, floorId);
       },
       ...(options.now !== undefined ? { now: options.now } : {}),
     });

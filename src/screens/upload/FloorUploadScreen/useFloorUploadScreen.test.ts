@@ -1569,6 +1569,55 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
     });
   });
 
+  it('BUG-60: hoàn tác bấm trước khi lệnh gỡ trả lời thì chỉ tải lại sau lệnh gỡ', async () => {
+    let answerRemove: () => void = () => undefined;
+    const removeDrawing = vi.fn(
+      () =>
+        new Promise<ApiResult<void>>((resolve) => {
+          answerRemove = () => resolve({ ok: true, data: undefined });
+        }),
+    );
+    const harness = createHarness({ removeDrawing });
+    const { result } = renderScreen(harness.options);
+
+    await waitFor(() => {
+      expect(result.current.floors).toHaveLength(4);
+    });
+    act(() => {
+      result.current.onFilesDropped([makeFile('mat-bang-tang-2.png')]);
+    });
+    await waitFor(() => {
+      expect(harness.uploads.size).toBe(1);
+    });
+    act(() => {
+      for (const upload of harness.uploads.values()) upload.finish({ percent: 100, status: 'done' });
+    });
+    await waitFor(() => {
+      expect(result.current.floors[2]?.status).toBe('attached');
+    });
+    const fileId = result.current.floors[2]?.file?.id ?? '';
+
+    act(() => {
+      result.current.onRemoveFile(fileId);
+    });
+    act(() => {
+      harness.toasts.at(-1)?.onUndo?.();
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    // Lệnh gỡ chưa trả lời: tệp hiện lại nhưng chưa tải lại.
+    expect(result.current.floors[2]?.status).toBe('attached');
+
+    await act(async () => {
+      answerRemove();
+      await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(result.current.floors[2]?.status).toBe('uploading');
+    });
+  });
+
   it('xoá xảy ra ngay, không hộp thoại, và hoàn tác được bằng vé (A8, D-05)', async () => {
     const harness = createHarness();
     const { result } = renderScreen(harness.options);
