@@ -100,6 +100,7 @@ import {
   duplicateSentence,
   elevationProblemFor,
   floorGoneSentence,
+  movedSentence,
   type PendingReplace,
   rejectionSentence,
   replaceConfirmOf,
@@ -562,6 +563,7 @@ export function useFloorUploadScreen(
       status,
       percent: taskState.percent,
       problem,
+      ...(taskState.uploadId !== null ? { uploadId: taskState.uploadId } : {}),
     });
 
     // 404 giữa phiên: dự án (hay tầng) đã bị xoá ở nơi khác. Đọc lại dự án — nếu nó mất thì màn
@@ -887,18 +889,38 @@ export function useFloorUploadScreen(
     }
   }, [floorsQuery.data]);
 
-  /** Gỡ bản vẽ của tầng ở máy chủ; lời hứa xong khi lệnh gỡ trả lời, để hoàn tác tải lại SAU lệnh gỡ. */
-  const dropServerDrawing = (floorId: string): Promise<void> => {
+  /** Gỡ phần của `left` ở tầng `floorId` trên máy chủ; lời hứa xong khi lệnh gỡ trả lời, để hoàn tác tải lại SAU nó. */
+  const dropServerDrawing = (left: Attachment, floorId: string): Promise<void> => {
     const notify = (sentence: string): void => {
       getAppAnnouncer().announce(sentence);
       options.onToast?.({ message: sentence });
     };
-    return removeServerDrawing(gateway, projectId, floorId, notify).then(() => {
+    const upload = { floorId, file: left.file, uploadId: left.uploadId };
+    return removeServerDrawing(gateway, projectId, upload, notify).then(() => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.floor.list(projectId) });
     });
   };
 
-  const moveFileToFloor = (fileId: string, floorId: string | null): void => {
+  // A8: chuyển tệp khỏi một tầng hoàn tác được. Hoàn tác đưa tệp về tầng cũ SAU lệnh gỡ (như hoàn tác xoá);
+  // tầng cũ đã nhận tệp khác thì tệp về khay (NO-393). Đi qua ref: vé sống lâu hơn closure của lượt render này.
+  const moveFileRef = useRef<(fileId: string, floorId: string | null, undoable: boolean) => void>(() => undefined);
+  const offerMoveUndo = (moved: Attachment, from: string, to: string | null, dropped: Promise<void> | null): void => {
+    const ticket = gateway.createRemovalTicket({
+      description: `Hoàn tác chuyển bản vẽ ${moved.file.name}`,
+      undo: () => {
+        void (dropped ?? Promise.resolve()).then(() => {
+          const occupied = attachmentsRef.current.some((other) => other.id !== moved.id && other.floorId === from);
+          if (occupied) getAppAnnouncer().announce(displacedSentence(moved.file.name));
+          moveFileRef.current(moved.id, occupied ? null : from, false);
+        });
+      },
+      ...(options.now !== undefined ? { now: options.now } : {}),
+    });
+    const toName = to === null ? null : (floors.find((floor) => floor.id === to)?.name ?? null);
+    options.onToast?.({ message: movedSentence(moved.file.name, toName), onUndo: () => ticket.undo() });
+  };
+
+  const moveFileToFloor = (fileId: string, floorId: string | null, undoable = true): void => {
     const attachment = findAttachment(fileId);
 
     // `branch === null`: tệp chưa qua (hoặc đã trượt) lượt kiểm phía máy — tệp bị từ chối không
@@ -908,8 +930,10 @@ export function useFloorUploadScreen(
     }
 
     cancelTask(fileId);
-    // BUG-59: tệp đã lên máy chủ rời tầng cũ → gỡ bản vẽ ấy ở tầng cũ, không để cả hai tầng cùng có.
-    if (isOnServer(attachment) && attachment.floorId !== floorId && attachment.floorId !== null) void dropServerDrawing(attachment.floorId);
+    // BUG-59: tệp đã lên máy chủ rời tầng cũ → gỡ phần của nó ở tầng cũ, không để cả hai tầng cùng có.
+    const from = attachment.floorId;
+    const left = from !== null && from !== floorId;
+    const dropped = left && isOnServer(attachment) ? dropServerDrawing(attachment, from) : null;
 
     // Một tầng, một tệp (NO-393) — cùng luật ghép tự động (`claimed`): tệp gán
     // sau thay tệp đang ở tầng ấy, tệp cũ về khay, thôi tải và thôi chờ mạng.
@@ -939,7 +963,9 @@ export function useFloorUploadScreen(
     if (floorId !== null) {
       startUpload({ ...attachment, floorId, isAutoMatched: false }, floorId);
     }
+    if (undoable && left) offerMoveUndo(attachment, from, floorId, dropped);
   };
+  moveFileRef.current = moveFileToFloor;
 
   const reassign = (fileId: string, floorId: string | null): void => {
     const attachment = findAttachment(fileId);
@@ -1048,7 +1074,7 @@ export function useFloorUploadScreen(
     setAttachments((previous) => previous.filter((attachment) => attachment.id !== fileId));
     // BUG-60: tệp đã lên máy chủ thì gỡ thật ở máy chủ; hoàn tác tải lại tệp vẫn còn trong bộ nhớ.
     const removedFromServer = isOnServer(removed) && gateway.removeDrawing !== undefined;
-    const dropped = removedFromServer && removed.floorId !== null ? dropServerDrawing(removed.floorId) : null;
+    const dropped = removedFromServer && removed.floorId !== null ? dropServerDrawing(removed, removed.floorId) : null;
 
     // A8 + D-05: xoá xảy ra NGAY, không hộp thoại xác nhận; đường về là một vé
     // 8 giây do chính vé giữ, nên ở đây không có bộ đếm thời gian nào.

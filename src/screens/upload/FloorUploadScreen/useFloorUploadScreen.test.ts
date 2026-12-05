@@ -234,6 +234,24 @@ function withoutServerDrawings(): Partial<FloorUploadGateway> {
   };
 }
 
+/**
+ * `readFloors` mà bản vẽ hiện tại của `floorId` đổi theo `set`: `'mock'` như bộ mẫu, `'session'` là bản vẽ của
+ * chính `file` (cùng `contentSha256` — lượt chạy đã ghi xong), `'other'` là bản vẽ của tệp khác.
+ */
+function drawingOn(floorId: string, file: File) {
+  const real = createFloorUploadGateway(createMockApiClient());
+  let current: 'mock' | 'session' | 'other' = 'mock';
+  const readFloors: FloorUploadGateway['readFloors'] = async (input) => {
+    const read = await real.readFloors(input);
+    const sample = read.ok ? read.data.flatMap((floor) => floor.drawings)[0] : undefined;
+    if (!read.ok || current === 'mock' || sample === undefined) return read;
+    const contentSha256 = current === 'session' ? await hashBlobSha256Hex(file) : 'f'.repeat(64);
+    const drawings = [{ ...sample, contentSha256 }];
+    return { ok: true, data: read.data.map((floor) => (floor.id === floorId ? { ...floor, drawings } : floor)) };
+  };
+  return { readFloors, set: (next: typeof current) => void (current = next) };
+}
+
 interface QueuedUpload {
   readonly kind?: string;
   readonly label?: string;
@@ -1519,14 +1537,17 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
 
   it('BUG-59/60: tệp đã tải xong — xoá gỡ ở máy chủ (hoàn tác tải lại), gán sang tầng khác gỡ ở tầng cũ', async () => {
     const removeDrawing = vi.fn(async () => ({ ok: true as const, data: undefined }));
-    const harness = createHarness({ removeDrawing });
+    const cancelUpload = vi.fn(async () => ({ ok: true as const, data: undefined }));
+    const file = makeFile('mat-bang-tang-2.png');
+    const server = drawingOn('L2', file);
+    const harness = createHarness({ removeDrawing, cancelUpload, readFloors: server.readFloors });
     const { result } = renderScreen(harness.options);
 
     await waitFor(() => {
       expect(result.current.floors).toHaveLength(4);
     });
     act(() => {
-      result.current.onFilesDropped([makeFile('mat-bang-tang-2.png')]);
+      result.current.onFilesDropped([file]);
     });
     await waitFor(() => {
       expect(harness.uploads.size).toBe(1);
@@ -1539,6 +1560,8 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
     });
     const floorId = result.current.floors[2]?.floorId ?? '';
     const fileId = result.current.floors[2]?.file?.id ?? '';
+    expect(floorId).toBe('L2');
+    server.set('session');
 
     act(() => {
       result.current.onReassign(fileId, 'L3');
@@ -1546,9 +1569,12 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
     act(() => {
       result.current.onConfirmReplace?.();
     });
-    expect(removeDrawing).toHaveBeenCalledWith({ projectId: PROJECT_ID, floorId });
+    await waitFor(() => {
+      expect(removeDrawing).toHaveBeenCalledWith({ projectId: PROJECT_ID, floorId });
+    });
 
     removeDrawing.mockClear();
+    server.set('mock');
     const movedId = result.current.floors[3]?.file?.id ?? '';
     act(() => {
       for (const upload of harness.uploads.values()) upload.finish({ percent: 100, status: 'done' });
@@ -1559,7 +1585,11 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
     act(() => {
       result.current.onRemoveFile(movedId);
     });
-    expect(removeDrawing).toHaveBeenCalledWith({ projectId: PROJECT_ID, floorId: 'L3' });
+    // Bộ mẫu: L3 chưa có bản vẽ nào khác — gỡ, không có gì để gỡ nhầm.
+    await waitFor(() => {
+      expect(removeDrawing).toHaveBeenCalledWith({ projectId: PROJECT_ID, floorId: 'L3' });
+    });
+    expect(cancelUpload).not.toHaveBeenCalled();
 
     act(() => {
       harness.toasts.at(-1)?.onUndo?.();
@@ -1578,14 +1608,16 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
           answerRemove = () => resolve({ ok: true, data: undefined });
         }),
     );
-    const harness = createHarness({ removeDrawing });
+    const file = makeFile('mat-bang-tang-2.png');
+    const server = drawingOn('L2', file);
+    const harness = createHarness({ removeDrawing, readFloors: server.readFloors });
     const { result } = renderScreen(harness.options);
 
     await waitFor(() => {
       expect(result.current.floors).toHaveLength(4);
     });
     act(() => {
-      result.current.onFilesDropped([makeFile('mat-bang-tang-2.png')]);
+      result.current.onFilesDropped([file]);
     });
     await waitFor(() => {
       expect(harness.uploads.size).toBe(1);
@@ -1597,9 +1629,13 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
       expect(result.current.floors[2]?.status).toBe('attached');
     });
     const fileId = result.current.floors[2]?.file?.id ?? '';
+    server.set('session');
 
     act(() => {
       result.current.onRemoveFile(fileId);
+    });
+    await waitFor(() => {
+      expect(removeDrawing).toHaveBeenCalledTimes(1);
     });
     act(() => {
       harness.toasts.at(-1)?.onUndo?.();
@@ -1617,6 +1653,127 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
     await waitFor(() => {
       expect(result.current.floors[2]?.status).toBe('uploading');
     });
+  });
+
+  /** Tệp `mat-bang-tang-2.png` tải xong lên L2; `server` lái bản vẽ hiện tại của L2 khi đọc lại. */
+  async function attachedOnL2(overrides: Partial<FloorUploadGateway> = {}) {
+    const file = makeFile('mat-bang-tang-2.png');
+    const server = drawingOn('L2', file);
+    const harness = createHarness({ readFloors: server.readFloors, ...overrides });
+    const rendered = renderScreen(harness.options);
+
+    await waitFor(() => {
+      expect(rendered.result.current.floors).toHaveLength(4);
+    });
+    act(() => {
+      rendered.result.current.onFilesDropped([file]);
+    });
+    await waitFor(() => {
+      expect(harness.uploads.size).toBe(1);
+    });
+    act(() => {
+      for (const upload of harness.uploads.values()) upload.finish({ percent: 100, status: 'done' });
+    });
+    await waitFor(() => {
+      expect(rendered.result.current.floors[2]?.status).toBe('attached');
+    });
+
+    return { harness, server, result: rendered.result, fileId: rendered.result.current.floors[2]?.file?.id ?? '' };
+  }
+
+  it('gán sang tầng khác khi tầng cũ đang giữ bản vẽ KHÁC: không gỡ bản vẽ ấy, chỉ huỷ lượt chạy của tệp', async () => {
+    const removeDrawing = vi.fn(async () => ({ ok: true as const, data: undefined }));
+    const cancelUpload = vi.fn(async () => ({ ok: true as const, data: undefined }));
+    const { result, server, fileId } = await attachedOnL2({ removeDrawing, cancelUpload });
+    server.set('other');
+
+    act(() => {
+      result.current.onReassign(fileId, 'L3');
+    });
+    act(() => {
+      result.current.onConfirmReplace?.();
+    });
+
+    await waitFor(() => {
+      expect(cancelUpload).toHaveBeenCalledWith({ projectId: PROJECT_ID, uploadId: 'upload-1' });
+    });
+    expect(removeDrawing).not.toHaveBeenCalled();
+  });
+
+  it('gán sang tầng khác có toast hoàn tác: hoàn tác đưa tệp về tầng cũ và tải lại sau lệnh gỡ (A8)', async () => {
+    const removeDrawing = vi.fn(async () => ({ ok: true as const, data: undefined }));
+    const { harness, result, server, fileId } = await attachedOnL2({ removeDrawing });
+    server.set('session');
+
+    act(() => {
+      result.current.onReassign(fileId, 'L3');
+    });
+    act(() => {
+      result.current.onConfirmReplace?.();
+    });
+
+    const toast = harness.toasts.at(-1);
+    expect(toast?.message).toBe('Đã chuyển mat-bang-tang-2.png sang Tầng 3');
+    expect(result.current.floors[3]?.file?.id).toBe(fileId);
+    await waitFor(() => {
+      expect(removeDrawing).toHaveBeenCalledWith({ projectId: PROJECT_ID, floorId: 'L2' });
+    });
+
+    const toastsBeforeUndo = harness.toasts.length;
+    act(() => {
+      toast?.onUndo?.();
+    });
+    await waitFor(() => {
+      expect(result.current.floors[2]?.file?.id).toBe(fileId);
+    });
+    expect(result.current.floors[3]?.file).toBeNull();
+    expect(result.current.floors[2]?.status).toBe('uploading');
+    // Hoàn tác không mở thêm một toast hoàn tác nữa.
+    expect(harness.toasts).toHaveLength(toastsBeforeUndo);
+  });
+
+  it('gán sang tầng khác: lệnh gỡ ở tầng cũ hỏng thì báo bằng câu lỗi, tệp vẫn sang tầng mới', async () => {
+    const failure = { kind: 'server', status: 500 } as unknown as HttpError;
+    const removeDrawing = vi.fn(async () => ({ ok: false as const, error: failure }));
+    const announce = vi.spyOn(getAppAnnouncer(), 'announce');
+    const { harness, result, server, fileId } = await attachedOnL2({ removeDrawing });
+    const sentence = harness.gateway.describeApiFailure(failure).sentence;
+    server.set('session');
+
+    act(() => {
+      result.current.onReassign(fileId, 'L3');
+    });
+    act(() => {
+      result.current.onConfirmReplace?.();
+    });
+
+    await waitFor(() => {
+      expect(harness.toasts.some((toast) => toast.message === sentence && toast.onUndo === undefined)).toBe(true);
+    });
+    expect(announce).toHaveBeenCalledWith(sentence);
+    expect(result.current.floors[3]?.file?.id).toBe(fileId);
+  });
+
+  it('gán sang tầng khác: mạng lỗi (lệnh gỡ ném) cũng thành câu lỗi, không thành lời hứa bị từ chối', async () => {
+    const offline = new TypeError('Failed to fetch');
+    const removeDrawing = vi.fn(async (): Promise<ApiResult<void>> => {
+      throw offline;
+    });
+    const { harness, result, server, fileId } = await attachedOnL2({ removeDrawing });
+    const sentence = harness.gateway.describeApiFailure(offline).sentence;
+    server.set('session');
+
+    act(() => {
+      result.current.onReassign(fileId, 'L3');
+    });
+    act(() => {
+      result.current.onConfirmReplace?.();
+    });
+
+    await waitFor(() => {
+      expect(harness.toasts.some((toast) => toast.message === sentence && toast.onUndo === undefined)).toBe(true);
+    });
+    expect(removeDrawing).toHaveBeenCalledTimes(1);
   });
 
   it('xoá xảy ra ngay, không hộp thoại, và hoàn tác được bằng vé (A8, D-05)', async () => {
