@@ -30,7 +30,8 @@ export interface DrawingReleaseInput {
 export interface DrawingRelease {
   /**
    * Tệp `attachment` sắp rời tầng `floorId`. Chưa lên máy chủ → gọi `then(null)` ngay. Đã lên → xem trước,
-   * hỏi nếu có sửa tay, rồi `then(drop)`; người dùng thôi thì KHÔNG gọi `then`. Bấm lại khi đang xem trước bị bỏ qua.
+   * hỏi nếu có sửa tay, gỡ ở máy chủ, rồi `then(drop)` (lệnh gỡ đã xong); người dùng thôi thì KHÔNG gọi
+   * `then`. Bấm lại khi đang chờ bị bỏ qua.
    */
   readonly gate: (
     attachment: Attachment,
@@ -95,12 +96,14 @@ export function useDrawingRelease(input: DrawingReleaseInput): DrawingRelease {
           ? plan
           : null,
       )
-      .then((plan) => {
+      // Gỡ TRƯỚC khi màn đổi: thôi ở lần hỏi lại (409) thì máy chủ còn nguyên, màn cũng vậy.
+      .then(async (plan) => {
+        const released =
+          plan !== null &&
+          (await executeServerRelease(gateway, projectId, floorId, plan, callbacks));
         busyRef.current.delete(attachment.id);
-        if (plan === null) return;
-        then(() =>
-          executeServerRelease(gateway, projectId, floorId, plan, callbacks).then(input.onSettled),
-        );
+        if (plan !== null) input.onSettled();
+        if (released) then(() => Promise.resolve());
       });
   };
 

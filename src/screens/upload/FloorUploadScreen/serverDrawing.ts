@@ -9,7 +9,7 @@
  * Gỡ cũng xoá mọi chỗ người đã sửa tay trên tầng, không hoàn tác được (NO-885). Nên chia hai bước:
  * {@link planServerRelease} xem trước số chỗ ấy để màn hỏi (A9) TRƯỚC khi đổi gì, rồi
  * {@link executeServerRelease} gửi `DELETE ?manualEditCount=N` với đúng số đã hỏi; máy chủ đếm được
- * nhiều hơn (vừa có người sửa) thì trả 409 với số mới — hỏi lại một lần nữa.
+ * nhiều hơn (vừa có người sửa) thì trả 409 với số mới — hỏi lại. Cả hai bước chạy TRƯỚC khi màn đổi.
  *
  * Thuần (không React): hook màn gọi, rồi tự đọc lại danh sách tầng.
  */
@@ -158,36 +158,43 @@ export interface ReleaseCallbacks {
 /** Hỏi lại tối đa chừng này lần: người khác cứ sửa liên tục thì dừng, báo lỗi, thay vì hỏi mãi. */
 const MAX_CONFIRM_ROUNDS = 3;
 
-/** Thực hiện `plan` ở tầng `floorId`. Không ném. */
+/**
+ * Thực hiện `plan` ở tầng `floorId`. Không ném. `false` đúng một trường hợp: người dùng thôi ở lần hỏi lại
+ * (409) — máy chủ không đổi gì, nên màn cũng không được đổi. Lỗi vẫn là `true`: màn đổi, câu lỗi báo.
+ */
 export async function executeServerRelease(
   gateway: ReleaseGateway,
   projectId: string,
   floorId: string,
   plan: ReleasePlan,
   callbacks: ReleaseCallbacks,
-): Promise<void> {
+): Promise<boolean> {
   try {
-    if (plan.kind === 'failed') return callbacks.onFailure(plan.sentence);
-    if (plan.kind === 'none') return;
+    if (plan.kind === 'failed') callbacks.onFailure(plan.sentence);
     if (plan.kind === 'cancel') {
       const cancelled = await gateway.cancelUpload?.({ projectId, uploadId: plan.uploadId });
       if (cancelled !== undefined && !cancelled.ok)
         callbacks.onFailure(gateway.describeApiFailure(cancelled.error).sentence);
-      return;
     }
+    if (plan.kind !== 'delete') return true;
 
     let manualEditCount = plan.manualEditCount;
     for (let round = 0; ; round += 1) {
       const result = await gateway.removeDrawing?.({ projectId, floorId, manualEditCount });
-      if (result === undefined || result.ok) return;
+      if (result === undefined || result.ok) return true;
       const newer = unconfirmedEditCount(result.error);
       if (newer === undefined || round >= MAX_CONFIRM_ROUNDS) {
-        return callbacks.onFailure(gateway.describeApiFailure(result.error).sentence);
+        callbacks.onFailure(gateway.describeApiFailure(result.error).sentence);
+        return true;
       }
-      if (!(await callbacks.confirmLoss(newer))) return callbacks.onKept();
+      if (!(await callbacks.confirmLoss(newer))) {
+        callbacks.onKept();
+        return false;
+      }
       manualEditCount = newer;
     }
   } catch (error) {
     callbacks.onFailure(gateway.describeApiFailure(error).sentence);
+    return true;
   }
 }

@@ -136,7 +136,7 @@ describe('planServerRelease + executeServerRelease — chỉ gỡ bản vẽ c�
     await executeServerRelease(gateway, PROJECT_ID, 'L2', deletePlan(0), answers);
     await expect(
       executeServerRelease(gateway, PROJECT_ID, 'L2', deletePlan(0), answers),
-    ).resolves.toBeUndefined();
+    ).resolves.toBe(true);
 
     expect(answers.onFailure.mock.calls).toEqual([['hỏng: server'], ['hỏng: offline']]);
   });
@@ -182,7 +182,10 @@ describe('NO-888 — chỗ sửa tay sẽ mất', () => {
     gateway.removeDrawing.mockResolvedValueOnce(unconfirmed(5));
     const answers = callbacks([false]);
 
-    await executeServerRelease(gateway, PROJECT_ID, 'L2', deletePlan(0), answers);
+    // `false`: máy chủ không đổi gì, nên màn cũng không được đổi.
+    expect(await executeServerRelease(gateway, PROJECT_ID, 'L2', deletePlan(0), answers)).toBe(
+      false,
+    );
 
     expect(gateway.removeDrawing).toHaveBeenCalledTimes(1);
     expect(answers.onKept).toHaveBeenCalledTimes(1);

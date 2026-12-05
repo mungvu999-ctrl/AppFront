@@ -1600,7 +1600,7 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
     });
   });
 
-  it('BUG-60: hoàn tác bấm trước khi lệnh gỡ trả lời thì chỉ tải lại sau lệnh gỡ', async () => {
+  it('BUG-60 + NO-888: xoá chờ lệnh gỡ trả lời rồi mới đổi màn; hoàn tác sau đó tải lại', async () => {
     let answerRemove: () => void = () => undefined;
     const removeDrawing = vi.fn(
       () =>
@@ -1637,18 +1637,20 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
     await waitFor(() => {
       expect(removeDrawing).toHaveBeenCalledTimes(1);
     });
-    act(() => {
-      harness.toasts.at(-1)?.onUndo?.();
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
-    // Lệnh gỡ chưa trả lời: tệp hiện lại nhưng chưa tải lại.
-    expect(result.current.floors[2]?.status).toBe('attached');
+    // Lệnh gỡ chưa trả lời: màn chưa đổi, chưa có toast hoàn tác (409 còn có thể bắt hỏi lại).
+    expect(result.current.floors[2]?.file?.id).toBe(fileId);
+    expect(harness.toasts).toHaveLength(0);
 
     await act(async () => {
       answerRemove();
       await Promise.resolve();
+    });
+    await waitFor(() => {
+      expect(harness.toasts.at(-1)?.message).toContain('Đã xoá bản vẽ');
+    });
+    expect(result.current.floors[2]?.file?.id).not.toBe(fileId);
+    act(() => {
+      harness.toasts.at(-1)?.onUndo?.();
     });
     await waitFor(() => {
       expect(result.current.floors[2]?.status).toBe('uploading');
@@ -1881,15 +1883,44 @@ describe('useFloorUploadScreen — gán lại và xoá', () => {
       await waitFor(() => {
         expect(result.current.manualEditLossConfirm?.message).toContain('5 chỗ sửa tay');
       });
-      expect(result.current.floors[3]?.file?.id).toBe(fileId);
+      // Máy chủ chưa gỡ: tệp vẫn ở tầng cũ trong lúc hỏi lại.
+      expect(result.current.floors[2]?.file?.id).toBe(fileId);
       act(() => {
         result.current.onConfirmManualEditLoss?.();
       });
       await waitFor(() => {
-        expect(removeDrawing).toHaveBeenCalledTimes(2);
+        expect(result.current.floors[3]?.file?.id).toBe(fileId);
       });
       expect(removeDrawing.mock.calls.map(([input]) => input.manualEditCount)).toEqual([3, 5]);
       expect(result.current.manualEditLossConfirm).toBeNull();
+    });
+
+    it('409 rồi thôi → màn không đổi, không toast hoàn tác, báo bản vẽ còn nguyên', async () => {
+      const removeDrawing = vi
+        .fn<NonNullable<FloorUploadGateway['removeDrawing']>>()
+        .mockResolvedValue(unconfirmed(2));
+      const { harness, result, server, fileId } = await attachedOnL2({ removeDrawing, readRemovalPreview: preview(0) });
+      server.set('session');
+
+      act(() => {
+        result.current.onRemoveFile(fileId);
+      });
+      await waitFor(() => {
+        expect(result.current.manualEditLossConfirm?.message).toContain('2 chỗ sửa tay');
+      });
+      act(() => {
+        result.current.onCancelManualEditLoss?.();
+      });
+
+      await waitFor(() => {
+        expect(harness.toasts.at(-1)?.message).toBe(
+          'Chưa gỡ bản vẽ của Tầng 2: bản vẽ và các chỗ sửa tay vẫn còn nguyên.',
+        );
+      });
+      expect(harness.toasts.every((toast) => toast.onUndo === undefined)).toBe(true);
+      expect(result.current.floors[2]?.file?.id).toBe(fileId);
+      expect(result.current.floors[2]?.status).toBe('attached');
+      expect(removeDrawing).toHaveBeenCalledTimes(1);
     });
   });
 

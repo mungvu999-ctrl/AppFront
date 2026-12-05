@@ -893,7 +893,7 @@ export function useFloorUploadScreen(
   const release = useDrawingRelease({
     gateway,
     projectId,
-    floorName: (floorId) => floors.find((floor) => floor.id === floorId)?.name ?? floorId,
+    floorName: (floorId) => floors.find((floor) => floor.id === floorId)?.name ?? 'tầng này',
     notify: (sentence) => {
       getAppAnnouncer().announce(sentence);
       options.onToast?.({ message: sentence });
