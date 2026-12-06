@@ -1281,6 +1281,18 @@ describe('Tên đối tượng chỉ hiện một lần trong dòng (BUG-206)', 
     expect(item.sentence).toBe('Phát hiện một vi phạm ở');
     expect(item.target.label).toBe('Tầng trệt');
   });
+
+  it('toNotificationItemVm bỏ tiền tố "Dự án <tên>: " mà máy chủ ghép lúc tạo (BUG-94)', () => {
+    const wire = MOCK_NOTIFICATIONS.find((item) => item.id === 'notif-1');
+    if (wire === undefined) throw new Error('bộ mẫu thiếu mục');
+    const message = 'Dự án Nhà A: Hệ thống AI đã xử lý xong bản vẽ';
+
+    expect(toNotificationItemVm({ ...wire, message, projectName: 'Nhà A', objectLabel: 'Tầng 1' }, GATEWAY_NOW_MS).sentence).toBe(
+      'Hệ thống AI đã xử lý xong bản vẽ',
+    );
+    // Tên khác (không khớp tên đã lưu) thì giữ nguyên câu.
+    expect(toNotificationItemVm({ ...wire, message, projectName: 'Nhà B', objectLabel: 'Tầng 1' }, GATEWAY_NOW_MS).sentence).toBe(message);
+  });
 });
 
 

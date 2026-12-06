@@ -50,6 +50,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { getButtonStyles } from '@/components/ui/buttonVariants';
 import { Table } from '@/components/ui/Table';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 import { formatNumber } from '@/lib/format/number';
 import { cn } from '@/lib/utils';
 
@@ -305,7 +306,7 @@ export function RuleReport(props: RuleReportViewProps) {
         </FlowGate>
       ) : null}
 
-      <div className="mx-auto flex w-full max-w-[1344px] flex-col gap-6 px-4 pb-6 pt-6 xl:px-8">
+      <div className={`${PAGE_FRAME} flex flex-col gap-6 pb-6 pt-6`}>
         {props.breadcrumb === undefined ? null : <Breadcrumb items={props.breadcrumb} />}
         <PageHead
           className="mb-0"

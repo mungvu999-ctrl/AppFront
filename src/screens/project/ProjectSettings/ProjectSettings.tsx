@@ -52,6 +52,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 import viMessages from '@/i18n/vi.json';
 import { cn } from '@/lib/utils';
 
@@ -204,7 +205,7 @@ export function ProjectSettingsView(props: ProjectSettingsViewProps) {
 
   return (
     <div className="min-h-screen bg-bg-app">
-      <div className="mx-auto w-full max-w-[1344px] px-8 pb-12 pt-6">
+      <div className={`${PAGE_FRAME} pb-12 pt-6`}>
         {/* N0-05: Dự án › <tên dự án> › Cài đặt dự án. */}
         <div className="mb-4">
           <Breadcrumb

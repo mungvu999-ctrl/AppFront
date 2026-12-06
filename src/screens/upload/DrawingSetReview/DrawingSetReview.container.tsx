@@ -21,6 +21,7 @@ import { InlineAlert } from '@/components/feedback/InlineAlert';
 import { ScreenErrorBoundary, type ScreenErrorFallback } from '@/components/feedback/ScreenErrorBoundary';
 import { Breadcrumb } from '@/components/shell/Breadcrumb';
 import { PageHead } from '@/components/shell/PageHead';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 import { useSession } from '@/hooks/useSession';
 import { formatCalendarDate } from '@/lib/format/datetime';
 import { confirmedLines } from '@/lib/viewmodel/drawingSetReview';
@@ -256,7 +257,7 @@ function WiredDrawingSet(props: DrawingSetContainerProps) {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-8 pb-8 pt-8">
+    <div className={`${PAGE_FRAME} flex flex-col gap-4 pb-8 pt-8`}>
       <Breadcrumb
         items={[
           { id: 'projects', label: 'Dự án', onClick: () => navigate(ROUTES.dashboard) },

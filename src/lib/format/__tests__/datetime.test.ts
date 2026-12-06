@@ -6,6 +6,7 @@ import {
   formatCalendarDate,
   formatClockTime,
   formatDuration,
+  formatRelativeTime,
   formatTimestamp,
   isSameCalendarDay,
   JUST_NOW_LABEL,
@@ -122,6 +123,25 @@ describe('format/datetime.ts — formatTimestamp', () => {
 
   it('writes the placeholder when the clock itself is missing', () => {
     expect(formatTimestamp(NOW, null, IN_ZONE)).toBe(MISSING_VALUE);
+  });
+});
+
+describe('format/datetime.ts — formatRelativeTime', () => {
+  it.each([
+    { value: ago(10 * SECOND), expected: JUST_NOW_LABEL },
+    { value: ago(12 * MINUTE), expected: '12 phút trước' },
+    { value: ago(HOUR), expected: '1 giờ trước' },
+    { value: ago(23 * HOUR + 59 * MINUTE), expected: '23 giờ trước' },
+    { value: ago(24 * HOUR), expected: '1 ngày trước' },
+    { value: ago(30 * 24 * HOUR), expected: '30 ngày trước' },
+    { value: localTime('2026-07-01T07:32:00Z'), expected: '01/07/2026' },
+  ])('writes $value as "$expected" — one relative style, no clock', ({ value, expected }) => {
+    expect(formatRelativeTime(value, NOW, IN_ZONE)).toBe(expected);
+  });
+
+  it('falls back to formatTimestamp for a future instant and to the placeholder for a missing one', () => {
+    expect(formatRelativeTime(new Date(NOW.getTime() + 2 * HOUR), NOW, IN_ZONE)).toBe('16:32');
+    expect(formatRelativeTime(null, NOW, IN_ZONE)).toBe(MISSING_VALUE);
   });
 });
 

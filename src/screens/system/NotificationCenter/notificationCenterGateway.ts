@@ -207,6 +207,17 @@ export function sentenceWithoutLabel(message: string, label: string): string {
 }
 
 /**
+ * Câu của máy chủ, bỏ tiền tố "Dự án <tên>: " (BUG-94). Máy chủ ghép tên dự án LÚC TẠO vào câu
+ * (`messages.py` ai_completed/ai_failed), nên đổi tên dự án xong câu vẫn mang tên cũ; tên dự án
+ * đã hiện riêng ở đuôi " · <tên>" (tên hiện tại, xem `useNotificationCenter`).
+ */
+export function sentenceWithoutProject(message: string, projectName: string): string {
+  const prefix = `Dự án ${projectName.normalize('NFC').trim()}: `;
+  const body = message.normalize('NFC');
+  return projectName.trim() !== '' && body.startsWith(prefix) ? body.slice(prefix.length) : message;
+}
+
+/**
  * Đổi một thông báo trên dây thành một mục của màn.
  *
  * Hàm có TÊN, không phải một lambda trong `list`: nó là chỗ hai hình dạng gặp
@@ -234,7 +245,7 @@ export function toNotificationItemVm(notification: Notification, nowMs: number):
   return {
     id: notification.id,
     kind: notification.kind,
-    sentence: sentenceWithoutLabel(notification.message, notification.objectLabel),
+    sentence: sentenceWithoutLabel(sentenceWithoutProject(notification.message, notification.projectName), notification.objectLabel),
     target: {
       ...createNotificationTarget({
         place: notification.place,

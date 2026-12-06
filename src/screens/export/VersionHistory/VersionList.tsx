@@ -58,7 +58,7 @@ function VersionDiffDots({ row }: { row: VersionRowModel }) {
 
   return (
     <span
-      className="flex flex-wrap items-center justify-end gap-x-2 tabular-nums text-[13px] text-text-secondary"
+      className="flex flex-wrap items-center gap-x-2 tabular-nums text-[13px] text-text-secondary"
       aria-hidden="true"
     >
       {DIFF_DOT_TONES.map((tone) => (
@@ -102,11 +102,16 @@ function VersionListRow({
         initials={row.authorInitials}
         alt={row.authorName}
       />
-      <div className="min-w-0 flex-1">
+      {/* Two rows, not a right-hand column: the counts beside the note left it ~116 px and it broke onto
+          2-3 lines (BUG-100). Time on the label line, counts on their own line under the note. */}
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-2">
           <span className="font-medium tabular-nums text-text-primary">{row.label}</span>
           {row.isCurrent && <Badge variant="neutral">Hiện tại</Badge>}
           {row.tagLabel !== null && <Badge variant="neutral">{row.tagLabel}</Badge>}
+          <span className="ml-auto shrink-0 text-[13px] text-text-secondary" title={row.absoluteTimeLabel}>
+            {row.relativeTimeLabel}
+          </span>
         </div>
         {row.snapshotError !== undefined && onRetrySnapshot !== undefined ? (
           <p className="flex items-center gap-2 truncate text-[13px] text-text-secondary">
@@ -128,11 +133,6 @@ function VersionListRow({
         {row.isMetadataOnly && row.retentionNotice !== null && (
           <p className="text-[12px] text-text-tertiary">{row.retentionNotice}</p>
         )}
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <span className="text-[13px] text-text-secondary" title={row.absoluteTimeLabel}>
-          {row.relativeTimeLabel}
-        </span>
         <VersionDiffDots row={row} />
         {row.isCountsLoading === true || row.countsUnavailableLabel !== undefined ? null : (
           <span className="sr-only">{row.counts.ariaLabel}</span>
@@ -161,7 +161,7 @@ export function VersionList({
       </p>
       {unsavedNotice !== undefined && (
         <p className="flex items-start gap-2 border-b border-border-default px-3 py-2 text-[13px] text-text-secondary">
-          <Badge variant="neutral">Hiện tại</Badge>
+          <Badge variant="neutral" className="shrink-0">Hiện tại</Badge>
           <span>{unsavedNotice}</span>
         </p>
       )}

@@ -74,8 +74,9 @@ export function NotificationRow({
   const Icon = KIND_ICON[item.kind];
   const dotDelaySeconds = (flatIndex * UNREAD_DOT_STAGGER_MS) / MS_IN_ONE_SECOND;
   // Tên dự án nằm trong câu chính (ba dòng "AI đã xử lý xong Tầng 1" từng chỉ khác nhau ở dòng phụ nhỏ); câu đã
-  // có tên dự án thì không lặp.
-  const showProject = item.target.projectName.length > 0 && !item.sentence.includes(item.target.projectName);
+  // có tên dự án thì không lặp; lời mời có chữ liên kết chính là tên dự án thì cũng không (BUG-94).
+  const { label, projectName } = item.target;
+  const showProject = projectName.length > 0 && !item.sentence.includes(projectName) && label.trim() !== projectName.trim();
 
   return (
     <motion.li

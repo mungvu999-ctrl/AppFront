@@ -211,6 +211,38 @@ export function formatTimestamp(
   return `${calendarFormatter(timeZone).format(valueMs)} ${clock}`;
 }
 
+const HOURS_PER_DAY = 24;
+/** Past this many days a relative phrase stops helping; the calendar date takes over. */
+const RELATIVE_DAYS_LIMIT = 30;
+
+/**
+ * Write an instant always as a phrase relative to `now` — `vừa xong`, `12 phút trước`, `3 giờ trước`,
+ * `5 ngày trước` — and as the calendar date past {@link RELATIVE_DAYS_LIMIT} days.
+ *
+ * For a column or list whose rows must read in one style (BUG-92, BUG-100): {@link formatTimestamp}
+ * switches to `14:32` after an hour, so one column mixed `4 phút trước` with `01/12/2026 18:46`.
+ * Pair it with the exact time in a tooltip. A future instant falls back to {@link formatTimestamp}.
+ */
+export function formatRelativeTime(value: TimeInput, now: TimeInput, options: TimestampFormatOptions = {}): string {
+  const valueMs = toEpochMilliseconds(value);
+  const nowMs = toEpochMilliseconds(now);
+  if (valueMs === null || nowMs === null) {
+    return MISSING_VALUE;
+  }
+  const elapsed = nowMs - valueMs;
+  if (elapsed < MILLISECONDS_PER_HOUR) {
+    return formatTimestamp(valueMs, nowMs, options);
+  }
+  const hours = Math.floor(elapsed / MILLISECONDS_PER_HOUR);
+  if (hours < HOURS_PER_DAY) {
+    return minutesAgoFormatter().format(-hours, 'hour');
+  }
+  const days = Math.floor(hours / HOURS_PER_DAY);
+  return days <= RELATIVE_DAYS_LIMIT
+    ? minutesAgoFormatter().format(-days, 'day')
+    : calendarFormatter(options.timeZone).format(valueMs);
+}
+
 /** One unit of a duration, dropped from the sentence when it is zero. */
 function durationPart(amount: number, word: string): string | null {
   return amount === 0 ? null : `${formatNumber(amount, { fractionDigits: 0 })} ${word}`;

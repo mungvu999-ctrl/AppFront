@@ -31,7 +31,6 @@ import { AlertCircle, Loader2, WifiOff } from 'lucide-react';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { OfflineBanner } from '@/components/feedback/OfflineBanner';
-import { Skeleton } from '@/components/feedback/Skeleton';
 import { ScreenMain } from '@/components/shell/ScreenMain';
 import { Button } from '@/components/ui/Button';
 import {
@@ -115,7 +114,7 @@ function GateScreen({
 const LABEL_REVEAL_STYLE = { animationDelay: cssDurationMs('fast'), animationFillMode: 'both' } as const;
 
 /**
- * Vỏ chờ toàn màn: khung xương cùng nền ứng dụng, và một câu nói ra thành lời
+ * Vỏ chờ toàn màn: thanh tiến độ mảnh trên nền ứng dụng, và một câu nói ra thành lời
  * cho trình đọc màn hình (A11 — chờ không phải màn trắng).
  *
  * Dùng chung với vỏ chờ chunk route của `router.tsx` (B-G-04), để từ "đang mở
@@ -126,12 +125,12 @@ export function PendingShell({ label, action }: { label: string; action?: ReactN
     <div
       aria-busy="true"
       aria-label={label}
-      className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-bg-app p-6"
+      className="relative flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-bg-app p-6"
       role="status"
     >
-      {/* Khung thấy được trên nền trang: nền mặt và viền `border-control` (≥ 3:1 trên `--bg-app`,
-          WCAG 1.4.11) — viền `border-default` cũ chỉ ~1,2:1 nên khung lẫn vào nền. Câu hiện ra
-          bằng chữ — trước đây chỉ trình đọc màn hình biết đang chờ gì (BUG-027).
+      {/* Thanh tiến độ mảnh ở mép trên thay cho thẻ khung xương ~770×440 giữa màn: thẻ ấy không giống
+          bố cục thật của màn nào (toàn màn, cột trái, thanh bước), nên tải xong là bố cục nhảy (BUG-99).
+          Câu hiện ra bằng chữ — trước đây chỉ trình đọc màn hình biết đang chờ gì (BUG-027).
           `aria-hidden`: câu đã là tên của vùng `status`, không đọc hai lần.
           Câu hiện trễ một nhịp `fast`: vỏ này cũng là fallback Suspense của mọi route lười,
           và chunk đã có sẵn thì Suspense chỉ chớp qua — không trễ thì mỗi lần chuyển màn
@@ -139,7 +138,9 @@ export function PendingShell({ label, action }: { label: string; action?: ReactN
           không mờ dần, không trồi. Vòng quay cùng màu chữ phụ (≥ 4,5:1 trên nền): khung trắng và
           vài khối xám nhạt vẫn đọc ra như "trang trống", vòng quay mới nói "đang chạy" (BUG-027);
           giảm chuyển động thì nó đứng yên, câu vẫn nói thay. */}
-      <Skeleton preset="canvas" className="w-full max-w-3xl border-border-control bg-bg-surface" />
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5 overflow-hidden bg-border-default">
+        <div className="h-full w-1/3 bg-text-secondary animate-pipeline-sweep motion-reduce:animate-none" />
+      </div>
       <p
         aria-hidden="true"
         className="flex animate-dropdown-open items-center gap-2 text-[14px] leading-5 text-text-secondary motion-reduce:[animation-timing-function:step-start]"

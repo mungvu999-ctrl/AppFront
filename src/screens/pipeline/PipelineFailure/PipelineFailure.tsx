@@ -44,6 +44,7 @@
 
 import { Breadcrumb } from '@/components/shell/Breadcrumb';
 import { Button } from '@/components/ui/Button';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 
 import { PipelineFailureBandRegion } from './PipelineFailureBand';
 import { PipelineFailureDetails } from './PipelineFailureDetails';
@@ -62,7 +63,7 @@ export function PipelineFailure(props: PipelineFailureProps & { readonly project
 
   return (
     <div className="min-h-screen bg-bg-app">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-6 p-8">
+      <div className={`${PAGE_FRAME} flex flex-col gap-6 py-8`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Đường dẫn chung: "Dự án" bấm được về danh sách, như ở các màn khác (BUG-546). */}
           <Breadcrumb

@@ -44,6 +44,7 @@ import { PageHead } from '@/components/shell/PageHead';
 import { Section } from '@/components/shell/Section';
 import { Button } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 
 import { deriveProcessingGate } from './processingGate';
 import { ProcessingFloorChips } from './ProcessingFloorChips';
@@ -208,7 +209,7 @@ export function ProcessingScreen(props: ProcessingScreenProps) {
 
   return (
     <div className="min-h-screen bg-bg-app">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-4 p-8">
+      <div className={`${PAGE_FRAME} flex flex-col gap-4 py-8`}>
         {/* Đường dẫn chung: "Dự án" bấm được về danh sách (BUG-546). */}
         <Breadcrumb
           ariaLabel={BREADCRUMB_PIPELINE}

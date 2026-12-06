@@ -49,6 +49,7 @@ import { Skeleton } from '@/components/feedback/Skeleton';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Toggle } from '@/components/ui/Toggle';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 
 import { FloorUploadCard } from './FloorUploadCard';
 import { FloorUploadDropZone } from './FloorUploadDropZone';
@@ -234,7 +235,7 @@ export function FloorUploadScreenView(props: FloorUploadScreenViewProps) {
         props.onFilesDropped([...event.dataTransfer.files]);
       }}
     >
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-6 py-6 lg:px-8">
+      <div className={`${PAGE_FRAME} flex flex-col gap-6 py-6`}>
         <Breadcrumb
           items={[
             {

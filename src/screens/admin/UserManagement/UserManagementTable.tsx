@@ -356,14 +356,16 @@ export function UserManagementTable({
                 </span>
                 <div className="flex min-w-0 flex-col">
                   <button
-                    className={cn('min-h-6 text-left font-medium text-text-primary wrap-anywhere', FOCUS_RING)}
+                    className={cn('min-h-6 max-w-[200px] truncate text-left font-medium text-text-primary xl:max-w-[240px]', FOCUS_RING)}
                     onClick={() => actions.onSelectUser(row.id)}
+                    title={row.name}
                     type="button"
                   >
                     {row.name}
                   </button>
-                  {/* ≥ 1280: one line cut at 240 px, full address on hover; a long email pushed "Hành động" out of a 1456-px window (BUG-21). */}
-                  <span className="text-[13px] text-text-secondary wrap-anywhere xl:max-w-[240px] xl:truncate" title={row.email}>
+                  {/* One line cut at 200/240 px, full value on hover, at every width: a long email pushed "Hành động" out of a
+                      1456-px window (BUG-21), and at 1024 px it broke onto 3-4 lines with uneven rows (BUG-92). */}
+                  <span className="max-w-[200px] truncate text-[13px] text-text-secondary xl:max-w-[240px]" title={row.email}>
                     {row.email}
                   </span>
                   {!withSecondary && (
@@ -383,7 +385,7 @@ export function UserManagementTable({
             {withSecondary && (
               <Table.Cell className={WRAP_CELL}>
                 <Tooltip label={row.lastActiveExactLabel}>
-                  <span className={cn(FOCUS_RING, 'xl:whitespace-nowrap')} tabIndex={0}>{row.lastActiveLabel}</span>
+                  <span className={cn(FOCUS_RING, 'whitespace-nowrap')} tabIndex={0}>{row.lastActiveLabel}</span>
                 </Tooltip>
               </Table.Cell>
             )}

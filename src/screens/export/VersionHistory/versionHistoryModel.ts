@@ -22,7 +22,7 @@
 import {
   formatCalendarDate,
   formatClockTime,
-  formatTimestamp,
+  formatRelativeTime,
   isSameCalendarDay,
 } from '@/lib/format/datetime';
 import { initialsOf } from '@/lib/format/initials';
@@ -277,7 +277,7 @@ export function buildVersionRows(context: BuildRowsContext): readonly VersionRow
         // Không có nguồn ảnh đại diện nào ở tầng logic, nên ô đại diện dựng bằng chữ
         // cái đầu — một đường dẫn bịa ra còn tệ hơn một ô chữ thành thật (R-69).
         avatarUrl: null,
-        relativeTimeLabel: formatTimestamp(createdAt, now),
+        relativeTimeLabel: formatRelativeTime(createdAt, now),
         absoluteTimeLabel: `${formatCalendarDate(createdAt)} ${formatClockTime(createdAt)}`,
         counts,
         isCountsLoading,

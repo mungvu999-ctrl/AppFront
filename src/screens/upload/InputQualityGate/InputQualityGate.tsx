@@ -49,6 +49,7 @@ import { Skeleton } from '@/components/feedback/Skeleton';
 import { PageHead } from '@/components/shell/PageHead';
 import { Section } from '@/components/shell/Section';
 import { Badge } from '@/components/ui/Badge';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 
 import { InputQualityGateConfirmDialog } from './InputQualityGateConfirmDialog';
 import { InputQualityGateFooter } from './InputQualityGateFooter';
@@ -221,7 +222,7 @@ export function InputQualityGateView({ actions, model }: InputQualityGateViewPro
 
   return (
     <div className="min-h-screen bg-bg-app" ref={rootRef}>
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-6 p-8">
+      <div className={`${PAGE_FRAME} flex flex-col gap-6 py-8`}>
         <Breadcrumb
           items={[
             { id: 'projects', label: BREADCRUMB_PROJECTS, onClick: actions.onBackToProjects },

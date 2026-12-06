@@ -30,6 +30,7 @@ import { Section } from '@/components/shell/Section';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 import { cn } from '@/lib/utils';
 
 import { InlineSelect } from './InlineSelect';
@@ -99,8 +100,9 @@ export function VersionHistory({ model, actions, breadcrumb }: VersionHistoryPro
       <>
         {currentRow !== null && <Badge variant="verified">{`Đang dùng ${currentRow.label}`}</Badge>}
         {newestRow !== null && (
-          <span className="tabular-nums">
-            {`${String(model.versionCount)} phiên bản, mới nhất lúc ${newestRow.absoluteTimeLabel} do ${newestRow.authorName} tạo.`}
+          // Same relative time as the list row, exact time on hover (BUG-100).
+          <span className="tabular-nums" title={newestRow.absoluteTimeLabel}>
+            {`${String(model.versionCount)} phiên bản, mới nhất ${newestRow.relativeTimeLabel} do ${newestRow.authorName} tạo.`}
           </span>
         )}
         {model.savedAtLabel !== null && <span className="text-[13px] text-text-muted">{model.savedAtLabel}</span>}
@@ -111,7 +113,7 @@ export function VersionHistory({ model, actions, breadcrumb }: VersionHistoryPro
     // Khổ hẹp: trang tự cao theo nội dung và khung cuộn của app cuộn nó (V1b vòng 1). Khổ rộng giữ
     // khung cố định, hai khung `Section` tự cuộn bên trong để nút phục hồi luôn trên màn.
     <div className={model.isNarrow ? 'flex min-h-full flex-col' : 'flex h-full flex-col'}>
-      <div className={cn('mx-auto flex min-h-0 w-full max-w-[1344px] flex-1 flex-col px-4 pb-6 pt-6 xl:px-8', model.isNarrow && 'flex-none')}>
+      <div className={cn(PAGE_FRAME, 'flex min-h-0 flex-1 flex-col pb-6 pt-6', model.isNarrow && 'flex-none')}>
         {/* Inside the content frame, same left edge as the title, like the other project screens (BUG-64). */}
         {breadcrumb === undefined ? null : (
           <div className="mb-6">

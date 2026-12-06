@@ -46,6 +46,7 @@ import { Button } from '@/components/ui/Button';
 import { IconButton } from '@/components/ui/IconButton';
 import { Input } from '@/components/ui/Input';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 import { cn } from '@/lib/utils';
 
 import { SpatialJsonDetail } from './SpatialJsonDetail';
@@ -136,7 +137,7 @@ export function SpatialJsonViewer({ actions, model }: SpatialJsonViewerProps) {
 
   const withHeader = (content: ReactNode) => (
     <div className="flex h-full flex-col bg-bg-app">
-      <div className="mx-auto flex min-h-0 w-full max-w-[1344px] flex-1 flex-col px-4 pb-6 pt-6 xl:px-8">
+      <div className={`${PAGE_FRAME} flex min-h-0 flex-1 flex-col pb-6 pt-6`}>
         <PageHead next={next} status={status} title={PAGE_TITLE} />
         {content}
       </div>

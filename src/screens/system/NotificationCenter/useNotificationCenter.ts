@@ -75,6 +75,7 @@ import { MOTION_DURATIONS_MS } from '@/lib/motion/tokens';
 import { createOptimisticMutation } from '@/lib/mutations/createOptimisticMutation';
 import type { NotificationBus } from '@/lib/mutations/notificationBus';
 import { afterUndoWindow, createUndoTicket } from '@/lib/mutations/undoTicket';
+import { cachedProjectName } from '@/lib/query/cachedProjectName';
 import { applyInvalidation } from '@/lib/query/invalidation';
 import { queryKeys, type QueryKey } from '@/lib/query/queryKeys';
 import { ROUTES } from '@/routes/paths';
@@ -895,10 +896,13 @@ export function useNotificationCenter(
         filteredItems.map((item) => ({
           ...item,
           relativeTime: formatTimestamp(item.createdAt, nowMs),
+          // BUG-94: the server stores the name at creation; show the current one when the cache has it.
+          // shortcut: a project the cache has not read keeps the stored name, until the server joins it at read time.
+          target: { ...item.target, projectName: cachedProjectName(queryClient, item.target.projectId) ?? item.target.projectName },
         })),
         nowMs,
       ),
-    [filteredItems, nowMs],
+    [filteredItems, nowMs, queryClient],
   );
 
   const filterOptions = useMemo<readonly NotificationFilterOption[]>(

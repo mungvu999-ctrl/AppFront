@@ -15,7 +15,7 @@
  * | Toast | `notificationBus`, qua cổng |
  * | Làm mất hiệu lực | `applyInvalidation` (`src/lib/query/invalidation.ts`) |
  * | Định dạng số | `formatNumber` (`src/lib/format/number.ts`) |
- * | Định dạng thời gian | `formatTimestamp` / `formatCalendarDate` / `formatClockTime` |
+ * | Định dạng thời gian | `formatRelativeTime` / `formatCalendarDate` / `formatClockTime` |
  * | Tìm bỏ dấu | `foldForSearch` (`screens/viewer/Viewer3D/roomSearch.ts`) |
  * | Câu lỗi tiếng Việt | `describeError(toAppError(…))` (`src/lib/errors`) |
  * | Đường dẫn | `ROUTES` (`@/routes/paths`), qua cổng |
@@ -48,10 +48,10 @@
  * 1. **Nền hàng nháy 340 ms, không phải 400.** Thang chuyển động có đúng năm giá trị
  *    (`MOTION_DURATIONS_MS`); 400 không nằm trong đó và `local/no-raw-duration` chặn ở mức
  *    `error`. 340 là giá trị hợp lệ gần nhất.
- * 2. **Cột "lần hoạt động cuối" không luôn tương đối.** `formatTimestamp` chuyển sang mốc
- *    tuyệt đối khi khoảng cách quá một giờ và nó KHÔNG có chế độ luôn-tương-đối. R-61 cấm
- *    viết một công thức thời gian thứ hai trong thư mục màn, nên màn đi theo hàm đã có.
- *    `lastActiveExactLabel` là mốc đầy đủ cho tooltip.
+ * 2. **Cột "lần hoạt động cuối" luôn tương đối** ("3 giờ trước", "5 ngày trước") qua
+ *    `formatRelativeTime` của `lib/format` — R-61 cấm công thức thời gian thứ hai trong thư mục
+ *    màn. `formatTimestamp` từng trộn "4 phút trước" với "01/12/2026 18:46" trong cùng cột
+ *    (BUG-92). `lastActiveExactLabel` là mốc đầy đủ cho tooltip.
  */
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -60,7 +60,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AdminUser, AdminUserList, UserActivity, UserMembership } from '@/api/client';
 import { describeError, toAppError, type AppError } from '@/lib/errors';
 import { readWireError } from '@/lib/errors/wireError';
-import { formatCalendarDate, formatClockTime, formatTimestamp } from '@/lib/format/datetime';
+import { formatCalendarDate, formatClockTime, formatRelativeTime } from '@/lib/format/datetime';
 import { formatNumber } from '@/lib/format/number';
 import { MOTION_DURATIONS_MS } from '@/lib/motion/tokens';
 import { createOptimisticMutation } from '@/lib/mutations/createOptimisticMutation';
@@ -427,7 +427,7 @@ function buildRow(user: AdminUser, context: RowContext): UserRowModel {
     lastActiveLabel:
       lastActiveAt === null
         ? USER_MANAGEMENT_TEXT.neverActive
-        : formatTimestamp(lastActiveAt, context.nowMs),
+        : formatRelativeTime(lastActiveAt, context.nowMs),
     lastActiveExactLabel:
       lastActiveAt === null
         ? USER_MANAGEMENT_TEXT.neverActive

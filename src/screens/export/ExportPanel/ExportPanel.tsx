@@ -44,6 +44,7 @@ import { PageHead } from '@/components/shell/PageHead';
 import { Section } from '@/components/shell/Section';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { PAGE_FRAME } from '@/components/shell/pageFrame';
 import { formatNumber } from '@/lib/format/number';
 import { cn } from '@/lib/utils';
 
@@ -224,7 +225,7 @@ export function ExportPanel(props: ExportPanelProps) {
       onBackToProject !== undefined ? { action: { label: 'Về dự án', onClick: onBackToProject, variant: 'secondary' as const } } : {};
     return (
       <div className="flex h-full flex-col overflow-y-auto bg-bg-app">
-        <div className="mx-auto flex w-full max-w-[1344px] flex-col gap-6 px-4 pb-6 pt-6 xl:px-8">
+        <div className={`${PAGE_FRAME} flex flex-col gap-6 pb-6 pt-6`}>
           {head(false)}
           {status === 'forbidden' ? (
             <EmptyState
@@ -251,7 +252,7 @@ export function ExportPanel(props: ExportPanelProps) {
       <div role="status" aria-live="polite" className="sr-only">
         {announcement}
       </div>
-      <div className="mx-auto flex w-full max-w-[1344px] flex-1 flex-col gap-6 px-4 pb-6 pt-6 xl:px-8">
+      <div className={`${PAGE_FRAME} flex flex-1 flex-col gap-6 pb-6 pt-6`}>
         {head(true)}
 
         {/* Lỗi đặt ngay trên các thẻ (thiết lập giữ nguyên bên dưới): nguyên nhân + gợi ý + Thử lại,
