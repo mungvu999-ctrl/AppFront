@@ -112,7 +112,11 @@ describe('ApiErrorBodySchema', () => {
     expect(ApiErrorBodySchema.safeParse({ ...minimalError, resource: 'lightingBake' }).success).toBe(true);
   });
 
-  it('từ chối resource ngoài mười bảy giá trị', () => {
+  it('nhận resource modelExport — lượt xuất GLB không có trả NOT_FOUND (N63/N64, M1-j)', () => {
+    expect(ApiErrorBodySchema.safeParse({ ...minimalError, resource: 'modelExport' }).success).toBe(true);
+  });
+
+  it('từ chối resource ngoài hai mươi giá trị', () => {
     expect(ApiErrorBodySchema.safeParse({ ...minimalError, resource: 'wall' }).success).toBe(false);
   });
 
