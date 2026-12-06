@@ -21,7 +21,13 @@ import {
   resolveRules,
 } from '../config';
 import { defaultRuleRegistry } from '../defaults';
-import { diffPreset, RULE_PRESETS, type RulePreset } from '../presets';
+import {
+  diffPreset,
+  presetForBuildingType,
+  resolveProjectRuleOverrides,
+  RULE_PRESETS,
+  type RulePreset,
+} from '../presets';
 import type { RuleCode } from '../registry';
 
 function presetFor(kind: 'residential' | 'commercial' | 'industrial'): RulePreset {
@@ -211,4 +217,48 @@ describe('diffPreset with a shared threshold (29-C-017)', () => {
     expect(diffPreset(edited, residential).changedRuleCount).toBeGreaterThan(0);
     expect(diffPreset(EMPTY_RULE_CONFIG, residential).changedRuleCount).toBe(0);
   });
+});
+
+describe('NO-883 — bộ luật theo loại công trình', () => {
+  // Đủ sáu loại của `PROJECT_BUILDING_TYPES` (`api/schemas/projectSettings.ts`), cộng loại lạ và vắng.
+  it.each([
+    ['residential', 'residential'],
+    ['office', 'commercial'],
+    ['industrial', 'industrial'],
+    ['commercial', undefined],
+    ['mixed', undefined],
+    ['other', undefined],
+    ['warehouse', undefined],
+    [undefined, undefined],
+  ] as const)('loại %s → bộ luật %s', (buildingType, kind) => {
+    expect(presetForBuildingType(buildingType)?.kind).toBe(kind);
+  });
+
+  it('dự án Văn phòng dùng đúng bộ "Văn phòng"', () => {
+    expect(presetForBuildingType('office')?.label).toBe('Văn phòng');
+  });
+
+  it('"Nhà ở" là chính cấu hình mặc định — dự án nhà ở chưa lưu không đổi hành vi', () => {
+    expect(presetFor('residential').config.overrides).toEqual(EMPTY_RULE_CONFIG.overrides);
+  });
+
+  it('chưa lưu (revision 0): bộ luật khớp loại thay cho mặc định', () => {
+    const unsaved = { revision: 0, overrides: {} };
+
+    expect(resolveProjectRuleOverrides(unsaved, 'office')).toEqual(presetFor('commercial').config.overrides);
+    expect(resolveProjectRuleOverrides(unsaved, 'industrial')).toEqual(presetFor('industrial').config.overrides);
+    expect(resolveProjectRuleOverrides(unsaved, 'commercial')).toBe(unsaved.overrides);
+    expect(resolveProjectRuleOverrides(unsaved, undefined)).toBe(unsaved.overrides);
+  });
+
+  it.each(['residential', 'office', 'industrial', 'commercial', 'mixed', 'other'])(
+    'bản đã lưu luôn thắng bộ luật (loại %s), kể cả bản lưu rỗng',
+    (buildingType) => {
+      const saved = { revision: 3, overrides: { 'WALL-THICKNESS': { enabled: false } } };
+      const savedEmpty = { revision: 1, overrides: {} };
+
+      expect(resolveProjectRuleOverrides(saved, buildingType)).toBe(saved.overrides);
+      expect(resolveProjectRuleOverrides(savedEmpty, buildingType)).toBe(savedEmpty.overrides);
+    },
+  );
 });

@@ -8,6 +8,7 @@ import {
   __resetMockLayerState,
   createMockApiClient,
 } from '@/api/__mocks__/client';
+import { RULE_PRESETS } from '@/domain/rules/presets';
 import { normalizeSpatial } from '@/domain/spatial/normalize';
 import { queryKeys } from '@/lib/query/queryKeys';
 import { expectVietnamese } from '@/lib/testing/expectVietnamese';
@@ -209,6 +210,21 @@ describe('ProjectSpatialGate', () => {
 
     await waitFor(() => expect(useStore.getState().ruleConfigProjectId).toBe('project-1'));
     expect(readRuleConfig).toHaveBeenCalledTimes(1);
+  });
+
+  it('NO-883: dự án Văn phòng chưa lưu luật → kiểm luật trực tiếp nạp bộ "Văn phòng"', async () => {
+    const { api } = apiWithSpy();
+    const settings = await api.projectSettings.read({ projectId: 'project-1' });
+    if (!settings.ok) throw new Error('mock projectSettings.read hỏng');
+    vi.spyOn(api.projectSettings, 'read').mockResolvedValue({ ok: true, data: { ...settings.data, buildingType: 'office' } });
+    vi.spyOn(api.ruleConfig, 'read').mockResolvedValue({ ok: true, data: { revision: 0, overrides: {} } });
+    const office = RULE_PRESETS.find((preset) => preset.label === 'Văn phòng');
+
+    renderGate(api, 'project-1');
+
+    await waitFor(() => expect(useStore.getState().ruleConfigProjectId).toBe('project-1'));
+    expect(useStore.getState().ruleConfig.overrides).toEqual(office?.config.overrides);
+    expect(useStore.getState().ruleConfigRevision).toBe(0);
   });
 
   it('đổi dự án thì nạp lại', async () => {

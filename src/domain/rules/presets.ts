@@ -245,3 +245,37 @@ export function diffPreset(current: RuleConfig, preset: RulePreset): PresetDiff 
     changedCodes,
   };
 }
+
+/**
+ * NO-883 — loại công trình (`buildingType` của cài đặt dự án) → bộ luật sẵn khớp nó. `commercial`
+ * ("Thương mại"), `mixed`, `other` và loại lạ không khớp bộ nào: giữ mặc định như trước. Bộ "Văn phòng"
+ * là kind `commercial` vì nó viết cho mật độ người văn phòng, không phải cho loại "Thương mại".
+ */
+const PRESET_KIND_BY_BUILDING_TYPE: Readonly<Record<string, BuildingKind>> = {
+  residential: 'residential',
+  office: 'commercial',
+  industrial: 'industrial',
+};
+
+/** Bộ luật sẵn khớp loại công trình; `undefined` khi loại ấy giữ mặc định. */
+export function presetForBuildingType(buildingType: string | undefined): RulePreset | undefined {
+  const kind = buildingType === undefined ? undefined : PRESET_KIND_BY_BUILDING_TYPE[buildingType];
+
+  return kind === undefined ? undefined : RULE_PRESETS.find((preset) => preset.kind === kind);
+}
+
+/**
+ * Cấu hình luật một dự án thật sự dùng — chỗ phân giải DUY NHẤT (NO-883). Bản đã lưu (`revision > 0`)
+ * luôn thắng, kể cả khi nó rỗng; chưa lưu lần nào thì là bộ luật khớp `buildingType`, không khớp thì
+ * giữ bản nhận (mặc định). Không ghi gì: bộ luật chỉ thành bản đã lưu khi người dùng lưu.
+ */
+export function resolveProjectRuleOverrides(
+  saved: { readonly revision: number; readonly overrides: RuleConfig['overrides'] },
+  buildingType: string | undefined,
+): RuleConfig['overrides'] {
+  if (saved.revision > 0) {
+    return saved.overrides;
+  }
+
+  return presetForBuildingType(buildingType)?.config.overrides ?? saved.overrides;
+}

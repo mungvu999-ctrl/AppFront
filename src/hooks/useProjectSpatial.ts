@@ -34,8 +34,9 @@ export function isProjectNotFound(error: unknown): boolean {
   return wire?.status === 404 && wire.resource === 'project';
 }
 
-/** Client của cổng; `ruleConfig` vắng thì bỏ lượt nạp N21. */
-export type ProjectSpatialApi = Pick<ApiClient, 'projects' | 'spatial'> & Partial<Pick<ApiClient, 'ruleConfig'>>;
+/** Client của cổng; `ruleConfig` vắng thì bỏ lượt nạp N21, `projectSettings` vắng thì không chọn bộ luật theo loại. */
+export type ProjectSpatialApi = Pick<ApiClient, 'projects' | 'spatial'> &
+  Partial<Pick<ApiClient, 'ruleConfig' | 'projectSettings'>>;
 
 export interface UseProjectSpatialOptions {
   readonly projectId: string | undefined;
@@ -61,6 +62,8 @@ const loadClient = async (api: ProjectSpatialApi | undefined): Promise<ProjectSp
   api ?? (await import('@/api/appClient')).createAppApiClient();
 
 const loadReaders = () => import('@/api/floorLayerGraph');
+/** Nạp lười: bộ đọc N21 đã phân giải kéo theo bộ luật sẵn (`domain/rules/presets`), không thuộc chunk dùng chung. */
+const loadRuleConfigReader = () => import('@/api/projectRuleConfig');
 /** Nạp lười: nhập tĩnh `projectHydration` kéo `commit` vào chunk dùng chung của màn 3D, vượt trần 280 KiB (`pnpm size`). */
 const loadHydration = () => import('@/store/projectHydration');
 
@@ -68,11 +71,18 @@ const loadHydration = () => import('@/store/projectHydration');
 async function hydrateRuleConfigOnce(api: ProjectSpatialApi | undefined, projectId: string): Promise<void> {
   const client = await loadClient(api);
 
-  if (client.ruleConfig === undefined) {
+  const { ruleConfig, projectSettings } = client;
+
+  if (ruleConfig === undefined) {
     return;
   }
 
-  const result = await client.ruleConfig.read({ projectId });
+  // NO-883: cùng phép phân giải với màn Quy chuẩn — kiểm luật trực tiếp không được dùng bộ khác.
+  const { readProjectRuleConfig } = await loadRuleConfigReader();
+  const result = await readProjectRuleConfig(
+    { ruleConfig, ...(projectSettings !== undefined ? { projectSettings } : {}) },
+    { projectId },
+  );
   const state = useStore.getState();
 
   if (!result.ok || state.ruleConfigProjectId === projectId || state.spatialProjectId !== projectId) {
