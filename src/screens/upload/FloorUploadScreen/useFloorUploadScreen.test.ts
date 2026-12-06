@@ -2541,6 +2541,13 @@ describe('useFloorUploadScreen — UX41 tải bản vẽ', () => {
     recovery: 'không' as const,
   });
 
+  it('BUG-98: tầng đã có bản vẽ trên máy chủ lấy ảnh trang (`Drawing.url`) làm ảnh nhỏ', async () => {
+    const { result } = await ready(createHarness().options);
+    const row = result.current.floors.find((floor) => floor.floorId === 'L1');
+
+    expect(row?.file?.previewUrl).toMatch(/^https?:\/\//u);
+  });
+
   it('UX-51: thay bản vẽ của tầng đã có kết quả thì hỏi lại một lần, bấm lần hai mới xử lý', async () => {
     // Bộ mẫu: `Tầng 1` (L1) đã có bản vẽ trên máy chủ.
     const harness = createHarness();

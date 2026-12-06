@@ -147,7 +147,7 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
         {draft.kind === 'plan' ? (
           <>
             <span className="text-text-secondary">{vm.storeyText}</span>
-            <Badge variant={vm.storeyStatus}>{vm.storeyChip}</Badge>
+            {vm.storeyChip === null ? null : <Badge variant={vm.storeyStatus}>{vm.storeyChip}</Badge>}
           </>
         ) : null}
       </div>

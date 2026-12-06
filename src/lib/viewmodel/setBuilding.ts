@@ -10,6 +10,7 @@ import type {
   BuildingDecisions,
   BuildingProposal,
   BuildingSource,
+  LevelSpec,
   Measured,
   RoofDecision,
   RoofSpec,
@@ -260,6 +261,17 @@ function roofCardOf(roof: RoofSpec, nameOf: (ref: string) => string, decision: R
   };
 }
 
+const elevationOf = (level: LevelSpec): number =>
+  typeof level.elevationMm?.value === 'number' ? level.elevationMm.value : Number.POSITIVE_INFINITY;
+
+/** Tầng thấp lên cao như bảng Các tầng ở Duyệt tầng (BUG-87); tầng máy chưa có cốt xếp cuối, giữ thứ tự cũ. */
+const byElevation = (levels: readonly LevelSpec[]): LevelSpec[] =>
+  [...levels].sort((left, right) => {
+    const [a, b] = [elevationOf(left), elevationOf(right)];
+
+    return a === b ? 0 : a - b;
+  });
+
 function levelEditOf(field: LevelField, measured: Measured | undefined, typedMm: number | undefined): HouseLevelEdit {
   const machine = measured !== undefined && measured.source !== 'reviewer' && typeof measured.value === 'number' ? Math.round(measured.value) : undefined;
 
@@ -313,7 +325,7 @@ export function houseBlockOf(
 
   return {
     unitSystem: cellOf(proposal.unitSystem, lookup(UNIT_SYSTEMS)),
-    levels: proposal.levels.map((level) => ({
+    levels: byElevation(proposal.levels).map((level) => ({
       key: level.levelRef,
       name: nameOf(level.levelRef),
       elevation: optionalCell(level.elevationMm, elevationText),

@@ -1451,6 +1451,8 @@ export function useFloorUploadScreen(
               : {
                   id: serverDrawing.id,
                   name: drawingDisplayName(serverDrawing.name, floor.name),
+                  // `Drawing.url` là ảnh trang đã ký của bản vẽ đang dùng (cùng ảnh N7 `sourceImageUrl`), làm ảnh nhỏ (BUG-98).
+                  previewUrl: serverDrawing.url,
                   // `Drawing` của máy chủ không mang dung lượng; `formatFileSize`
                   // trả `MISSING_VALUE` cho `undefined`, nên cột vẫn thẳng hàng.
                   sizeLabel: formatFileSize(undefined),

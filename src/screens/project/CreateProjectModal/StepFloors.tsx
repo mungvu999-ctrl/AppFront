@@ -28,6 +28,9 @@ import {
   type CreateProjectModalViewProps,
 } from './useCreateProjectModal';
 
+/** Column headers shared with step 3, so both tables read the same, in the same order (BUG-96). */
+export const FLOOR_COLUMNS = { name: 'Tầng', height: 'Cao tầng (sàn–sàn)', elevation: 'Cao độ' } as const;
+
 /** Cell padding: tighter below `sm`, where the dialog is the viewport minus its gutter. */
 const CELL_PAD = 'px-1.5 sm:px-3';
 /** Chiều cao sàn–sàn thường gặp ở chung cư, chỉ để gợi ý — không điền sẵn. */
@@ -163,9 +166,9 @@ export function StepFloors(props: StepFloorsProps) {
           <Table.Root className="h-auto overflow-visible">
             <Table.Header>
               <tr>
-                <Table.Head className={CELL_PAD}>Tầng</Table.Head>
-                <Table.Head className={cn(CELL_PAD, 'w-1/3 whitespace-normal')}>Chiều cao tầng (sàn–sàn)</Table.Head>
-                <Table.Head className={CELL_PAD}>Cao độ</Table.Head>
+                <Table.Head className={CELL_PAD}>{FLOOR_COLUMNS.name}</Table.Head>
+                <Table.Head className={cn(CELL_PAD, 'w-1/3 whitespace-normal sm:whitespace-nowrap')}>{FLOOR_COLUMNS.height}</Table.Head>
+                <Table.Head className={CELL_PAD}>{FLOOR_COLUMNS.elevation}</Table.Head>
                 <Table.Head className={CELL_PAD} aria-label="Xoá tầng" />
               </tr>
             </Table.Header>

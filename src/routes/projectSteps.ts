@@ -146,6 +146,8 @@ const OFF_STEP_TITLES: Readonly<Record<string, string>> = {
   versions: 'Lịch sử phiên bản',
   data: 'Dữ liệu dự án',
   settings: 'Cài đặt dự án',
+  // Màn phụ của bước Duyệt tầng: thanh bước sáng ô bước 3 nhưng tab mang tên màn (BUG-88).
+  'drawing-sets': 'Tải cả bộ hồ sơ',
 };
 
 /** Tên màn cho tiêu đề tab: lớp đang duyệt, màn phụ, hoặc tên bước; ngoài dự án → null. */

@@ -5,12 +5,13 @@
  * không byte nào được gửi khi bộ còn vượt trần. Tệp không nhận được nằm lại trong danh sách với lý do.
  */
 
-import { useRef } from 'react';
+import { useState } from 'react';
 
 import { InlineAlert } from '@/components/feedback/InlineAlert';
 import { Button } from '@/components/ui/Button';
 import { formatFileSize } from '@/lib/format/bytes';
 import { formatNumber } from '@/lib/format/number';
+import { FloorUploadDropZone } from '@/screens/upload/FloorUploadScreen/FloorUploadDropZone';
 
 import { LIMITS_LINE } from './drawingSetText';
 import type { UseDrawingSetPickResult } from './useDrawingSetPick';
@@ -21,6 +22,7 @@ export const DRAWING_SET_FILE_INPUT_TEST_ID = 'drawing-set-file-input';
 const ACCEPT = '.pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg';
 
 const TEXT = {
+  dropTitle: 'Kéo thả tệp vào đây',
   choose: 'Chọn tệp',
   chooseMore: 'Thêm tệp',
   start: 'Tải lên',
@@ -37,7 +39,9 @@ const TEXT = {
 
 export interface RecentSetVm {
   readonly id: string;
-  readonly label: string;
+  readonly title: string;
+  /** "Tạo 02/12/2026 · 2 tệp · 6 hình · đang duyệt". */
+  readonly meta: string;
 }
 
 export interface DrawingSetPickViewProps {
@@ -49,7 +53,7 @@ export interface DrawingSetPickViewProps {
 const pagesText = (pages: number): string => `${formatNumber(pages, { fractionDigits: 0 })} trang`;
 
 export function DrawingSetPickView({ onOpenSet, pick, recentSets }: DrawingSetPickViewProps) {
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [isDragActive, setDragActive] = useState(false);
   const { entries, uploading } = pick;
 
   if (uploading !== null) {
@@ -70,37 +74,44 @@ export function DrawingSetPickView({ onOpenSet, pick, recentSets }: DrawingSetPi
   }
 
   return (
-    <section aria-label="Chọn tệp của bộ hồ sơ" className="flex flex-col gap-4">
+    <section
+      aria-label="Chọn tệp của bộ hồ sơ"
+      className="flex flex-col gap-4"
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragActive(false);
+      }}
+      onDragOver={(event) => {
+        event.preventDefault();
+        setDragActive(true);
+      }}
+      onDrop={(event) => {
+        event.preventDefault();
+        setDragActive(false);
+        pick.addFiles([...event.dataTransfer.files]);
+      }}
+    >
       <p className="text-[14px] text-text-secondary">{TEXT.readingFiles}</p>
-      <p className="text-[13px] text-text-secondary">{LIMITS_LINE}</p>
-      <input
-        accept={ACCEPT}
-        className="sr-only"
-        data-testid={DRAWING_SET_FILE_INPUT_TEST_ID}
-        multiple
-        onChange={(event) => {
-          pick.addFiles([...(event.target.files ?? [])]);
-          event.target.value = '';
+      <FloorUploadDropZone
+        inputTestId={DRAWING_SET_FILE_INPUT_TEST_ID}
+        isDragActive={isDragActive}
+        isProminent={entries.length === 0}
+        model={{
+          title: TEXT.dropTitle,
+          titleKey: 'drawing-set-drop',
+          selectFileLabel: entries.length === 0 ? TEXT.choose : TEXT.chooseMore,
+          formatsLine: LIMITS_LINE,
+          acceptAttribute: ACCEPT,
+          isEnabled: true,
         }}
-        ref={inputRef}
-        tabIndex={-1}
-        type="file"
+        onFilesChosen={pick.addFiles}
       />
-      <div className="flex flex-wrap gap-3">
-        <Button
-          onClick={() => {
-            inputRef.current?.click();
-          }}
-          variant={entries.length === 0 ? 'primary' : 'secondary'}
-        >
-          {entries.length === 0 ? TEXT.choose : TEXT.chooseMore}
-        </Button>
-        {entries.length === 0 ? null : (
+      {entries.length === 0 ? null : (
+        <div className="flex flex-wrap gap-3">
           <Button disabled={!pick.canStart} onClick={pick.start} variant="primary">
             {TEXT.start}
           </Button>
-        )}
-      </div>
+        </div>
+      )}
 
       {pick.failure === null ? null : <InlineAlert level="violation" message={pick.failure.sentence} role="alert" title={TEXT.errorTitle} />}
       {pick.batchSentences.length === 0 ? null : (
@@ -147,16 +158,19 @@ export function DrawingSetPickView({ onOpenSet, pick, recentSets }: DrawingSetPi
       {recentSets.length === 0 ? null : (
         <section aria-label={TEXT.recentTitle} className="flex flex-col gap-2">
           <h2 className="text-[14px] font-semibold text-text-primary">{TEXT.recentTitle}</h2>
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col divide-y divide-border-default rounded-lg border border-border-default bg-bg-surface">
             {recentSets.map((item) => (
-              <li className="flex items-center gap-3 text-[14px]" key={item.id}>
-                <span className="text-text-secondary">{item.label}</span>
+              <li className="flex items-center gap-3 px-3 py-2 text-[14px]" key={item.id}>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <span className="truncate font-medium text-text-primary">{item.title}</span>
+                  <span className="text-[13px] text-text-secondary">{item.meta}</span>
+                </div>
                 <Button
                   onClick={() => {
                     onOpenSet(item.id);
                   }}
                   size="sm"
-                  variant="ghost"
+                  variant="secondary"
                 >
                   {TEXT.open}
                 </Button>

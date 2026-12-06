@@ -112,6 +112,23 @@ describe('houseBlockOf — bảng tầng', () => {
     ]);
   });
 
+  it('xếp tầng từ thấp lên cao; tầng chưa có cốt xếp cuối (BUG-87)', () => {
+    const names = new Map([...NAMES, ['g', 'Tầng trệt'], ['x', 'Tum']]);
+    const vm = houseBlockOf(
+      proposal({
+        levels: [
+          { levelRef: 'x' },
+          { levelRef: 'v1', elevationMm: measured(3800, 'plan') },
+          { levelRef: 'g', elevationMm: measured(0, 'plan') },
+          { levelRef: 'v2', elevationMm: measured(7100, 'plan') },
+        ],
+      }),
+      names,
+    );
+
+    expect(vm.levels.map((row) => row.name)).toEqual(['Tầng trệt', 'Tầng 1', 'Tầng 2', 'Tum']);
+  });
+
   it('chip nói nguồn bằng chữ kèm độ tin; máy không bao giờ được màu "đã xác minh"', () => {
     const cellOf = (value: Measured) =>
       houseBlockOf(proposal({ levels: [{ levelRef: 'v1', heightMm: value }] }), NAMES).levels[0]

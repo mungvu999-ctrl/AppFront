@@ -51,6 +51,8 @@ export interface RecentSet {
   readonly name: string | undefined;
   readonly createdAt: string;
   readonly status: DrawingSetSummary['status'];
+  readonly fileCount: number;
+  readonly viewCount: number;
 }
 
 export interface UseDrawingSetFlowOptions {
@@ -134,7 +136,7 @@ export function useDrawingSetFlow(options: UseDrawingSetFlowOptions): UseDrawing
           listed.ok
             ? listed.data.items
                 .filter((item) => item.status === 'analyzing' || item.status === 'review')
-                .map((item) => ({ id: item.id, name: item.name, createdAt: item.createdAt, status: item.status }))
+                .map(({ createdAt, fileCount, id, name, status, viewCount }) => ({ id, name, createdAt, status, fileCount, viewCount }))
             : [],
         );
         setSet(null);

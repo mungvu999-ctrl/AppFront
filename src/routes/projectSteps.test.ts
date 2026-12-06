@@ -62,6 +62,7 @@ describe('projectLocationOf', () => {
     expect(projectScreenTitleOf(ROUTES.project.settings('p1'))).toBe('Cài đặt dự án');
     expect(projectScreenTitleOf(ROUTES.project.pipelineGraph('p1'))).toBe('Sơ đồ xử lý');
     expect(projectScreenTitleOf(ROUTES.project.upload('p1'))).toBe('Tải bản vẽ');
+    expect(projectScreenTitleOf('/projects/p1/drawing-sets/s1')).toBe('Tải cả bộ hồ sơ');
     expect(projectScreenTitleOf(ROUTES.dashboard)).toBeNull();
   });
 });

@@ -174,7 +174,7 @@ export function DrawingSetReviewView(props: DrawingSetReviewViewProps) {
                 floors={floors}
                 problem={draft.excluded ? null : (problemByView.get(draft.id) ?? null)}
                 sourceLabel={`${fileNames.get(draft.fileId) ?? 'Tệp'} · trang ${String(draft.pageIndex + 1)}`}
-                vm={viewCardOf(draft)}
+                vm={viewCardOf(draft, floors)}
               />
             </li>
           ))}

@@ -72,6 +72,22 @@ describe('bản nháp: máy chỉ đề xuất, không tự chọn đích', () =
     expect(high.roof).toBeNull();
   });
 
+  it('thẻ: tầng đã chọn thay "Chưa rõ tầng" và không mang chip; chip máy không lặp (BUG-86)', () => {
+    const drafts = toDrafts([
+      view('a', { kindConfidence: 0.99, storeyLabel: undefined, storeyNo: undefined, storeyConfidence: undefined }),
+    ]);
+    const unchosen = viewCardOf(drafts[0]!, FLOORS);
+    const chosen = viewCardOf(chooseExistingFloor(drafts, 'a', 'L-1')[0]!, FLOORS);
+    const named = viewCardOf(setNewFloorName(chooseNewFloor(drafts, 'a', 'N-1'), 'a', 'Tum')[0]!, FLOORS);
+
+    expect(unchosen.storeyText).toBe('Chưa rõ tầng');
+    expect(unchosen.kindChip).toBe('Máy đề xuất');
+    expect(unchosen.storeyChip).toBeNull();
+    expect(chosen.storeyText).toBe('Tầng 1');
+    expect(chosen.storeyChip).toBeNull();
+    expect(named.storeyText).toBe('Tum');
+  });
+
   it('thẻ: đường mái máy đọc đi qua bản nháp tới thẻ (NO-692), không vào thân N59', () => {
     const roofLines = { hips: 0, valleys: 0, ridges: 1, lines: [{ kind: 'ridge' as const, x1: 0, y1: 0.5, x2: 1, y2: 0.5 }] };
     const drafts = toDrafts([view('r', { kind: 'roof', roofLines })]);

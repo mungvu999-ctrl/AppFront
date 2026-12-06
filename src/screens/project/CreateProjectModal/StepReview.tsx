@@ -13,6 +13,7 @@ import { InlineAlert } from '@/components/feedback/InlineAlert';
 import { Button } from '@/components/ui/Button';
 
 import type { CreateProjectGate } from './createProjectGate';
+import { FLOOR_COLUMNS } from './StepFloors';
 import type { CreateProjectModalViewProps } from './useCreateProjectModal';
 
 export interface StepReviewProps extends CreateProjectModalViewProps {
@@ -94,17 +95,17 @@ export function StepReview(props: StepReviewProps) {
         <table className="ml-6 text-[14px]">
           <thead>
             <tr className="border-b border-border-default text-[13px] text-text-secondary">
-              <th scope="col" className="py-1 text-left font-normal">Tầng</th>
-              <th scope="col" className="py-1 text-right font-normal">Cao độ sàn</th>
-              <th scope="col" className="py-1 text-right font-normal">Chiều cao tầng (sàn–sàn)</th>
+              <th scope="col" className="py-1 text-left font-normal">{FLOOR_COLUMNS.name}</th>
+              <th scope="col" className="py-1 text-right font-normal">{FLOOR_COLUMNS.height}</th>
+              <th scope="col" className="py-1 text-right font-normal">{FLOOR_COLUMNS.elevation}</th>
             </tr>
           </thead>
           <tbody>
             {[...props.floorRows].reverse().map((row) => (
               <tr key={row.id} className="border-b border-border-default last:border-b-0">
                 <td className="py-1 text-text-primary">{row.name}</td>
-                <td className="py-1 text-right tabular-nums text-text-primary">{row.elevationLabel ?? '—'}</td>
                 <td className="py-1 text-right tabular-nums text-text-primary">{row.clearHeightLabel ?? '—'}</td>
+                <td className="py-1 text-right tabular-nums text-text-primary">{row.elevationLabel ?? '—'}</td>
               </tr>
             ))}
           </tbody>

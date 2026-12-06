@@ -273,8 +273,10 @@ export interface ViewCardVm {
   readonly kindText: string;
   readonly kindChip: string;
   readonly kindStatus: ViewStatusCode;
+  /** Tầng người duyệt đã chọn cho hình; chưa chọn thì tầng máy đọc. */
   readonly storeyText: string;
-  readonly storeyChip: string;
+  /** `null` khi tầng là của người duyệt, hay khi chip trùng chip loại ngay trước nó (BUG-86). */
+  readonly storeyChip: string | null;
   readonly storeyStatus: ViewStatusCode;
   readonly questions: readonly string[];
   /** Đường mái máy đọc để vẽ phủ lên hình; `null` khi máy không gửi, hay khi khung đã sửa (nét theo khung cũ). */
@@ -291,17 +293,28 @@ const flatQuestions = (questions: HouseQuestionsFor): string[] => [...questions.
 /** Chip độ chắc không bao giờ `verified` (A5): view đổi `neutral` về chip trung tính. */
 const machineStatus = (status: ViewStatusCode): ViewStatusCode => (status === 'verified' ? 'neutral' : status);
 
-export function viewCardOf(draft: ViewDraft): ViewCardVm {
-  const storeyText = storeyTextOf(draft.storeyLabel, draft.storeyNo);
+/** Tên tầng người duyệt đã chọn làm đích; `undefined` khi chưa chọn (hay tầng mới chưa có tên). */
+function chosenFloorName(target: TargetChoice, floors: readonly ReviewFloor[] | null): string | undefined {
+  if (target.mode === 'floor') return floors?.find((floor) => floor.id === target.floorId)?.name;
+  if (target.mode === 'newFloor') return target.name.trim() || undefined;
+  return undefined;
+}
+
+export function viewCardOf(draft: ViewDraft, floors: readonly ReviewFloor[] | null = null): ViewCardVm {
+  const machineStorey = storeyTextOf(draft.storeyLabel, draft.storeyNo);
+  const chosen = chosenFloorName(draft.target, floors);
   const kindStatus = machineStatus(statusOfConfidence(draft.kindConfidence));
+  const kindChip = kindStatus === 'neutral' ? MACHINE_MARK : 'Chưa chắc';
   const storeyStatus = machineStatus(statusOfConfidence(draft.storeyConfidence));
+  const storeyChip =
+    draft.storeyConfidence === undefined ? MACHINE_MARK : storeyConfidenceLabelOf(draft.storeyConfidence, machineStorey);
 
   return {
     kindText: VIEW_KIND_LABELS[draft.kind],
-    kindChip: kindStatus === 'neutral' ? MACHINE_MARK : 'Chưa chắc',
+    kindChip,
     kindStatus,
-    storeyText,
-    storeyChip: draft.storeyConfidence === undefined ? MACHINE_MARK : storeyConfidenceLabelOf(draft.storeyConfidence, storeyText),
+    storeyText: chosen ?? machineStorey,
+    storeyChip: chosen !== undefined || (storeyChip === kindChip && storeyStatus === kindStatus) ? null : storeyChip,
     storeyStatus,
     questions: flatQuestions(questionsOf(draft.questions).questionsFor),
     roof: draft.cropEdited ? null : roofLinesOf(draft.roofLines),

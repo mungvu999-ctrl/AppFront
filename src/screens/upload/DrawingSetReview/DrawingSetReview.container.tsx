@@ -11,7 +11,8 @@
  * pha ấy đang hiện — pha công tắc tắt không dựng hook tải nào.
  */
 
-import { useMemo, useState } from 'react';
+import { QueryClientContext } from '@tanstack/react-query';
+import { useContext, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import type { DrawingSet } from '@/api/schemas/drawingSet';
@@ -23,6 +24,8 @@ import { Breadcrumb } from '@/components/shell/Breadcrumb';
 import { PageHead } from '@/components/shell/PageHead';
 import { useSession } from '@/hooks/useSession';
 import { formatCalendarDate } from '@/lib/format/datetime';
+import { formatNumber } from '@/lib/format/number';
+import { cachedProjectName } from '@/lib/query/cachedProjectName';
 import { confirmedLines } from '@/lib/viewmodel/drawingSetReview';
 import { houseBlockOf, houseLevelNames } from '@/lib/viewmodel/setBuilding';
 import { assemblyLinesOf, confirmedLevelNames } from '@/lib/viewmodel/setBuildingAssembly';
@@ -78,15 +81,20 @@ function DrawingSetCrashFallback({ report, retry }: ScreenErrorFallback) {
   );
 }
 
-const recentLabel = (item: RecentSet): string => {
-  const name = item.name ?? `Bộ hồ sơ ngày ${formatCalendarDate(new Date(item.createdAt))}`;
+const recentOf = (item: RecentSet): RecentSetVm => {
+  const date = formatCalendarDate(new Date(item.createdAt));
+  const count = (value: number, unit: string): string => `${formatNumber(value, { fractionDigits: 0 })} ${unit}`;
 
-  return `${name} · ${item.status === 'analyzing' ? 'máy đang đọc' : 'đang duyệt'}`;
+  return {
+    id: item.id,
+    title: item.name ?? `Bộ hồ sơ ngày ${date}`,
+    meta: [`Tạo ${date}`, count(item.fileCount, 'tệp'), count(item.viewCount, 'hình'), item.status === 'analyzing' ? 'máy đang đọc' : 'đang duyệt'].join(' · '),
+  };
 };
 
 function PickStep({ flow, gateway, projectId }: { flow: UseDrawingSetFlowResult; gateway: DrawingSetGateway; projectId: string }) {
   const pick = useDrawingSetPick({ gateway, projectId, onUploaded: flow.onUploaded, onDisabled: flow.onDisabled });
-  const recent = useMemo<RecentSetVm[]>(() => flow.recentSets.map((item) => ({ id: item.id, label: recentLabel(item) })), [flow.recentSets]);
+  const recent = useMemo<RecentSetVm[]>(() => flow.recentSets.map(recentOf), [flow.recentSets]);
 
   return <DrawingSetPickView onOpenSet={flow.openSet} pick={pick} recentSets={recent} />;
 }
@@ -254,12 +262,16 @@ function WiredDrawingSet(props: DrawingSetContainerProps) {
     ...(props.roles !== undefined ? { roles: props.roles } : {}),
     ...(props.pollMs !== undefined ? { pollMs: props.pollMs } : {}),
   });
+  // Tên dự án lấy từ bộ đệm (khung app đã đọc #24); không có bộ đệm thì đường dẫn bỏ cấp này (BUG-88).
+  const queryClient = useContext(QueryClientContext);
+  const projectName = queryClient === undefined ? null : cachedProjectName(queryClient, props.projectId);
 
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-8 pb-8 pt-8">
       <Breadcrumb
         items={[
           { id: 'projects', label: 'Dự án', onClick: () => navigate(ROUTES.dashboard) },
+          ...(projectName === null ? [] : [{ id: 'project', label: projectName }]),
           { id: 'floors', label: 'Duyệt tầng', onClick: () => navigate(ROUTES.project.floors(props.projectId)) },
           { id: 'drawing-sets', label: TITLE },
         ]}

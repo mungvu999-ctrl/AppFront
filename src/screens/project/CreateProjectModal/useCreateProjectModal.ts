@@ -543,7 +543,8 @@ export function useCreateProjectModal(
     name: row.name,
     kind: row.kind,
     clearHeightM: row.clearHeightM,
-    clearHeightLabel: row.clearHeightM === null ? null : `${formatNumber(row.clearHeightM)} m`,
+    // Same precision as the elevation beside it ("3,00 m" next to "+3,00 m", BUG-96).
+    clearHeightLabel: row.clearHeightM === null ? null : `${formatNumber(row.clearHeightM, { fractionDigits: 2 })} m`,
     elevationLabel: floorStack.elevationLabelById.get(row.id) ?? null,
     // Step 2 opens neutral (BUG-120): a row complains once a height has been typed or applied — or the server refused it.
     problem:

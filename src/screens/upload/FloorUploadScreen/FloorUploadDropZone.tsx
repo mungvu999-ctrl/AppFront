@@ -54,6 +54,8 @@ export interface FloorUploadDropZoneProps {
    * (cổng lúc ấy chỉ có nút phụ). Cờ theo trạng thái màn, KHÔNG theo lúc kéo tệp qua.
    */
   readonly isProminent?: boolean;
+  /** Mã test của ô chọn tệp; màn "Tải cả bộ hồ sơ" dùng chung vùng này với mã riêng của nó. */
+  readonly inputTestId?: string;
 }
 
 export function FloorUploadDropZone({
@@ -61,6 +63,7 @@ export function FloorUploadDropZone({
   isDragActive,
   onFilesChosen,
   isProminent = false,
+  inputTestId = FILE_INPUT_TEST_ID,
 }: FloorUploadDropZoneProps) {
   const inputId = 'floor-upload-file-input-control';
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -85,7 +88,7 @@ export function FloorUploadDropZone({
       <input
         accept={model.acceptAttribute}
         className="sr-only"
-        data-testid={FILE_INPUT_TEST_ID}
+        data-testid={inputTestId}
         id={inputId}
         ref={inputRef}
         multiple
