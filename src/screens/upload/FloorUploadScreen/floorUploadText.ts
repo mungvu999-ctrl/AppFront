@@ -130,6 +130,13 @@ export function displacedSentence(fileName: string): string {
   return `${fileName} đã về khay tệp chưa gán tầng vì tầng ấy đã có tệp khác`;
 }
 
+/** Toast hoàn tác của "Gán cho tầng khác" (A8): tệp sang tầng `floorName`, hay về khay khi `null`. */
+export function movedSentence(fileName: string, floorName: string | null): string {
+  return floorName === null
+    ? `Đã đưa ${fileName} về khay tệp chưa gán tầng`
+    : `Đã chuyển ${fileName} sang ${floorName}`;
+}
+
 /** Câu báo khi tầng của một tệp đã bị xoá ở nơi khác: tệp về khay chờ gán lại (BUG-572). */
 export function floorGoneSentence(floorName: string | undefined, fileName: string): string {
   const floor = floorName === undefined ? 'Tầng đã chọn' : floorName;
