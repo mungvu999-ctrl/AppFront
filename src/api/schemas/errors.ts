@@ -91,6 +91,7 @@ const ERROR_RESOURCES = [
   'lightingBake',
   'drawingSet',
   'drawingSetFile',
+  'modelExport',
 ] as const;
 
 /* -------------------------------------------------------------------------- */
