@@ -29,8 +29,8 @@ export const COPY = {
   derivedLineUnknown: 'chưa đủ dữ liệu để suy ra tỷ lệ nguyên đồ',
   // G3-31: màn tường đang dùng tỷ lệ tạm này; nói ra để hai màn không nói hai điều khác nhau.
   derivedLineProvisional: (density: string): string => `đang dùng tạm ${density} do máy ước, chưa được duyệt`,
-  methodDimensionString: 'Từ chuỗi kích thước',
-  methodReferenceLine: 'Vẽ đường tham chiếu',
+  methodDimensionString: 'Chuỗi kích thước',
+  methodReferenceLine: 'Đường tham chiếu',
   // UX-R3 U06/U11: số nhỏ thì phóng to; không có số thì đo cửa/giường cỡ chuẩn.
   // UX-R2 K27/K29: nói máy chưa đọc được, không nói bản vẽ thiếu số; chỉ cho người dùng làm gì.
   dimensionEmpty:

@@ -23,8 +23,8 @@ export interface QcLayer {
   readonly route: (projectId: string, floorId: string) => string;
   /**
    * Màn phụ thuộc bước nào: đứng ở màn phụ thì bước đó sáng trên thanh bước. Kích thước và So với
-   * bản vẽ là mục con của bước Tỷ lệ (K31); Độ dày là việc của bước Tường, mở bằng nút "Đưa N tường
-   * về chuẩn" (K24); Trục không thuộc bước nào, chỉ mở từ màn Các tầng.
+   * bản vẽ là mục con của bước Tỷ lệ (K31); Độ dày là mục con của bước Tường, cũng mở bằng nút "Đưa N
+   * tường về chuẩn" (K24); Trục không thuộc bước nào, chỉ mở từ màn Các tầng.
    */
   readonly parent?: QcLayerKey;
   /** Mục con hiện thành link trong bước cha (Kích thước, So với bản vẽ); vắng = chỉ hiện khi đang đứng ở đó. */
@@ -44,7 +44,8 @@ export const QC_LAYERS: readonly QcLayer[] = [
   floorLayer('rooms', 'step'),
   floorLayer('dimensions', 'tool', { parent: 'scale', listed: true }),
   { key: 'overlay', group: 'tool', label: 'So với bản vẽ', title: 'So với bản vẽ', route: ROUTES.project.overlay, parent: 'scale', listed: true },
-  floorLayer('thickness', 'tool', { parent: 'walls' }),
+  /* BUG-89: link cố định trong bước Tường, không chỉ qua nút "Đưa N tường về chuẩn" (vốn ẩn khi không có đoạn lệch). */
+  floorLayer('thickness', 'tool', { parent: 'walls', listed: true }),
   floorLayer('grids', 'tool'),
 ];
 

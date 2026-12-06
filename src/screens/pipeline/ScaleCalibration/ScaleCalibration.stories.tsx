@@ -185,14 +185,14 @@ function crossChecks(isMeasured: boolean): readonly ScaleCrossCheckRow[] {
 /* -------------------------------------------------------------------------- */
 
 const METHOD_OPTIONS: readonly ScaleMethodOption[] = [
-  { value: 'dimensionString', label: 'Từ chuỗi kích thước', isDisabled: false },
-  { value: 'referenceLine', label: 'Vẽ đường tham chiếu', isDisabled: false },
+  { value: 'dimensionString', label: 'Chuỗi kích thước', isDisabled: false },
+  { value: 'referenceLine', label: 'Đường tham chiếu', isDisabled: false },
 ];
 
 /** Trạng thái `empty`: không có chuỗi nào, nên mục thứ nhất khoá lại nhưng vẫn hiện. */
 const METHOD_OPTIONS_WITHOUT_DIMENSIONS: readonly ScaleMethodOption[] = [
-  { value: 'dimensionString', label: 'Từ chuỗi kích thước', isDisabled: true },
-  { value: 'referenceLine', label: 'Vẽ đường tham chiếu', isDisabled: false },
+  { value: 'dimensionString', label: 'Chuỗi kích thước', isDisabled: true },
+  { value: 'referenceLine', label: 'Đường tham chiếu', isDisabled: false },
 ];
 
 const APPLY_SCOPE_OPTIONS: readonly ScaleApplyScopeOption[] = [

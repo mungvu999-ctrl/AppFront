@@ -22,7 +22,7 @@ const PASCAL_READY_TIMEOUT_MS = 90_000;
 
 /**
  * Edit actions named in FLR-003.AC2 (add, delete, draw, rename, merge), with the labels the engineer sees on these
- * screens ('Thêm thủ công', 'Thêm đồ vật', 'Xoá đoạn này', 'Xoá đối tượng', 'Vẽ tường (phím W)', 'Vẽ cửa đi',
+ * screens ('Thêm thủ công', 'Thêm nội thất', 'Xoá đoạn này', 'Xoá đối tượng', 'Vẽ tường (phím W)', 'Vẽ cửa đi',
  * 'Nối đoạn', 'Tách đoạn', 'Gộp phòng', 'Tách phòng', 'Đổi tên …'). 'Xoá ô tìm' clears a search box and is not an edit.
  */
 const EDIT_ACTION = /^(Thêm|Xoá(?! ô tìm)|Xóa|Vẽ|Đổi tên|Gộp|Nối|Tách)/u;

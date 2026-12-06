@@ -16,8 +16,8 @@ const LENGTH_LABEL = 'Dài';
 const SWAP_LABEL = 'Đổi chiều';
 const EDGE_ARIA_LABEL = 'Cách tính cỡ căn';
 const EDGE_OPTIONS = [
-  { label: 'Từ mép ngoài tường', value: 'outer' },
-  { label: 'Theo tim tường', value: 'centre' },
+  { label: 'Mép ngoài', value: 'outer' },
+  { label: 'Tim tường', value: 'centre' },
 ] as const;
 
 interface SizeEntryProps {

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -139,7 +139,9 @@ describe('QcFloorNav (UX-R1 K25, UX-R2 K04)', () => {
     expect(within(steps).queryByRole('link', { name: 'Độ dày tường' })).toBeNull();
   });
 
-  it('Độ dày tường thuộc bước Tường: chỉ hiện khi đang đứng ở đó', () => {
+  it('Độ dày tường thuộc bước Tường: link luôn có ở bước Tường (BUG-89), sáng khi đang đứng ở đó', () => {
+    expect(within(renderNav('walls')).getByRole('link', { name: 'Độ dày tường' })).not.toHaveAttribute('aria-current');
+    cleanup();
     const steps = renderNav('thickness');
 
     expect(within(steps).getByRole('link', { name: /Tường/u, current: 'step' })).toBeInTheDocument();

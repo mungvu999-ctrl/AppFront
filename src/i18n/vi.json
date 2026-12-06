@@ -1091,8 +1091,8 @@
     "method": {
       "title": "Cách xác định",
       "ariaLabel": "Chọn cách xác định tỷ lệ",
-      "dimensionString": "Từ chuỗi kích thước",
-      "referenceLine": "Vẽ đường tham chiếu",
+      "dimensionString": "Chuỗi kích thước",
+      "referenceLine": "Đường tham chiếu",
       "dimensionStringDisabled": "Không đọc được chuỗi kích thước nào trên bản vẽ này, nên chỉ còn cách vẽ đường tham chiếu.",
       "referenceLinePreselected": "Phương pháp vẽ tay được chọn sẵn vì chưa có chuỗi kích thước nào để đối chiếu."
     },

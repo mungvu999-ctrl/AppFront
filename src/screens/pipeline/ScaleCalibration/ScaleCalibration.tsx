@@ -64,7 +64,7 @@ import { FloorLayerReadFailureScreen } from '../../qc/shared/FloorLayerReadFailu
 import { FloorReviewGate } from '../../qc/shared/FloorReviewGate.container';
 import { QcFloorNav } from '../../qc/shared/QcFloorNav';
 import { QcStepColumn } from '../../qc/shared/QcStepColumn';
-import { QC_COLUMN_DRAWER_CLASS, QC_COLUMN_ID } from '../../qc/shared/qcLayout';
+import { QC_COLUMN_DRAWER_CLASS, QC_COLUMN_ID, QcColumnOpenContext } from '../../qc/shared/qcLayout';
 import { QC_BODY_CLASS, QcColumnHandle, QcColumnScrim, QcScreenFrame } from '../../qc/shared/QcScreenFrame';
 import { FloorLayerSaveBanner } from '../../qc/WallLayerReview/FloorLayerSaveBanner';
 
@@ -276,27 +276,29 @@ export function ScaleCalibration({ actions, floorNav, model }: ScaleCalibrationP
         <div className="relative flex min-h-0 flex-1 bg-bg-surface">
           {/* Dưới 1024 cột việc là ngăn kéo (như QcWorkspace); Tỷ lệ không có mục chọn nên mở tới khi người dùng đóng. */}
           <div className={cn('flex min-h-0 shrink-0 lg:w-[300px] lg:border-r lg:border-border-default xl:w-[360px]', QC_COLUMN_DRAWER_CLASS, !columnOpen && 'max-lg:hidden')} id={QC_COLUMN_ID}>
-            <QcStepColumn
-              activeStep="scale"
-              fileHeader={<QcFloorNav {...floorNav} layer="scale" minimal stacked titled />}
-              floorId={floorNav.floorId}
-              gate={<FloorReviewGate floorId={floorNav.floorId} inline projectId={floorNav.projectId} />}
-              projectId={floorNav.projectId}
-              task={L23_TASK}
-            >
-              {/* Hai panel cuộn chung trong cột; khối nút Xác nhận dính đáy cột (panel phải `contents` để nút dính theo cả vùng cuộn). */}
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [&>*]:xl:!w-full [&>*]:xl:!border-x-0 [&>section:first-child]:!flex-none [&>section:first-child]:xl:!overflow-visible [&>section:last-child]:!contents [&>section:last-child>*]:!flex-none [&>section:last-child>*]:!overflow-visible [&>section:last-child>div:last-child]:sticky [&>section:last-child>div:last-child]:bottom-0 [&>section:last-child>div:last-child]:z-10">
-                <ScaleCalibrationSidebar actions={actions} hideTitle panel={model.panel} state={model.state} />
-                <ScaleCalibrationPanel
-                  actions={actions}
-                  applyButtonRef={applyButtonRef}
-                  isCollapsed={false}
-                  panel={model.panel}
-                  prefersReducedMotion={model.prefersReducedMotion}
-                  state={model.state}
-                />
-              </div>
-            </QcStepColumn>
+            <QcColumnOpenContext.Provider value={columnOpen}>
+              <QcStepColumn
+                activeStep="scale"
+                fileHeader={<QcFloorNav {...floorNav} layer="scale" minimal stacked titled />}
+                floorId={floorNav.floorId}
+                gate={<FloorReviewGate floorId={floorNav.floorId} inline projectId={floorNav.projectId} />}
+                projectId={floorNav.projectId}
+                task={L23_TASK}
+              >
+                {/* Hai panel cuộn chung trong cột; khối nút Xác nhận dính đáy cột (panel phải `contents` để nút dính theo cả vùng cuộn). */}
+                <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [&>*]:xl:!w-full [&>*]:xl:!border-x-0 [&>section:first-child]:!flex-none [&>section:first-child]:xl:!overflow-visible [&>section:last-child]:!contents [&>section:last-child>*]:!flex-none [&>section:last-child>*]:!overflow-visible [&>section:last-child>div:last-child]:sticky [&>section:last-child>div:last-child]:bottom-0 [&>section:last-child>div:last-child]:z-10">
+                  <ScaleCalibrationSidebar actions={actions} hideTitle panel={model.panel} state={model.state} />
+                  <ScaleCalibrationPanel
+                    actions={actions}
+                    applyButtonRef={applyButtonRef}
+                    isCollapsed={false}
+                    panel={model.panel}
+                    prefersReducedMotion={model.prefersReducedMotion}
+                    state={model.state}
+                  />
+                </div>
+              </QcStepColumn>
+            </QcColumnOpenContext.Provider>
           </div>
           {columnOpen ? <QcColumnScrim onClose={() => setColumnOpen(false)} /> : null}
           <div className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2 bg-bg-sunken">

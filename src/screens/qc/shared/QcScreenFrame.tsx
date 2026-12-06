@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 
 import { QcCanvasCoverContext, useMeasuredCanvasCover } from './qcCanvasCover';
 import { useQcCompare } from './qcCompare';
-import { QC_COLUMN_DRAWER_CLASS, QC_COLUMN_ID } from './qcLayout';
+import { QC_COLUMN_DRAWER_CLASS, QC_COLUMN_ID, QcColumnOpenContext } from './qcLayout';
 import { SCRIM_ATTR, useColumnDrawerLayer } from './useColumnDrawerLayer';
 
 /**
@@ -174,7 +174,7 @@ export function QcWorkspace({
           ref={columnRef}
           {...(isColumnModal ? { 'aria-label': 'Cột việc', 'aria-modal': true, role: 'dialog' } : {})}
         >
-          {left}
+          <QcColumnOpenContext.Provider value={columnDrawer && isColumnOpen}>{left}</QcColumnOpenContext.Provider>
         </div>
       ) : null}
       {columnDrawer && isColumnOpen ? <QcColumnScrim onClose={() => setColumnOpen(false)} /> : null}
@@ -272,9 +272,10 @@ export function QcStatusBar({ onUndo, saveLabel, saveFailed = false, children, f
       data-qc-status-bar=""
       className={cn(
         'flex shrink-0 select-none items-center gap-3 whitespace-nowrap bg-bg-surface',
-        /* Dưới 1024 nút bước nổi ở hàng trên cùng: cụm này xuống hàng riêng để không che nút nào. */
+        /* Dưới 1024 nút bước nổi giữa hàng trên cùng; từ 768 vẫn đủ chỗ nên cụm này đứng cùng hàng với "Chi tiết",
+           chỉ dưới 768 mới xuống hàng riêng để không che nút nào (BUG-97). */
         floating
-          ? 'h-8 w-fit max-w-full rounded-lg px-1 shadow-float max-lg:absolute max-lg:right-0 max-lg:top-full max-lg:mt-2 max-lg:max-w-none'
+          ? 'h-8 w-fit max-w-full rounded-lg px-1 shadow-float max-md:absolute max-md:right-0 max-md:top-full max-md:mt-2 max-md:max-w-none'
           : 'h-9 border-t border-border-default px-4',
       )}
       role="status"

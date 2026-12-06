@@ -2125,7 +2125,7 @@ export function useObjectLayerReview(
    */
   const chosenViewMode = useQcViewMode();
   const viewFlightRef = useRef<string | null>(null);
-  /* Mục vừa bay tới lúc so sánh: nó biến mất (hoàn tác "Thêm đồ vật", xoá) thì trả về vừa khung, không kẹt ở chỗ trống. */
+  /* Mục vừa bay tới lúc so sánh: nó biến mất (hoàn tác "Thêm nội thất", xoá) thì trả về vừa khung, không kẹt ở chỗ trống. */
   const viewFlownObjectRef = useRef<string | null>(null);
 
   useEffect(() => {

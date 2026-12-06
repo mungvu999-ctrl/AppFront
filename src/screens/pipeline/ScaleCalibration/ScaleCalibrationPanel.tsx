@@ -117,6 +117,8 @@ export function ScaleCalibrationPanel({
               {panel.crossChecks.map((row, index) => (
                 <FieldRow
                   isLast={index === panel.crossChecks.length - 1}
+                  /* BUG-83: cột ≤ 360 px — nhãn trên, số dưới, không bẻ nhãn và khoảng hợp lý thành hai dòng. */
+                  isStacked
                   isText
                   key={row.id}
                   label={row.label}

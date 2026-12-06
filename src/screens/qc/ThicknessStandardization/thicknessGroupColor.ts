@@ -1,15 +1,22 @@
 import { wallStrokeToken } from '@/components/canvas/materialMap';
+import { STANDARD_THICKNESSES_MM } from '@/domain/walls/cleanup';
 
 import type { ThicknessGroup } from './thicknessTypes';
 
-/** Bậc dày hơn trong mỗi cặp token chung (150, 220, 400) — đậm hơn bậc mỏng một nấc. */
-const DEEPER_STEPS: ReadonlySet<ThicknessGroup> = new Set([150, 220, 400]);
+/** Phần chữ-chính của bậc mỏng nhất và bước tăng mỗi bậc: 40 → 95 % qua sáu bậc chuẩn. */
+const RAMP_START_PERCENT = 40;
+const RAMP_STEP_PERCENT = 11;
 
 /**
- * Màu một nhóm độ dày: sáu bậc sáu màu. `wallStrokeToken` chỉ có ba token (100/150, 200/220, 300/400
- * dùng chung), nên bậc dày hơn của mỗi cặp pha thêm chữ-chính để đậm hơn, vẫn từ token.
+ * Màu một nhóm độ dày: thang tuần tự (BUG-85) — tường càng dày càng gần chữ-chính và xa nền bản vẽ, nên
+ * đậm dần ở chủ đề sáng, sáng dần ở chủ đề tối, chỉ từ token. Bậc = số bậc chuẩn mỏng hơn nhóm, nên số lẻ
+ * (vd 180) đứng giữa hai bậc chuẩn. Cột bê tông cốt thép giữ màu vật liệu của nó.
  */
 export function thicknessGroupToken(group: ThicknessGroup): string {
-  const base = wallStrokeToken(group);
-  return DEEPER_STEPS.has(group) ? `color-mix(in srgb, ${base} 70%, var(--text-primary))` : base;
+  if (typeof group !== 'number' || !Number.isFinite(group)) return wallStrokeToken(group);
+  const rank = Math.min(
+    STANDARD_THICKNESSES_MM.filter((standard) => standard < group).length,
+    STANDARD_THICKNESSES_MM.length - 1,
+  );
+  return `color-mix(in srgb, var(--text-primary) ${String(RAMP_START_PERCENT + rank * RAMP_STEP_PERCENT)}%, var(--canvas-2d))`;
 }

@@ -1,5 +1,5 @@
 import { Info, RotateCcw } from 'lucide-react';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useContext, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 
@@ -13,7 +13,7 @@ import { SCALE_STATE_VIEWS } from '@/lib/viewmodel/provisionalScale';
 import { floorReviewCountsOf, floorReviewGateOf, type FloorReviewLayerState, type RequiredLayerKey } from './floorReviewGateModel';
 import { QcFloorDoneGate, QcFloorDoneSummary } from './QcFloorDone';
 import { floorDoneTexts, reopenFloor, useFloorDone, useFloorLabel } from './floorDoneModel';
-import { QC_COMMAND_GROUP } from './qcLayout';
+import { QC_COMMAND_GROUP, QcColumnOpenContext } from './qcLayout';
 import { QC_LAYERS } from './qcLayers';
 import { QcStepPager } from './QcStepPager';
 import { useFloorReview } from './useFloorReview';
@@ -187,7 +187,8 @@ export function QcStepColumn({ projectId, floorId, activeStep, task, title, hint
       ? done || scale === null ? null : `${SCALE_STATE_VIEWS[scale].name}.`
       : layer === undefined || layer.done || layer.total === layer.reviewed ? null : `Còn ${layer.total - layer.reviewed} ${UNIT[layer.key]} chưa duyệt.`;
   const pagerProps = { activeStep, floorId, projectId, remaining, stepDone: done, quiet: isDoneScreen };
-  const floatingPager = createPortal(
+  const isColumnOpen = useContext(QcColumnOpenContext);
+  const floatingPager = isColumnOpen ? null : createPortal(
     <div className={PAGER_FLOAT_CLASS}>
       <QcStepPager {...pagerProps} compact />
     </div>,

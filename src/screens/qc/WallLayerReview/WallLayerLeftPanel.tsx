@@ -93,6 +93,8 @@ export function WallLayerLeftPanel({ panel, extras, queue, queueNumbers, thickne
   );
   useScreenCommands(commands);
   const ruleIssues = extras.ruleIssues;
+  /* Cùng điều kiện với nút "Bỏ duyệt" của hàng (WallLayerList): có thì mọi hàng chừa cột thao tác. */
+  const hasActionColumn = !panel.isViewerRole && panel.scaleLock == null && panel.onUnapprove !== undefined;
 
   return (
     /* Kiểu bảng lớp Figma: thanh công cụ một dòng, dải lỗi đang chỉ, tiêu đề cột, rồi danh sách là vùng cuộn DUY NHẤT (con cuối, BUG-621). */
@@ -141,17 +143,21 @@ export function WallLayerLeftPanel({ panel, extras, queue, queueNumbers, thickne
 
       {/* Tiêu đề cột đứng yên ngoài vùng cuộn: số căn phải, đơn vị ở tiêu đề (demo Z/S-15 vòng 9). */}
       {panel.rows.length > 0 && panel.state !== 'loading' && (
-        <div aria-hidden="true" className="flex shrink-0 items-center gap-2 px-3 py-1 text-caption text-text-secondary">
-          {/* Khớp cột của hàng: mẫu 20 + khoảng 8 + mã 48; cột dài co giãn, cột dày 36 (K28). */}
-          <span className="w-[4.75rem] shrink-0 pl-7">{COLUMN_CODE}</span>
-          <span className="min-w-0 flex-1 text-right">{COLUMN_LENGTH}</span>
-          {panel.scaleLock != null ? null : (
-            <span className="w-[4.5rem] shrink-0 text-right" title="Độ dày, mm">{COLUMN_THICKNESS}</span>
-          )}
+        /* BUG-82: cùng khung với hàng (px-1 · ô px-2 · cột thao tác 24) và cùng rãnh thanh cuộn, nên số căn đúng mép tiêu đề. */
+        <div aria-hidden="true" className="flex shrink-0 items-center gap-1 overflow-hidden px-1 py-1 text-caption text-text-secondary [scrollbar-gutter:stable]">
+          <div className="flex min-w-0 flex-1 items-center gap-2 px-2">
+            {/* Khớp cột của hàng: mẫu 20 + khoảng 8 + mã 48; cột dài co giãn, cột dày 72 (K28). */}
+            <span className="w-[4.75rem] shrink-0 pl-7">{COLUMN_CODE}</span>
+            <span className="min-w-0 flex-1 text-right">{COLUMN_LENGTH}</span>
+            {panel.scaleLock != null ? null : (
+              <span className="w-[4.5rem] shrink-0 text-right" title="Độ dày, mm">{COLUMN_THICKNESS}</span>
+            )}
+          </div>
+          {hasActionColumn ? <span className="w-6 shrink-0" /> : null}
         </div>
       )}
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-1">
+      <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-1 [scrollbar-gutter:stable]">
         {panel.state === 'error' && panel.errorMessage !== null && (
           <div className="px-2 pb-2 pt-1">
             <InlineAlert level="violation" message={panel.errorMessage} />

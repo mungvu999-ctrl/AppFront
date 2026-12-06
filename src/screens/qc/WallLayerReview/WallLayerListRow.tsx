@@ -1,12 +1,13 @@
 /**
  * Một hàng của hàng đợi tường (cao 32): mẫu hình (hoặc dấu "Máy chưa chắc") · mã · dài · dày; hàng đã
- * duyệt có "Bỏ duyệt". Trạng thái cho trình đọc màn hình nằm ở tên truy cập của hàng.
+ * duyệt có nút biểu tượng "Bỏ duyệt". Trạng thái cho trình đọc màn hình nằm ở tên truy cập của hàng.
  *
- * Nút "Bỏ duyệt" đứng CẠNH `role="option"` (không lồng điều khiển trong option). Màu trạng thái
+ * Nút "Bỏ duyệt" đứng CẠNH `role="option"` (không lồng điều khiển trong option), ở cột thao tác riêng
+ * rộng 24 px mà mọi hàng và tiêu đề cùng chừa — hàng đã duyệt vẫn giữ ô Dày (BUG-82). Màu trạng thái
  * luôn đi kèm hình (mẫu độ dày / dấu tích), không chỉ một chấm màu (BUG-638, A4).
  */
 
-import { Check, CircleHelp } from 'lucide-react';
+import { Check, CircleHelp, RotateCcw } from 'lucide-react';
 import type { CSSProperties } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -138,7 +139,7 @@ export function WallLayerListRow({
         {/* K25: cột dài không cắt chữ ("5.7…" đúng ở dòng chưa chắc là lỗi vòng 2). */}
         <span className="relative flex-1 whitespace-nowrap text-right tabular-nums text-text-secondary">{extra?.lengthText ?? ''}</span>
         {/* BUG-396: cột dày tối thiểu 36 nhưng nở theo "330 ≈300" — bề rộng cứng 36 cắt mất bậc gần nhất. */}
-        {showUnapprove || !showThickness ? null : (
+        {!showThickness ? null : (
           <span className="relative w-[4.5rem] shrink-0 whitespace-nowrap text-right tabular-nums text-text-primary">
             {extra?.thicknessText ?? row.thicknessLabel}
             {extra?.nearText == null ? null : <span className="ml-1 text-caption text-text-secondary">{extra.nearText}</span>}
@@ -147,15 +148,19 @@ export function WallLayerListRow({
       </div>
       {showUnapprove ? (
         <button
-          className="h-6 shrink-0 rounded-md px-1.5 text-caption text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          aria-label={`${UNAPPROVE_LABEL} ${row.codeLabel}`}
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           onClick={() => onUnapprove?.(row.id)}
           tabIndex={isTabStop ? 0 : -1}
           title={`${UNAPPROVE_LABEL} ${row.codeLabel}`}
           type="button"
         >
-          {UNAPPROVE_LABEL}
+          <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
         </button>
-      ) : null}
+      ) : onUnapprove === undefined ? null : (
+        /* Hàng chưa duyệt chừa đúng cột thao tác để Dài/Dày thẳng hàng với hàng đã duyệt và tiêu đề. */
+        <span aria-hidden="true" className="w-6 shrink-0" />
+      )}
     </div>
   );
 }

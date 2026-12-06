@@ -937,7 +937,7 @@ export function openingShapeForSubtype(
 
 /** Câu từ chối khi loại đích không phải một loại lỗ mở. */
 export const NOT_AN_OPENING_SUBTYPE_REASON =
-  'Chỉ lỗ mở mới đổi được loại: đồ đạc và lỗ mở là hai loại thực thể khác nhau của bản vẽ, và không lệnh nào của S-07 chuyển đổi giữa chúng.';
+  'Chỉ lỗ mở mới đổi được loại: nội thất và lỗ mở là hai loại thực thể khác nhau của bản vẽ, và không lệnh nào của S-07 chuyển đổi giữa chúng.';
 
 /** Câu từ chối khi loại đích trùng loại đang có. */
 export const SAME_SUBTYPE_REASON = 'Đối tượng đã ở đúng loại đó nên không có gì thay đổi.';
@@ -949,7 +949,7 @@ export const OBJECT_CHANGE_FURNITURE_KIND_COMMAND_TYPE = 'furniture.changeKind';
 export const OBJECT_CHANGE_FURNITURE_VARIANT_COMMAND_TYPE = 'furniture.changeVariant';
 
 /** Câu từ chối khi kiểu đích trùng kiểu đang có. */
-export const SAME_VARIANT_REASON = 'Đồ đạc đã ở đúng kiểu đó nên không có gì thay đổi.';
+export const SAME_VARIANT_REASON = 'Món nội thất đã ở đúng kiểu đó nên không có gì thay đổi.';
 
 const variantLabelOf = (kind: FurnitureKind, variant: Furniture['variant']): string =>
   variant === undefined

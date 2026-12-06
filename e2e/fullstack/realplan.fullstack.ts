@@ -107,7 +107,7 @@ async function ensureScale(page: Page, projectId: string, floorId: string): Prom
   await expect(canvas.locator('img')).toHaveJSProperty('complete', true, { timeout: 45_000 });
   await dismissTour(page, { waitMs: 3_000 });
   const methods = page.getByRole('radiogroup', { name: 'Chọn cách xác định tỷ lệ', exact: true });
-  const reference = methods.getByRole('radio', { name: 'Vẽ đường tham chiếu', exact: true });
+  const reference = methods.getByRole('radio', { name: 'Đường tham chiếu', exact: true });
 
   if ((await reference.count()) > 0 && !(await reference.isChecked())) await reference.click();
   const box = await canvas.boundingBox();

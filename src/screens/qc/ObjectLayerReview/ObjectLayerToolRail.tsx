@@ -91,8 +91,8 @@ const SUBTYPE_ICONS: Readonly<Record<ObjectSubtype, LucideIcon>> = {
 };
 
 const RAIL_ARIA_LABEL = 'Công cụ lớp đối tượng';
-/** Nút nội thất nói việc người dùng muốn làm ("Vẽ nội thất" khó đoán, wall-review-ux). */
-const FURNITURE_TOOL_LABEL = 'Thêm đồ vật';
+/** Nút nội thất nói việc người dùng muốn làm ("Vẽ nội thất" khó đoán, wall-review-ux); thuật ngữ "nội thất" như tên bước (BUG-93). */
+const FURNITURE_TOOL_LABEL = 'Thêm nội thất';
 
 function subtypesOfLayer(layer: ObjectLayerId): readonly ObjectSubtype[] {
   return OBJECT_SUBTYPES.filter((subtype) => OBJECT_SUBTYPE_LAYER[subtype] === layer).slice(

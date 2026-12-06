@@ -25,7 +25,7 @@ import { useFloorReview } from './useFloorReview';
  * "ch-03 ▾ | 1 ● Tỷ lệ cần kiểm · 2 ● Tường 0/30 · 3 ● Cửa và nội thất 0/39 · 4 ● Phòng 0/7".
  * Chấm bước Tỷ lệ theo `SCALE_STATE_VIEWS` (đỏ/vàng/xanh, cùng chữ với cổng và dải); bước khác
  * xanh khi xong. Không còn menu "Nâng cao": đứng ở bước Tỷ lệ thì cạnh thanh bước có link Kích thước
- * và So với bản vẽ (mục con của bước); Độ dày mở từ nút trong bước Tường; Trục mở từ màn Các tầng.
+ * và So với bản vẽ (mục con của bước); ở bước Tường có link Độ dày tường; Trục mở từ màn Các tầng.
  * Nút đi tiếp của tầng nằm ở khe cổng của header (`FloorReviewGate`), không lặp ở đây.
  * Tầng chưa có tỷ lệ: các bước sau Tỷ lệ (và Độ dày tường) bị khoá, kèm lý do.
  * Phím `]` / `[` sang bước sau / về bước trước của tầng (U19), hiện trong bảng `?`.
