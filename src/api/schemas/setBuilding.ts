@@ -2,7 +2,11 @@ import { z } from 'zod';
 
 import { reportError } from '@/lib/errors';
 
-import { HOUSE_ELEVATION_RANGE_MM, HOUSE_HEIGHT_RANGE_MM, HouseFloorProposalSchema } from './houseProposal';
+import {
+  HOUSE_ELEVATION_RANGE_MM,
+  HOUSE_HEIGHT_RANGE_MM,
+  HouseFloorProposalSchema,
+} from './houseProposal';
 
 /**
  * Đề xuất ngôi nhà của một bộ hồ sơ (NHA-06): phản hồi của `GET …/drawing-sets/{setId}/building` và thân
@@ -47,15 +51,22 @@ export const BUILDING_LIMITS = {
 const idSchema = z.string().min(1);
 const unit = z.number().min(0).max(1);
 const scalar = z.union([z.number(), z.string().min(1)]);
-const intIn = (range: { readonly min: number; readonly max: number }) => z.number().int().min(range.min).max(range.max);
+const intIn = (range: { readonly min: number; readonly max: number }) =>
+  z.number().int().min(range.min).max(range.max);
 const roofMm = z.number().int().min(0).max(BUILDING_LIMITS.maxRoofMm);
 /** Chuỗi gửi đi không mang ký tự điều khiển (BE từ chối 422; JSONB của Postgres không lưu được `\u0000`). */
-const isPrintable = (text: string): boolean => [...text].every((char) => char >= ' ' && char !== '\u007f');
+const isPrintable = (text: string): boolean =>
+  [...text].every((char) => char >= ' ' && char !== '\u007f');
 const sentKey = (maxLength: number) => z.string().min(1).max(maxLength).refine(isPrintable);
 const decisionRef = sentKey(BUILDING_LIMITS.maxRefLength);
 
 export const MeasuredSchema = z
-  .object({ value: scalar, confidence: unit, source: z.enum(BUILDING_SOURCES), viewIds: z.array(idSchema) })
+  .object({
+    value: scalar,
+    confidence: unit,
+    source: z.enum(BUILDING_SOURCES),
+    viewIds: z.array(idSchema),
+  })
   .strict();
 export type Measured = z.infer<typeof MeasuredSchema>;
 
@@ -98,7 +109,11 @@ export const RuleHitSchema = z
 export type RuleHit = z.infer<typeof RuleHitSchema>;
 
 export const LevelSpecSchema = z
-  .object({ levelRef: idSchema, elevationMm: MeasuredSchema.optional(), heightMm: MeasuredSchema.optional() })
+  .object({
+    levelRef: idSchema,
+    elevationMm: MeasuredSchema.optional(),
+    heightMm: MeasuredSchema.optional(),
+  })
   .strict();
 export type LevelSpec = z.infer<typeof LevelSpecSchema>;
 
