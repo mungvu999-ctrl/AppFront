@@ -1,0 +1,424 @@
+{
+  "config": {
+    "configFile": "F:\\App\\AppFront\\playwright.config.ts",
+    "rootDir": "F:/App/AppFront/e2e",
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "F:/App/AppFront/test-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "F:/App/AppFront/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.45.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "contract\\floor-review.spec.ts",
+      "file": "contract/floor-review.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Floor review: scale state @J-FLOOR-REVIEW",
+          "file": "contract/floor-review.spec.ts",
+          "line": 29,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FLR-005 a machine-estimated scale is never shown as confirmed",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-005"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "failed",
+                      "duration": 10069,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 5000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('row', { name: /^Tầng 2,/u })\nExpected string: \u001b[32m\"Bạn đã chấp nhận số của máy, chưa nhập kích thước thật\"\u001b[39m\nReceived string: \u001b[31m\"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[39m\nCall log:\n  \u001b[2m- expect.toContainText with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row', { name: /^Tầng 2,/u })\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 5000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('row', { name: /^Tầng 2,/u })\nExpected string: \u001b[32m\"Bạn đã chấp nhận số của máy, chưa nhập kích thước thật\"\u001b[39m\nReceived string: \u001b[31m\"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[39m\nCall log:\n  \u001b[2m- expect.toContainText with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row', { name: /^Tầng 2,/u })\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts:85:27\n    at F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts:83:7",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts",
+                          "column": 27,
+                          "line": 85
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 83 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m\"FLR-005.AC1: not labelled 'Tỷ lệ đã xác nhận'; basis reads the user accepted the machine number\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 84 |\u001b[39m         \u001b[36mawait\u001b[39m expect(row\u001b[33m.\u001b[39mgetByText(\u001b[32m'Tỷ lệ đã xác nhận'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 85 |\u001b[39m         \u001b[36mawait\u001b[39m expect(row)\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Bạn đã chấp nhận số của máy, chưa nhập kích thước thật'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 86 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 87 |\u001b[39m\n \u001b[90m 88 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'FLR-005.AC2: floor list sizes carry the estimate marker'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts",
+                            "column": 27,
+                            "line": 85
+                          },
+                          "message": "Error: \u001b[31mTimed out 5000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('row', { name: /^Tầng 2,/u })\nExpected string: \u001b[32m\"Bạn đã chấp nhận số của máy, chưa nhập kích thước thật\"\u001b[39m\nReceived string: \u001b[31m\"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[39m\nCall log:\n  \u001b[2m- expect.toContainText with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row', { name: /^Tầng 2,/u })\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 83 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m\"FLR-005.AC1: not labelled 'Tỷ lệ đã xác nhận'; basis reads the user accepted the machine number\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 84 |\u001b[39m         \u001b[36mawait\u001b[39m expect(row\u001b[33m.\u001b[39mgetByText(\u001b[32m'Tỷ lệ đã xác nhận'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 85 |\u001b[39m         \u001b[36mawait\u001b[39m expect(row)\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Bạn đã chấp nhận số của máy, chưa nhập kích thước thật'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 86 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 87 |\u001b[39m\n \u001b[90m 88 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'FLR-005.AC2: floor list sizes carry the estimate marker'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m\n\n    at F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts:85:27\n    at F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts:83:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: floor Tầng 2 carries a machine-estimated scale",
+                          "duration": 1497
+                        },
+                        {
+                          "title": "accept the machine estimate with 'Dùng tạm tỷ lệ máy ước lượng'",
+                          "duration": 2669
+                        },
+                        {
+                          "title": "open the floor list",
+                          "duration": 450
+                        },
+                        {
+                          "title": "FLR-005.AC1: not labelled 'Tỷ lệ đã xác nhận'; basis reads the user accepted the machine number",
+                          "duration": 5043,
+                          "error": {
+                            "message": "Error: \u001b[31mTimed out 5000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('row', { name: /^Tầng 2,/u })\nExpected string: \u001b[32m\"Bạn đã chấp nhận số của máy, chưa nhập kích thước thật\"\u001b[39m\nReceived string: \u001b[31m\"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[39m\nCall log:\n  \u001b[2m- expect.toContainText with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row', { name: /^Tầng 2,/u })\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n",
+                            "stack": "Error: \u001b[31mTimed out 5000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('row', { name: /^Tầng 2,/u })\nExpected string: \u001b[32m\"Bạn đã chấp nhận số của máy, chưa nhập kích thước thật\"\u001b[39m\nReceived string: \u001b[31m\"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[39m\nCall log:\n  \u001b[2m- expect.toContainText with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('row', { name: /^Tầng 2,/u })\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\u001b[2m  -   locator resolved to <tr tabindex=\"0\" aria-selected=\"false\" aria-label=\"Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ\" class=\"h-[72px] border-b border-border-default-50 outline-hidden transition-colors duration-120 focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2\">…</tr>\u001b[22m\n\u001b[2m  -   unexpected value \"Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ\"\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts:85:27\n    at F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts:83:7",
+                            "location": {
+                              "file": "F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts",
+                              "column": 27,
+                              "line": 85
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 83 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m\"FLR-005.AC1: not labelled 'Tỷ lệ đã xác nhận'; basis reads the user accepted the machine number\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n \u001b[90m 84 |\u001b[39m         \u001b[36mawait\u001b[39m expect(row\u001b[33m.\u001b[39mgetByText(\u001b[32m'Tỷ lệ đã xác nhận'\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m0\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 85 |\u001b[39m         \u001b[36mawait\u001b[39m expect(row)\u001b[33m.\u001b[39mtoContainText(\u001b[32m'Bạn đã chấp nhận số của máy, chưa nhập kích thước thật'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 86 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 87 |\u001b[39m\n \u001b[90m 88 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'FLR-005.AC2: floor list sizes carry the estimate marker'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:32:42.290Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\contract-floor-review-Floo-c1ea7-is-never-shown-as-confirmed-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\contract\\floor-review.spec.ts",
+                        "column": 27,
+                        "line": 85
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7a32e11f18e924e784a1-a084dd538655d2f1bd5a",
+              "file": "contract/floor-review.spec.ts",
+              "line": 30,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "contract\\viewer-roles.spec.ts",
+      "file": "contract/viewer-roles.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Viewer role in floor review @J-FLOOR-REVIEW",
+          "file": "contract/viewer-roles.spec.ts",
+          "line": 85,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FLR-003 viewer in floor review has no add, delete, draw, rename or merge actions",
+              "ok": true,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-003"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "status": "passed",
+                      "duration": 9904,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "FLR-003.AC1: walls review states the viewer role",
+                          "duration": 2494
+                        },
+                        {
+                          "title": "FLR-003.AC2: walls review offers no edit action",
+                          "duration": 16
+                        },
+                        {
+                          "title": "FLR-003.AC1: objects review states that no object can be edited",
+                          "duration": 3498
+                        },
+                        {
+                          "title": "FLR-003.AC2: objects review offers no edit action",
+                          "duration": 6
+                        },
+                        {
+                          "title": "FLR-003.AC1: rooms review states the viewer role",
+                          "duration": 3551
+                        },
+                        {
+                          "title": "FLR-003.AC2: rooms review offers no edit action",
+                          "duration": 8
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:32:54.857Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "80e848385812ca6ceab0-86f635b90ef2903c664d",
+              "file": "contract/viewer-roles.spec.ts",
+              "line": 86,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Viewer role on the upload screen @J-INTAKE",
+          "file": "contract/viewer-roles.spec.ts",
+          "line": 133,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UPL-006 viewer on the upload screen sees only the file list",
+              "ok": true,
+              "tags": [
+                "J-INTAKE",
+                "UPL-006"
+              ],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "status": "passed",
+                      "duration": 2320,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "open the upload screen as viewer@example.com",
+                          "duration": 2001
+                        },
+                        {
+                          "title": "UPL-006.AC3: the read-only role sentence is shown",
+                          "duration": 10
+                        },
+                        {
+                          "title": "UPL-006.AC1: no drop zone and no 'Chọn tệp'",
+                          "duration": 31
+                        },
+                        {
+                          "title": "UPL-006.AC2: 'Bắt đầu xử lý' is absent",
+                          "duration": 14
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:33:05.242Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "80e848385812ca6ceab0-83cc483e0e61e313ab03",
+              "file": "contract/viewer-roles.spec.ts",
+              "line": 134,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Viewer role in 3D @J-3D-MODEL",
+          "file": "contract/viewer-roles.spec.ts",
+          "line": 170,
+          "column": 6,
+          "specs": [
+            {
+              "title": "M3D-004 viewer in 3D can view and measure but not edit",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-004"
+              ],
+              "tests": [
+                {
+                  "timeout": 180000,
+                  "annotations": [
+                    {
+                      "type": "M3D-004 context menu",
+                      "description": "none for the viewer (menu items not checkable)"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "status": "failed",
+                      "duration": 26858,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate\n    at F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts:279:61\n    at F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts:267:7",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts",
+                          "column": 61,
+                          "line": 279
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 277 |\u001b[39m         \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mclick(\u001b[36mfrom\u001b[39m\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39m \u001b[36mfrom\u001b[39m\u001b[33m.\u001b[39my)\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mclick(to\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39m to\u001b[33m.\u001b[39my)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(() \u001b[33m=>\u001b[39m probe\u001b[33m.\u001b[39mcount(\u001b[32m'measurement'\u001b[39m))\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m         \u001b[90m// The measurement label is a plain HTML overlay of the vendor viewer (no role): a length with its unit.\u001b[39m\n \u001b[90m 281 |\u001b[39m         \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[35m/^\\d+(?:[.,]\\d+)?\\s?(?:mm|cm|m)$/u\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 282 |\u001b[39m       })\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts",
+                            "column": 61,
+                            "line": 279
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate\n\n\u001b[0m \u001b[90m 277 |\u001b[39m         \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mclick(\u001b[36mfrom\u001b[39m\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39m \u001b[36mfrom\u001b[39m\u001b[33m.\u001b[39my)\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mclick(to\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39m to\u001b[33m.\u001b[39my)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(() \u001b[33m=>\u001b[39m probe\u001b[33m.\u001b[39mcount(\u001b[32m'measurement'\u001b[39m))\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m         \u001b[90m// The measurement label is a plain HTML overlay of the vendor viewer (no role): a length with its unit.\u001b[39m\n \u001b[90m 281 |\u001b[39m         \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[35m/^\\d+(?:[.,]\\d+)?\\s?(?:mm|cm|m)$/u\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 282 |\u001b[39m       })\u001b[33m;\u001b[39m\u001b[0m\n\n    at F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts:279:61\n    at F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts:267:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "open the 3D page as viewer (fake backend answers the viewer role)",
+                          "duration": 11197
+                        },
+                        {
+                          "title": "try to select, move and delete a furniture item",
+                          "duration": 4116,
+                          "steps": [
+                            {
+                              "title": "M3D-004.AC1: the context menu offers no move or delete",
+                              "duration": 40
+                            }
+                          ]
+                        },
+                        {
+                          "title": "M3D-004.AC1: the item cannot be moved or deleted and no save indicator change occurs",
+                          "duration": 6322
+                        },
+                        {
+                          "title": "M3D-004.AC3: a point-to-point measurement shows a value",
+                          "duration": 4863,
+                          "error": {
+                            "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate",
+                            "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m0\u001b[39m\n\nCall Log:\n- Timeout 5000ms exceeded while waiting on the predicate\n    at F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts:279:61\n    at F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts:267:7",
+                            "location": {
+                              "file": "F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts",
+                              "column": 61,
+                              "line": 279
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 277 |\u001b[39m         \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mclick(\u001b[36mfrom\u001b[39m\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39m \u001b[36mfrom\u001b[39m\u001b[33m.\u001b[39my)\u001b[33m;\u001b[39m\n \u001b[90m 278 |\u001b[39m         \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mmouse\u001b[33m.\u001b[39mclick(to\u001b[33m.\u001b[39mx\u001b[33m,\u001b[39m to\u001b[33m.\u001b[39my)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 279 |\u001b[39m         \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(() \u001b[33m=>\u001b[39m probe\u001b[33m.\u001b[39mcount(\u001b[32m'measurement'\u001b[39m))\u001b[33m.\u001b[39mtoBe(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                             \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 280 |\u001b[39m         \u001b[90m// The measurement label is a plain HTML overlay of the vendor viewer (no role): a length with its unit.\u001b[39m\n \u001b[90m 281 |\u001b[39m         \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByText(\u001b[35m/^\\d+(?:[.,]\\d+)?\\s?(?:mm|cm|m)$/u\u001b[39m))\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m1\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 282 |\u001b[39m       })\u001b[33m;\u001b[39m\u001b[0m"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:33:07.573Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\contract-viewer-roles-View-beaaa-ew-and-measure-but-not-edit-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts",
+                        "column": 61,
+                        "line": 279
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "80e848385812ca6ceab0-4e60bea8b08bf0bc661b",
+              "file": "contract/viewer-roles.spec.ts",
+              "line": 171,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T09:32:40.920Z",
+    "duration": 53840.481999999996,
+    "expected": 2,
+    "skipped": 0,
+    "unexpected": 2,
+    "flaky": 0
+  }
+}

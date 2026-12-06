@@ -1,0 +1,2230 @@
+{
+  "config": {
+    "configFile": "F:\\App\\AppFront\\e2e\\fullstack\\contract.config.ts",
+    "rootDir": "F:/App/AppFront/e2e/fullstack/contract",
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": "F:\\App\\AppFront\\e2e\\fullstack\\contract.globalSetup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "F:/App/AppFront/test-results/fullstack-contract",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "F:/App/AppFront/e2e/fullstack/contract",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.e2e\\.ts$/"
+        ],
+        "timeout": 900000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.45.2",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "edit-safety.e2e.ts",
+      "file": "edit-safety.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Edit safety @J-EDIT-SAFETY",
+          "file": "edit-safety.e2e.ts",
+          "line": 52,
+          "column": 6,
+          "specs": [
+            {
+              "title": "SAV-001 reloading right after an edit keeps it",
+              "ok": false,
+              "tags": [
+                "J-EDIT-SAFETY",
+                "SAV-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "failed",
+                      "duration": 12344,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:53.153Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\edit-safety.e2e.ts-Edit-sa-eb048-ight-after-an-edit-keeps-it-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2af2cfac73f461c7cb92-8b9ea5b943052d42c06c",
+              "file": "edit-safety.e2e.ts",
+              "line": 53,
+              "column": 3
+            },
+            {
+              "title": "SAV-002 a change made elsewhere is not overwritten",
+              "ok": false,
+              "tags": [
+                "J-EDIT-SAFETY",
+                "SAV-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "status": "failed",
+                      "duration": 9486,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m401\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m401\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:52.917Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\edit-safety.e2e.ts-Edit-sa-16c4a-lsewhere-is-not-overwritten-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2af2cfac73f461c7cb92-10f4e7dbf94619f01638",
+              "file": "edit-safety.e2e.ts",
+              "line": 96,
+              "column": 3
+            },
+            {
+              "title": "SAV-003 undo restores a deleted wall and the restored state is saved",
+              "ok": false,
+              "tags": [
+                "J-EDIT-SAFETY",
+                "SAV-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "failed",
+                      "duration": 1415,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:06.183Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\edit-safety.e2e.ts-Edit-sa-3a368-the-restored-state-is-saved-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2af2cfac73f461c7cb92-08b21311ef90bf0c716d",
+              "file": "edit-safety.e2e.ts",
+              "line": 174,
+              "column": 3
+            },
+            {
+              "title": "SAV-004 a failed save is reported as failed, never as saved",
+              "ok": false,
+              "tags": [
+                "J-EDIT-SAFETY",
+                "SAV-004",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "status": "failed",
+                      "duration": 924,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:10.088Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\edit-safety.e2e.ts-Edit-sa-16087-ed-as-failed-never-as-saved-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2af2cfac73f461c7cb92-9b8145fb0caff99ab9a9",
+              "file": "edit-safety.e2e.ts",
+              "line": 238,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "export.e2e.ts",
+      "file": "export.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Export @J-EXPORT",
+          "file": "export.e2e.ts",
+          "line": 76,
+          "column": 6,
+          "specs": [
+            {
+              "title": "EXP-001 engineer exports the spatial data as .json and gets the file",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "status": "failed",
+                      "duration": 1058,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:11.556Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-5067a-a-as-json-and-gets-the-file-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-18698861db69220b34a5",
+              "file": "export.e2e.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "EXP-002 engineer exports a floor's 3D model as .glb",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 5,
+                      "status": "failed",
+                      "duration": 1068,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:14.897Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-a0631-s-a-floor-s-3D-model-as-glb-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-6bb07c9dff296bc15825",
+              "file": "export.e2e.ts",
+              "line": 135,
+              "column": 3
+            },
+            {
+              "title": "EXP-003 unapproved floor: warned, asked to confirm, and still able to export",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 6,
+                      "status": "failed",
+                      "duration": 9465,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:16.951Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-fc252-rm-and-still-able-to-export-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-2050196f4a4f9ca1bd65",
+              "file": "export.e2e.ts",
+              "line": 185,
+              "column": 3
+            },
+            {
+              "title": "EXP-005 a failed export says so and leaves no file behind",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-005",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "status": "failed",
+                      "duration": 4506,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:19.147Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-5a4a4-o-and-leaves-no-file-behind-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-4deb8225f0d46eedc62b",
+              "file": "export.e2e.ts",
+              "line": 265,
+              "column": 3
+            },
+            {
+              "title": "EXP-009 export before anything is processed shows 'nothing to export'",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-009",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "status": "failed",
+                      "duration": 1054,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:32.818Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-cffd3-ed-shows-nothing-to-export--chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-7871ba47732bcb1dd650",
+              "file": "export.e2e.ts",
+              "line": 312,
+              "column": 3
+            },
+            {
+              "title": "EXP-011 double-clicking 'Xuất' produces one file and one row",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-011",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 9,
+                      "status": "failed",
+                      "duration": 1273,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:34.273Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-679de-oduces-one-file-and-one-row-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-5e6a83b687906efe79b1",
+              "file": "export.e2e.ts",
+              "line": 353,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Export access @J-EXPORT-ACCESS",
+          "file": "export.e2e.ts",
+          "line": 386,
+          "column": 6,
+          "specs": [
+            {
+              "title": "EXP-012 a signed-in non-member cannot export",
+              "ok": false,
+              "tags": [
+                "J-EXPORT-ACCESS",
+                "EXP-012",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "status": "failed",
+                      "duration": 1007,
+                      "error": {
+                        "message": "Error: signedInApi: POST /api/auth/login → 429 (expected 204)",
+                        "stack": "Error: signedInApi: POST /api/auth/login → 429 (expected 204)\n    at signedInApi (F:\\App\\AppFront\\qa\\tests\\support\\api.ts:36:11)\n    at Object.api (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:194:17)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\qa\\tests\\support\\api.ts",
+                          "column": 11,
+                          "line": 36
+                        },
+                        "snippet": "   at ..\\..\\..\\qa\\tests\\support\\api.ts:36\n\n\u001b[0m \u001b[90m 34 |\u001b[39m   \u001b[36mif\u001b[39m (login\u001b[33m.\u001b[39mstatus() \u001b[33m!==\u001b[39m \u001b[35m204\u001b[39m) {\n \u001b[90m 35 |\u001b[39m     \u001b[36mawait\u001b[39m anon\u001b[33m.\u001b[39mdispose()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 36 |\u001b[39m     \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m`signedInApi: POST /api/auth/login → ${login.status()} (expected 204)`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 37 |\u001b[39m   }\n \u001b[90m 38 |\u001b[39m   \u001b[36mconst\u001b[39m refreshed \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m anon\u001b[33m.\u001b[39mpost(\u001b[32m'/api/auth/refresh'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m   \u001b[36mconst\u001b[39m body \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m refreshed\u001b[33m.\u001b[39mjson()\u001b[33m.\u001b[39m\u001b[36mcatch\u001b[39m(() \u001b[33m=>\u001b[39m ({}))) \u001b[36mas\u001b[39m { accessToken\u001b[33m?\u001b[39m\u001b[33m:\u001b[39m string\u001b[33m;\u001b[39m access_token\u001b[33m?\u001b[39m\u001b[33m:\u001b[39m string }\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\qa\\tests\\support\\api.ts",
+                            "column": 11,
+                            "line": 36
+                          },
+                          "message": "Error: signedInApi: POST /api/auth/login → 429 (expected 204)\n\n   at ..\\..\\..\\qa\\tests\\support\\api.ts:36\n\n\u001b[0m \u001b[90m 34 |\u001b[39m   \u001b[36mif\u001b[39m (login\u001b[33m.\u001b[39mstatus() \u001b[33m!==\u001b[39m \u001b[35m204\u001b[39m) {\n \u001b[90m 35 |\u001b[39m     \u001b[36mawait\u001b[39m anon\u001b[33m.\u001b[39mdispose()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 36 |\u001b[39m     \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m`signedInApi: POST /api/auth/login → ${login.status()} (expected 204)`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 37 |\u001b[39m   }\n \u001b[90m 38 |\u001b[39m   \u001b[36mconst\u001b[39m refreshed \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m anon\u001b[33m.\u001b[39mpost(\u001b[32m'/api/auth/refresh'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m   \u001b[36mconst\u001b[39m body \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m refreshed\u001b[33m.\u001b[39mjson()\u001b[33m.\u001b[39m\u001b[36mcatch\u001b[39m(() \u001b[33m=>\u001b[39m ({}))) \u001b[36mas\u001b[39m { accessToken\u001b[33m?\u001b[39m\u001b[33m:\u001b[39m string\u001b[33m;\u001b[39m access_token\u001b[33m?\u001b[39m\u001b[33m:\u001b[39m string }\u001b[33m;\u001b[39m\u001b[0m\n\n    at signedInApi (F:\\App\\AppFront\\qa\\tests\\support\\api.ts:36:11)\n    at Object.api (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:194:17)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:37.684Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-acces-115aa-in-non-member-cannot-export-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\qa\\tests\\support\\api.ts",
+                        "column": 11,
+                        "line": 36
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-991849fe50e90ec14db4",
+              "file": "export.e2e.ts",
+              "line": 387,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "floor-review.e2e.ts",
+      "file": "floor-review.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Floor review @J-FLOOR-REVIEW",
+          "file": "floor-review.e2e.ts",
+          "line": 86,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FLR-001 approved walls stay approved after reload",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "status": "failed",
+                      "duration": 1108,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:39.673Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\floor-review.e2e.ts-Floor--fe914--stay-approved-after-reload-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-35bb56668bb72b84ed0d",
+              "file": "floor-review.e2e.ts",
+              "line": 87,
+              "column": 3
+            },
+            {
+              "title": "FLR-002 deleting an outer or long wall asks first and removes its doors",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 12,
+                      "status": "failed",
+                      "duration": 1113,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:42.305Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\floor-review.e2e.ts-Floor--bf726-first-and-removes-its-doors-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-49c2a3b65ef3ccd7866c",
+              "file": "floor-review.e2e.ts",
+              "line": 136,
+              "column": 3
+            },
+            {
+              "title": "FLR-004 confirming a real dimension sets the scale and every derived size follows",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-004",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 13,
+                      "status": "failed",
+                      "duration": 1249,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:46.289Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\floor-review.e2e.ts-Floor--76841--every-derived-size-follows-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-babf584986049893e75a",
+              "file": "floor-review.e2e.ts",
+              "line": 207,
+              "column": 3
+            },
+            {
+              "title": "FLR-006 deleting a floor can be undone within the undo window",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-006",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 14,
+                      "status": "failed",
+                      "duration": 1082,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:49.240Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\floor-review.e2e.ts-Floor--5042b-done-within-the-undo-window-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-3064f4b9447601a28938",
+              "file": "floor-review.e2e.ts",
+              "line": 317,
+              "column": 3
+            },
+            {
+              "title": "FLR-007 dimension review never claims a save that did not happen",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-007",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 15,
+                      "status": "failed",
+                      "duration": 2269,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:51.100Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\floor-review.e2e.ts-Floor--05ec0--a-save-that-did-not-happen-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-58cdb9646d8f93792689",
+              "file": "floor-review.e2e.ts",
+              "line": 354,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "intake.e2e.ts",
+      "file": "intake.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Intake: upload, quality, processing @J-INTAKE",
+          "file": "intake.e2e.ts",
+          "line": 55,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UPL-001 engineer attaches drawing.png to a floor from the tray",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "UPL-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 16,
+                      "status": "failed",
+                      "duration": 3359,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:17:53.359Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-3686e-ng-to-a-floor-from-the-tray-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-969a36de094f13400dea",
+              "file": "intake.e2e.ts",
+              "line": 56,
+              "column": 3
+            },
+            {
+              "title": "UPL-004 starting processing with an empty floor names that floor",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "UPL-004",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 17,
+                      "status": "failed",
+                      "duration": 5280,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:06.767Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-8c096-mpty-floor-names-that-floor-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-ca0f2cf215237abd7a79",
+              "file": "intake.e2e.ts",
+              "line": 98,
+              "column": 3
+            },
+            {
+              "title": "QLT-001 a poor-quality drawing: pressing Tiếp tục xử lý is the consent",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "QLT-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 18,
+                      "status": "failed",
+                      "duration": 3928,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:07.223Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ee2b8-ếp-tục-xử-lý-is-the-consent-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-803fa4198e0db19460ef",
+              "file": "intake.e2e.ts",
+              "line": 157,
+              "column": 3
+            },
+            {
+              "title": "QLT-002 a good-quality drawing continues without the acknowledgement box",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "QLT-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 19,
+                      "status": "failed",
+                      "duration": 1451,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:17.747Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-a9ea8-out-the-acknowledgement-box-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-0ee12ac39245e2f13434",
+              "file": "intake.e2e.ts",
+              "line": 184,
+              "column": 3
+            },
+            {
+              "title": "PRC-001 processing finishes for every floor with a drawing",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "PRC-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 20,
+                      "status": "failed",
+                      "duration": 1572,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:17.916Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ba866--every-floor-with-a-drawing-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-57a8f95e2279c16c7cca",
+              "file": "intake.e2e.ts",
+              "line": 223,
+              "column": 3
+            },
+            {
+              "title": "PRC-002 failed processing names the step and offers recovery",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "PRC-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 21,
+                      "status": "failed",
+                      "duration": 1878,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:23.349Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-fd4e4-he-step-and-offers-recovery-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-8f3ff75a852e6f628c63",
+              "file": "intake.e2e.ts",
+              "line": 257,
+              "column": 3
+            },
+            {
+              "title": "PRC-005 a re-run never fakes progress or loses approved walls",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "PRC-005",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 22,
+                      "status": "failed",
+                      "duration": 1635,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:23.655Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-86bc5-ess-or-loses-approved-walls-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-040322894de692154722",
+              "file": "intake.e2e.ts",
+              "line": 301,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "main-flow.e2e.ts",
+      "file": "main-flow.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "End to end from one drawing @J-INTAKE",
+          "file": "main-flow.e2e.ts",
+          "line": 291,
+          "column": 6,
+          "specs": [
+            {
+              "title": "MAIN-001 one drawing → processing → review → 3D → export",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "MAIN-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 24,
+                      "status": "failed",
+                      "duration": 1301,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:30.422Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\main-flow.e2e.ts-End-to-en-62d39-sing-→-review-→-3D-→-export-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7c0aa78fde07c5a660a5-8b5a4b8682be9f905637",
+              "file": "main-flow.e2e.ts",
+              "line": 292,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "model-3d.e2e.ts",
+      "file": "model-3d.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "3D model @J-3D-MODEL",
+          "file": "model-3d.e2e.ts",
+          "line": 158,
+          "column": 6,
+          "specs": [
+            {
+              "title": "M3D-001 an edit in the 3D editor survives reload",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 23,
+                      "status": "failed",
+                      "duration": 1372,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:30.416Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-ec3e5-e-3D-editor-survives-reload-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-b81f3e34032af3766949",
+              "file": "model-3d.e2e.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "M3D-002 offline edits in 3D are not reported as saved and sync on reconnect",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 25,
+                      "status": "failed",
+                      "duration": 1450,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:36.819Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-7919f-saved-and-sync-on-reconnect-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-027b2b611318e6c25351",
+              "file": "model-3d.e2e.ts",
+              "line": 209,
+              "column": 3
+            },
+            {
+              "title": "M3D-003 a room's area is the same on every screen and in the export",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 26,
+                      "status": "failed",
+                      "duration": 1178,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:37.102Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-73ba7-ry-screen-and-in-the-export-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-3fbb654491a1e815aeb8",
+              "file": "model-3d.e2e.ts",
+              "line": 263,
+              "column": 3
+            },
+            {
+              "title": "M3D-005 non-member opening a project's 3D link sees no model",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-005",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 27,
+                      "status": "failed",
+                      "duration": 586,
+                      "error": {
+                        "message": "Error: signedInApi: POST /api/auth/login → 429 (expected 204)",
+                        "stack": "Error: signedInApi: POST /api/auth/login → 429 (expected 204)\n    at signedInApi (F:\\App\\AppFront\\qa\\tests\\support\\api.ts:36:11)\n    at Object.api (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:194:17)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\qa\\tests\\support\\api.ts",
+                          "column": 11,
+                          "line": 36
+                        },
+                        "snippet": "   at ..\\..\\..\\qa\\tests\\support\\api.ts:36\n\n\u001b[0m \u001b[90m 34 |\u001b[39m   \u001b[36mif\u001b[39m (login\u001b[33m.\u001b[39mstatus() \u001b[33m!==\u001b[39m \u001b[35m204\u001b[39m) {\n \u001b[90m 35 |\u001b[39m     \u001b[36mawait\u001b[39m anon\u001b[33m.\u001b[39mdispose()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 36 |\u001b[39m     \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m`signedInApi: POST /api/auth/login → ${login.status()} (expected 204)`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 37 |\u001b[39m   }\n \u001b[90m 38 |\u001b[39m   \u001b[36mconst\u001b[39m refreshed \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m anon\u001b[33m.\u001b[39mpost(\u001b[32m'/api/auth/refresh'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m   \u001b[36mconst\u001b[39m body \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m refreshed\u001b[33m.\u001b[39mjson()\u001b[33m.\u001b[39m\u001b[36mcatch\u001b[39m(() \u001b[33m=>\u001b[39m ({}))) \u001b[36mas\u001b[39m { accessToken\u001b[33m?\u001b[39m\u001b[33m:\u001b[39m string\u001b[33m;\u001b[39m access_token\u001b[33m?\u001b[39m\u001b[33m:\u001b[39m string }\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\qa\\tests\\support\\api.ts",
+                            "column": 11,
+                            "line": 36
+                          },
+                          "message": "Error: signedInApi: POST /api/auth/login → 429 (expected 204)\n\n   at ..\\..\\..\\qa\\tests\\support\\api.ts:36\n\n\u001b[0m \u001b[90m 34 |\u001b[39m   \u001b[36mif\u001b[39m (login\u001b[33m.\u001b[39mstatus() \u001b[33m!==\u001b[39m \u001b[35m204\u001b[39m) {\n \u001b[90m 35 |\u001b[39m     \u001b[36mawait\u001b[39m anon\u001b[33m.\u001b[39mdispose()\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 36 |\u001b[39m     \u001b[36mthrow\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m`signedInApi: POST /api/auth/login → ${login.status()} (expected 204)`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 37 |\u001b[39m   }\n \u001b[90m 38 |\u001b[39m   \u001b[36mconst\u001b[39m refreshed \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m anon\u001b[33m.\u001b[39mpost(\u001b[32m'/api/auth/refresh'\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 39 |\u001b[39m   \u001b[36mconst\u001b[39m body \u001b[33m=\u001b[39m (\u001b[36mawait\u001b[39m refreshed\u001b[33m.\u001b[39mjson()\u001b[33m.\u001b[39m\u001b[36mcatch\u001b[39m(() \u001b[33m=>\u001b[39m ({}))) \u001b[36mas\u001b[39m { accessToken\u001b[33m?\u001b[39m\u001b[33m:\u001b[39m string\u001b[33m;\u001b[39m access_token\u001b[33m?\u001b[39m\u001b[33m:\u001b[39m string }\u001b[33m;\u001b[39m\u001b[0m\n\n    at signedInApi (F:\\App\\AppFront\\qa\\tests\\support\\api.ts:36:11)\n    at Object.api (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:194:17)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:41.303Z",
+                      "attachments": [],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\qa\\tests\\support\\api.ts",
+                        "column": 11,
+                        "line": 36
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-dc5d5b35c09b3ec509d8",
+              "file": "model-3d.e2e.ts",
+              "line": 313,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "rules.e2e.ts",
+      "file": "rules.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Rule check @J-RULES",
+          "file": "rules.e2e.ts",
+          "line": 70,
+          "column": 6,
+          "specs": [
+            {
+              "title": "RUL-001 running the rule check gives consistent totals",
+              "ok": false,
+              "tags": [
+                "J-RULES",
+                "RUL-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 28,
+                      "status": "failed",
+                      "duration": 1218,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:41.622Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\rules.e2e.ts-Rule-check-J--ce6cf-eck-gives-consistent-totals-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7e1151f9ed4038150837-63304fec1fe0571c45be",
+              "file": "rules.e2e.ts",
+              "line": 71,
+              "column": 3
+            },
+            {
+              "title": "RUL-002 no model means no rule result, never a pass",
+              "ok": false,
+              "tags": [
+                "J-RULES",
+                "RUL-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 29,
+                      "status": "failed",
+                      "duration": 1085,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:46.100Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\rules.e2e.ts-Rule-check-J--5c9e3-no-rule-result-never-a-pass-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7e1151f9ed4038150837-550ce38be6d972890a90",
+              "file": "rules.e2e.ts",
+              "line": 112,
+              "column": 3
+            },
+            {
+              "title": "RUL-003 going to export with serious findings asks once",
+              "ok": false,
+              "tags": [
+                "J-RULES",
+                "RUL-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 30,
+                      "status": "failed",
+                      "duration": 1279,
+                      "error": {
+                        "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m",
+                        "stack": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                          "column": 65,
+                          "line": 71
+                        },
+                        "snippet": "   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                            "column": 65,
+                            "line": 71
+                          },
+                          "message": "Error: setup: POST /api/auth/login (admin)\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m204\u001b[39m\nReceived: \u001b[31m429\u001b[39m\n\n   at fixtures.ts:71\n\n\u001b[0m \u001b[90m 69 |\u001b[39m     headers\u001b[33m:\u001b[39m { \u001b[33mOrigin\u001b[39m\u001b[33m:\u001b[39m readBaseUrl() }\u001b[33m,\u001b[39m\n \u001b[90m 70 |\u001b[39m   })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 71 |\u001b[39m   expect(login\u001b[33m.\u001b[39mstatus()\u001b[33m,\u001b[39m \u001b[32m'setup: POST /api/auth/login (admin)'\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[35m204\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m                                                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 72 |\u001b[39m }\n \u001b[90m 73 |\u001b[39m\n \u001b[90m 74 |\u001b[39m \u001b[90m/** A second, independent admin session (SAV-002 tab B): own context, own cookies. Caller closes the context. */\u001b[39m\u001b[0m\n\n    at signInAdminContext (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71:65)\n    at Object.adminPage (F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:234:5)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:18:46.757Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\rules.e2e.ts-Rule-check-J--0d2b1--serious-findings-asks-once-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts",
+                        "column": 65,
+                        "line": 71
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7e1151f9ed4038150837-ff96e3130ef3983eb9dc",
+              "file": "rules.e2e.ts",
+              "line": 144,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T05:16:49.132Z",
+    "duration": 120414.807,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 31,
+    "flaky": 0
+  }
+}

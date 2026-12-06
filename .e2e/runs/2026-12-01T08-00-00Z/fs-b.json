@@ -1,0 +1,924 @@
+{
+  "config": {
+    "configFile": "F:\\App\\AppFront\\e2e\\fullstack\\contract.config.ts",
+    "rootDir": "F:/App/AppFront/e2e/fullstack/contract",
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": "F:\\App\\AppFront\\e2e\\fullstack\\contract.globalSetup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "F:/App/AppFront/test-results/fullstack-contract",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "F:/App/AppFront/e2e/fullstack/contract",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.e2e\\.ts$/"
+        ],
+        "timeout": 900000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.45.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "drawing-set.e2e.ts",
+      "file": "drawing-set.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Drawing set review and build @J-DRAWING-SET",
+          "file": "drawing-set.e2e.ts",
+          "line": 220,
+          "column": 6,
+          "specs": [
+            {
+              "title": "SET-001 nothing is built until confirm, then exactly the new floors exist",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "SET-001",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 8,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.485Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-7db3216cc03dd7c788ee",
+              "file": "drawing-set.e2e.ts",
+              "line": 221,
+              "column": 3
+            },
+            {
+              "title": "SET-002 every machine guess is shown as a proposal, never as verified",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "SET-002",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.513Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-1393dd4cbcfd357e4a32",
+              "file": "drawing-set.e2e.ts",
+              "line": 295,
+              "column": 3
+            },
+            {
+              "title": "SET-003 the corrected type and floor are what gets built",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "SET-003",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.521Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-57a3b16c243ceb694410",
+              "file": "drawing-set.e2e.ts",
+              "line": 337,
+              "column": 3
+            },
+            {
+              "title": "SET-004 two plans on the same floor block confirmation",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "SET-004",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.530Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-62dadcc3feae526a9edd",
+              "file": "drawing-set.e2e.ts",
+              "line": 399,
+              "column": 3
+            },
+            {
+              "title": "SET-005 a set with no plan figure cannot build floors",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "SET-005",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 2,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.540Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-7d758b1556c3402d78ad",
+              "file": "drawing-set.e2e.ts",
+              "line": 434,
+              "column": 3
+            },
+            {
+              "title": "SET-007 a set never silently replaces a reviewed drawing",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "SET-007",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 2,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.554Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-b7017e4b0bd022a0920b",
+              "file": "drawing-set.e2e.ts",
+              "line": 465,
+              "column": 3
+            },
+            {
+              "title": "SET-008 set review corrections survive reload",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "SET-008",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.565Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-1bb6a963ba68a4b5a888",
+              "file": "drawing-set.e2e.ts",
+              "line": 531,
+              "column": 3
+            },
+            {
+              "title": "STK-001 edited floor values are used, untouched floors take the machine value",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "STK-001",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.576Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-576fbe0414f8926b5929",
+              "file": "drawing-set.e2e.ts",
+              "line": 593,
+              "column": 3
+            },
+            {
+              "title": "STK-002 disagreeing sources and unseen warnings block confirmation",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "STK-002",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_CONFLICT"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_CONFLICT is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.585Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-45381bfb247ccefc589a",
+              "file": "drawing-set.e2e.ts",
+              "line": 653,
+              "column": 3
+            },
+            {
+              "title": "ROOF-002 an unreadable roof plan asks the user to choose a roof shape",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "ROOF-002",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_NOROOF"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_NOROOF is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.595Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-027984e1a127505341e2",
+              "file": "drawing-set.e2e.ts",
+              "line": 714,
+              "column": 3
+            },
+            {
+              "title": "ROOF-003 \"Không dựng mái, tôi tự vẽ\" builds no roof",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "ROOF-003",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 2,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.605Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "562fac00ac3b22553195-436efde8948c67af3dfe",
+              "file": "drawing-set.e2e.ts",
+              "line": 759,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "house-model.e2e.ts",
+      "file": "house-model.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "House model @J-HOUSE-MODEL",
+          "file": "house-model.e2e.ts",
+          "line": 251,
+          "column": 6,
+          "specs": [
+            {
+              "title": "STK-003 accepting a floor-table proposal updates the stack and lists the moved floors",
+              "ok": true,
+              "tags": [
+                "J-HOUSE-MODEL",
+                "STK-003",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 3540000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.629Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "704ed7db168c0f11c6e9-db67c3478e295cbf5f20",
+              "file": "house-model.e2e.ts",
+              "line": 254,
+              "column": 3
+            },
+            {
+              "title": "STK-004 a proposal that could not be saved is never reported as accepted",
+              "ok": true,
+              "tags": [
+                "J-HOUSE-MODEL",
+                "STK-004",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 3540000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.637Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "704ed7db168c0f11c6e9-f20b48843f5bb0cbda6c",
+              "file": "house-model.e2e.ts",
+              "line": 319,
+              "column": 3
+            },
+            {
+              "title": "ROOF-001 the machine roof must be reviewed before the floor is ready, and the review sticks",
+              "ok": true,
+              "tags": [
+                "J-HOUSE-MODEL",
+                "ROOF-001",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 3540000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.647Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "704ed7db168c0f11c6e9-f323e99a6f553b774bba",
+              "file": "house-model.e2e.ts",
+              "line": 362,
+              "column": 3
+            },
+            {
+              "title": "M3D-006 the 3D model shows every floor stacked at its elevation with the roof on top",
+              "ok": true,
+              "tags": [
+                "J-HOUSE-MODEL",
+                "M3D-006",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 3540000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.658Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "704ed7db168c0f11c6e9-f8aa525a7757c79d2764",
+              "file": "house-model.e2e.ts",
+              "line": 398,
+              "column": 3
+            },
+            {
+              "title": "M3D-007 floor, room and area numbers agree across floor table, 3D and export for the whole house",
+              "ok": true,
+              "tags": [
+                "J-HOUSE-MODEL",
+                "M3D-007",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 3540000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.668Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "704ed7db168c0f11c6e9-083174c4b8a4561de07c",
+              "file": "house-model.e2e.ts",
+              "line": 492,
+              "column": 3
+            },
+            {
+              "title": "EXP-018 exporting the house includes every floor",
+              "ok": true,
+              "tags": [
+                "J-HOUSE-MODEL",
+                "EXP-018",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 3540000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.680Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "704ed7db168c0f11c6e9-eb21d74331111c170d5c",
+              "file": "house-model.e2e.ts",
+              "line": 556,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "main-flow.e2e.ts",
+      "file": "main-flow.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "End to end from a drawing set @J-DRAWING-SET",
+          "file": "main-flow.e2e.ts",
+          "line": 209,
+          "column": 6,
+          "specs": [
+            {
+              "title": "MAIN-002 drawing set → floors → stack → roof → 3D → export",
+              "ok": true,
+              "tags": [
+                "J-DRAWING-SET",
+                "MAIN-002",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_SET_HOUSE"
+                    },
+                    {
+                      "type": "skip",
+                      "description": "E2E_SET_HOUSE is not set: this scenario needs that fixture file (not verified)"
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "skipped",
+                      "duration": 1,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T07:32:12.702Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "7c0aa78fde07c5a660a5-28be70e8cca8a9a65ed0",
+              "file": "main-flow.e2e.ts",
+              "line": 210,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T07:32:09.865Z",
+    "duration": 2873.864,
+    "expected": 0,
+    "skipped": 18,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

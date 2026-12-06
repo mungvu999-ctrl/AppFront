@@ -1,0 +1,230 @@
+{
+  "reportPath": ".e2e/runs/2026-12-01T13-00-00Z/fs-a.json",
+  "startTime": "2026-12-01T13:02:25.869Z",
+  "durationMs": 156497.022,
+  "totals": {
+    "total": 7,
+    "passed": 4,
+    "failed": 3,
+    "flaky": 0,
+    "skipped": 0,
+    "inverted": 0
+  },
+  "globalErrors": [],
+  "tests": [
+    {
+      "file": "floor-review.e2e.ts",
+      "line": 340,
+      "title": "FLR-005 a machine-estimated scale is never shown as confirmed",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 20567,
+      "scenarioIds": [
+        "FLR-005"
+      ],
+      "error": "Error: precondition not met: N16 scale state {\"scaleState\":\"determined\",\"scaleSource\":\"pipeline\",\"scaleStatus\":\"unresolved\",\"scaleReasons\":[\"chain\"],\"walls\":6,\"rooms\":2}",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts:380",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\floor-review.e2e.ts-Floor--2ebcf-is-never-shown-as-confirmed-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "precondition: N16 reports a machine-estimated scale (estimated, pipeline, unresolved, no source conflict) with walls and rooms"
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 82,
+      "title": "UPL-001 engineer attaches a drawing to a floor",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 21797,
+      "scenarioIds": [
+        "UPL-001"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toHaveCount(expected)",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:160",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ddb3b-taches-a-drawing-to-a-floor-chromium\\test-failed-1.png",
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ddb3b-taches-a-drawing-to-a-floor-chromium\\test-failed-2.png",
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ddb3b-taches-a-drawing-to-a-floor-chromium\\test-failed-3.png"
+      ],
+      "videos": [],
+      "failedStep": "UPL-001.AC4: two files the app cannot place are both listed under 'Tệp chưa gán tầng'"
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 239,
+      "title": "QLT-001 a poor-quality drawing: pressing 'Vẫn xử lý' is the consent",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 10595,
+      "scenarioIds": [
+        "QLT-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 267,
+      "title": "QLT-002 a good-quality drawing continues without the acknowledgement box",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 28538,
+      "scenarioIds": [
+        "QLT-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 308,
+      "title": "PRC-001 processing finishes for every floor with a drawing",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 28072,
+      "scenarioIds": [
+        "PRC-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 367,
+      "title": "PRC-002 failed processing names the step and offers recovery",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 6154,
+      "scenarioIds": [
+        "PRC-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "model-3d.e2e.ts",
+      "line": 297,
+      "title": "M3D-003 a room's area is the same on every screen and in the export",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 31849,
+      "scenarioIds": [
+        "M3D-003"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toHaveAccessibleName(expected)",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:345",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-73ba7-ry-screen-and-in-the-export-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "M3D-003.AC1: the 3D area table, the 3D inspector and room review show the same area for 'Bếp'"
+    }
+  ],
+  "scenarios": {
+    "FLR-005": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "floor-review.e2e.ts:340 [chromium] failed"
+      ]
+    },
+    "UPL-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:82 [chromium] failed"
+      ]
+    },
+    "QLT-001": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:239 [chromium] passed"
+      ]
+    },
+    "QLT-002": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:267 [chromium] passed"
+      ]
+    },
+    "PRC-001": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:308 [chromium] passed"
+      ]
+    },
+    "PRC-002": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:367 [chromium] passed"
+      ]
+    },
+    "M3D-003": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "model-3d.e2e.ts:297 [chromium] failed"
+      ]
+    }
+  },
+  "untraced": []
+}

@@ -1,0 +1,50 @@
+{
+  "reportPath": ".e2e/runs/2026-12-01T13-20-00Z/fs-a.json",
+  "startTime": "2026-12-01T13:07:17.442Z",
+  "durationMs": 24228.573,
+  "totals": {
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "flaky": 0,
+    "skipped": 0,
+    "inverted": 0
+  },
+  "globalErrors": [],
+  "tests": [
+    {
+      "file": "intake.e2e.ts",
+      "line": 82,
+      "title": "UPL-001 engineer attaches a drawing to a floor",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 20709,
+      "scenarioIds": [
+        "UPL-001"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toContainText(expected)",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:144",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ddb3b-taches-a-drawing-to-a-floor-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "UPL-001.AC4: two files the app cannot place are both listed under 'Tệp chưa gán tầng'"
+    }
+  ],
+  "scenarios": {
+    "UPL-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:82 [chromium] failed"
+      ]
+    }
+  },
+  "untraced": []
+}

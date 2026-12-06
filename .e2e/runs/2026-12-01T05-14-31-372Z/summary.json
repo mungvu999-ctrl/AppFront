@@ -1,0 +1,139 @@
+{
+  "reportPath": ".e2e/runs/2026-12-01T05-00-00Z/mock.json",
+  "startTime": "2026-12-01T05:14:31.372Z",
+  "durationMs": 41520.58,
+  "totals": {
+    "total": 4,
+    "passed": 2,
+    "failed": 2,
+    "flaky": 0,
+    "skipped": 0,
+    "inverted": 0
+  },
+  "globalErrors": [],
+  "tests": [
+    {
+      "file": "contract/floor-review.spec.ts",
+      "line": 31,
+      "title": "FLR-005 a machine-estimated scale is never shown as confirmed",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 30132,
+      "scenarioIds": [
+        "FLR-005"
+      ],
+      "error": "Test timeout of 30000ms exceeded.",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\contract-floor-review-Floo-c1ea7-is-never-shown-as-confirmed-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "accept the machine estimate with 'Dùng tạm tỷ lệ máy ước lượng'"
+    },
+    {
+      "file": "contract/viewer-roles.spec.ts",
+      "line": 85,
+      "title": "FLR-003 viewer in floor review has no add, delete, draw, rename or merge actions",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 13103,
+      "scenarioIds": [
+        "FLR-003"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "contract/viewer-roles.spec.ts",
+      "line": 134,
+      "title": "UPL-006 viewer on the upload screen sees only the file list",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 6540,
+      "scenarioIds": [
+        "UPL-006"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "contract/viewer-roles.spec.ts",
+      "line": 172,
+      "title": "M3D-004 viewer in 3D can view and measure but not edit",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 35360,
+      "scenarioIds": [
+        "M3D-004"
+      ],
+      "error": "Error: expect(received).toBe(expected) // Object.is equality",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\contract\\viewer-roles.spec.ts:240",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\contract-viewer-roles-View-beaaa-ew-and-measure-but-not-edit-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "M3D-004.AC3: a point-to-point measurement shows a value"
+    }
+  ],
+  "scenarios": {
+    "FLR-005": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "contract/floor-review.spec.ts:31 [chromium] failed"
+      ]
+    },
+    "FLR-003": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "contract/viewer-roles.spec.ts:85 [chromium] passed"
+      ]
+    },
+    "UPL-006": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "contract/viewer-roles.spec.ts:134 [chromium] passed"
+      ]
+    },
+    "M3D-004": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "contract/viewer-roles.spec.ts:172 [chromium] failed"
+      ]
+    }
+  },
+  "untraced": []
+}

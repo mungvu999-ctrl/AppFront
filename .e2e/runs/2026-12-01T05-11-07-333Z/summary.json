@@ -1,0 +1,577 @@
+{
+  "reportPath": ".e2e/runs/2026-12-01T05-00-00Z/fs-b.json",
+  "startTime": "2026-12-01T05:11:07.333Z",
+  "durationMs": 96681.629,
+  "totals": {
+    "total": 18,
+    "passed": 0,
+    "failed": 18,
+    "flaky": 0,
+    "skipped": 0,
+    "inverted": 0
+  },
+  "globalErrors": [],
+  "tests": [
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 220,
+      "title": "SET-001 nothing is built until confirm, then exactly the new floors exist",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1109,
+      "scenarioIds": [
+        "SET-001"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-6b070-xactly-the-new-floors-exist-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 294,
+      "title": "SET-002 every machine guess is shown as a proposal, never as verified",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1763,
+      "scenarioIds": [
+        "SET-002"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-0e9d7--proposal-never-as-verified-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 336,
+      "title": "SET-003 the corrected type and floor are what gets built",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 927,
+      "scenarioIds": [
+        "SET-003"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-fc51b-d-floor-are-what-gets-built-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 398,
+      "title": "SET-004 two plans on the same floor block confirmation",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 4866,
+      "scenarioIds": [
+        "SET-004"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-a27cc-me-floor-block-confirmation-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 433,
+      "title": "SET-005 a set with no plan figure cannot build floors",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 2201,
+      "scenarioIds": [
+        "SET-005"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-4619e--figure-cannot-build-floors-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 464,
+      "title": "SET-007 a set never silently replaces a reviewed drawing",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 950,
+      "scenarioIds": [
+        "SET-007"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-004b6-replaces-a-reviewed-drawing-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 530,
+      "title": "SET-008 set review corrections survive reload",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 869,
+      "scenarioIds": [
+        "SET-008"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-9e0de--corrections-survive-reload-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 592,
+      "title": "STK-001 edited floor values are used, untouched floors take the machine value",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1124,
+      "scenarioIds": [
+        "STK-001"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-74209-oors-take-the-machine-value-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 652,
+      "title": "STK-002 disagreeing sources and unseen warnings block confirmation",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 960,
+      "scenarioIds": [
+        "STK-002"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-0e9c6-warnings-block-confirmation-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 713,
+      "title": "ROOF-002 an unreadable roof plan asks the user to choose a roof shape",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1232,
+      "scenarioIds": [
+        "ROOF-002"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-f4bd3-user-to-choose-a-roof-shape-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 758,
+      "title": "ROOF-003 \"Không dựng mái, tôi tự vẽ\" builds no roof",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1140,
+      "scenarioIds": [
+        "ROOF-003"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-8e319-ái-tôi-tự-vẽ-builds-no-roof-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 253,
+      "title": "STK-003 accepting a floor-table proposal updates the stack and lists the moved floors",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1000,
+      "scenarioIds": [
+        "STK-003"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\house-model.e2e.ts-House-m-1096b--and-lists-the-moved-floors-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 318,
+      "title": "STK-004 a proposal that could not be saved is never reported as accepted",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1082,
+      "scenarioIds": [
+        "STK-004"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\house-model.e2e.ts-House-m-859d0--never-reported-as-accepted-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 361,
+      "title": "ROOF-001 the machine roof must be reviewed before the floor is ready, and the review sticks",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1103,
+      "scenarioIds": [
+        "ROOF-001"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\house-model.e2e.ts-House-m-6511a-ready-and-the-review-sticks-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 397,
+      "title": "M3D-006 the 3D model shows every floor stacked at its elevation with the roof on top",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 903,
+      "scenarioIds": [
+        "M3D-006"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\house-model.e2e.ts-House-m-85451-vation-with-the-roof-on-top-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 491,
+      "title": "M3D-007 floor, room and area numbers agree across floor table, 3D and export for the whole house",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 994,
+      "scenarioIds": [
+        "M3D-007"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\house-model.e2e.ts-House-m-03243--export-for-the-whole-house-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 555,
+      "title": "EXP-018 exporting the house includes every floor",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1062,
+      "scenarioIds": [
+        "EXP-018"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\house-model.e2e.ts-House-m-0e500--house-includes-every-floor-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "main-flow.e2e.ts",
+      "line": 209,
+      "title": "MAIN-002 drawing set → floors → stack → roof → 3D → export",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1045,
+      "scenarioIds": [
+        "MAIN-002"
+      ],
+      "error": "Error: browserContext.newPage: Executable doesn't exist at C:\\Users\\mxuan\\AppData\\Local\\ms-playwright\\ffmpeg-1009\\ffmpeg-win64.exe",
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\main-flow.e2e.ts-End-to-en-f2004--stack-→-roof-→-3D-→-export-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    }
+  ],
+  "scenarios": {
+    "SET-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:220 [chromium] failed"
+      ]
+    },
+    "SET-002": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:294 [chromium] failed"
+      ]
+    },
+    "SET-003": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:336 [chromium] failed"
+      ]
+    },
+    "SET-004": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:398 [chromium] failed"
+      ]
+    },
+    "SET-005": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:433 [chromium] failed"
+      ]
+    },
+    "SET-007": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:464 [chromium] failed"
+      ]
+    },
+    "SET-008": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:530 [chromium] failed"
+      ]
+    },
+    "STK-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:592 [chromium] failed"
+      ]
+    },
+    "STK-002": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:652 [chromium] failed"
+      ]
+    },
+    "ROOF-002": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:713 [chromium] failed"
+      ]
+    },
+    "ROOF-003": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:758 [chromium] failed"
+      ]
+    },
+    "STK-003": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:253 [chromium] failed"
+      ]
+    },
+    "STK-004": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:318 [chromium] failed"
+      ]
+    },
+    "ROOF-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:361 [chromium] failed"
+      ]
+    },
+    "M3D-006": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:397 [chromium] failed"
+      ]
+    },
+    "M3D-007": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:491 [chromium] failed"
+      ]
+    },
+    "EXP-018": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:555 [chromium] failed"
+      ]
+    },
+    "MAIN-002": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "main-flow.e2e.ts:209 [chromium] failed"
+      ]
+    }
+  },
+  "untraced": []
+}

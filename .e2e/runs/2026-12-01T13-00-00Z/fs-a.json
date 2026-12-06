@@ -1,0 +1,628 @@
+{
+  "config": {
+    "configFile": "F:\\App\\AppFront\\e2e\\fullstack\\contract.config.ts",
+    "rootDir": "F:/App/AppFront/e2e/fullstack/contract",
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": "F:\\App\\AppFront\\e2e\\fullstack\\contract.globalSetup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "F:/App/AppFront/test-results/fullstack-contract",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "F:/App/AppFront/e2e/fullstack/contract",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.e2e\\.ts$/"
+        ],
+        "timeout": 900000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.45.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "floor-review.e2e.ts",
+      "file": "floor-review.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Floor review @J-FLOOR-REVIEW",
+          "file": "floor-review.e2e.ts",
+          "line": 101,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FLR-005 a machine-estimated scale is never shown as confirmed",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-005",
+                "fs-b"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "needs-env-file",
+                      "description": "E2E_ESTIMATE_PNG"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "failed",
+                      "duration": 20567,
+                      "error": {
+                        "message": "Error: precondition not met: N16 scale state {\"scaleState\":\"determined\",\"scaleSource\":\"pipeline\",\"scaleStatus\":\"unresolved\",\"scaleReasons\":[\"chain\"],\"walls\":6,\"rooms\":2}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                        "stack": "Error: precondition not met: N16 scale state {\"scaleState\":\"determined\",\"scaleSource\":\"pipeline\",\"scaleStatus\":\"unresolved\",\"scaleReasons\":[\"chain\"],\"walls\":6,\"rooms\":2}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts:380:87\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts:355:7",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts",
+                          "column": 87,
+                          "line": 380
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 378 |\u001b[39m           state\u001b[33m.\u001b[39mwalls \u001b[33m>=\u001b[39m \u001b[35m1\u001b[39m \u001b[33m&&\u001b[39m\n \u001b[90m 379 |\u001b[39m           state\u001b[33m.\u001b[39mrooms \u001b[33m>=\u001b[39m \u001b[35m1\u001b[39m\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 380 |\u001b[39m         expect(met\u001b[33m,\u001b[39m \u001b[32m`precondition not met: N16 scale state ${JSON.stringify(state)}`\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 381 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 382 |\u001b[39m\n \u001b[90m 383 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m\"on the scale screen accept the machine estimate ('Dùng tạm tỷ lệ máy ước lượng')\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts",
+                            "column": 87,
+                            "line": 380
+                          },
+                          "message": "Error: precondition not met: N16 scale state {\"scaleState\":\"determined\",\"scaleSource\":\"pipeline\",\"scaleStatus\":\"unresolved\",\"scaleReasons\":[\"chain\"],\"walls\":6,\"rooms\":2}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\n\u001b[0m \u001b[90m 378 |\u001b[39m           state\u001b[33m.\u001b[39mwalls \u001b[33m>=\u001b[39m \u001b[35m1\u001b[39m \u001b[33m&&\u001b[39m\n \u001b[90m 379 |\u001b[39m           state\u001b[33m.\u001b[39mrooms \u001b[33m>=\u001b[39m \u001b[35m1\u001b[39m\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 380 |\u001b[39m         expect(met\u001b[33m,\u001b[39m \u001b[32m`precondition not met: N16 scale state ${JSON.stringify(state)}`\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 381 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 382 |\u001b[39m\n \u001b[90m 383 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m\"on the scale screen accept the machine estimate ('Dùng tạm tỷ lệ máy ước lượng')\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts:380:87\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts:355:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: N16 reports a machine-estimated scale (estimated, pipeline, unresolved, no source conflict) with walls and rooms",
+                          "duration": 371,
+                          "error": {
+                            "message": "Error: precondition not met: N16 scale state {\"scaleState\":\"determined\",\"scaleSource\":\"pipeline\",\"scaleStatus\":\"unresolved\",\"scaleReasons\":[\"chain\"],\"walls\":6,\"rooms\":2}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m",
+                            "stack": "Error: precondition not met: N16 scale state {\"scaleState\":\"determined\",\"scaleSource\":\"pipeline\",\"scaleStatus\":\"unresolved\",\"scaleReasons\":[\"chain\"],\"walls\":6,\"rooms\":2}\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts:380:87\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts:355:7",
+                            "location": {
+                              "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts",
+                              "column": 87,
+                              "line": 380
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 378 |\u001b[39m           state\u001b[33m.\u001b[39mwalls \u001b[33m>=\u001b[39m \u001b[35m1\u001b[39m \u001b[33m&&\u001b[39m\n \u001b[90m 379 |\u001b[39m           state\u001b[33m.\u001b[39mrooms \u001b[33m>=\u001b[39m \u001b[35m1\u001b[39m\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 380 |\u001b[39m         expect(met\u001b[33m,\u001b[39m \u001b[32m`precondition not met: N16 scale state ${JSON.stringify(state)}`\u001b[39m)\u001b[33m.\u001b[39mtoBe(\u001b[36mtrue\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 381 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 382 |\u001b[39m\n \u001b[90m 383 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m\"on the scale screen accept the machine estimate ('Dùng tạm tỷ lệ máy ước lượng')\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-01T13:02:28.797Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\floor-review.e2e.ts-Floor--2ebcf-is-never-shown-as-confirmed-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts",
+                        "column": 87,
+                        "line": 380
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-62b979992c6b776356f5",
+              "file": "floor-review.e2e.ts",
+              "line": 340,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "intake.e2e.ts",
+      "file": "intake.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Intake: upload, quality, processing @J-INTAKE",
+          "file": "intake.e2e.ts",
+          "line": 81,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UPL-001 engineer attaches a drawing to a floor",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "UPL-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "status": "failed",
+                      "duration": 21797,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nCall log:\n  \u001b[2m- expect.toHaveCount with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nCall log:\n  \u001b[2m- expect.toHaveCount with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:160:33\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:141:7",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts",
+                          "column": 33,
+                          "line": 160
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 158 |\u001b[39m           }\u001b[33m,\u001b[39m\n \u001b[90m 159 |\u001b[39m         ])\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 160 |\u001b[39m         \u001b[36mawait\u001b[39m expect(trayFiles)\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 161 |\u001b[39m         \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'region'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Tệp chưa gán tầng'\u001b[39m }))\u001b[33m.\u001b[39mtoContainText(\n \u001b[90m 162 |\u001b[39m           \u001b[32m'drawing-x.png'\u001b[39m\u001b[33m,\u001b[39m\n \u001b[90m 163 |\u001b[39m         )\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts",
+                            "column": 33,
+                            "line": 160
+                          },
+                          "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nCall log:\n  \u001b[2m- expect.toHaveCount with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\n\n\u001b[0m \u001b[90m 158 |\u001b[39m           }\u001b[33m,\u001b[39m\n \u001b[90m 159 |\u001b[39m         ])\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 160 |\u001b[39m         \u001b[36mawait\u001b[39m expect(trayFiles)\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 161 |\u001b[39m         \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'region'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Tệp chưa gán tầng'\u001b[39m }))\u001b[33m.\u001b[39mtoContainText(\n \u001b[90m 162 |\u001b[39m           \u001b[32m'drawing-x.png'\u001b[39m\u001b[33m,\u001b[39m\n \u001b[90m 163 |\u001b[39m         )\u001b[33m;\u001b[39m\u001b[0m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:160:33\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:141:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: every floor has no drawing; the first card on screen is not the target floor",
+                          "duration": 1173
+                        },
+                        {
+                          "title": "choose drawing.png (one file the app cannot place by name)",
+                          "duration": 41
+                        },
+                        {
+                          "title": "UPL-001.AC1: drawing.png is attached to the first floor without a drawing, which shows 'Đã tự gán tệp vào tầng này — kiểm tra lại cho đúng tầng'",
+                          "duration": 49
+                        },
+                        {
+                          "title": "move it to the target floor with 'Gán cho tầng khác'",
+                          "duration": 381
+                        },
+                        {
+                          "title": "UPL-001.AC2: the floor shows 'Đã có bản vẽ' and no longer 'Chưa có bản vẽ'",
+                          "duration": 402
+                        },
+                        {
+                          "title": "UPL-001.AC3: no file is left under 'Tệp chưa gán tầng' (absent or empty)",
+                          "duration": 13
+                        },
+                        {
+                          "title": "UPL-001.AC4: two files the app cannot place are both listed under 'Tệp chưa gán tầng'",
+                          "duration": 15920,
+                          "error": {
+                            "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nCall log:\n  \u001b[2m- expect.toHaveCount with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n",
+                            "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\nExpected: \u001b[32m2\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nCall log:\n  \u001b[2m- expect.toHaveCount with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Tệp chưa gán tầng' }).getByRole('listitem')\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\u001b[2m  -   locator resolved to 0 elements\u001b[22m\n\u001b[2m  -   unexpected value \"0\"\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:160:33\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:141:7",
+                            "location": {
+                              "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts",
+                              "column": 33,
+                              "line": 160
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 158 |\u001b[39m           }\u001b[33m,\u001b[39m\n \u001b[90m 159 |\u001b[39m         ])\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 160 |\u001b[39m         \u001b[36mawait\u001b[39m expect(trayFiles)\u001b[33m.\u001b[39mtoHaveCount(\u001b[35m2\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                 \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 161 |\u001b[39m         \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'region'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Tệp chưa gán tầng'\u001b[39m }))\u001b[33m.\u001b[39mtoContainText(\n \u001b[90m 162 |\u001b[39m           \u001b[32m'drawing-x.png'\u001b[39m\u001b[33m,\u001b[39m\n \u001b[90m 163 |\u001b[39m         )\u001b[33m;\u001b[39m\u001b[0m"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-01T13:02:51.495Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ddb3b-taches-a-drawing-to-a-floor-chromium\\test-failed-1.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ddb3b-taches-a-drawing-to-a-floor-chromium\\test-failed-2.png"
+                        },
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ddb3b-taches-a-drawing-to-a-floor-chromium\\test-failed-3.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts",
+                        "column": 33,
+                        "line": 160
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-01e870795b8327c385b0",
+              "file": "intake.e2e.ts",
+              "line": 82,
+              "column": 3
+            },
+            {
+              "title": "QLT-001 a poor-quality drawing: pressing 'Vẫn xử lý' is the consent",
+              "ok": true,
+              "tags": [
+                "J-INTAKE",
+                "QLT-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "passed",
+                      "duration": 10595,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "open the quality report",
+                          "duration": 133
+                        },
+                        {
+                          "title": "QLT-001.AC1: 'Báo cáo chất lượng' shows 'Cần chú ý' with a finding at level 'Kém'",
+                          "duration": 1060
+                        },
+                        {
+                          "title": "QLT-001.AC2: one press of 'Vẫn xử lý' is the consent and opens the pipeline, no acknowledgement checkbox",
+                          "duration": 230
+                        }
+                      ],
+                      "startTime": "2026-12-01T13:03:16.110Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-0e7cf8168d5ec7568f77",
+              "file": "intake.e2e.ts",
+              "line": 239,
+              "column": 3
+            },
+            {
+              "title": "QLT-002 a good-quality drawing continues without the acknowledgement box",
+              "ok": true,
+              "tags": [
+                "J-INTAKE",
+                "QLT-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "passed",
+                      "duration": 28538,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: every quality metric reads 'Tốt' (otherwise the fixture drawing is wrong)",
+                          "duration": 1178
+                        },
+                        {
+                          "title": "QLT-002.AC1: the box 'Tôi đã đọc cảnh báo và vẫn muốn xử lý bản vẽ này' is not shown",
+                          "duration": 13
+                        },
+                        {
+                          "title": "QLT-002.AC2: 'Bắt đầu xử lý' opens the pipeline",
+                          "duration": 81
+                        }
+                      ],
+                      "startTime": "2026-12-01T13:03:27.252Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-0ee12ac39245e2f13434",
+              "file": "intake.e2e.ts",
+              "line": 267,
+              "column": 3
+            },
+            {
+              "title": "PRC-001 processing finishes for every floor with a drawing",
+              "ok": true,
+              "tags": [
+                "J-INTAKE",
+                "PRC-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "PRC-001 unchecked scale by floor",
+                      "description": "{\"L-01M8RV8V46GS2733E3GYPTPHFH\":false,\"L-01M8RV8V4BNH9AW7YC05V3PRS0\":false}"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "passed",
+                      "duration": 28072,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "open the processing screen",
+                          "duration": 136
+                        },
+                        {
+                          "title": "PRC-001.AC1: 'Đã xử lý xong N/N tầng' with N = floors with drawings",
+                          "duration": 18227
+                        },
+                        {
+                          "title": "precondition: read from N16 whether each processed floor still has an unchecked scale",
+                          "duration": 719
+                        },
+                        {
+                          "title": "PRC-001.AC2: 'Sang Duyệt tầng' opens the scale step of a processed floor when its scale is unchecked, otherwise its wall review",
+                          "duration": 93
+                        }
+                      ],
+                      "startTime": "2026-12-01T13:03:55.806Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-57a8f95e2279c16c7cca",
+              "file": "intake.e2e.ts",
+              "line": 308,
+              "column": 3
+            },
+            {
+              "title": "PRC-002 failed processing names the step and offers recovery",
+              "ok": true,
+              "tags": [
+                "J-INTAKE",
+                "PRC-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "passed",
+                      "duration": 6154,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "open the processing screen and wait for the failure",
+                          "duration": 160
+                        },
+                        {
+                          "title": "PRC-002.AC1: an error is shown and, for this file failure, no 'Sao chép mã lỗi' is offered",
+                          "duration": 1019
+                        },
+                        {
+                          "title": "PRC-002.AC2: the message reads 'Bước Tiền xử lý ở Tầng 1 không hoàn tất được.' followed by 'Tệp bản vẽ bị hỏng nên không mở được.'",
+                          "duration": 6
+                        },
+                        {
+                          "title": "PRC-002.AC3: 'Chọn tệp khác hoặc tải bản vẽ rõ hơn' is offered",
+                          "duration": 15
+                        },
+                        {
+                          "title": "PRC-002.AC4: 'Đã xử lý xong N/N tầng' is not shown",
+                          "duration": 10
+                        }
+                      ],
+                      "startTime": "2026-12-01T13:04:23.896Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-8f3ff75a852e6f628c63",
+              "file": "intake.e2e.ts",
+              "line": 367,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "model-3d.e2e.ts",
+      "file": "model-3d.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "3D model @J-3D-MODEL",
+          "file": "model-3d.e2e.ts",
+          "line": 186,
+          "column": 6,
+          "specs": [
+            {
+              "title": "M3D-003 a room's area is the same on every screen and in the export",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "failed",
+                      "duration": 31849,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\nExpected pattern: \u001b[32m/, 13,93 m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\nExpected pattern: \u001b[32m/, 13,93 m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:345:11\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:337:7",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                          "column": 11,
+                          "line": 345
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 343 |\u001b[39m             name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`^Xem cách tính và khuôn hình vào phòng ${esc(room)}, `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m)\u001b[33m,\u001b[39m\n \u001b[90m 344 |\u001b[39m           })\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 345 |\u001b[39m         )\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`, ${esc(areaText)}`\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m))\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 346 |\u001b[39m         \u001b[36mawait\u001b[39m table\n \u001b[90m 347 |\u001b[39m           \u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m {\n \u001b[90m 348 |\u001b[39m             name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`^Xem cách tính và khuôn hình vào phòng ${esc(room)}, `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m)\u001b[33m,\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                            "column": 11,
+                            "line": 345
+                          },
+                          "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\nExpected pattern: \u001b[32m/, 13,93 m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\u001b[22m\n\n\n\u001b[0m \u001b[90m 343 |\u001b[39m             name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`^Xem cách tính và khuôn hình vào phòng ${esc(room)}, `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m)\u001b[33m,\u001b[39m\n \u001b[90m 344 |\u001b[39m           })\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 345 |\u001b[39m         )\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`, ${esc(areaText)}`\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m))\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 346 |\u001b[39m         \u001b[36mawait\u001b[39m table\n \u001b[90m 347 |\u001b[39m           \u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m {\n \u001b[90m 348 |\u001b[39m             name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`^Xem cách tính và khuôn hình vào phòng ${esc(room)}, `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m)\u001b[33m,\u001b[39m\u001b[0m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:345:11\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:337:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [
+                        {
+                          "text": "[contract] API error: GET /api/projects/prj_01M8RV9WJG0K1M8NBSASNSPKYW/lighting-bakes/latest → 404 code=NOT_FOUND requestId=3f1102e2-2ea9-4646-93d4-56918e8252e2\n"
+                        }
+                      ],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: room review shows the area of 'Bếp'",
+                          "duration": 1291
+                        },
+                        {
+                          "title": "M3D-003.AC2: the exported .json gives the same clear (thông thủy) area for 'Bếp' (clearAreaM2)",
+                          "duration": 1385
+                        },
+                        {
+                          "title": "M3D-003.AC1: the 3D area table, the 3D inspector and room review show the same area for 'Bếp'",
+                          "duration": 23325,
+                          "error": {
+                            "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\nExpected pattern: \u001b[32m/, 13,93 m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\u001b[22m\n",
+                            "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\nExpected pattern: \u001b[32m/, 13,93 m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('region', { name: 'Bảng diện tích phòng' }).getByRole('button', { name: /^Xem cách tính và khuôn hình vào phòng Bếp, /u })\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:345:11\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:337:7",
+                            "location": {
+                              "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                              "column": 11,
+                              "line": 345
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 343 |\u001b[39m             name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`^Xem cách tính và khuôn hình vào phòng ${esc(room)}, `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m)\u001b[33m,\u001b[39m\n \u001b[90m 344 |\u001b[39m           })\u001b[33m,\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 345 |\u001b[39m         )\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`, ${esc(areaText)}`\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m))\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m           \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 346 |\u001b[39m         \u001b[36mawait\u001b[39m table\n \u001b[90m 347 |\u001b[39m           \u001b[33m.\u001b[39mgetByRole(\u001b[32m'button'\u001b[39m\u001b[33m,\u001b[39m {\n \u001b[90m 348 |\u001b[39m             name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m`^Xem cách tính và khuôn hình vào phòng ${esc(room)}, `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m)\u001b[33m,\u001b[39m\u001b[0m"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-01T13:04:30.106Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-73ba7-ry-screen-and-in-the-export-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                        "column": 11,
+                        "line": 345
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-3fbb654491a1e815aeb8",
+              "file": "model-3d.e2e.ts",
+              "line": 297,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T13:02:25.869Z",
+    "duration": 156497.022,
+    "expected": 4,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

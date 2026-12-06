@@ -1,0 +1,1848 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-11-30T14:14:52.203Z",
+  "updatedAt": "2026-12-01T13:18:09.014Z",
+  "phases": {
+    "setup": {
+      "status": "complete",
+      "updatedAt": "2026-11-30T14:14:52.205Z",
+      "artifacts": [
+        ".e2e/config.json"
+      ]
+    },
+    "discover": {
+      "status": "complete",
+      "updatedAt": "2026-11-30T16:52:09.324Z",
+      "artifacts": []
+    },
+    "critique": {
+      "status": "complete",
+      "updatedAt": "2026-11-30T16:37:06.049Z",
+      "artifacts": []
+    },
+    "freeze": {
+      "status": "complete",
+      "updatedAt": "2026-12-01T12:35:54.864Z",
+      "artifacts": [
+        ".e2e/scenarios.json",
+        ".e2e/contract.lock.json"
+      ],
+      "note": "spec v3: 0 newly approved, 7 accepted change(s)"
+    },
+    "plan": {
+      "status": "complete",
+      "updatedAt": "2026-12-01T12:48:53.089Z",
+      "artifacts": [],
+      "note": "reset: spec changed to v3"
+    },
+    "implement": {
+      "status": "complete",
+      "updatedAt": "2026-12-01T13:02:13.118Z",
+      "artifacts": [],
+      "note": "reset: spec changed to v3"
+    },
+    "run": {
+      "status": "complete",
+      "updatedAt": "2026-12-01T05:15:42.486Z",
+      "artifacts": []
+    },
+    "heal": {
+      "status": "complete",
+      "updatedAt": "2026-12-01T13:08:57.743Z",
+      "artifacts": []
+    },
+    "audit": {
+      "status": "complete",
+      "updatedAt": "2026-12-01T13:18:08.860Z",
+      "artifacts": [],
+      "note": "reset: spec changed to v3"
+    }
+  },
+  "approvals": [
+    {
+      "id": "APR-001",
+      "scope": "spec",
+      "status": "superseded",
+      "approvedBy": "owner (remote chat; recorded by Claude)",
+      "approvedAt": "2026-11-30T17:42:57.325Z",
+      "binding": {
+        "specVersion": 1,
+        "lockHash": "087e026be00c1df1e03cabe7db704fbb0a33a4d2425b49808c2ddcb3364a1b0e"
+      },
+      "note": "Owner wrote 'Duyệt' then 'Đang remote ko chạy lệnh đc b chạy đu' on 2026-12-01; recorded by Claude on that instruction"
+    },
+    {
+      "id": "APR-002",
+      "scope": "spec",
+      "status": "superseded",
+      "approvedBy": "owner (remote chat; recorded by Claude)",
+      "approvedAt": "2026-11-30T18:16:23.727Z",
+      "binding": {
+        "specVersion": 2,
+        "lockHash": "bab1e46cf73d93491b9993734d391d150571fe34a81a3c94644934538e2c2877"
+      },
+      "note": "Owner chose recommendation 1 ('Oke lam đi', 2026-12-01): accept CR-002..011, reject CR-001,012-015"
+    },
+    {
+      "id": "APR-003",
+      "scope": "plan",
+      "status": "superseded",
+      "approvedBy": "owner (remote chat; recorded by Claude)",
+      "approvedAt": "2026-12-01T04:14:16.817Z",
+      "binding": {
+        "specVersion": 2,
+        "lockHash": "bab1e46cf73d93491b9993734d391d150571fe34a81a3c94644934538e2c2877",
+        "planHash": "7f95a4238214ded7742b930ceb07e6fb44fd0a93a68ed2afa85a9c81c88d8f63"
+      },
+      "note": "Owner wrote in chat 2026-12-01: 'Duyệt cả hai' (approve plan and db-data)"
+    },
+    {
+      "id": "APR-004",
+      "scope": "db-data",
+      "status": "active",
+      "approvedBy": "owner (remote chat; recorded by Claude)",
+      "approvedAt": "2026-12-01T04:14:16.966Z",
+      "binding": {},
+      "note": "Owner wrote in chat 2026-12-01: 'Duyệt cả hai'. Scope: fullstack tests create/delete their own projects in the local AppBack compose DB and invite an engineer via Mailpit."
+    },
+    {
+      "id": "APR-005",
+      "scope": "spec",
+      "status": "active",
+      "approvedBy": "owner (remote chat; recorded by Claude)",
+      "approvedAt": "2026-12-01T12:35:54.832Z",
+      "binding": {
+        "specVersion": 3,
+        "lockHash": "212078c8327dfab06cfb539ccb3398f5952feefa4c626ab7b3930c7bf8b8dd9b"
+      },
+      "note": "Owner wrote 'Đồng ý cả 7' (CR-016..CR-022) then 'Duyệt đặc tả' on 2026-12-01 after reviewing the 7 edited scenarios."
+    },
+    {
+      "id": "APR-006",
+      "scope": "plan",
+      "status": "active",
+      "approvedBy": "owner (remote chat; recorded by Claude)",
+      "approvedAt": "2026-12-01T12:51:09.374Z",
+      "binding": {
+        "specVersion": 3,
+        "lockHash": "212078c8327dfab06cfb539ccb3398f5952feefa4c626ab7b3930c7bf8b8dd9b",
+        "planHash": "14acee6aebe283ecf4b2e1c4e81013ae1cb8366b886126d1f12d70e410d96da3"
+      },
+      "note": "Owner wrote 'Duyệt plan' on 2026-12-01 after the v3 plan summary (7 changed scenarios, FLR-005 on profile B with a guard step)."
+    }
+  ],
+  "changeRequests": [
+    {
+      "id": "CR-001",
+      "scenarioId": "EXP-001",
+      "reason": "AC2: 'Đã xuất <tên tệp>' is never visibly shown. The app only announces it in an sr-only role=status live region (src/screens/export/ExportPanel/ExportPanel.tsx:272,334); there is no toast. Same applies to EXP-003.AC5.",
+      "status": "rejected",
+      "createdAt": "2026-11-30T18:07:03.492Z",
+      "proposedChange": "Owner decides: accept the status-region announcement as 'shown' (assert via getByRole('status')), or require a visible message (app-code change).",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:34.026Z"
+    },
+    {
+      "id": "CR-002",
+      "scenarioId": "EXP-003",
+      "reason": "AC1: the quoted sentence 'Còn tầng chưa được duyệt. Vẫn xuất được, nhưng nên kiểm tra lại trước.' is not rendered; the preflight row says 'Còn N tầng chưa duyệt: <tên>.' (exportPanelGateway.ts approvalLabel). AC2: the scope badge reads 'Chưa duyệt' (ExportPanelOptions.tsx:69); 'Tầng chưa được duyệt — vẫn chọn được để xuất.' does not exist in the UI. AC5 shares the EXP-001 announcement issue.",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:03.853Z",
+      "proposedChange": "Reword AC1/AC2 to the runtime texts, or keep them and request the copy as an app change.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:32.208Z"
+    },
+    {
+      "id": "CR-003",
+      "scenarioId": "UPL-001",
+      "reason": "AC2: 'Đã gắn kèm' is not rendered. An attached floor's status label is 'Đã có bản vẽ' (src/screens/upload/FloorUploadScreen/useFloorUploadScreen.ts:132); 'Đã gắn kèm' exists only in vi.json.",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:04.076Z",
+      "proposedChange": "AC2: '<floorName>' shows 'Đã có bản vẽ' and no longer shows 'Chưa có bản vẽ'.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:32.379Z"
+    },
+    {
+      "id": "CR-004",
+      "scenarioId": "QLT-001",
+      "reason": "Behaviour contradicts AC2 and the tick action: the quality gate has no acknowledgement checkbox (useInputQualityGate.ts:1316 'Không còn ô tích: ... lượt bấm là sự đồng ý'); pressing 'Tiếp tục xử lý' with a 'Kém' metric records consent and navigates straight to /pipeline. 'Đánh dấu ô xác nhận bên trên rồi thử lại.' exists only in vi.json. AC1: the findings heading is 'Cần chú ý' (InputQualityGateReportPanel.tsx:80), not 'Phát hiện'.",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:04.319Z",
+      "proposedChange": "Owner decides whether the checkbox is required (then app change) or the scenario is rewritten to the click-is-consent design.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:32.564Z"
+    },
+    {
+      "id": "CR-005",
+      "scenarioId": "PRC-001",
+      "reason": "AC1: runtime summary is 'Đã xử lý xong N/N tầng' (src/screens/pipeline/ProcessingScreen/useProcessingScreen.ts:202), not 'Đã xong N/N tầng'. Exact-text assertion will fail.",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:04.547Z",
+      "proposedChange": "AC1: 'Đã xử lý xong N/N tầng' (or accept both wordings).",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:32.775Z"
+    },
+    {
+      "id": "CR-006",
+      "scenarioId": "MAIN-001",
+      "reason": "AC1 uses 'Đã xong N/N tầng'; runtime says 'Đã xử lý xong N/N tầng' (useProcessingScreen.ts:202). AC3 'file name contains the floor name': the .glb name uses a diacritic-free slug of the floor name (src/lib/export/exportGlb.ts buildGlbFileName/formatLevelRange), so a Vietnamese floor name never appears literally.",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:04.708Z",
+      "proposedChange": "AC1 runtime wording; AC3 'contains the slug of the floor name'.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:32.938Z"
+    },
+    {
+      "id": "CR-007",
+      "scenarioId": "MAIN-002",
+      "reason": "AC2 uses 'Đã xong N/N tầng'; runtime says 'Đã xử lý xong N/N tầng' (useProcessingScreen.ts:202).",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:04.871Z",
+      "proposedChange": "AC2: 'Đã xử lý xong N/N tầng' with N = plan floors.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:33.119Z"
+    },
+    {
+      "id": "CR-008",
+      "scenarioId": "EXP-002",
+      "reason": "AC2: the .glb file name is <project-slug>_<floor-slug>_<timestamp>.glb with diacritics removed (src/lib/export/exportGlb.ts:150-173). For a normal floor name such as 'Tầng 1' the file name never contains '<floorName>'. The plan uses an ASCII floor name so the AC stays verifiable, which hides the gap for real names.",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:05.051Z",
+      "proposedChange": "AC2: the file name contains the floor name's diacritic-free slug.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:33.331Z"
+    },
+    {
+      "id": "CR-009",
+      "scenarioId": "RUL-002",
+      "reason": "AC3: no control named 'Chạy kiểm tra lại' exists anywhere in the UI; the rule report's re-run button is 'Kiểm tra lại' (src/screens/rules/RuleReport/RuleReport.tsx:326). AC3 as written passes vacuously even if a re-run is offered.",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:20.567Z",
+      "proposedChange": "AC3: 'Kiểm tra lại' is absent or disabled.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:33.521Z"
+    },
+    {
+      "id": "CR-010",
+      "scenarioId": "RUL-001",
+      "reason": "Action 'Press Chạy kiểm tra lại' cannot be performed: the button is labelled 'Kiểm tra lại' (RuleReport.tsx:326).",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:20.697Z",
+      "proposedChange": "Action: press 'Kiểm tra lại'.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:33.708Z"
+    },
+    {
+      "id": "CR-011",
+      "scenarioId": "FLR-003",
+      "reason": "AC1: walls and rooms review state the role ('Bạn đang xem với vai người xem…'), but objects review's read-only notice does not mention the viewer role: 'Mặt bằng vẫn xem được, nhưng chỉ chọn xem được trong danh sách, không sửa được đối tượng nào…' (src/screens/qc/ObjectLayerReview/objectLayerSymbols.ts:388). AC1 fails on objects review.",
+      "status": "accepted",
+      "createdAt": "2026-11-30T18:07:20.827Z",
+      "proposedChange": "Owner decides: AC1 accepts a read-only statement on objects review, or the copy is changed (app change).",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:33.873Z"
+    },
+    {
+      "id": "CR-012",
+      "scenarioId": "M3D-001",
+      "reason": "AC1 names the 3D view 'Khung nhìn mô hình'. That accessible name exists only in the unrouted ViewerShell (src/screens/viewer/ViewerShell/ViewerViewport.tsx). /projects/<id>/3d redirects to /editor3d.html (Pascal page, src/routes/viewerRedirects.tsx Pascal3dPage), whose canvas has no such name.",
+      "status": "rejected",
+      "createdAt": "2026-11-30T18:07:21.158Z",
+      "proposedChange": "AC1 without the name ('the 3D view renders the building, not blank'), or add aria-label 'Khung nhìn mô hình' to the Pascal canvas (app-code).",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:34.215Z"
+    },
+    {
+      "id": "CR-013",
+      "scenarioId": "M3D-003",
+      "reason": "AC1 reads the room area in 'the 3D area table' and 'the 3D property inspector'. The routed /3d (Pascal page) has no area table; the only room area there is the 'Đi tới phòng' list ('Phòng khách, 18 m²', 1 decimal; src/pascal-page/upstream/components/viewer-toolbar.tsx:431). The area table (RoomAreaPanel) belongs to the unrouted Viewer3D.",
+      "status": "rejected",
+      "createdAt": "2026-11-30T18:07:21.546Z",
+      "proposedChange": "Name the 3D surfaces that actually show room area (e.g. the 'Đi tới phòng' list) and the precision to compare at.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:34.406Z"
+    },
+    {
+      "id": "CR-014",
+      "scenarioId": "M3D-006",
+      "reason": "AC6: 'Độ tách' and a measure screen with floors at real elevation exist only in the unrouted ViewerShell; /projects/<id>/3d/measure redirects to the Pascal page with ?tool=measure (viewerRedirects.tsx MeasureViewRedirect). AC2: the Pascal floor selector shows floor names; a per-floor elevation display was not found.",
+      "status": "rejected",
+      "createdAt": "2026-11-30T18:07:21.820Z",
+      "proposedChange": "AC6 against the Pascal measure tool ('Đo:') with level mode 'Tầng: chồng'; AC2 names where the elevation is shown, or is dropped in favour of AC5/AC6.",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:34.899Z"
+    },
+    {
+      "id": "CR-015",
+      "scenarioId": "M3D-007",
+      "reason": "AC1, AC2, AC4 use the 3D area table and its 'Toàn nhà' total. 'Toàn nhà' exists only in RoomAreaPanel of the unrouted Viewer3D (src/screens/viewer/RoomAreaPanel/RoomAreaPanel.chrome.tsx); the routed /3d Pascal page has no per-floor or whole-house area table.",
+      "status": "rejected",
+      "createdAt": "2026-11-30T18:07:21.935Z",
+      "proposedChange": "Rebase AC1/AC2/AC4 on a surface the routed app shows (e.g. /projects/<id>/data), or request the table in the Pascal page (app change).",
+      "source": "architect",
+      "resolvedAt": "2026-11-30T18:15:35.076Z"
+    },
+    {
+      "id": "CR-016",
+      "scenarioId": "FLR-005",
+      "reason": "FLR-005 cannot be verified on the mock track as planned. (1) Basis location: AC1 says the floor's basis reads 'Bạn đã chấp nhận số của máy, chưa nhập kích thước thật' but not where; the plan asserts it in the floor-list row, yet the floor list (src/screens/qc/FloorManager) never renders a scale-basis sentence (scaleReasonsSentenceOf/scaleStateMessageOf are consumed only by the scale screen scaleCheck.ts, the processing screen processingGateway.ts and the 3D page useScaleStatus.ts). Decide: is the basis required on the floor list (then FEATURE_MISSING) or on the scale/processing/3D screens (then the plan mapping changes)? (2) Precondition 'a processed floor': mock project-1 gives drawings only to L1 (makeFloor in src/api/__mocks__/client.ts) and L1's scale screen errors by design (FRAME_NOT_FOUND); L2 opens the scale screen but the floor list shows it as 'Chưa có bản vẽ' with no sizes, so AC1/AC2 on the floor list are unreachable. createAppApiClient() builds a new mock client per call, so a test cannot attach a drawing; it needs a mock dev hook (app-code approval) or the fullstack track.",
+      "status": "accepted",
+      "createdAt": "2026-12-01T05:42:27.101Z",
+      "proposedChange": "Either approve app-code for a mock dev hook giving L2 a drawing and decide where AC1's basis must appear, or move FLR-005 to the fullstack track once a machine-estimated scale is reachable there.",
+      "source": "heal",
+      "resolvedAt": "2026-12-01T12:35:22.016Z"
+    },
+    {
+      "id": "CR-017",
+      "scenarioId": "M3D-003",
+      "reason": "M3D-003.AC2 ('the exported .json gives the same area') cannot be judged: the export carries two areas per room. Run 2026-12-01 on appback-home, room 'Bếp' of the qc floor (outline 8000 x 2000 mm on wall centrelines, 220/200 mm walls): room review shows '13,93 m²'; the downloaded .json has areaM2 = 16 (centreline area, tim tường) and clearAreaM2 = 13.93 (clear area, thông thủy; added on read by AppBack apps/api/spatial_read/wire.py:355-361). The test compares areaM2 (16.00 vs 13.93 -> red); clearAreaM2 equals the UI. Which one is 'the room's area' is open (Q-041 clear vs centreline, Q-014 JSON minimum content).",
+      "status": "accepted",
+      "createdAt": "2026-12-01T06:59:58.935Z",
+      "proposedChange": "Owner decides: AC2 compares the UI number with clearAreaM2 (the area the screens show), or with areaM2 (then the screens showing 13,93 m² disagree with the file: app-bug candidate).",
+      "source": "heal",
+      "resolvedAt": "2026-12-01T12:35:22.189Z"
+    },
+    {
+      "id": "CR-018",
+      "scenarioId": "UPL-001",
+      "reason": "UPL-001.AC1 expects one chosen 'drawing.png' to appear under 'Tệp chưa gán tầng'. The app deliberately attaches a single file it cannot place to the first empty floor with 'Đã tự gán tệp vào tầng này — kiểm tra lại cho đúng tầng' (src/screens/upload/FloorUploadScreen/useFloorUploadScreen.ts acceptFile: fallbackToFirstFree when files.length === 1, comment U28: a file waiting in the tray leaves the counter at 0/N without explanation). Run 2026-12-01: project with 'Tầng 1' and 'Tầng 2' (both empty), drawing.png landed on 'Tầng 1', tray region absent. Only two or more unplaceable files reach the tray. The AC's own action ('assign with Gán cho tầng khác') fits the auto-attach flow.",
+      "status": "accepted",
+      "createdAt": "2026-12-01T07:08:44.648Z",
+      "proposedChange": "Owner decides: keep AC1 (then U28 is an app-bug candidate), or rewrite AC1/AC3 for the auto-attach flow (file on the first empty floor with the check hint, moved to '<floorName>' with 'Gán cho tầng khác').",
+      "source": "heal",
+      "resolvedAt": "2026-12-01T12:35:22.332Z"
+    },
+    {
+      "id": "CR-019",
+      "scenarioId": "QLT-001",
+      "reason": "QLT-001.AC2 names the button 'Tiếp tục xử lý'. On the quality screen of a drawing with a 'Kém' metric the app shows 'Vẫn xử lý' (src/screens/upload/InputQualityGate/inputQualitySummary.ts:75 primaryLabel for kind 'warning'); 'Tiếp tục xử lý' exists only as useInputQualityGate.ts COPY.primary and in the non-runtime vi.json block inputQualityGate (Q-013). Run 2026-12-01: AC1 passed ('Cần chú ý', 'Kém' rows), no 'Tiếp tục xử lý' button; screen shows 'Vẫn xử lý' with 'Vẫn xử lý: có thể phải vẽ tay tường bị sót.'",
+      "status": "accepted",
+      "createdAt": "2026-12-01T07:08:44.776Z",
+      "proposedChange": "Owner decides the label: 'Tiếp tục xử lý' (then the screen is an app-bug candidate) or 'Vẫn xử lý' (AC2 text changes).",
+      "source": "heal",
+      "resolvedAt": "2026-12-01T12:35:22.472Z"
+    },
+    {
+      "id": "CR-020",
+      "scenarioId": "PRC-001",
+      "reason": "PRC-001.AC2 expects a 'Duyệt lớp tường' button or link on the processing screen. After 'Đã xử lý xong N/N tầng' the screen offers 'Sang Duyệt tầng' (src/screens/pipeline/ProcessingScreen/processingGate.ts:68 GO_REVIEW_LABEL) and, per U28, opens the Scale step first when the scale is unchecked (processingGate.ts:270); no 'Duyệt lớp tường' control exists under src/screens/pipeline. Run 2026-12-01 (fullstack, real ML): AC1 passed, click on 'Duyệt lớp tường' timed out.",
+      "status": "accepted",
+      "createdAt": "2026-12-01T07:08:44.919Z",
+      "proposedChange": "Owner decides: AC2 uses 'Sang Duyệt tầng' and the step it opens (Scale or wall review), or the screen must offer 'Duyệt lớp tường' (app change).",
+      "source": "heal",
+      "resolvedAt": "2026-12-01T12:35:22.633Z"
+    },
+    {
+      "id": "CR-021",
+      "scenarioId": "PRC-002",
+      "reason": "PRC-002 cannot be met on the real stack. Precondition: processing 'made to fail at a known step (mock fault)'; the only failures reachable without mocking AppBack are file failures (qa phase03Seed CraftedFailure FILE_CORRUPT / IMAGE_TOO_LARGE, failing in Tiền xử lý). For file failures the app deliberately hides the error code and its copy button (src/screens/pipeline/PipelineFailure/PipelineFailureAlert.tsx: 'Lỗi của tệp (U48): mã kỹ thuật không giúp người chọn tệp khác') and words the alert 'Bước Tiền xử lý ở Tầng 1 không hoàn tất được. Tệp bản vẽ bị hỏng nên không mở được.' with 'Chọn tệp khác hoặc tải bản vẽ rõ hơn'. Run 2026-12-01: no 'Sao chép mã lỗi' (only 'Sao chép' of the technical log), no 'Xử lý AI thất bại ở bước …', no 'Chạy lại từ bản gốc'/'Tải lại bản vẽ'.",
+      "status": "accepted",
+      "createdAt": "2026-12-01T07:08:45.062Z",
+      "proposedChange": "Owner decides: (a) AC1-AC3 apply to model-step failures only, and the plan gets a way to make a model step fail on the real stack; or (b) the ACs are rewritten for file failures (U48 wording, no code); or (c) U48 is an app-bug candidate.",
+      "source": "heal",
+      "resolvedAt": "2026-12-01T12:35:22.785Z"
+    },
+    {
+      "id": "CR-022",
+      "scenarioId": "QLT-002",
+      "reason": "QLT-002.AC2 names 'Tiếp tục xử lý'. With a drawing whose four metrics are all 'Tốt' (run 2026-12-01, 3200 x 2400 px), the quality screen shows chip 'Ảnh đạt' and buttons 'Bắt đầu xử lý' / 'Tải ảnh khác' (inputQualitySummary.ts kind 'pass' primaryLabel 'Bắt đầu xử lý'); no 'Tiếp tục xử lý'. AC1 (no acknowledgement box) passed. Same label question as CR-019 (QLT-001), whose warning state says 'Vẫn xử lý'.",
+      "status": "accepted",
+      "createdAt": "2026-12-01T07:12:30.095Z",
+      "proposedChange": "Owner decides the label of the continue action for a good drawing: 'Tiếp tục xử lý' (app-bug candidate) or 'Bắt đầu xử lý' (AC2 text changes).",
+      "source": "heal",
+      "resolvedAt": "2026-12-01T12:35:22.959Z"
+    }
+  ],
+  "activeOperation": null,
+  "runs": [
+    {
+      "id": "2026-12-01T05-08-14-622Z",
+      "at": "2026-12-01T05:15:42.411Z",
+      "reportPath": ".e2e/runs/2026-12-01T05-00-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T05-08-14-622Z/summary.md",
+      "totals": {
+        "total": 31,
+        "passed": 0,
+        "failed": 31,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T05-11-07-333Z",
+      "at": "2026-12-01T05:15:42.674Z",
+      "reportPath": ".e2e/runs/2026-12-01T05-00-00Z/fs-b.json",
+      "summaryPath": ".e2e/runs/2026-12-01T05-11-07-333Z/summary.md",
+      "totals": {
+        "total": 18,
+        "passed": 0,
+        "failed": 18,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T05-14-31-372Z",
+      "at": "2026-12-01T05:15:42.852Z",
+      "reportPath": ".e2e/runs/2026-12-01T05-00-00Z/mock.json",
+      "summaryPath": ".e2e/runs/2026-12-01T05-14-31-372Z/summary.md",
+      "totals": {
+        "total": 4,
+        "passed": 2,
+        "failed": 2,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T05-16-49-132Z",
+      "at": "2026-12-01T05:21:42.215Z",
+      "reportPath": ".e2e/runs/2026-12-01T05-40-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T05-16-49-132Z/summary.md",
+      "totals": {
+        "total": 31,
+        "passed": 0,
+        "failed": 31,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T05-18-53-785Z",
+      "at": "2026-12-01T05:21:42.417Z",
+      "reportPath": ".e2e/runs/2026-12-01T05-40-00Z/fs-b.json",
+      "summaryPath": ".e2e/runs/2026-12-01T05-18-53-785Z/summary.md",
+      "totals": {
+        "total": 18,
+        "passed": 0,
+        "failed": 18,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T06-13-34-722Z",
+      "at": "2026-12-01T06:28:29.247Z",
+      "reportPath": ".e2e/runs/2026-12-01T06-20-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T06-13-34-722Z/summary.md",
+      "totals": {
+        "total": 31,
+        "passed": 8,
+        "failed": 23,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T06-27-34-143Z",
+      "at": "2026-12-01T06:28:29.469Z",
+      "reportPath": ".e2e/runs/2026-12-01T06-20-00Z/fs-b.json",
+      "summaryPath": ".e2e/runs/2026-12-01T06-27-34-143Z/summary.md",
+      "totals": {
+        "total": 18,
+        "passed": 0,
+        "failed": 2,
+        "flaky": 0,
+        "skipped": 16,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T07-18-33-868Z",
+      "at": "2026-12-01T07:32:22.802Z",
+      "reportPath": ".e2e/runs/2026-12-01T08-00-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T07-18-33-868Z/summary.md",
+      "totals": {
+        "total": 31,
+        "passed": 17,
+        "failed": 14,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T07-32-09-865Z",
+      "at": "2026-12-01T07:32:22.979Z",
+      "reportPath": ".e2e/runs/2026-12-01T08-00-00Z/fs-b.json",
+      "summaryPath": ".e2e/runs/2026-12-01T07-32-09-865Z/summary.md",
+      "totals": {
+        "total": 18,
+        "passed": 0,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 18,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T09-27-54-899Z",
+      "at": "2026-12-01T09:31:45.302Z",
+      "reportPath": ".e2e/runs/2026-12-01T09-45-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T09-27-54-899Z/summary.md",
+      "totals": {
+        "total": 10,
+        "passed": 7,
+        "failed": 3,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T09-32-40-920Z",
+      "at": "2026-12-01T09:33:43.677Z",
+      "reportPath": ".e2e/runs/2026-12-01T10-00-00Z/mock.json",
+      "summaryPath": ".e2e/runs/2026-12-01T09-32-40-920Z/summary.md",
+      "totals": {
+        "total": 4,
+        "passed": 2,
+        "failed": 2,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T11-33-01-788Z",
+      "at": "2026-12-01T11:50:19.998Z",
+      "reportPath": ".e2e/runs/2026-12-01T10-30-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T11-33-01-788Z/summary.md",
+      "totals": {
+        "total": 31,
+        "passed": 16,
+        "failed": 15,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T11-49-44-330Z",
+      "at": "2026-12-01T11:50:20.164Z",
+      "reportPath": ".e2e/runs/2026-12-01T11-00-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T11-49-44-330Z/summary.md",
+      "totals": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T13-02-25-869Z",
+      "at": "2026-12-01T13:08:57.078Z",
+      "reportPath": ".e2e/runs/2026-12-01T13-00-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T13-02-25-869Z/summary.md",
+      "totals": {
+        "total": 7,
+        "passed": 4,
+        "failed": 3,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T13-07-17-442Z",
+      "at": "2026-12-01T13:08:57.221Z",
+      "reportPath": ".e2e/runs/2026-12-01T13-20-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T13-07-17-442Z/summary.md",
+      "totals": {
+        "total": 1,
+        "passed": 0,
+        "failed": 1,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T13-08-07-415Z",
+      "at": "2026-12-01T13:08:57.404Z",
+      "reportPath": ".e2e/runs/2026-12-01T13-31-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T13-08-07-415Z/summary.md",
+      "totals": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    },
+    {
+      "id": "2026-12-01T13-08-21-260Z",
+      "at": "2026-12-01T13:08:57.585Z",
+      "reportPath": ".e2e/runs/2026-12-01T13-32-00Z/fs-a.json",
+      "summaryPath": ".e2e/runs/2026-12-01T13-08-21-260Z/summary.md",
+      "totals": {
+        "total": 1,
+        "passed": 1,
+        "failed": 0,
+        "flaky": 0,
+        "skipped": 0,
+        "inverted": 0
+      }
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-30T14:14:52.203Z",
+      "event": "workflow-initialized"
+    },
+    {
+      "at": "2026-11-30T14:14:52.205Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "setup"
+      }
+    },
+    {
+      "at": "2026-11-30T14:32:32.253Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T14:40:26.036Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T14:40:26.036Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T14:40:34.377Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T14:48:09.348Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T14:48:09.348Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T14:48:22.883Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T14:58:10.217Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T14:58:10.217Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T14:58:10.473Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T15:03:16.197Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T15:03:16.197Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T15:39:27.367Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T15:53:14.523Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T15:53:14.523Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T15:53:16.323Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:01:21.452Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:01:21.452Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:08:25.573Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T16:13:36.136Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T16:13:36.136Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T16:13:39.524Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:20:45.554Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:20:45.554Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:20:45.829Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T16:30:15.899Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T16:30:15.899Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T16:30:17.073Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:37:06.050Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:37:06.050Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "critique"
+      }
+    },
+    {
+      "at": "2026-11-30T16:48:29.910Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T16:52:09.325Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T16:52:09.325Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "discover"
+      }
+    },
+    {
+      "at": "2026-11-30T17:42:57.356Z",
+      "event": "approved",
+      "detail": {
+        "scope": "spec",
+        "id": "APR-001",
+        "by": "owner (remote chat; recorded by Claude)",
+        "specVersion": 1,
+        "newlyApproved": [
+          "EXP-001",
+          "EXP-002",
+          "EXP-003",
+          "EXP-005",
+          "EXP-009",
+          "EXP-011",
+          "EXP-012",
+          "EXP-015",
+          "UPL-001",
+          "UPL-003",
+          "UPL-004",
+          "QLT-001",
+          "QLT-002",
+          "PRC-001",
+          "PRC-002",
+          "FLR-001",
+          "FLR-002",
+          "FLR-003",
+          "FLR-004",
+          "FLR-005",
+          "FLR-006",
+          "FLR-007",
+          "M3D-001",
+          "M3D-002",
+          "M3D-003",
+          "M3D-004",
+          "M3D-005",
+          "SAV-001",
+          "SAV-002",
+          "SAV-003",
+          "SAV-004",
+          "RUL-001",
+          "RUL-002",
+          "RUL-003",
+          "SET-001",
+          "SET-002",
+          "SET-003",
+          "SET-004",
+          "SET-005",
+          "STK-001",
+          "STK-002",
+          "STK-003",
+          "STK-004",
+          "ROOF-001",
+          "ROOF-002",
+          "M3D-006",
+          "M3D-007",
+          "EXP-018",
+          "MAIN-002",
+          "MAIN-001",
+          "UPL-006",
+          "PRC-005",
+          "ROOF-003",
+          "SET-007",
+          "SET-008"
+        ],
+        "acceptedChanges": [],
+        "stillProposed": []
+      }
+    },
+    {
+      "at": "2026-11-30T17:43:05.597Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "plan"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:03.493Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-001",
+        "scenarioId": "EXP-001"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:03.855Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-002",
+        "scenarioId": "EXP-003"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:04.082Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-003",
+        "scenarioId": "UPL-001"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:04.320Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-004",
+        "scenarioId": "QLT-001"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:04.548Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-005",
+        "scenarioId": "PRC-001"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:04.710Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-006",
+        "scenarioId": "MAIN-001"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:04.873Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-007",
+        "scenarioId": "MAIN-002"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:05.053Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-008",
+        "scenarioId": "EXP-002"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:20.569Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-009",
+        "scenarioId": "RUL-002"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:20.698Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-010",
+        "scenarioId": "RUL-001"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:20.828Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-011",
+        "scenarioId": "FLR-003"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:21.159Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-012",
+        "scenarioId": "M3D-001"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:21.547Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-013",
+        "scenarioId": "M3D-003"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:21.821Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-014",
+        "scenarioId": "M3D-006"
+      }
+    },
+    {
+      "at": "2026-11-30T18:07:21.936Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-015",
+        "scenarioId": "M3D-007"
+      }
+    },
+    {
+      "at": "2026-11-30T18:14:01.071Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "plan"
+      }
+    },
+    {
+      "at": "2026-11-30T18:14:01.071Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "plan"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:32.210Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-002",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:32.382Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-003",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:32.565Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-004",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:32.777Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-005",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:32.940Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-006",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:33.121Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-007",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:33.333Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-008",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:33.522Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-009",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:33.710Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-010",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:33.874Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-011",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:34.028Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-001",
+        "status": "rejected"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:34.216Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-012",
+        "status": "rejected"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:34.408Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-013",
+        "status": "rejected"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:34.902Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-014",
+        "status": "rejected"
+      }
+    },
+    {
+      "at": "2026-11-30T18:15:35.077Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-015",
+        "status": "rejected"
+      }
+    },
+    {
+      "at": "2026-11-30T18:16:23.749Z",
+      "event": "approved",
+      "detail": {
+        "scope": "spec",
+        "id": "APR-002",
+        "by": "owner (remote chat; recorded by Claude)",
+        "specVersion": 2,
+        "newlyApproved": [],
+        "acceptedChanges": [
+          "EXP-002",
+          "EXP-003",
+          "UPL-001",
+          "QLT-001",
+          "PRC-001",
+          "FLR-003",
+          "RUL-001",
+          "RUL-002",
+          "MAIN-002",
+          "MAIN-001"
+        ],
+        "stillProposed": []
+      }
+    },
+    {
+      "at": "2026-11-30T18:16:32.722Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "plan"
+      }
+    },
+    {
+      "at": "2026-11-30T18:18:51.185Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "plan"
+      }
+    },
+    {
+      "at": "2026-11-30T18:18:51.185Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "plan"
+      }
+    },
+    {
+      "at": "2026-12-01T04:14:16.831Z",
+      "event": "approved",
+      "detail": {
+        "scope": "plan",
+        "id": "APR-003",
+        "by": "owner (remote chat; recorded by Claude)"
+      }
+    },
+    {
+      "at": "2026-12-01T04:14:16.967Z",
+      "event": "approved",
+      "detail": {
+        "scope": "db-data",
+        "id": "APR-004",
+        "by": "owner (remote chat; recorded by Claude)"
+      }
+    },
+    {
+      "at": "2026-12-01T04:14:29.691Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "implement"
+      }
+    },
+    {
+      "at": "2026-12-01T05:05:08.375Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "implement"
+      }
+    },
+    {
+      "at": "2026-12-01T05:05:08.376Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "implement"
+      }
+    },
+    {
+      "at": "2026-12-01T05:15:42.416Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T05-08-14-622Z",
+        "totals": {
+          "total": 31,
+          "passed": 0,
+          "failed": 31,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T05:15:42.486Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "run"
+      }
+    },
+    {
+      "at": "2026-12-01T05:15:42.675Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T05-11-07-333Z",
+        "totals": {
+          "total": 18,
+          "passed": 0,
+          "failed": 18,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T05:15:42.853Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T05-14-31-372Z",
+        "totals": {
+          "total": 4,
+          "passed": 2,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T05:15:55.888Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T05:21:42.217Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T05-16-49-132Z",
+        "totals": {
+          "total": 31,
+          "passed": 0,
+          "failed": 31,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T05:21:42.418Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T05-18-53-785Z",
+        "totals": {
+          "total": 18,
+          "passed": 0,
+          "failed": 18,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T05:42:27.103Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-016",
+        "scenarioId": "FLR-005"
+      }
+    },
+    {
+      "at": "2026-12-01T06:28:29.249Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T06-13-34-722Z",
+        "totals": {
+          "total": 31,
+          "passed": 8,
+          "failed": 23,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T06:28:29.471Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T06-27-34-143Z",
+        "totals": {
+          "total": 18,
+          "passed": 0,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 16,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T06:59:58.937Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-017",
+        "scenarioId": "M3D-003"
+      }
+    },
+    {
+      "at": "2026-12-01T07:08:44.649Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-018",
+        "scenarioId": "UPL-001"
+      }
+    },
+    {
+      "at": "2026-12-01T07:08:44.777Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-019",
+        "scenarioId": "QLT-001"
+      }
+    },
+    {
+      "at": "2026-12-01T07:08:44.920Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-020",
+        "scenarioId": "PRC-001"
+      }
+    },
+    {
+      "at": "2026-12-01T07:08:45.063Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-021",
+        "scenarioId": "PRC-002"
+      }
+    },
+    {
+      "at": "2026-12-01T07:12:30.096Z",
+      "event": "change-request",
+      "detail": {
+        "id": "CR-022",
+        "scenarioId": "QLT-002"
+      }
+    },
+    {
+      "at": "2026-12-01T07:18:31.018Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T07:18:31.018Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T07:32:22.803Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T07-18-33-868Z",
+        "totals": {
+          "total": 31,
+          "passed": 17,
+          "failed": 14,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T07:32:22.981Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T07-32-09-865Z",
+        "totals": {
+          "total": 18,
+          "passed": 0,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 18,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T07:32:33.054Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "audit"
+      }
+    },
+    {
+      "at": "2026-12-01T07:42:07.339Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "audit"
+      }
+    },
+    {
+      "at": "2026-12-01T07:42:07.339Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "audit"
+      }
+    },
+    {
+      "at": "2026-12-01T09:01:33.943Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T09:31:45.303Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T09-27-54-899Z",
+        "totals": {
+          "total": 10,
+          "passed": 7,
+          "failed": 3,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T09:33:43.679Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T09-32-40-920Z",
+        "totals": {
+          "total": 4,
+          "passed": 2,
+          "failed": 2,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T09:33:43.921Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T09:33:43.922Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T09:33:49.670Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "audit"
+      }
+    },
+    {
+      "at": "2026-12-01T09:42:16.587Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "audit"
+      }
+    },
+    {
+      "at": "2026-12-01T09:42:16.587Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "audit"
+      }
+    },
+    {
+      "at": "2026-12-01T11:30:55.016Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T11:50:19.999Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T11-33-01-788Z",
+        "totals": {
+          "total": 31,
+          "passed": 16,
+          "failed": 15,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T11:50:20.165Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T11-49-44-330Z",
+        "totals": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T11:50:37.727Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T11:50:37.727Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T12:35:22.017Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-016",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-01T12:35:22.190Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-017",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-01T12:35:22.334Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-018",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-01T12:35:22.473Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-019",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-01T12:35:22.633Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-020",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-01T12:35:22.786Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-021",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-01T12:35:22.960Z",
+      "event": "change-request-resolved",
+      "detail": {
+        "id": "CR-022",
+        "status": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-01T12:35:54.864Z",
+      "event": "approved",
+      "detail": {
+        "scope": "spec",
+        "id": "APR-005",
+        "by": "owner (remote chat; recorded by Claude)",
+        "specVersion": 3,
+        "newlyApproved": [],
+        "acceptedChanges": [
+          "UPL-001",
+          "QLT-001",
+          "QLT-002",
+          "PRC-001",
+          "PRC-002",
+          "FLR-005",
+          "M3D-003"
+        ],
+        "stillProposed": []
+      }
+    },
+    {
+      "at": "2026-12-01T12:36:01.753Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "plan"
+      }
+    },
+    {
+      "at": "2026-12-01T12:48:53.090Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "plan"
+      }
+    },
+    {
+      "at": "2026-12-01T12:48:53.090Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "plan"
+      }
+    },
+    {
+      "at": "2026-12-01T12:51:09.386Z",
+      "event": "approved",
+      "detail": {
+        "scope": "plan",
+        "id": "APR-006",
+        "by": "owner (remote chat; recorded by Claude)"
+      }
+    },
+    {
+      "at": "2026-12-01T12:51:09.534Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "implement"
+      }
+    },
+    {
+      "at": "2026-12-01T13:02:13.119Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "implement"
+      }
+    },
+    {
+      "at": "2026-12-01T13:02:13.119Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "implement"
+      }
+    },
+    {
+      "at": "2026-12-01T13:02:13.442Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T13:08:57.080Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T13-02-25-869Z",
+        "totals": {
+          "total": 7,
+          "passed": 4,
+          "failed": 3,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T13:08:57.222Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T13-07-17-442Z",
+        "totals": {
+          "total": 1,
+          "passed": 0,
+          "failed": 1,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T13:08:57.406Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T13-08-07-415Z",
+        "totals": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T13:08:57.586Z",
+      "event": "run-recorded",
+      "detail": {
+        "id": "2026-12-01T13-08-21-260Z",
+        "totals": {
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "flaky": 0,
+          "skipped": 0,
+          "inverted": 0
+        }
+      }
+    },
+    {
+      "at": "2026-12-01T13:08:57.744Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T13:08:57.744Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "heal"
+      }
+    },
+    {
+      "at": "2026-12-01T13:09:04.099Z",
+      "event": "operation-begin",
+      "detail": {
+        "op": "audit"
+      }
+    },
+    {
+      "at": "2026-12-01T13:18:08.861Z",
+      "event": "phase-complete",
+      "detail": {
+        "phase": "audit"
+      }
+    },
+    {
+      "at": "2026-12-01T13:18:08.861Z",
+      "event": "operation-end",
+      "detail": {
+        "op": "audit"
+      }
+    }
+  ]
+}

@@ -1,0 +1,948 @@
+{
+  "reportPath": ".e2e/runs/2026-12-01T08-00-00Z/fs-a.json",
+  "startTime": "2026-12-01T07:18:33.868Z",
+  "durationMs": 813210.335,
+  "totals": {
+    "total": 31,
+    "passed": 17,
+    "failed": 14,
+    "flaky": 0,
+    "skipped": 0,
+    "inverted": 0
+  },
+  "globalErrors": [],
+  "tests": [
+    {
+      "file": "edit-safety.e2e.ts",
+      "line": 53,
+      "title": "SAV-001 reloading right after an edit keeps it",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 34650,
+      "scenarioIds": [
+        "SAV-001"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toHaveValue(expected)",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\edit-safety.e2e.ts:92",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\edit-safety.e2e.ts-Edit-sa-eb048-ight-after-an-edit-keeps-it-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "SAV-001.AC1: after the reload the wall shows the new thickness"
+    },
+    {
+      "file": "edit-safety.e2e.ts",
+      "line": 97,
+      "title": "SAV-002 a change made elsewhere is not overwritten",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 33221,
+      "scenarioIds": [
+        "SAV-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "edit-safety.e2e.ts",
+      "line": 176,
+      "title": "SAV-003 undo restores a deleted wall and the restored state is saved",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 15118,
+      "scenarioIds": [
+        "SAV-003"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "edit-safety.e2e.ts",
+      "line": 241,
+      "title": "SAV-004 a failed save is reported as failed, never as saved",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 43021,
+      "scenarioIds": [
+        "SAV-004"
+      ],
+      "error": "Error: Timed out 30000ms waiting for expect(locator).toBeVisible()",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\edit-safety.e2e.ts:266",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\edit-safety.e2e.ts-Edit-sa-16087-ed-as-failed-never-as-saved-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "SAV-004.AC1: the save indicator or the floor banner shows a not-saved state ('Lưu thất bại…' / 'Chưa lưu…')"
+    },
+    {
+      "file": "export.e2e.ts",
+      "line": 77,
+      "title": "EXP-001 engineer exports the spatial data as .json and gets the file",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 24280,
+      "scenarioIds": [
+        "EXP-001"
+      ],
+      "error": "Error: message visible on screen",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\export.e2e.ts:115",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-5067a-a-as-json-and-gets-the-file-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "EXP-001.AC2: 'Đã xuất <tên tệp>' is shown and the .json file has that name"
+    },
+    {
+      "file": "export.e2e.ts",
+      "line": 138,
+      "title": "EXP-002 engineer exports a floor's 3D model as .glb",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 9618,
+      "scenarioIds": [
+        "EXP-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "export.e2e.ts",
+      "line": 188,
+      "title": "EXP-003 unapproved floor: warned, asked to confirm, and still able to export",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 30359,
+      "scenarioIds": [
+        "EXP-003"
+      ],
+      "error": "Error: message visible on screen",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\export.e2e.ts:261",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-fc252-rm-and-still-able-to-export-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "EXP-003.AC5: 'Đã xuất <tên tệp>' is shown and 'Tệp đã xuất' gains exactly one row"
+    },
+    {
+      "file": "export.e2e.ts",
+      "line": 268,
+      "title": "EXP-005 a failed export says so and leaves no file behind",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 25199,
+      "scenarioIds": [
+        "EXP-005"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toBeVisible()",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\export.e2e.ts:294",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\export.e2e.ts-Export-J-EXP-5a4a4-o-and-leaves-no-file-behind-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "EXP-005.AC1: 'Không xuất được tệp lần này.' and 'Xuất chưa thành công'"
+    },
+    {
+      "file": "export.e2e.ts",
+      "line": 317,
+      "title": "EXP-009 export before anything is processed shows 'nothing to export'",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 10164,
+      "scenarioIds": [
+        "EXP-009"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "export.e2e.ts",
+      "line": 358,
+      "title": "EXP-011 double-clicking 'Xuất' produces one file and one row",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 12483,
+      "scenarioIds": [
+        "EXP-011"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "export.e2e.ts",
+      "line": 392,
+      "title": "EXP-012 a signed-in non-member cannot export",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 12350,
+      "scenarioIds": [
+        "EXP-012"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "floor-review.e2e.ts",
+      "line": 98,
+      "title": "FLR-001 approved walls stay approved after reload",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 14947,
+      "scenarioIds": [
+        "FLR-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "floor-review.e2e.ts",
+      "line": 150,
+      "title": "FLR-002 deleting an outer or long wall asks first and removes its doors",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 31727,
+      "scenarioIds": [
+        "FLR-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "floor-review.e2e.ts",
+      "line": 222,
+      "title": "FLR-004 confirming a real dimension sets the scale and every derived size follows",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 44280,
+      "scenarioIds": [
+        "FLR-004"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toBeVisible()",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\floor-review.e2e.ts:293",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\floor-review.e2e.ts-Floor--76841--every-derived-size-follows-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "FLR-004.AC1: 'Đã áp tỷ lệ cho bản vẽ' is shown"
+    },
+    {
+      "file": "floor-review.e2e.ts",
+      "line": 336,
+      "title": "FLR-006 deleting a floor can be undone within the undo window",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 6342,
+      "scenarioIds": [
+        "FLR-006"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "floor-review.e2e.ts",
+      "line": 373,
+      "title": "FLR-007 dimension review never claims a save that did not happen",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 25890,
+      "scenarioIds": [
+        "FLR-007"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 82,
+      "title": "UPL-001 engineer attaches drawing.png to a floor from the tray",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 19348,
+      "scenarioIds": [
+        "UPL-001"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toContainText(expected)",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:104",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-3686e-ng-to-a-floor-from-the-tray-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "UPL-001.AC1: drawing.png appears under Tệp chưa gán tầng"
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 124,
+      "title": "UPL-004 starting processing with an empty floor names that floor",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 20212,
+      "scenarioIds": [
+        "UPL-004"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toBeVisible()",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:157",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-8c096-mpty-floor-names-that-floor-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "UPL-004.AC1: a message caused by the press names the empty floor"
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 183,
+      "title": "QLT-001 a poor-quality drawing: pressing Tiếp tục xử lý is the consent",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 39076,
+      "scenarioIds": [
+        "QLT-001"
+      ],
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:204",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ee2b8-ếp-tục-xử-lý-is-the-consent-chromium\\test-failed-1.png",
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ee2b8-ếp-tục-xử-lý-is-the-consent-chromium\\test-failed-2.png"
+      ],
+      "videos": [],
+      "failedStep": "QLT-001.AC2: one press of Tiếp tục xử lý opens the pipeline, no acknowledgement checkbox"
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 210,
+      "title": "QLT-002 a good-quality drawing continues without the acknowledgement box",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 51082,
+      "scenarioIds": [
+        "QLT-002"
+      ],
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:245",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-a9ea8-out-the-acknowledgement-box-chromium\\test-failed-1.png",
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-a9ea8-out-the-acknowledgement-box-chromium\\test-failed-2.png"
+      ],
+      "videos": [],
+      "failedStep": "QLT-002.AC2: Tiếp tục xử lý opens the pipeline"
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 251,
+      "title": "PRC-001 processing finishes for every floor with a drawing",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 55206,
+      "scenarioIds": [
+        "PRC-001"
+      ],
+      "error": "TimeoutError: locator.click: Timeout 30000ms exceeded.",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:277",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-ba866--every-floor-with-a-drawing-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "PRC-001.AC2: 'Duyệt lớp tường' opens wall review of a processed floor"
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 285,
+      "title": "PRC-002 failed processing names the step and offers recovery",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 20978,
+      "scenarioIds": [
+        "PRC-002"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toBeVisible()",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:306",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-fd4e4-he-step-and-offers-recovery-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "PRC-002.AC1: the error offers 'Sao chép mã lỗi'"
+    },
+    {
+      "file": "intake.e2e.ts",
+      "line": 329,
+      "title": "PRC-005 a re-run never fakes progress or loses approved walls",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 31671,
+      "scenarioIds": [
+        "PRC-005"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "main-flow.e2e.ts",
+      "line": 293,
+      "title": "MAIN-001 one drawing → processing → review → 3D → export",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 36165,
+      "scenarioIds": [
+        "MAIN-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "model-3d.e2e.ts",
+      "line": 187,
+      "title": "M3D-001 an edit in the 3D editor survives reload",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 42008,
+      "scenarioIds": [
+        "M3D-001"
+      ],
+      "error": "Error: Timed out 15000ms waiting for expect(locator).toBeVisible()",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:233",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-ec3e5-e-3D-editor-survives-reload-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "M3D-001.AC1: the 3D view 'Khung nhìn mô hình' renders the building (not blank)"
+    },
+    {
+      "file": "model-3d.e2e.ts",
+      "line": 235,
+      "title": "M3D-002 offline edits in 3D are not reported as saved and sync on reconnect",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 35303,
+      "scenarioIds": [
+        "M3D-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "model-3d.e2e.ts",
+      "line": 289,
+      "title": "M3D-003 a room's area is the same on every screen and in the export",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 7326,
+      "scenarioIds": [
+        "M3D-003"
+      ],
+      "error": "Error: expect(received).toBe(expected) // Object.is equality",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:323",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-73ba7-ry-screen-and-in-the-export-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": "M3D-003.AC2: the exported .json gives the same area for 'Bếp'"
+    },
+    {
+      "file": "model-3d.e2e.ts",
+      "line": 339,
+      "title": "M3D-005 non-member opening a project's 3D link sees no model",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 12278,
+      "scenarioIds": [
+        "M3D-005"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "rules.e2e.ts",
+      "line": 71,
+      "title": "RUL-001 running the rule check gives consistent totals",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 8305,
+      "scenarioIds": [
+        "RUL-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "rules.e2e.ts",
+      "line": 112,
+      "title": "RUL-002 no model means no rule result, never a pass",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 6514,
+      "scenarioIds": [
+        "RUL-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "rules.e2e.ts",
+      "line": 144,
+      "title": "RUL-003 going to export with serious findings asks once",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 14965,
+      "scenarioIds": [
+        "RUL-003"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    }
+  ],
+  "scenarios": {
+    "SAV-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "edit-safety.e2e.ts:53 [chromium] failed"
+      ]
+    },
+    "SAV-002": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "edit-safety.e2e.ts:97 [chromium] passed"
+      ]
+    },
+    "SAV-003": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "edit-safety.e2e.ts:176 [chromium] passed"
+      ]
+    },
+    "SAV-004": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "edit-safety.e2e.ts:241 [chromium] failed"
+      ]
+    },
+    "EXP-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "export.e2e.ts:77 [chromium] failed"
+      ]
+    },
+    "EXP-002": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "export.e2e.ts:138 [chromium] passed"
+      ]
+    },
+    "EXP-003": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "export.e2e.ts:188 [chromium] failed"
+      ]
+    },
+    "EXP-005": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "export.e2e.ts:268 [chromium] failed"
+      ]
+    },
+    "EXP-009": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "export.e2e.ts:317 [chromium] passed"
+      ]
+    },
+    "EXP-011": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "export.e2e.ts:358 [chromium] passed"
+      ]
+    },
+    "EXP-012": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "export.e2e.ts:392 [chromium] passed"
+      ]
+    },
+    "FLR-001": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "floor-review.e2e.ts:98 [chromium] passed"
+      ]
+    },
+    "FLR-002": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "floor-review.e2e.ts:150 [chromium] passed"
+      ]
+    },
+    "FLR-004": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "floor-review.e2e.ts:222 [chromium] failed"
+      ]
+    },
+    "FLR-006": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "floor-review.e2e.ts:336 [chromium] passed"
+      ]
+    },
+    "FLR-007": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "floor-review.e2e.ts:373 [chromium] passed"
+      ]
+    },
+    "UPL-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:82 [chromium] failed"
+      ]
+    },
+    "UPL-004": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:124 [chromium] failed"
+      ]
+    },
+    "QLT-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:183 [chromium] failed"
+      ]
+    },
+    "QLT-002": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:210 [chromium] failed"
+      ]
+    },
+    "PRC-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:251 [chromium] failed"
+      ]
+    },
+    "PRC-002": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:285 [chromium] failed"
+      ]
+    },
+    "PRC-005": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:329 [chromium] passed"
+      ]
+    },
+    "MAIN-001": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "main-flow.e2e.ts:293 [chromium] passed"
+      ]
+    },
+    "M3D-001": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "model-3d.e2e.ts:187 [chromium] failed"
+      ]
+    },
+    "M3D-002": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "model-3d.e2e.ts:235 [chromium] passed"
+      ]
+    },
+    "M3D-003": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "model-3d.e2e.ts:289 [chromium] failed"
+      ]
+    },
+    "M3D-005": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "model-3d.e2e.ts:339 [chromium] passed"
+      ]
+    },
+    "RUL-001": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "rules.e2e.ts:71 [chromium] passed"
+      ]
+    },
+    "RUL-002": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "rules.e2e.ts:112 [chromium] passed"
+      ]
+    },
+    "RUL-003": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "rules.e2e.ts:144 [chromium] passed"
+      ]
+    }
+  },
+  "untraced": []
+}

@@ -1,0 +1,48 @@
+{
+  "reportPath": ".e2e/runs/2026-12-01T11-00-00Z/fs-a.json",
+  "startTime": "2026-12-01T11:49:44.330Z",
+  "durationMs": 28915.824,
+  "totals": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "inverted": 0
+  },
+  "globalErrors": [],
+  "tests": [
+    {
+      "file": "intake.e2e.ts",
+      "line": 338,
+      "title": "PRC-005 a re-run never fakes progress or loses approved walls",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 25497,
+      "scenarioIds": [
+        "PRC-005"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    }
+  ],
+  "scenarios": {
+    "PRC-005": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:338 [chromium] passed"
+      ]
+    }
+  },
+  "untraced": []
+}

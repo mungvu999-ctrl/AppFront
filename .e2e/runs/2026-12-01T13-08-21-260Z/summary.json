@@ -1,0 +1,48 @@
+{
+  "reportPath": ".e2e/runs/2026-12-01T13-32-00Z/fs-a.json",
+  "startTime": "2026-12-01T13:08:21.260Z",
+  "durationMs": 10783.297999999999,
+  "totals": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0,
+    "flaky": 0,
+    "skipped": 0,
+    "inverted": 0
+  },
+  "globalErrors": [],
+  "tests": [
+    {
+      "file": "intake.e2e.ts",
+      "line": 82,
+      "title": "UPL-001 engineer attaches a drawing to a floor",
+      "project": "chromium",
+      "status": "passed",
+      "retries": 0,
+      "durationMs": 6249,
+      "scenarioIds": [
+        "UPL-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    }
+  ],
+  "scenarios": {
+    "UPL-001": {
+      "executed": 1,
+      "passed": 1,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "intake.e2e.ts:82 [chromium] passed"
+      ]
+    }
+  },
+  "untraced": []
+}

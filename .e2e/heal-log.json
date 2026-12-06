@@ -1,0 +1,937 @@
+{
+  "entries": [
+    {
+      "id": "HEAL-001",
+      "at": "2026-12-01T05:27:54.150Z",
+      "test": "e2e/contract/floor-review.spec.ts:31 > FLR-005 a machine-estimated scale is never shown as confirmed",
+      "scenarioIds": [
+        "FLR-005"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "locator.click timeout: getByRole('button', { name: 'Dùng tạm tỷ lệ máy ước lượng', exact: true }) never appeared; scale screen showed 'Tầng này chưa có tỷ lệ.' / 'Máy chưa đọc được số kích thước'",
+      "evidence": [
+        "reproduced with --retries=0: same timeout at floor-review.spec.ts:65, screenshot shows 'Tầng này chưa có tỷ lệ.'",
+        "probe (temporary spec, deleted): after simulateProvisionalScale the shared mock answers spatial.readLayer(L2) with scaleState 'estimated', scaleStatus 'unresolved' -> the dev import hits the same mock instance the app uses",
+        "probe start=floors (current order: floor list painted first, then simulate): button count 0, 'Tầng này chưa có tỷ lệ.' count 1",
+        "probe start=dashboard (simulate before any screen reads L2's layer): button count 1, empty-scale text count 0",
+        "code: the floor list reads N16 of each floor under queryKeys.layer.byFloor (useFloorReview/floorLayerQuery) and the scale screen reuses that cache (useFloorLayer, same key; default staleTime 30_000 in src/lib/query/cachePolicy.ts), so a mock-server change injected after the list painted is not re-read"
+      ],
+      "action": "fixed-test",
+      "change": "Precondition step: land on the dashboard (ROUTES.dashboard, ready when 'Danh sách dự án' has a listitem) and set the machine-estimated scale there, before any screen has read floor L2's layer; then reach the scale screen by in-app navigation as before. All AC steps, locators and expected texts unchanged.",
+      "rationale": "The precondition 'floor carries a machine-estimated scale' must hold on the server before the client reads the floor; the test injected it after the floor list had cached L2's layer, so the screen correctly showed the cached state. Fix restores the intended precondition; the same outcomes (FLR-005.AC1, AC2) are verified.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-002",
+      "at": "2026-12-01T05:42:48.883Z",
+      "test": "e2e/contract/floor-review.spec.ts:30 > FLR-005 a machine-estimated scale is never shown as confirmed",
+      "scenarioIds": [
+        "FLR-005"
+      ],
+      "classification": "REQUIREMENT_UNKNOWN",
+      "confidence": "medium",
+      "originalFailure": "after HEAL-001 the precondition and accept steps pass; FLR-005.AC1 fails: row 'Tầng 2' toContainText('Bạn đã chấp nhận số của máy, chưa nhập kích thước thật') received 'Tầng 2+3.9003.600Chưa có bản vẽViệc tiếp: tải bản vẽ mặt bằngTải bản vẽ'",
+      "evidence": [
+        "re-run after HEAL-001: steps 'precondition', 'accept the machine estimate' (button + dialog 'Vẫn dùng số máy', dialog gone) and 'open the floor list' pass; row aria-label 'Tầng 2, cao độ 3,9 m, cao 3,6 m, chưa có bản vẽ'",
+        "src/api/__mocks__/client.ts makeFloor: drawings only for L1 ('drawings: levelId === L1 ? [makeDrawing(...)] : []'); L1's scale screen errors by design (FRAME_NOT_FOUND, e2e/v4v5/scale.spec.ts header). No mock floor is both scale-screen capable and 'processed' on the floor list",
+        "src/screens/qc/FloorManager/floorProgress.ts floorStepOf: needsDrawing -> 'Chưa có bản vẽ', no sizes; useFloorManager.ts scaleState defaults to 'confirmed' (hidden) when !hasDrawing",
+        "the floor list never renders a basis sentence: scaleReasonsSentenceOf/scaleStateMessageOf are used only by ScaleCalibration/scaleCheck.ts, ProcessingScreen/processingGateway.ts and pascal-page/useScaleStatus.ts; AC1 does not say where the basis must be shown, the plan (test-plan.md FLR-005.AC1) chose the floor list",
+        "createAppApiClient() returns a new createMockApiClient() per call (src/api/appClient.ts), so a test cannot persist a drawing on L2; only module-level maps (scales, layers) persist. Supplying the precondition needs a mock dev hook in src/ (app-code approval, not granted)",
+        "diff-guard (before/after of HEAL-001): 1 REVIEW ASSERTION_CHANGED = precondition first-paint wait moved from the floor-list row to the dashboard project list; not an AC assertion, the floor-list row is still asserted visible in step 'open the floor list' (unchanged)"
+      ],
+      "action": "raised-change-request",
+      "rationale": "CR-016. Test left red: no assertion changed. If the basis is required on the floor list this becomes FEATURE_MISSING; independently the mock data cannot provide 'a processed floor with a machine-estimated scale' without an app-code change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-003",
+      "at": "2026-12-01T05:42:49.043Z",
+      "test": "e2e/contract/viewer-roles.spec.ts:172 > M3D-004 viewer in 3D can view and measure but not edit",
+      "scenarioIds": [
+        "M3D-004"
+      ],
+      "classification": "APPLICATION_BUG_CANDIDATE",
+      "confidence": "high",
+      "originalFailure": "M3D-004.AC3: after the measure tool is on (aria-pressed true) and two canvas clicks at wall screen points, expect.poll(probe.count('measurement')).toBe(1) received 0",
+      "evidence": [
+        "reproduced with --retries=0: same failure at viewer-roles.spec.ts:240; screenshot shows 'Đo' pressed and no measurement",
+        "probe (temporary spec, deleted), same fixture/fake backend: viewer WITHOUT the AC1 right-click step -> counts.measurement = 1 (viewer measuring works, V1 readOnly rule is effective)",
+        "probe viewer WITH the AC1 step (right-click item, Delete, Escape): useViewer.cameraDragging = true right after the right-click and stays true after Escape, after turning measure on and after both canvas clicks; measurement = 0",
+        "probe engineer WITH the same step: cameraDragging stuck true, measurement = 0 -> role-independent",
+        "vendor/pascal/packages/nodes/src/measurement/tool.tsx onClick: 'if (event.button !== 0 || useViewer.getState().cameraDragging) return' -> every measure click is dropped while the flag is stuck",
+        "src/pascal-page/upstream/lib/node-context-menu.ts runMenuAction docblock already documents it: a right-click is a camera-controls controlstart, release without orbit skips onControlEnd, so cameraDragging stays true; it is only reset when a context-menu action runs, and a viewer has no menu actions"
+      ],
+      "action": "reported-app-bug",
+      "rationale": "Expected (M3D-004.AC3): a point-to-point measurement shows a value. Actual: after a right-click on the 3D model (a normal user attempt to open the item menu, also AC1's action) the measure tool silently ignores clicks for the rest of the session. Changing the test (e.g. dropping the right-click or adding a camera drag to reset the flag) would hide the bug path, so no test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-004",
+      "at": "2026-12-01T06:38:40.936Z",
+      "runId": "2026-12-01T06-20-00Z",
+      "test": "e2e/fullstack/contract/edit-safety.e2e.ts + floor-review.e2e.ts > SAV-001, SAV-002, SAV-003, SAV-004, FLR-001, FLR-002",
+      "scenarioIds": [
+        "SAV-001",
+        "SAV-002",
+        "SAV-003",
+        "SAV-004",
+        "FLR-001",
+        "FLR-002"
+      ],
+      "classification": "TEST_DATA_DEFECT",
+      "confidence": "high",
+      "originalFailure": "selectOption/click timeout: combobox 'Độ dày tường' resolved to <select disabled>, buttons 'Xoá đoạn này' / 'Duyệt đoạn này' never actionable in 'Chi tiết mục đang chọn'",
+      "evidence": [
+        "run 2026-12-01T06-20-00Z fs-a.log: 'locator resolved to <select disabled aria-label=\"Độ dày tường\"' (SAV-001/002/004)",
+        "src/screens/qc/WallLayerReview/WallLayerInspector.tsx:187 disabled={lockText !== null}; lockText = panel.scaleLock.reason from useScaleLock: scale === 'missing' -> 'Đặt tỷ lệ trước: tầng này chưa có tỷ lệ đúng'",
+        "floorReviewGateModel.ts floorScaleStateOf: no level.scaleMillimetresPerPixel and no scaleState -> 'missing'; qcProject seeds a floor without drawing and never sets a scale (seed.ts header assumed 'no scale to confirm')",
+        "plan .e2e/plan/test-plan.md section 5 row 'Floor with reviewed/unreviewed layer, scale state': qcProject sets the scale 'via the scale endpoint the screen uses' - the implementation omitted it",
+        "probe (temporary spec, deleted): PUT #35 {scaleMillimetresPerPixel: 1, scaleEvidence: 'measured'} -> 200, N16 scaleState 'userCalibrated', wall geometry unchanged (0,0)-(4000,0), 220 mm; wall review then has 'Độ dày tường' enabled (isDisabled false)"
+      ],
+      "action": "fixed-test-data",
+      "change": "seed.ts: qcProject option 'scale' writes scaleMillimetresPerPixel (1 mm/px, scaleEvidence 'measured') through #35 after the layer, as the scale screen does; SAV-001..004, FLR-001, FLR-002 seed with it. No step or assertion changed.",
+      "rationale": "These scenarios edit walls on a processed floor; a real processed floor has a scale. 1 mm/px leaves the mm geometry unchanged, so every expected value stays the same.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-005",
+      "at": "2026-12-01T06:38:41.117Z",
+      "runId": "2026-12-01T06-20-00Z",
+      "test": "e2e/fullstack/contract/export.e2e.ts > EXP-001, EXP-005",
+      "scenarioIds": [
+        "EXP-001",
+        "EXP-005"
+      ],
+      "classification": "TEST_DATA_DEFECT",
+      "confidence": "high",
+      "originalFailure": "EXP-001 precondition: preflight toContainText('Không còn vi phạm nào chưa xử lý.') received 'Quy chuẩn: còn 3 luật nghiêm trọng, 2 cảnh báo … Cần xem lại 1 tầng: Tầng 1 (tỷ lệ tạm)'; EXP-005 precondition: 'Sẵn sàng xuất' not visible",
+      "evidence": [
+        "run 2026-12-01T06-20-00Z fs-a.log EXP-001 received text quoted above",
+        "probe: approved qcLayer floor -> rule report '3 luật vi phạm nghiêm trọng 2 cảnh báo' (Tường nối kín 4, Đường bao phòng kín 2, Phòng nào cũng có lối vào 1, Phòng ở có cửa sổ 1, Cửa sổ nằm trên tường bao ngoài 1); export 'Sẵn sàng xuất' visible = false",
+        "offline runRules (src/domain/rules/runner.ts) on approveAll(qcLayer) reproduces exactly WALL-DANGLING-END x4, ROOM-NOT-CLOSED x2, ROOM-NO-DOOR x1 (critical), ROOM-NO-WINDOW, WINDOW-ON-INNER-WALL (warning)",
+        "the precondition of both scenarios is 'approved project with no open rule findings' (EXP-001 step text; export.e2e.ts header 'approved floor with confirmed scale'): qcLayer cannot satisfy it and has no scale"
+      ],
+      "action": "fixed-test-data",
+      "change": "seed.ts: new cleanLayer builder (same 8 x 6 m envelope, one partition joining the outer split points, each room with door and window on the envelope); offline runRules gives 0 violations. EXP-001 and EXP-005 seed approveAll(cleanLayer) with the scale option. Assertions unchanged.",
+      "rationale": "Supplies the stated precondition; the asserted outcomes (Sẵn sàng xuất, export result, failure text) are untouched.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-006",
+      "at": "2026-12-01T06:38:41.296Z",
+      "runId": "2026-12-01T06-20-00Z",
+      "test": "e2e/fullstack/contract/model-3d.e2e.ts > M3D-001, M3D-002 (open3d) and house.ts helpers",
+      "scenarioIds": [
+        "M3D-001",
+        "M3D-002"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "page.waitForFunction: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self' 'wasm-unsafe-eval'",
+      "evidence": [
+        "run 2026-12-01T06-20-00Z fs-a.log M3D-001/002 stack: 'at eval (<anonymous>) at predicate (eval at evaluate (:226:30), <anonymous>:11:37)'",
+        "model-3d.e2e.ts open3d already passes a function; Playwright 1.45 waitForFunction rebuilds the predicate in the page with new Function(), which the production CSP (no unsafe-eval) forbids - only page.evaluate (CDP callFunctionOn) is exempt",
+        "the mock suite passes the same wait because the Vite dev server sends no CSP"
+      ],
+      "action": "fixed-test",
+      "change": "house.ts: pagePredicate helper = expect.poll(() => page.evaluate(fn)); used in open3d (model-3d.e2e.ts) and the two house.ts waits instead of page.waitForFunction. Same condition, same timeout.",
+      "rationale": "Same readiness condition, evaluated by a CSP-exempt channel; no assertion touched and the app's CSP stays on.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-007",
+      "at": "2026-12-01T06:38:41.416Z",
+      "runId": "2026-12-01T06-20-00Z",
+      "test": "e2e/fullstack/contract/drawing-set.e2e.ts > ROOF-002, ROOF-003 (and every test needing E2E_SET_*)",
+      "scenarioIds": [
+        "ROOF-002",
+        "ROOF-003"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "ROOF-002: signedInApi: POST /api/auth/login -> 429 (expected 204); ROOF-003: setup: POST /api/auth/login (admin) expected 204 received 429",
+      "evidence": [
+        "run 2026-12-01T06-20-00Z fs-b.log: SET-001..STK-002 skipped one after the other, then ROOF-002 429 at fixtures.ts:194 (api fixture), ROOF-003 429 at signInAdminContext",
+        "requireEnvFile runs in the test body, after the api/adminPage fixtures already logged in (2-3 logins per skipped test)",
+        "AppBack apps/api/auth/settings.py login_ip_limit = 30 per 60 s per IP (plan section 2 assumed 120)"
+      ],
+      "action": "fixed-test",
+      "change": "fixtures.ts: envFileGuard fixture reads a 'needs-env-file' annotation and skips before api/adminPage log in (both depend on it); each test that calls requireEnvFile declares its variable in that annotation. requireEnvFile stays in the bodies. Per-test login kept (plan section 6 forbids a shared storageState).",
+      "rationale": "A missing fixture file now skips with zero logins, so skipped tests cannot exhaust the login budget; nothing about the scenarios changes.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-008",
+      "at": "2026-12-01T06:38:41.557Z",
+      "runId": "2026-12-01T06-20-00Z",
+      "test": "e2e/fullstack/contract/export.e2e.ts:387 EXP-012, model-3d.e2e.ts M3D-005",
+      "scenarioIds": [
+        "EXP-012",
+        "M3D-005"
+      ],
+      "classification": "ENVIRONMENT_ISSUE",
+      "confidence": "high",
+      "originalFailure": "TypeError: fetch failed",
+      "evidence": [
+        "qa/tests/support/mailpit.ts:6 MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? 'http://localhost:8025'; nonMemberEngineer -> poolUser -> waitForMail (phase03Seed.ts:43)",
+        "the appback-home stack serves Mailpit on 38025; the run command did not set E2E_MAILPIT_URL (variable names in e2e-admin.secrets.env: E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD only)"
+      ],
+      "action": "reported-environment",
+      "rationale": "Run with E2E_MAILPIT_URL=http://localhost:38025; no test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-009",
+      "at": "2026-12-01T06:49:21.073Z",
+      "test": "e2e/fullstack/contract/edit-safety.e2e.ts:53 > SAV-001 reloading right after an edit keeps it",
+      "scenarioIds": [
+        "SAV-001"
+      ],
+      "classification": "APPLICATION_BUG_CANDIDATE",
+      "confidence": "high",
+      "originalFailure": "after HEAL-004 seed fix: SAV-001.AC1 expect(thickness).toHaveValue('300') received '220' after the reload",
+      "evidence": [
+        "re-run 2026-12-01 (1 worker): edit 220 -> 300 accepted, 'Đã lưu' had not appeared (run-validity step passed), leave dialog accepted, reload; wall #W-005 'Độ dày tường' = 220",
+        "src/hooks/useAutosave.ts:505-511 guardBeforeUnload({ hasUnsavedChanges, sendBeacon: () => undefined }): on beforeunload the floor-layer saver only raises the browser's leave warning, it sends nothing; the 800 ms debounce never fires once the page unloads",
+        "no pagehide/keepalive flush exists for this path (grep pagehide/sendBeacon in src: only the no-op above)"
+      ],
+      "action": "reported-app-bug",
+      "rationale": "Expected (SAV-001.AC1): after a reload ~300 ms after the edit, the wall shows the new thickness. Actual: the edit is lost (220). The frozen clock only guarantees the scenario's own precondition ('Đã lưu' not yet shown); the app has no last-chance save on unload. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-010",
+      "at": "2026-12-01T06:49:21.194Z",
+      "test": "e2e/fullstack/contract/edit-safety.e2e.ts:241 > SAV-004 a failed save is reported as failed, never as saved",
+      "scenarioIds": [
+        "SAV-004"
+      ],
+      "classification": "APPLICATION_BUG_CANDIDATE",
+      "confidence": "high",
+      "originalFailure": "after HEAL-004 seed fix: SAV-004.AC1 status 'Thanh trạng thái' or alert with /Lưu thất bại|Chưa lưu/ not visible within 30 s",
+      "evidence": [
+        "re-run: three PUT …/spatial/layer -> 500 (injected) logged by the fixture",
+        "probe (temporary spec, deleted), same setup, every role=status/alert/aria-live sampled every 0.5 s for 30 s: only 'Thanh trạng thái: … Có thay đổi chờ đồng bộ' and a live region 'Có thay đổi chờ đồng bộ'; body text never contains 'Lưu thất bại'",
+        "src/i18n/vi.json autosave.failed = 'Lưu thất bại. Hệ thống sẽ thử lưu lại ở lần chỉnh sửa tới.' exists but is not shown; the indicator stays on autosave.dirty"
+      ],
+      "action": "reported-app-bug",
+      "rationale": "Expected (SAV-004.AC1): a not-saved state 'Lưu thất bại…' / 'Chưa lưu…' after the server rejects the save. Actual: 'Có thay đổi chờ đồng bộ' (the pending-change label) indefinitely. AC2 ('Đã lưu' never shown) not reached. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-011",
+      "at": "2026-12-01T06:49:21.307Z",
+      "test": "e2e/fullstack/contract/floor-review.e2e.ts:87 > FLR-001 approved walls stay approved after reload",
+      "scenarioIds": [
+        "FLR-001"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "after HEAL-004 seed fix: FLR-001.AC1 option /^#W-005 — / not found (expected accessible name '#W-005 — Đã duyệt')",
+      "evidence": [
+        "failure screenshot: step chip '2 Tường 1/10', list footer group '› Đã duyệt: 1' collapsed, '#W-006' selected and 'Chưa duyệt'; '#W-005' no longer among the rows",
+        "src/screens/qc/WallLayerReview/WallLayerList.tsx: reviewed walls are grouped under a header button '<Đã duyệt>: N' (aria-expanded) and their rows render only when showReviewedRows is true"
+      ],
+      "action": "fixed-test",
+      "change": "floor-review.e2e.ts: openApprovedGroup(page) opens the 'Đã duyệt: N' group (button, aria-expanded) before the AC1 and AC3 row assertions. The assertions themselves (`#W-… — Đã duyệt`, approved count 1 after reload) are unchanged.",
+      "rationale": "Same user-visible outcome: the wall is approved and listed as such once the user opens the approved group; the test now looks where the app lists it.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-012",
+      "at": "2026-12-01T06:52:12.579Z",
+      "test": "e2e/fullstack/contract/export.e2e.ts:77 > EXP-001 engineer exports the spatial data as .json and gets the file",
+      "scenarioIds": [
+        "EXP-001"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "after HEAL-005: precondition preflight toContainText('Không còn vi phạm nào chưa xử lý.') received 'Kiểm tra trước khi xuấtCả 1 tầng đã chọn đều đã duyệt.Không còn vi phạm nào.Mọi đối tượng trên các tầng đã chọn đều đã duyệt.'",
+      "evidence": [
+        "re-run 2026-12-01: the rule-clean approved floor gives exactly 'Không còn vi phạm nào.'",
+        "src/screens/export/ExportPanel/exportPanelGateway.ts:412-415 runtime label: violationCount === 0 ? 'Không còn vi phạm nào.' : 'Quy chuẩn: còn …'",
+        "the expected 'Không còn vi phạm nào chưa xử lý.' exists only in the Storybook fixture exportPanelFixtures.ts:205; it is not a contract text (EXP-001 precondition reads 'No unresolved rule findings')"
+      ],
+      "action": "fixed-test",
+      "change": "export.e2e.ts EXP-001 precondition step expects the runtime sentence 'Không còn vi phạm nào.' (still toContainText, still exact sentence). AC steps unchanged.",
+      "rationale": "Precondition text came from a story fixture; the runtime wording for zero findings is the proof of 'no unresolved rule findings'.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-013",
+      "at": "2026-12-01T06:52:12.735Z",
+      "test": "e2e/fullstack/contract/export.e2e.ts:267 > EXP-005 a failed export says so and leaves no file behind",
+      "scenarioIds": [
+        "EXP-005"
+      ],
+      "classification": "APPLICATION_BUG_CANDIDATE",
+      "confidence": "medium",
+      "originalFailure": "after HEAL-005: EXP-005.AC1 'Xuất chưa thành công' visible, getByText('Không xuất được tệp lần này.') not found",
+      "evidence": [
+        "re-run: precondition 'Sẵn sàng xuất' visible; POST /api/projects/:id/exports -> 500 (injected, logged)",
+        "failure screenshot: chip 'Xuất chưa thành công' and alert 'Không tải được mô hình từ máy chủ để xuất. Thử lại sau ít phút.' with 'Thử lại'",
+        "exportPanelGateway.ts:944-955 exportGraphFailure: any non-403/404 error -> 'Không tải được mô hình từ máy chủ để xuất…'; 'Không xuất được tệp lần này.' is only useExportPanel.ts:207 ERROR_FALLBACK, never reached for this failure"
+      ],
+      "action": "reported-app-bug",
+      "rationale": "Expected (EXP-005.AC1, BR-213): 'Không xuất được tệp lần này.' and 'Xuất chưa thành công'. Actual: 'Xuất chưa thành công' with 'Không tải được mô hình từ máy chủ để xuất. Thử lại sau ít phút.'. Medium: open question Q-004 is about this wording; the frozen AC keeps BR-213's text. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-014",
+      "at": "2026-12-01T06:52:12.878Z",
+      "test": "e2e/fullstack/contract/export.e2e.ts:391 > EXP-012 a signed-in non-member cannot export",
+      "scenarioIds": [
+        "EXP-012"
+      ],
+      "classification": "ENVIRONMENT_ISSUE",
+      "confidence": "high",
+      "originalFailure": "TypeError: fetch failed (confirmation of HEAL-008)",
+      "evidence": [
+        "re-run with E2E_MAILPIT_URL=http://localhost:38025 and no test change: EXP-012 passed (13.2 s)"
+      ],
+      "action": "reported-environment",
+      "rationale": "Confirms HEAL-008: the run must export E2E_MAILPIT_URL for appback-home.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-015",
+      "at": "2026-12-01T06:55:14.113Z",
+      "test": "e2e/fullstack/contract/model-3d.e2e.ts > M3D-001, M3D-002 (AC3 after reload)",
+      "scenarioIds": [
+        "M3D-001",
+        "M3D-002"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "after HEAL-006 (scene now loads under CSP): AC3 expect(rotation).toBeCloseTo(1.5707963267948966, 3) received -4.71238898038469 (difference 6.283185307179586 = 2π)",
+      "evidence": [
+        "re-run 2026-12-01, both tests: rotation before reload π/2, after reload −3π/2; difference exactly 2π, i.e. the same orientation",
+        "M3D-001.AC2 ('Đã lưu') and M3D-002.AC1/AC2 (offline state, then 'Đã lưu'/'Đã đồng bộ xong.') passed in the same runs, so the edit was saved"
+      ],
+      "action": "fixed-test",
+      "change": "model-3d.e2e.ts: AC3 compares the orientation with angleGap(a, b) = |atan2(sin(a−b), cos(a−b))| toBeCloseTo(0, 3) instead of raw radians. Same precision (3 decimals).",
+      "rationale": "An angle is equal modulo 2π; −3π/2 and π/2 are the same rotation the user sees. A wrong rotation (e.g. 0 or π) still fails with the same precision.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-016",
+      "at": "2026-12-01T06:55:14.260Z",
+      "test": "e2e/fullstack/contract/model-3d.e2e.ts:313 > M3D-005 non-member opening a project's 3D link sees no model",
+      "scenarioIds": [
+        "M3D-005"
+      ],
+      "classification": "ENVIRONMENT_ISSUE",
+      "confidence": "high",
+      "originalFailure": "TypeError: fetch failed (confirmation of HEAL-008)",
+      "evidence": [
+        "re-run with E2E_MAILPIT_URL=http://localhost:38025 and no change to this test: M3D-005 passed (11.1 s)",
+        "the same run confirms HEAL-006: M3D-001/002 got past open3d (scene ready) under the production CSP"
+      ],
+      "action": "reported-environment",
+      "rationale": "Confirms HEAL-008.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-017",
+      "at": "2026-12-01T06:57:45.643Z",
+      "test": "e2e/fullstack/contract/model-3d.e2e.ts > M3D-002 (selectItem, shared with M3D-001)",
+      "scenarioIds": [
+        "M3D-002",
+        "M3D-001"
+      ],
+      "classification": "FLAKY_TEST",
+      "confidence": "medium",
+      "originalFailure": "step 'go offline and rotate the item': expect.poll(rotation).not.toBeCloseTo(-0, 3) timed out - the seeded item never rotated",
+      "evidence": [
+        "same test, same code: first re-run passed this step (rotation became π/2), second re-run failed it",
+        "failure screenshot: the open card is 'đồ đạc khác' with chip 'AI thêm' / 'Máy thêm' and the inspector shows 'Góc xoay -90°' - a machine-added item was selected and rotated, not the seeded table (seeded items are source 'human' after approveAll)",
+        "selectItem only checked that some 'Thao tác nhanh: …' card opened; the real click at the seeded item's screen point can land on an overlapping machine-added item (src/pascal-page/HomeownerCard.tsx aria-label 'Thao tác nhanh: ${name}')"
+      ],
+      "action": "fixed-test",
+      "change": "model-3d.e2e.ts selectItem: the real click counts only when the card 'Thao tác nhanh: <seeded node name>' opens and that name is unique among items; otherwise the existing probe.select fallback (annotated 'select-fallback') runs; then it asserts the open card is the seeded item's. ItemProbe gains node(id) (existing probe API).",
+      "rationale": "Removes the race between overlapping items; the scenario's actions and assertions (rotate, offline state, saved, after reload) are unchanged and now always act on the seeded item.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-018",
+      "at": "2026-12-01T06:59:59.145Z",
+      "test": "e2e/fullstack/contract/model-3d.e2e.ts:289 > M3D-003 a room's area is the same on every screen and in the export",
+      "scenarioIds": [
+        "M3D-003"
+      ],
+      "classification": "REQUIREMENT_UNKNOWN",
+      "confidence": "medium",
+      "originalFailure": "M3D-003.AC2: expected '13.93' (room review '13,93 m²') received '16.00' (exported rooms[name='Bếp'].areaM2)",
+      "evidence": [
+        "re-run 2026-12-01 (1 worker): same values",
+        "downloaded .json rooms: {name:'Bếp', areaM2:16, clearAreaM2:13.93}, {name:'PHONG NGU 2', areaM2:16, clearAreaM2:13.93}",
+        "AppBack packages/domain/spatial/area.py clear_area_m2 ('Diện tích thông thủy … lùi vào nửa bề dày tường') and apps/api/spatial_read/wire.py:355-361 add clearAreaM2 on read; areaM2 is the stored centreline value",
+        "plan row M3D-003.AC2 'depends on Q-014'; Q-041 (clear vs centreline) is open; AC1 is the rejected CR-013 step (expected red) and was not reached"
+      ],
+      "action": "raised-change-request",
+      "rationale": "CR-017. The file carries the UI number (clearAreaM2) and a different areaM2; picking either field in the test would decide Q-041/Q-014 for the owner. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-019",
+      "at": "2026-12-01T07:09:25.228Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:56 > UPL-001 engineer attaches drawing.png to a floor from the tray",
+      "scenarioIds": [
+        "UPL-001"
+      ],
+      "classification": "REQUIREMENT_UNKNOWN",
+      "confidence": "high",
+      "originalFailure": "UPL-001.AC1 region 'Tệp chưa gán tầng' not found (expected toContainText 'drawing.png')",
+      "evidence": [
+        "re-run 2026-12-01: screenshot shows 'Tầng 1 · Đã có bản vẽ · drawing.png 15,7 KB · Đã tự gán tệp vào tầng này — kiểm tra lại cho đúng tầng'; no tray",
+        "useFloorUploadScreen.ts acceptFile(file, claimed, null, files.length === 1): one unplaceable file falls back to the first free floor (comment U28); only 2+ files reach the tray"
+      ],
+      "action": "raised-change-request",
+      "rationale": "CR-018. Deliberate product behaviour (U28) contradicts AC1; choosing two files would change the scenario's action. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-020",
+      "at": "2026-12-01T07:09:25.380Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:98 > UPL-004 starting processing with an empty floor names that floor",
+      "scenarioIds": [
+        "UPL-004"
+      ],
+      "classification": "APPLICATION_BUG_CANDIDATE",
+      "confidence": "medium",
+      "originalFailure": "UPL-004.AC1 alert/status matching /Tầng 2 chưa có bản vẽ\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/ not visible after 'Bắt đầu xử lý'",
+      "evidence": [
+        "re-run 2026-12-01: after the press the app goes straight to the processing screen ('Đã xử lý xong 1/1 tầng'); only the row 'Tầng 2 chưa có bản vẽ · Tải bản vẽ cho tầng này' (list label, no message) names the floor; no toast/alert/status appeared",
+        "before the press the upload screen's readiness panel already shows 'Bỏ qua tầng chưa có bản vẽ: Tầng 2.' as static text (UPL-001 screenshot) - not caused by the press"
+      ],
+      "action": "reported-app-bug",
+      "rationale": "Expected (UPL-004.AC1): a message caused by the press names 'Tầng 2' (BR-007 skip notice or 'Tầng 2 chưa có bản vẽ.'); the row label alone does not count. Actual: only the pre-press readiness line and the post-press row label. Medium: Q-025 (block vs skip) is open. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-021",
+      "at": "2026-12-01T07:09:25.510Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:157 > QLT-001 a poor-quality drawing: pressing Tiếp tục xử lý is the consent",
+      "scenarioIds": [
+        "QLT-001"
+      ],
+      "classification": "REQUIREMENT_UNKNOWN",
+      "confidence": "high",
+      "originalFailure": "QLT-001.AC2 click on button 'Tiếp tục xử lý' timed out (AC1 passed)",
+      "evidence": [
+        "re-run 2026-12-01 screenshot: chip 'Ảnh mờ, vẫn xử lý được', rows 'Độ nghiêng -8,0° Kém', buttons 'Vẫn xử lý' and 'Tải ảnh nét hơn'",
+        "inputQualitySummary.ts:75 primaryLabel 'Vẫn xử lý' (warning), 'Bắt đầu xử lý' (pass); 'Tiếp tục xử lý' only in useInputQualityGate COPY.primary and vi.json inputQualityGate (non-runtime block, Q-013)"
+      ],
+      "action": "raised-change-request",
+      "rationale": "CR-019. The contract label comes from a non-runtime vi.json block; the app uses another. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-022",
+      "at": "2026-12-01T07:09:25.630Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:184 > QLT-002 a good-quality drawing continues without the acknowledgement box",
+      "scenarioIds": [
+        "QLT-002"
+      ],
+      "classification": "TEST_DATA_DEFECT",
+      "confidence": "high",
+      "originalFailure": "precondition: quality listitems filtered /Cần chú ý|Kém/ expected 0, received 1",
+      "evidence": [
+        "re-run 2026-12-01 screenshot: 'Độ phân giải 1.600 × 1.200 px Cần chú ý' (finding 'Độ phân giải thấp … cạnh ngắn ≥ 2.000 px'); skew/contrast/noise 'Tốt'",
+        "the precondition requires a drawing whose metrics are all 'Tốt'; E2E_DRAWING_PNG on this stack is the 1600 x 1200 F-14 drawing, which cannot satisfy it"
+      ],
+      "action": "fixed-test-data",
+      "change": "intake.e2e.ts: QLT-002 seeds the same drawing scaled x2 (3200 x 2400, nearest-neighbour, new private helper upscaledPng). Steps and assertions unchanged.",
+      "rationale": "Supplies the stated precondition with the same drawing content. Note: AC2 also names 'Tiếp tục xử lý', which the pass state labels 'Bắt đầu xử lý' (see CR-019); the re-run decides.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-023",
+      "at": "2026-12-01T07:09:25.766Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:223 > PRC-001 processing finishes for every floor with a drawing",
+      "scenarioIds": [
+        "PRC-001"
+      ],
+      "classification": "REQUIREMENT_UNKNOWN",
+      "confidence": "high",
+      "originalFailure": "PRC-001.AC2 click on button/link 'Duyệt lớp tường' timed out (AC1 'Đã xử lý xong 2/2 tầng' passed)",
+      "evidence": [
+        "run 2026-12-01T06-20-00Z fs-a.log PRC-001: AC1 passed, then 30 s click timeout",
+        "processing screen after completion (UPL-004 re-run screenshot): actions 'Sang Duyệt tầng' and 'Xem mô hình 3D'; processingGate.ts:68 GO_REVIEW_LABEL = 'Sang Duyệt tầng'; no 'Duyệt lớp tường' control in src/screens/pipeline"
+      ],
+      "action": "raised-change-request",
+      "rationale": "CR-020. Contract label differs from the screen's action and U28 routes it via Scale first. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-024",
+      "at": "2026-12-01T07:09:25.908Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:257 > PRC-002 failed processing names the step and offers recovery",
+      "scenarioIds": [
+        "PRC-002"
+      ],
+      "classification": "REQUIREMENT_UNKNOWN",
+      "confidence": "medium",
+      "originalFailure": "PRC-002.AC1 button 'Sao chép mã lỗi' not visible after opening 'Chi tiết kỹ thuật'",
+      "evidence": [
+        "re-run 2026-12-01 screenshot: 'Tầng 1 hỏng'; alert 'Bước Tiền xử lý ở Tầng 1 không hoàn tất được. Tệp bản vẽ bị hỏng nên không mở được.' with 'Chọn tệp khác hoặc tải bản vẽ rõ hơn'; technical log copy button 'Sao chép' only",
+        "PipelineFailureAlert.tsx: the code and its 'Sao chép mã lỗi' button render only when retryNotice.kind !== 'none'; comment 'Lỗi của tệp (U48): mã kỹ thuật không giúp người chọn tệp khác'",
+        "the seed can only produce file failures (CraftedFailure FILE_CORRUPT | IMAGE_TOO_LARGE); the precondition's 'mock fault' at a model step is not reachable on the real stack within the plan's single interception (serverFault returns a 500 on one request)"
+      ],
+      "action": "raised-change-request",
+      "rationale": "CR-021. Deliberate U48 branch vs AC1-AC3; precondition not reachable as written. No test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-025",
+      "at": "2026-12-01T07:09:26.047Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:301 > PRC-005 a re-run never fakes progress or loses approved walls",
+      "scenarioIds": [
+        "PRC-005"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "precondition: getByText(/^\\d+\\/\\d+ tường đã duyệt$/).first() toHaveText('2/10 tường đã duyệt') - element not found",
+      "evidence": [
+        "grep src: 'N/M tường đã duyệt' is rendered only by the dashboard card (useProjectDashboard.ts:456) and the dev demo ListReviewDemo.tsx; wall review never shows it",
+        "wall review counts approved walls in its group header button 'Đã duyệt: N' (WallLayerList.tsx header, aria-expanded) - seen as '› Đã duyệt: 1' in the FLR-001 screenshot"
+      ],
+      "action": "fixed-test",
+      "change": "intake.e2e.ts PRC-005: the N-approved-walls check (precondition and both AC2 checks) reads the wall review's 'Đã duyệt: N' button, toHaveAccessibleName('Đã duyệt: 2'). The unused total was dropped. AC1 logic unchanged.",
+      "rationale": "Same fact (exactly N walls approved on wall review, also after reload) read from where wall review shows it.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-026",
+      "at": "2026-12-01T07:09:26.196Z",
+      "test": "e2e/fullstack/contract/floor-review.e2e.ts:221 > FLR-004 confirming a real dimension sets the scale and every derived size follows",
+      "scenarioIds": [
+        "FLR-004"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "precondition: 'setup: #W-001 shows a length' expected true received false",
+      "evidence": [
+        "re-run 2026-12-01 screenshot: wall list header 'Đoạn | Dài, mm | Dày', row '#W-001 2.580 220' - the length is shown without a unit",
+        "parseLength required a trailing 'mm' or 'm' and returned null for '2.580'"
+      ],
+      "action": "fixed-test",
+      "change": "floor-review.e2e.ts: parseLength accepts a bare number as mm; the precondition first asserts the column header 'Dài, mm' is visible. AC2's ratio tolerance and its no-'≈'/'tạm' check are unchanged.",
+      "rationale": "The unit moved to the column header; the same length is read and compared.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-027",
+      "at": "2026-12-01T07:09:26.363Z",
+      "test": "e2e/fullstack/contract/main-flow.e2e.ts:292 > MAIN-001 one drawing → processing → review → 3D → export",
+      "scenarioIds": [
+        "MAIN-001"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "step 'upload drawing.png and assign it to the floor': click on combobox 'Gán cho tầng' timed out",
+      "evidence": [
+        "useFloorUploadScreen.ts acceptFile: with exactly one free floor the file is attached to it ('Chỉ còn đúng một tầng trống: tệp vào tầng đó, không rơi vào khay (N1-04)'); isAutoMatched false for a one-floor project (U53) - MAIN-001's project has one floor, so the tray picker never exists",
+        "UPL-001 re-run screenshot shows the same auto-attach on the upload screen"
+      ],
+      "action": "fixed-test",
+      "change": "main-flow.e2e.ts MAIN-001 setup: after choosing the file, wait for either the tray picker or the floor card 'Đã có bản vẽ'; assign from the tray only if it is there; then assert the card shows 'Đã có bản vẽ'. AC1-AC3 unchanged.",
+      "rationale": "The scenario action is 'Upload and assign the drawing'; in a one-floor project the app assigns on upload, which the step now accepts and verifies.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-028",
+      "at": "2026-12-01T07:12:30.299Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:210 > QLT-002 a good-quality drawing continues without the acknowledgement box",
+      "scenarioIds": [
+        "QLT-002"
+      ],
+      "classification": "REQUIREMENT_UNKNOWN",
+      "confidence": "high",
+      "originalFailure": "after HEAL-022 data fix: precondition and AC1 pass; QLT-002.AC2 click on button 'Tiếp tục xử lý' timed out",
+      "evidence": [
+        "re-run 2026-12-01 screenshot: 'Ảnh đạt'; Độ phân giải 3.200 × 2.400 px Tốt, Độ nghiêng 0,0° Tốt, Độ tương phản 1,00 Tốt, Nhiễu 0,00 Tốt; buttons 'Bắt đầu xử lý' and 'Tải ảnh khác'",
+        "inputQualitySummary.ts kind 'pass': primaryLabel 'Bắt đầu xử lý'"
+      ],
+      "action": "raised-change-request",
+      "rationale": "CR-022 (with CR-019). Contract label differs from the app's; no test change.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-029",
+      "at": "2026-12-01T07:12:30.426Z",
+      "test": "e2e/fullstack/contract/floor-review.e2e.ts:222 > FLR-004 confirming a real dimension sets the scale and every derived size follows",
+      "scenarioIds": [
+        "FLR-004"
+      ],
+      "classification": "ENVIRONMENT_ISSUE",
+      "confidence": "medium",
+      "originalFailure": "after HEAL-026: precondition passes; FLR-004.AC1 'Đã áp tỷ lệ cho bản vẽ' not visible after 'Xác nhận tỷ lệ'",
+      "evidence": [
+        "re-run 2026-12-01 screenshot: after the press the scale panel shows 'Cỡ căn trông vô lý. Kiểm lại số; nếu chắc chắn đúng, bấm Xác nhận tỷ lệ lần nữa.' (plausibility guard) and the banner 'Không tìm thấy khung bản vẽ, ảnh có thể chưa thẳng'",
+        "the test's reference stroke is fixed at 20 %→80 % of the canvas width; on the F-14 drawing.png used by this stack that stroke is about 1.26 x the 7.470 m building width (455 px vs 362 px on screen), so 'Chiều dài thật' = 5000 makes the flat about 4.0 x 1.4 m and the guard fires",
+        "plan section 2/4: profile A runs ML_BACKEND=fake with E2E_DRAWING_PNG = render_plan(7); this stack runs real ML with the F-14 drawing, which the stroke/5000 pair was not chosen for"
+      ],
+      "action": "reported-environment",
+      "rationale": "Not fixed: a drawing-specific stroke (pixel position of a true 5000 mm span) would be brittle and pressing 'Xác nhận tỷ lệ' a second time would confirm a value the app calls implausible. Restore the plan's fixture (render_plan(7), fake ML) for @fs-a, or record a 5000 mm span for the F-14 drawing in the plan.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-030",
+      "at": "2026-12-01T07:15:05.214Z",
+      "test": "e2e/fullstack/contract/main-flow.e2e.ts:293 > MAIN-001 one drawing → processing → review → 3D → export",
+      "scenarioIds": [
+        "MAIN-001"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "originalFailure": "after HEAL-027: upload and MAIN-001.AC1 pass; setup 'approve walls and set the scale' PUT …/spatial/layer -> 422 (expected 200)",
+      "evidence": [
+        "probe (temporary spec, deleted) on a freshly processed drawing: PUT with the N16 layer read back -> 422 {code: VALIDATION, field: 'body.layer.rooms.0.clearAreaM2'}, with and without the scale fields",
+        "AppBack apps/api/spatial_read/wire.py:355-361 clearAreaM2 is added on read only; the app's save drops it (src/lib/autosave/spatialLayerSave.ts withSendableName: 'không gửi lại')",
+        "house-model.e2e.ts approveFloor (profile B) sends the same read-back layer through approveAll"
+      ],
+      "action": "fixed-test",
+      "change": "seed.ts approveAll drops each entity's clearAreaM2 before marking it reviewed (fixes MAIN-001's approveFloorAndConfirmScale and house-model's approveFloor at the shared point). No assertion changed.",
+      "rationale": "Setup writes what the app itself would write; the scenario's ACs are untouched.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-031",
+      "at": "2026-12-01T07:16:12.641Z",
+      "test": "e2e/fullstack/contract/export.e2e.ts > EXP-001 (AC2), EXP-003 (AC5)",
+      "scenarioIds": [
+        "EXP-001",
+        "EXP-003"
+      ],
+      "classification": "APPLICATION_BUG_CANDIDATE",
+      "confidence": "high",
+      "originalFailure": "'message visible on screen': expect.poll(shownOnScreen('Đã xuất <file>')).toBe(true) received false",
+      "evidence": [
+        "run 2026-12-01T06-20-00Z EXP-003: AC1-AC4 passed, AC5 status text matched, visibility poll false",
+        "re-run 2026-12-01 EXP-001 (after HEAL-005/012): precondition and AC1 passed, file downloaded, getByRole('status') 'Đã xuất <file>' matched, visible-box poll false",
+        "CR-001 (rejected 2026-11-30): the only 'Đã xuất' is an sr-only role=status live region (ExportPanel.tsx:272,334); the owner kept the requirement for a visible message"
+      ],
+      "action": "reported-app-bug",
+      "rationale": "Expected red by the plan (rejected CR-001). Expected: 'Đã xuất <tên tệp>' visible on screen. Actual: announced only to screen readers. Step kept strict.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-032",
+      "at": "2026-12-01T07:16:12.777Z",
+      "test": "e2e/fullstack/contract/model-3d.e2e.ts > M3D-001 (AC1)",
+      "scenarioIds": [
+        "M3D-001"
+      ],
+      "classification": "APPLICATION_BUG_CANDIDATE",
+      "confidence": "high",
+      "originalFailure": "after HEAL-006/015/017: AC2 ('Đã lưu') and AC3 (rotation after reload) pass; AC1 getByRole('img'|'region', { name: 'Khung nhìn mô hình' }) not found",
+      "evidence": [
+        "re-run 2026-12-01: 10 seeded walls in the scene (probe), no element named 'Khung nhìn mô hình'",
+        "CR-012 (rejected): the name exists only in the unrouted ViewerShell (src/screens/viewer/ViewerShell/ViewerViewport.tsx); /projects/<id>/3d hands over to the Pascal page"
+      ],
+      "action": "reported-app-bug",
+      "rationale": "Expected red by the plan (rejected CR-012). Step kept strict.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-033",
+      "at": "2026-12-01T09:16:31.334Z",
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fixed-test",
+      "acceptanceCriteriaUnchanged": true,
+      "diffGuard": "diff-guard: no git base in AppFront, 0 files compared (AUD-012); change reviewed by reading",
+      "test": "e2e/fullstack/contract/export.e2e.ts:393 > EXP-012 a signed-in non-member cannot export",
+      "scenarioIds": [
+        "EXP-012"
+      ],
+      "originalFailure": "audit tightening (no run failure): AC1 asserted only negatives after one-shot count() checks right after dismissTour; a slow or blank page passed without any export attempt",
+      "evidence": [
+        "AUD-004 (.e2e/audits/2026-12-01-audit.md §3)",
+        "scenarios.json EXP-012 notes: BR-211 allows a server refusal with 'Xuất' still shown; visible state moved to EXP-016"
+      ],
+      "change": "Setup now waits for a settled screen: format group OR 'Không tìm thấy dự án này…' OR the BR-211 permission caption; annotates which appeared and whether 'Xuất .json' is enabled; when enabled presses it and waits (bounded) for 'Vẫn xuất?' / refusal / 'Đã xuất' before answering 'Vẫn xuất'. AC1 negatives unchanged.",
+      "rationale": "Removes the vacuous pass. The audit's extra 'fail if Xuất is enabled' was NOT added: the frozen AC says 'whatever the screen shows' and its notes allow an enabled Xuất with a server refusal, so that check would change expected behaviour."
+    },
+    {
+      "id": "HEAL-034",
+      "at": "2026-12-01T09:16:31.442Z",
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fixed-test",
+      "acceptanceCriteriaUnchanged": true,
+      "diffGuard": "diff-guard: no git base in AppFront, 0 files compared (AUD-012); change reviewed by reading",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:124 > UPL-004 starting processing with an empty floor names that floor",
+      "scenarioIds": [
+        "UPL-004"
+      ],
+      "originalFailure": "audit tightening (test red for HEAL-020): AC1 had no absence check before the press; the pre-press readiness text matches the same regex",
+      "evidence": [
+        "AUD-005 (.e2e/audits/2026-12-01-audit.md §3)",
+        "static readiness line 'Bỏ qua tầng chưa có bản vẽ: Tầng 2.' is on screen before the press"
+      ],
+      "change": "The alert/status locator filtered by the floor-name regex is asserted toHaveCount(0) before pressing 'Bắt đầu xử lý', then visible after. Same locator and regex as before.",
+      "rationale": "Proves the message is caused by the press, as AC1 requires."
+    },
+    {
+      "id": "HEAL-035",
+      "at": "2026-12-01T09:16:31.546Z",
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fixed-test",
+      "acceptanceCriteriaUnchanged": true,
+      "diffGuard": "diff-guard: no git base in AppFront, 0 files compared (AUD-012); change reviewed by reading",
+      "test": "e2e/fullstack/contract/intake.e2e.ts:329 > PRC-005 a re-run never fakes progress or loses approved walls",
+      "scenarioIds": [
+        "PRC-005"
+      ],
+      "originalFailure": "audit tightening (passed fs-a): AC1 matched any page text /chưa .* được/ checked right after the click; which branch passed was not recorded",
+      "evidence": [
+        "AUD-006 (.e2e/audits/2026-12-01-audit.md §3)",
+        "src/screens/pipeline/PipelineGraph/PipelineGraphPanel.tsx: re-run button and warning group live in aside 'Chi tiết bước đang chọn'"
+      ],
+      "change": "Message scoped to the re-run feedback (complementary 'Chi tiết bước đang chọn', or an alert/status) with the AC's sentences ('^Chưa phát được lệnh chạy lại', 'chưa … được', 'sẽ dựng lại N tường đã duyệt'); asserted absent before the click; annotation 'PRC-005 re-run offered'.",
+      "rationale": "Text present before the click or elsewhere on the page can no longer satisfy AC1."
+    },
+    {
+      "id": "HEAL-036",
+      "at": "2026-12-01T09:16:31.656Z",
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fixed-test",
+      "acceptanceCriteriaUnchanged": true,
+      "diffGuard": "diff-guard: no git base in AppFront, 0 files compared (AUD-012); change reviewed by reading",
+      "test": "e2e/contract/floor-review.spec.ts:30 > FLR-005 a machine-estimated scale is never shown as confirmed",
+      "scenarioIds": [
+        "FLR-005"
+      ],
+      "originalFailure": "audit tightening (test red at AC1, CR-016): AC2 wall-review check was not.toHaveCount(0) — one marked length passed",
+      "evidence": [
+        "AUD-007 (.e2e/audits/2026-12-01-audit.md §3)",
+        "src/screens/qc/WallLayerReview/wallReviewQueue.ts lengthText via measureTextOfState: '≈ <n> (ước lượng|tạm)' when not confirmed"
+      ],
+      "change": "Every option of listbox 'Danh sách đoạn tường' (one per wall): count without the marker = 0 and count with '≈ <n> (tạm|ước lượng)' = number of walls (rendered rows; shortcut comment for virtualisation).",
+      "rationale": "AC2 says 'never as plain confirmed numbers': every length must be marked. Mock run 2026-12-01 still stops at AC1 (CR-016), so this step has not executed yet."
+    },
+    {
+      "id": "HEAL-037",
+      "at": "2026-12-01T09:16:31.756Z",
+      "classification": "TEST_DATA_DEFECT",
+      "confidence": "high",
+      "action": "fixed-test-data",
+      "acceptanceCriteriaUnchanged": true,
+      "diffGuard": "diff-guard: no git base in AppFront, 0 files compared (AUD-012); change reviewed by reading",
+      "test": "export.e2e.ts EXP-011/EXP-012; rules.e2e.ts RUL-003; model-3d.e2e.ts M3D-001/M3D-002/M3D-003 (seeds)",
+      "scenarioIds": [
+        "EXP-011",
+        "EXP-012",
+        "RUL-003",
+        "M3D-001",
+        "M3D-002",
+        "M3D-003"
+      ],
+      "originalFailure": "audit tightening: seeds called qcProject(…, { layer: approveAll }) without scale: true while the preconditions require a confirmed scale",
+      "evidence": [
+        "AUD-008 (.e2e/audits/2026-12-01-audit.md §3)",
+        "seed.ts:7-10: without scale: true the FE reads the scale as missing and shows '(tỷ lệ tạm)' on export"
+      ],
+      "change": "Added scale: true to the six qcProject seeds. cleanLayer not added: none of these preconditions requires no findings (RUL-003 needs a serious finding). M3D-003 area comparison untouched (CR-017 open). RUL-003 comment updated.",
+      "rationale": "Tests now run in the state the scenario preconditions name; no assertion changed."
+    },
+    {
+      "id": "HEAL-038",
+      "at": "2026-12-01T09:16:31.865Z",
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fixed-test",
+      "acceptanceCriteriaUnchanged": true,
+      "diffGuard": "diff-guard: no git base in AppFront, 0 files compared (AUD-012); change reviewed by reading",
+      "test": "e2e/contract/viewer-roles.spec.ts:174 > M3D-004 viewer in 3D can view and measure but not edit",
+      "scenarioIds": [
+        "M3D-004"
+      ],
+      "originalFailure": "audit tightening (AC3 red, HEAL-003): AC1 never attempted a move, and menu-item absence passed if no menu opened",
+      "evidence": [
+        "AUD-014 (.e2e/audits/2026-12-01-audit.md §3)",
+        "mock re-run 2026-12-01: AC1 passed with the drag; annotation 'M3D-004 context menu: none for the viewer'; AC3 still red (known app bug)"
+      ],
+      "change": "Requires the item on screen (no probe-select fallback); right-click then bounded wait for menu 'Thao tác với đối tượng', annotated; if open, asserts no 'Di chuyển'/'Xoá' inside it and closes it; then left-click + real mouse drag (120,60 px) + Delete; AC1 adds a 3 s hold that the item's probe position is unchanged, plus the existing count, save status and no-PUT checks.",
+      "rationale": "'Cannot be moved' is now actually tried and measured."
+    },
+    {
+      "id": "HEAL-039",
+      "at": "2026-12-01T09:16:31.983Z",
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fixed-test",
+      "acceptanceCriteriaUnchanged": true,
+      "diffGuard": "diff-guard: no git base in AppFront, 0 files compared (AUD-012); change reviewed by reading",
+      "test": "e2e/fullstack/contract/house-model.e2e.ts:398 > M3D-006 the 3D model shows every floor stacked at its elevation with the roof on top",
+      "scenarioIds": [
+        "M3D-006"
+      ],
+      "originalFailure": "audit tightening (test skipped: E2E_SET_HOUSE missing): AC6 asserted only that 'Độ tách' is disabled — passed without measuring",
+      "evidence": [
+        "AUD-017 (.e2e/audits/2026-12-01-audit.md §3)",
+        "no measure readout on the routed page (CR-014), createProbe.ts exposes no level elevation or slab point, house.ts records no per-floor height"
+      ],
+      "change": "Slider check kept as a precondition; the step then records annotation 'M3D-006.AC6 not verified' and throws 'M3D-006.AC6 NOT VERIFIED…' (hard failure, no test.fail()).",
+      "rationale": "No reliable floor k → k+1 measurement path exists; an explicit failure replaces a passing placeholder until one does."
+    },
+    {
+      "id": "HEAL-040",
+      "at": "2026-12-01T09:16:32.099Z",
+      "test": "e2e/fullstack/contract/model-3d.e2e.ts; e2e/fullstack/contract/main-flow.e2e.ts (whole files)",
+      "scenarioIds": [
+        "M3D-001",
+        "M3D-002",
+        "M3D-003",
+        "M3D-005",
+        "MAIN-001"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "low",
+      "action": "no-change",
+      "originalFailure": "both files modified 2026-12-01T07:18:37Z, 4 s after the fs-a run started (07:18:33.868Z) and after HEAL-032, with no heal entry",
+      "evidence": [
+        "AUD-012 (.e2e/audits/2026-12-01-audit.md §3)",
+        "report declaration lines for model-3d (187/235/289/339) differ from the file (189/239/295/345); runtime error lines match the file",
+        "no git base in AppFront: the pre-edit content cannot be recovered"
+      ],
+      "rationale": "The 07:18:37Z edit is UNEXPLAINED and cannot be inspected; the fs-a run of 07:18:33Z mixed versions. Its results for these five scenarios are not evidence. Next run must be on a frozen tree (commit the suite first so diff-guard has a base). Since then model-3d.e2e.ts only changed for AUD-008 (scale: true).",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-041",
+      "at": "2026-12-01T09:26:50.341Z",
+      "test": "e2e/fullstack/contract/model-3d.e2e.ts (M3D-003 precondition step)",
+      "scenarioIds": [
+        "M3D-003"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fix-test",
+      "originalFailure": "run 2026-12-01T09-30-00Z: precondition timed out waiting for option \" · Bếp · \"; screenshot shows room review on the done summary (\"Tầng 1 đã duyệt xong cả 4 bước.\", \"Mở lại bước Phòng\")",
+      "evidence": [
+        "test-results/fullstack-contract/model-3d.e2e.ts-3D-model-J-73ba7-.../test-failed-1.png",
+        "src/screens/qc/shared/floorDoneModel.ts:11-31 (done summary when scale confirmed and layers approved; reopenFloor is session-only)",
+        "caused by HEAL-037 (AUD-008 scale: true), which put the floor in the state the precondition requires"
+      ],
+      "rationale": "The precondition now matches the contract (scale confirmed, floor approved), so room review shows the done summary. The step presses the user-visible \"Mở lại bước Phòng\" (no server write) before reading the area. No assertion changed; AC2 comparison untouched (CR-017).",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-042",
+      "at": "2026-12-01T11:31:53.440Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts (PRC-005, step \"look for Chạy lại từ bước này\")",
+      "scenarioIds": [
+        "PRC-005"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fix-test",
+      "originalFailure": "false-pass risk: runs 08-00 and 09-45 annotated \"PRC-005 re-run offered: false\" because the test looked for the control on /pipeline, where it cannot exist",
+      "evidence": [
+        "AUD-020 (.e2e/audits/2026-12-01-audit-r2.md)",
+        "src/routes/paths.ts:165 pipelineGraph route",
+        "src/screens/pipeline/PipelineGraph/PipelineGraphPanel.tsx:108-176 (aside \"Chi tiết bước đang chọn\" holds the re-run button; usePipelineGraph.ts:229 selects a step on open, :509 shows the button only when re-run is supported)",
+        "pipelineGraphGateway.ts:312 rerunFromNode false in the real gateway"
+      ],
+      "rationale": "After the processing screen reports completion, the test now opens /pipeline/graph and waits for the step detail panel before deciding whether the re-run is offered, so both AC1 branches are reachable. No assertion text changed; HEAL-035 scoping now points at a panel that is on the page.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-043",
+      "at": "2026-12-01T11:50:37.582Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts (PRC-005)",
+      "scenarioIds": [
+        "PRC-005"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fix-test",
+      "originalFailure": "run 2026-12-01T11-33-01-788Z: HEAL-042 step timed out waiting for complementary \"Chi tiết bước đang chọn\"; screenshot shows /pipeline/graph overview (\"Sơ đồ xử lý\") with the closed disclosure \"Chi tiết kỹ thuật\"",
+      "evidence": [
+        "test-results/fullstack-contract/intake.e2e.ts-Intake-uploa-86bc5-.../test-failed-1.png",
+        "src/screens/pipeline/PipelineGraph/PipelineGraph.tsx:13 (detail mode behind the \"Chi tiết kỹ thuật\" disclosure)",
+        "re-run 2026-12-01T11-49-44-330Z: passed, annotation \"PRC-005 re-run offered: false\" now observed with the detail panel open"
+      ],
+      "rationale": "The user opens \"Chi tiết kỹ thuật\" to reach the step panel; the test now does the same before deciding offered. With the panel visible and no re-run button (real gateway rerunFromNode false, pipelineGraphGateway.ts:312), the absent branch of AC1 is now genuinely observed.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-044",
+      "at": "2026-12-01T11:50:37.582Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts (whole file); relates to HEAL-040 / AUD-012 / AUD-023",
+      "scenarioIds": [
+        "PRC-005"
+      ],
+      "classification": "ENVIRONMENT",
+      "confidence": "medium",
+      "action": "no-change",
+      "originalFailure": "intake.e2e.ts mtime 11:33:04Z, 3 s after the full fs-a run started (11:33:01.788Z), with no edit by Claude at that moment",
+      "evidence": [
+        "the only content change is Prettier reflowing the HEAL-042 expect(...) onto three lines; prettier --check passes on the result",
+        "same pattern as AUD-012 (edit 4 s after the 07:18:33Z run start): a delayed format-on-write step outside the workflow"
+      ],
+      "rationale": "A delayed formatter rewrites test files shortly after they are edited, so a run started right after an edit can see a mixed tree. Content change is whitespace-only. Mitigation used for the PRC-005 re-run: prettier --write before the run and an mtime check before/after (unchanged). Likely explanation for the unlogged edits in AUD-012 and AUD-023, not proven.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-045",
+      "at": "2026-12-01T13:08:56.930Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts (UPL-001.AC4)",
+      "scenarioIds": [
+        "UPL-001"
+      ],
+      "classification": "TEST_AUTOMATION_DEFECT",
+      "confidence": "high",
+      "action": "fix-test",
+      "originalFailure": "run 2026-12-01T13-00-00Z: tray had 0 items; screenshot shows the question \"Các bản vẽ này là các tầng của cùng một nhà, hay là các căn hộ riêng?\" after choosing two files",
+      "evidence": [
+        "src/screens/upload/FloorUploadScreen/useApartmentSplit.ts:5,29-30 (\"Các tầng của một nhà\" keeps the floor path acceptAsFloors)",
+        "re-runs 13-31 and 13-32: UPL-001 passed, both files in the tray"
+      ],
+      "rationale": "Two files raise the apartment question first; the test now answers \"Các tầng của một nhà\", the answer that matches attaching drawings to floors. AC4 assertion unchanged.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-046",
+      "at": "2026-12-01T13:08:56.930Z",
+      "test": "e2e/fullstack/contract/intake.e2e.ts (UPL-001, AC2 to AC4)",
+      "scenarioIds": [
+        "UPL-001"
+      ],
+      "classification": "FLAKY",
+      "confidence": "medium",
+      "action": "no-change",
+      "originalFailure": "run 2026-12-01T13-20-00Z: AC4 precondition failed: after \"Gán cho tầng khác\" moved drawing.png to Tầng 2, Tầng 1 still showed \"Đã có bản vẽ\" with drawing.png (no thumbnail); 2/3 tầng counted",
+      "evidence": [
+        "test-results/fullstack-contract/intake.e2e.ts-Intake-uploa-ddb3b-.../test-failed-1.png (run 13-20)",
+        "1 of 3 identical runs (13-20 failed; 13-31, 13-32 passed); the 13-00 run also showed Tầng 1 back to \"Chưa có bản vẽ\""
+      ],
+      "rationale": "APP BUG CANDIDATE, not hidden: reassigning an auto-attached file shortly after choosing it can leave it on the source floor as well (likely the in-flight upload completing onto the old floor). The test does not wait for the upload to finish before reassigning, which is what a user can do; adding such a wait would hide the defect. AC2 (target floor) passed in all runs.",
+      "acceptanceCriteriaUnchanged": true
+    },
+    {
+      "id": "HEAL-047",
+      "at": "2026-12-01T13:08:56.930Z",
+      "test": "e2e/fullstack/contract/floor-review.e2e.ts (FLR-005 precondition)",
+      "scenarioIds": [
+        "FLR-005"
+      ],
+      "classification": "TEST_DATA",
+      "confidence": "high",
+      "action": "no-change",
+      "originalFailure": "run 2026-12-01T13-00-00Z with E2E_ESTIMATE_PNG = E2E_DRAWING_PNG: precondition not met, N16 scaleState \"determined\", scaleSource \"pipeline\", scaleStatus \"unresolved\", scaleReasons [\"chain\"], 6 walls, 2 rooms",
+      "evidence": [
+        "fs-a.log of run 13-00",
+        "plan §8/§10: FLR-005 needs a plan whose walls onnx finds but whose dimension figures it cannot read"
+      ],
+      "rationale": "drawing.png carries a readable dimension chain, so the machine determines the scale instead of estimating it. The guard stopped the test as designed. FLR-005 stays NOT VERIFIED until the owner supplies E2E_ESTIMATE_PNG.",
+      "acceptanceCriteriaUnchanged": true
+    }
+  ]
+}

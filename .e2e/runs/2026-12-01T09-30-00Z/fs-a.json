@@ -1,0 +1,831 @@
+{
+  "config": {
+    "configFile": "F:\\App\\AppFront\\e2e\\fullstack\\contract.config.ts",
+    "rootDir": "F:/App/AppFront/e2e/fullstack/contract",
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": "F:\\App\\AppFront\\e2e\\fullstack\\contract.globalSetup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "F:/App/AppFront/test-results/fullstack-contract",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "F:/App/AppFront/e2e/fullstack/contract",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.e2e\\.ts$/"
+        ],
+        "timeout": 900000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.45.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "export.e2e.ts",
+      "file": "export.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Export @J-EXPORT",
+          "file": "export.e2e.ts",
+          "line": 76,
+          "column": 6,
+          "specs": [
+            {
+              "title": "EXP-011 double-clicking 'Xuất' produces one file and one row",
+              "ok": true,
+              "tags": [
+                "J-EXPORT",
+                "EXP-011",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "passed",
+                      "duration": 17612,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "open export, select .json and double-click 'Xuất'",
+                          "duration": 3880
+                        },
+                        {
+                          "title": "EXP-011.AC1: exactly one file is downloaded",
+                          "duration": 3114
+                        },
+                        {
+                          "title": "EXP-011.AC2: 'Tệp đã xuất' has exactly one more row",
+                          "duration": 8
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:21:03.954Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-5e6a83b687906efe79b1",
+              "file": "export.e2e.ts",
+              "line": 358,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Export access @J-EXPORT-ACCESS",
+          "file": "export.e2e.ts",
+          "line": 392,
+          "column": 6,
+          "specs": [
+            {
+              "title": "EXP-012 a signed-in non-member cannot export",
+              "ok": true,
+              "tags": [
+                "J-EXPORT-ACCESS",
+                "EXP-012",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "EXP-012 settled screen",
+                      "description": "Không tìm thấy dự án này"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "passed",
+                      "duration": 14105,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "sign in as the non-member engineer through the form and open the export panel",
+                          "duration": 4925
+                        },
+                        {
+                          "title": "try to export: press 'Xuất' if offered, 'Vẫn xuất' if asked",
+                          "duration": 6
+                        },
+                        {
+                          "title": "EXP-012.AC1: no file downloaded, no row in 'Tệp đã xuất', no 'Đã xuất' message",
+                          "duration": 3037
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:21:21.961Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-991849fe50e90ec14db4",
+              "file": "export.e2e.ts",
+              "line": 393,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "intake.e2e.ts",
+      "file": "intake.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Intake: upload, quality, processing @J-INTAKE",
+          "file": "intake.e2e.ts",
+          "line": 81,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UPL-004 starting processing with an empty floor names that floor",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "UPL-004",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "failed",
+                      "duration": 21441,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:166:44\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:165:18",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts",
+                          "column": 44,
+                          "line": 166
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 164 |\u001b[39m\n \u001b[90m 165 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'UPL-004.AC1: a message caused by the press names the empty floor'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 166 |\u001b[39m         \u001b[36mawait\u001b[39m expect(pressMessage\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 167 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 168 |\u001b[39m\n \u001b[90m 169 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'wait for the drawn floor to finish processing'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts",
+                            "column": 44,
+                            "line": 166
+                          },
+                          "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\u001b[22m\n\n\n\u001b[0m \u001b[90m 164 |\u001b[39m\n \u001b[90m 165 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'UPL-004.AC1: a message caused by the press names the empty floor'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 166 |\u001b[39m         \u001b[36mawait\u001b[39m expect(pressMessage\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 167 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 168 |\u001b[39m\n \u001b[90m 169 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'wait for the drawn floor to finish processing'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:166:44\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:165:18"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: one floor has a drawing attached, the other none",
+                          "duration": 2974
+                        },
+                        {
+                          "title": "press 'Bắt đầu xử lý'",
+                          "duration": 56
+                        },
+                        {
+                          "title": "UPL-004.AC1: a message caused by the press names the empty floor",
+                          "duration": 15015,
+                          "error": {
+                            "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\u001b[22m\n",
+                            "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('alert').or(getByRole('status')).filter({ hasText: '/Tầng 2 chưa có bản vẽ\\\\.|Bỏ qua tầng chưa có bản vẽ:[^.]*Tầng 2/u' }).first()\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:166:44\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts:165:18",
+                            "location": {
+                              "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts",
+                              "column": 44,
+                              "line": 166
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 164 |\u001b[39m\n \u001b[90m 165 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'UPL-004.AC1: a message caused by the press names the empty floor'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 166 |\u001b[39m         \u001b[36mawait\u001b[39m expect(pressMessage\u001b[33m.\u001b[39mfirst())\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 167 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 168 |\u001b[39m\n \u001b[90m 169 |\u001b[39m       \u001b[36mawait\u001b[39m test\u001b[33m.\u001b[39mstep(\u001b[32m'wait for the drawn floor to finish processing'\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m () \u001b[33m=>\u001b[39m {\u001b[0m"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:21:36.096Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\intake.e2e.ts-Intake-uploa-8c096-mpty-floor-names-that-floor-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\intake.e2e.ts",
+                        "column": 44,
+                        "line": 166
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-ca0f2cf215237abd7a79",
+              "file": "intake.e2e.ts",
+              "line": 124,
+              "column": 3
+            },
+            {
+              "title": "PRC-005 a re-run never fakes progress or loses approved walls",
+              "ok": true,
+              "tags": [
+                "J-INTAKE",
+                "PRC-005",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [
+                    {
+                      "type": "PRC-005 re-run offered",
+                      "description": "false"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "status": "passed",
+                      "duration": 27833,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: wall review shows the N approved walls",
+                          "duration": 1015
+                        },
+                        {
+                          "title": "on the processing screen look for 'Chạy lại từ bước này' and try it",
+                          "duration": 968
+                        },
+                        {
+                          "title": "PRC-005.AC1: the action is absent, says it cannot run, or warns about the N approved walls; no fake 'đang chạy'",
+                          "duration": 3187
+                        },
+                        {
+                          "title": "PRC-005.AC2: the N walls are still approved, also after reload",
+                          "duration": 2144
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:21:59.543Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-040322894de692154722",
+              "file": "intake.e2e.ts",
+              "line": 335,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "main-flow.e2e.ts",
+      "file": "main-flow.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "End to end from one drawing @J-INTAKE",
+          "file": "main-flow.e2e.ts",
+          "line": 292,
+          "column": 6,
+          "specs": [
+            {
+              "title": "MAIN-001 one drawing → processing → review → 3D → export",
+              "ok": true,
+              "tags": [
+                "J-INTAKE",
+                "MAIN-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "status": "passed",
+                      "duration": 39935,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "upload drawing.png and assign it to the floor",
+                          "duration": 1992
+                        },
+                        {
+                          "title": "MAIN-001.AC1: \"Đã xử lý xong N/N tầng\" appears",
+                          "duration": 18213
+                        },
+                        {
+                          "title": "approve walls and set the scale (setup)",
+                          "duration": 737
+                        },
+                        {
+                          "title": "MAIN-001.AC2: 3D renders the floor (not blank)",
+                          "duration": 11021
+                        },
+                        {
+                          "title": "MAIN-001.AC3: \"Tệp đã xuất\" gains one row whose file name contains the floor slug",
+                          "duration": 4642
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:22:27.913Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7c0aa78fde07c5a660a5-8b5a4b8682be9f905637",
+              "file": "main-flow.e2e.ts",
+              "line": 293,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "model-3d.e2e.ts",
+      "file": "model-3d.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "3D model @J-3D-MODEL",
+          "file": "model-3d.e2e.ts",
+          "line": 186,
+          "column": 6,
+          "specs": [
+            {
+              "title": "M3D-001 an edit in the 3D editor survives reload",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [
+                    {
+                      "type": "select-fallback",
+                      "description": "item_F-5F1085C2DC3B4E0D8ED7"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "status": "failed",
+                      "duration": 42620,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:234:28\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:229:18",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                          "column": 28,
+                          "line": 234
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 232 |\u001b[39m           \u001b[33m.\u001b[39mgetByRole(\u001b[32m'img'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Khung nhìn mô hình'\u001b[39m })\n \u001b[90m 233 |\u001b[39m           \u001b[33m.\u001b[39mor(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'region'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Khung nhìn mô hình'\u001b[39m }))\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 234 |\u001b[39m         \u001b[36mawait\u001b[39m expect(view)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 235 |\u001b[39m         \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(() \u001b[33m=>\u001b[39m probeCount(page\u001b[33m,\u001b[39m \u001b[32m'wall'\u001b[39m))\u001b[33m.\u001b[39mtoBe(\u001b[35m10\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 236 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 237 |\u001b[39m     }\u001b[33m,\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                            "column": 28,
+                            "line": 234
+                          },
+                          "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\u001b[22m\n\n\n\u001b[0m \u001b[90m 232 |\u001b[39m           \u001b[33m.\u001b[39mgetByRole(\u001b[32m'img'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Khung nhìn mô hình'\u001b[39m })\n \u001b[90m 233 |\u001b[39m           \u001b[33m.\u001b[39mor(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'region'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Khung nhìn mô hình'\u001b[39m }))\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 234 |\u001b[39m         \u001b[36mawait\u001b[39m expect(view)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 235 |\u001b[39m         \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(() \u001b[33m=>\u001b[39m probeCount(page\u001b[33m,\u001b[39m \u001b[32m'wall'\u001b[39m))\u001b[33m.\u001b[39mtoBe(\u001b[35m10\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 236 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 237 |\u001b[39m     }\u001b[33m,\u001b[39m\u001b[0m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:234:28\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:229:18"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [
+                        {
+                          "text": "[contract] API error: GET /api/projects/prj_01M8REMHKTX8N6RWE62B2BW05H/lighting-bakes/latest → 404 code=NOT_FOUND requestId=c0b1fefe-c8c8-4410-9812-043bbd469c5c\n"
+                        },
+                        {
+                          "text": "[contract] API error: GET /api/projects/prj_01M8REMHKTX8N6RWE62B2BW05H/lighting-bakes/latest → 404 code=NOT_FOUND requestId=0cf940e8-dc08-4083-8f35-a9564f127e35\n"
+                        }
+                      ],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: the 3D scene shows the seeded floor and its furniture item",
+                          "duration": 11720
+                        },
+                        {
+                          "title": "rotate the furniture item a quarter turn",
+                          "duration": 468
+                        },
+                        {
+                          "title": "M3D-001.AC2: the save indicator reaches 'Đã lưu'",
+                          "duration": 1920
+                        },
+                        {
+                          "title": "M3D-001.AC3: after reload the item keeps its new rotation",
+                          "duration": 7794
+                        },
+                        {
+                          "title": "M3D-001.AC1: the 3D view 'Khung nhìn mô hình' renders the building (not blank)",
+                          "duration": 15017,
+                          "error": {
+                            "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\u001b[22m\n",
+                            "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m()\u001b[22m\n\nLocator: getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\nExpected: visible\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toBeVisible with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('img', { name: 'Khung nhìn mô hình' }).or(getByRole('region', { name: 'Khung nhìn mô hình' }))\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:234:28\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:229:18",
+                            "location": {
+                              "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                              "column": 28,
+                              "line": 234
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 232 |\u001b[39m           \u001b[33m.\u001b[39mgetByRole(\u001b[32m'img'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Khung nhìn mô hình'\u001b[39m })\n \u001b[90m 233 |\u001b[39m           \u001b[33m.\u001b[39mor(page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'region'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m'Khung nhìn mô hình'\u001b[39m }))\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 234 |\u001b[39m         \u001b[36mawait\u001b[39m expect(view)\u001b[33m.\u001b[39mtoBeVisible()\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                            \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 235 |\u001b[39m         \u001b[36mawait\u001b[39m expect\u001b[33m.\u001b[39mpoll(() \u001b[33m=>\u001b[39m probeCount(page\u001b[33m,\u001b[39m \u001b[32m'wall'\u001b[39m))\u001b[33m.\u001b[39mtoBe(\u001b[35m10\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m 236 |\u001b[39m       })\u001b[33m;\u001b[39m\n \u001b[90m 237 |\u001b[39m     }\u001b[33m,\u001b[39m\u001b[0m"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:23:07.883Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-ec3e5-e-3D-editor-survives-reload-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                        "column": 28,
+                        "line": 234
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-b81f3e34032af3766949",
+              "file": "model-3d.e2e.ts",
+              "line": 189,
+              "column": 3
+            },
+            {
+              "title": "M3D-002 offline edits in 3D are not reported as saved and sync on reconnect",
+              "ok": true,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [
+                    {
+                      "type": "select-fallback",
+                      "description": "item_F-1056855B1CB44B479A89"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "passed",
+                      "duration": 33103,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: 3D editor open with the seeded item selected",
+                          "duration": 10822
+                        },
+                        {
+                          "title": "go offline and rotate the item",
+                          "duration": 338
+                        },
+                        {
+                          "title": "M3D-002.AC1: offline the indicator shows an offline state and never 'Đã lưu'",
+                          "duration": 4230
+                        },
+                        {
+                          "title": "M3D-002.AC2: after reconnecting the indicator reaches 'Đã lưu' or 'Đã đồng bộ xong.'",
+                          "duration": 1922
+                        },
+                        {
+                          "title": "M3D-002.AC3: after reload the edit is present",
+                          "duration": 10019
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:23:52.363Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-027b2b611318e6c25351",
+              "file": "model-3d.e2e.ts",
+              "line": 240,
+              "column": 3
+            },
+            {
+              "title": "M3D-003 a room's area is the same on every screen and in the export",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "status": "failed",
+                      "duration": 21055,
+                      "error": {
+                        "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('option', { name: / · Bếp · /u })\nExpected pattern: \u001b[32m/\\d+(?:,\\d+)?\\s*m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('option', { name: / · Bếp · /u })\u001b[22m\n",
+                        "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('option', { name: / · Bếp · /u })\nExpected pattern: \u001b[32m/\\d+(?:,\\d+)?\\s*m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('option', { name: / · Bếp · /u })\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:312:30\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:308:7",
+                        "location": {
+                          "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                          "column": 30,
+                          "line": 312
+                        },
+                        "snippet": "\u001b[0m \u001b[90m 310 |\u001b[39m         \u001b[36mawait\u001b[39m dismissTour(page)\u001b[33m;\u001b[39m\n \u001b[90m 311 |\u001b[39m         \u001b[36mconst\u001b[39m option \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'option'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m` · ${esc(room)} · `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m) })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 312 |\u001b[39m         \u001b[36mawait\u001b[39m expect(option)\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[35m/\\d+(?:,\\d+)?\\s*m²/u\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 313 |\u001b[39m         areaText \u001b[33m=\u001b[39m \u001b[35m/(\\d+(?:,\\d+)?\\s*m²)/u\u001b[39m\u001b[33m.\u001b[39mexec(\n \u001b[90m 314 |\u001b[39m           (\u001b[36mawait\u001b[39m option\u001b[33m.\u001b[39mgetAttribute(\u001b[32m'aria-label'\u001b[39m)) \u001b[33m?\u001b[39m\u001b[33m?\u001b[39m \u001b[32m''\u001b[39m\u001b[33m,\u001b[39m\n \u001b[90m 315 |\u001b[39m         )\u001b[33m!\u001b[39m[\u001b[35m1\u001b[39m]\u001b[33m!\u001b[39m\u001b[33m;\u001b[39m\u001b[0m"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                            "column": 30,
+                            "line": 312
+                          },
+                          "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('option', { name: / · Bếp · /u })\nExpected pattern: \u001b[32m/\\d+(?:,\\d+)?\\s*m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('option', { name: / · Bếp · /u })\u001b[22m\n\n\n\u001b[0m \u001b[90m 310 |\u001b[39m         \u001b[36mawait\u001b[39m dismissTour(page)\u001b[33m;\u001b[39m\n \u001b[90m 311 |\u001b[39m         \u001b[36mconst\u001b[39m option \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'option'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m` · ${esc(room)} · `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m) })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 312 |\u001b[39m         \u001b[36mawait\u001b[39m expect(option)\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[35m/\\d+(?:,\\d+)?\\s*m²/u\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 313 |\u001b[39m         areaText \u001b[33m=\u001b[39m \u001b[35m/(\\d+(?:,\\d+)?\\s*m²)/u\u001b[39m\u001b[33m.\u001b[39mexec(\n \u001b[90m 314 |\u001b[39m           (\u001b[36mawait\u001b[39m option\u001b[33m.\u001b[39mgetAttribute(\u001b[32m'aria-label'\u001b[39m)) \u001b[33m?\u001b[39m\u001b[33m?\u001b[39m \u001b[32m''\u001b[39m\u001b[33m,\u001b[39m\n \u001b[90m 315 |\u001b[39m         )\u001b[33m!\u001b[39m[\u001b[35m1\u001b[39m]\u001b[33m!\u001b[39m\u001b[33m;\u001b[39m\u001b[0m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:312:30\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:308:7"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: room review shows the area of 'Bếp'",
+                          "duration": 15223,
+                          "error": {
+                            "message": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('option', { name: / · Bếp · /u })\nExpected pattern: \u001b[32m/\\d+(?:,\\d+)?\\s*m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('option', { name: / · Bếp · /u })\u001b[22m\n",
+                            "stack": "Error: \u001b[31mTimed out 15000ms waiting for \u001b[39m\u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveAccessibleName\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nLocator: getByRole('option', { name: / · Bếp · /u })\nExpected pattern: \u001b[32m/\\d+(?:,\\d+)?\\s*m²/u\u001b[39m\nReceived: <element(s) not found>\nCall log:\n  \u001b[2m- expect.toHaveAccessibleName with timeout 15000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('option', { name: / · Bếp · /u })\u001b[22m\n\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:312:30\n    at F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts:308:7",
+                            "location": {
+                              "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                              "column": 30,
+                              "line": 312
+                            },
+                            "snippet": "\u001b[0m \u001b[90m 310 |\u001b[39m         \u001b[36mawait\u001b[39m dismissTour(page)\u001b[33m;\u001b[39m\n \u001b[90m 311 |\u001b[39m         \u001b[36mconst\u001b[39m option \u001b[33m=\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m'option'\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[36mnew\u001b[39m \u001b[33mRegExp\u001b[39m(\u001b[32m` · ${esc(room)} · `\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'u'\u001b[39m) })\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 312 |\u001b[39m         \u001b[36mawait\u001b[39m expect(option)\u001b[33m.\u001b[39mtoHaveAccessibleName(\u001b[35m/\\d+(?:,\\d+)?\\s*m²/u\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 313 |\u001b[39m         areaText \u001b[33m=\u001b[39m \u001b[35m/(\\d+(?:,\\d+)?\\s*m²)/u\u001b[39m\u001b[33m.\u001b[39mexec(\n \u001b[90m 314 |\u001b[39m           (\u001b[36mawait\u001b[39m option\u001b[33m.\u001b[39mgetAttribute(\u001b[32m'aria-label'\u001b[39m)) \u001b[33m?\u001b[39m\u001b[33m?\u001b[39m \u001b[32m''\u001b[39m\u001b[33m,\u001b[39m\n \u001b[90m 315 |\u001b[39m         )\u001b[33m!\u001b[39m[\u001b[35m1\u001b[39m]\u001b[33m!\u001b[39m\u001b[33m;\u001b[39m\u001b[0m"
+                          }
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:24:25.923Z",
+                      "attachments": [
+                        {
+                          "name": "screenshot",
+                          "contentType": "image/png",
+                          "path": "F:\\App\\AppFront\\test-results\\fullstack-contract\\model-3d.e2e.ts-3D-model-J-73ba7-ry-screen-and-in-the-export-chromium\\test-failed-1.png"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\model-3d.e2e.ts",
+                        "column": 30,
+                        "line": 312
+                      }
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-3fbb654491a1e815aeb8",
+              "file": "model-3d.e2e.ts",
+              "line": 297,
+              "column": 3
+            },
+            {
+              "title": "M3D-005 non-member opening a project's 3D link sees no model",
+              "ok": true,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-005",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "status": "passed",
+                      "duration": 11818,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "sign in as a global engineer who is not a member, open the 3D link",
+                          "duration": 1687
+                        },
+                        {
+                          "title": "M3D-005.AC2: a message beginning 'Không tìm thấy dự án này' is shown",
+                          "duration": 2000
+                        },
+                        {
+                          "title": "M3D-005.AC1: no building is rendered",
+                          "duration": 3196
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:24:48.827Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-dc5d5b35c09b3ec509d8",
+              "file": "model-3d.e2e.ts",
+              "line": 348,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "rules.e2e.ts",
+      "file": "rules.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Rule check @J-RULES",
+          "file": "rules.e2e.ts",
+          "line": 70,
+          "column": 6,
+          "specs": [
+            {
+              "title": "RUL-003 going to export with serious findings asks once",
+              "ok": true,
+              "tags": [
+                "J-RULES",
+                "RUL-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 3,
+                      "status": "passed",
+                      "duration": 15774,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: the rule report has a serious finding",
+                          "duration": 3169
+                        },
+                        {
+                          "title": "press 'Sang Xuất'",
+                          "duration": 46
+                        },
+                        {
+                          "title": "RUL-003.AC1: dialog 'Sang Xuất khi còn lỗi nghiêm trọng?' offers 'Ở lại sửa' and 'Vẫn sang Xuất'",
+                          "duration": 20
+                        },
+                        {
+                          "title": "choose 'Vẫn sang Xuất', then press 'Xuất' on the Export Panel",
+                          "duration": 3448
+                        },
+                        {
+                          "title": "RUL-003.AC2: the Export Panel opened and no further serious-findings question before the file",
+                          "duration": 3393
+                        }
+                      ],
+                      "startTime": "2026-12-01T09:25:01.103Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "7e1151f9ed4038150837-ff96e3130ef3983eb9dc",
+              "file": "rules.e2e.ts",
+              "line": 144,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T09:21:01.354Z",
+    "duration": 255921.887,
+    "expected": 7,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

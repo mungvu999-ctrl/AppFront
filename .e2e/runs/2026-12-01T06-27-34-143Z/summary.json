@@ -1,0 +1,545 @@
+{
+  "reportPath": ".e2e/runs/2026-12-01T06-20-00Z/fs-b.json",
+  "startTime": "2026-12-01T06:27:34.143Z",
+  "durationMs": 33005.52099999999,
+  "totals": {
+    "total": 18,
+    "passed": 0,
+    "failed": 2,
+    "flaky": 0,
+    "skipped": 16,
+    "inverted": 0
+  },
+  "globalErrors": [],
+  "tests": [
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 220,
+      "title": "SET-001 nothing is built until confirm, then exactly the new floors exist",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1530,
+      "scenarioIds": [
+        "SET-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 294,
+      "title": "SET-002 every machine guess is shown as a proposal, never as verified",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1396,
+      "scenarioIds": [
+        "SET-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 336,
+      "title": "SET-003 the corrected type and floor are what gets built",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1402,
+      "scenarioIds": [
+        "SET-003"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 398,
+      "title": "SET-004 two plans on the same floor block confirmation",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1396,
+      "scenarioIds": [
+        "SET-004"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 433,
+      "title": "SET-005 a set with no plan figure cannot build floors",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1407,
+      "scenarioIds": [
+        "SET-005"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 464,
+      "title": "SET-007 a set never silently replaces a reviewed drawing",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1364,
+      "scenarioIds": [
+        "SET-007"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 530,
+      "title": "SET-008 set review corrections survive reload",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1377,
+      "scenarioIds": [
+        "SET-008"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 592,
+      "title": "STK-001 edited floor values are used, untouched floors take the machine value",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1400,
+      "scenarioIds": [
+        "STK-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 652,
+      "title": "STK-002 disagreeing sources and unseen warnings block confirmation",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1473,
+      "scenarioIds": [
+        "STK-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 713,
+      "title": "ROOF-002 an unreadable roof plan asks the user to choose a roof shape",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 1100,
+      "scenarioIds": [
+        "ROOF-002"
+      ],
+      "error": "Error: signedInApi: POST /api/auth/login → 429 (expected 204)",
+      "errorLocation": "F:\\App\\AppFront\\qa\\tests\\support\\api.ts:36",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-f4bd3-user-to-choose-a-roof-shape-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "drawing-set.e2e.ts",
+      "line": 758,
+      "title": "ROOF-003 \"Không dựng mái, tôi tự vẽ\" builds no roof",
+      "project": "chromium",
+      "status": "failed",
+      "retries": 0,
+      "durationMs": 947,
+      "scenarioIds": [
+        "ROOF-003"
+      ],
+      "error": "Error: setup: POST /api/auth/login (admin)",
+      "errorLocation": "F:\\App\\AppFront\\e2e\\fullstack\\contract\\fixtures.ts:71",
+      "traces": [],
+      "screenshots": [
+        "F:\\App\\AppFront\\test-results\\fullstack-contract\\drawing-set.e2e.ts-Drawing-8e319-ái-tôi-tự-vẽ-builds-no-roof-chromium\\test-failed-1.png"
+      ],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 253,
+      "title": "STK-003 accepting a floor-table proposal updates the stack and lists the moved floors",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1565,
+      "scenarioIds": [
+        "STK-003"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 318,
+      "title": "STK-004 a proposal that could not be saved is never reported as accepted",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1458,
+      "scenarioIds": [
+        "STK-004"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 361,
+      "title": "ROOF-001 the machine roof must be reviewed before the floor is ready, and the review sticks",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1503,
+      "scenarioIds": [
+        "ROOF-001"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 397,
+      "title": "M3D-006 the 3D model shows every floor stacked at its elevation with the roof on top",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1463,
+      "scenarioIds": [
+        "M3D-006"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 491,
+      "title": "M3D-007 floor, room and area numbers agree across floor table, 3D and export for the whole house",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1459,
+      "scenarioIds": [
+        "M3D-007"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "house-model.e2e.ts",
+      "line": 555,
+      "title": "EXP-018 exporting the house includes every floor",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1409,
+      "scenarioIds": [
+        "EXP-018"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    },
+    {
+      "file": "main-flow.e2e.ts",
+      "line": 209,
+      "title": "MAIN-002 drawing set → floors → stack → roof → 3D → export",
+      "project": "chromium",
+      "status": "skipped",
+      "retries": 0,
+      "durationMs": 1440,
+      "scenarioIds": [
+        "MAIN-002"
+      ],
+      "error": null,
+      "errorLocation": null,
+      "traces": [],
+      "screenshots": [],
+      "videos": [],
+      "failedStep": null
+    }
+  ],
+  "scenarios": {
+    "SET-001": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:220 [chromium] skipped"
+      ]
+    },
+    "SET-002": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:294 [chromium] skipped"
+      ]
+    },
+    "SET-003": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:336 [chromium] skipped"
+      ]
+    },
+    "SET-004": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:398 [chromium] skipped"
+      ]
+    },
+    "SET-005": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:433 [chromium] skipped"
+      ]
+    },
+    "SET-007": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:464 [chromium] skipped"
+      ]
+    },
+    "SET-008": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:530 [chromium] skipped"
+      ]
+    },
+    "STK-001": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:592 [chromium] skipped"
+      ]
+    },
+    "STK-002": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:652 [chromium] skipped"
+      ]
+    },
+    "ROOF-002": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:713 [chromium] failed"
+      ]
+    },
+    "ROOF-003": {
+      "executed": 1,
+      "passed": 0,
+      "failed": 1,
+      "flaky": 0,
+      "skipped": 0,
+      "inverted": 0,
+      "tests": [
+        "drawing-set.e2e.ts:758 [chromium] failed"
+      ]
+    },
+    "STK-003": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:253 [chromium] skipped"
+      ]
+    },
+    "STK-004": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:318 [chromium] skipped"
+      ]
+    },
+    "ROOF-001": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:361 [chromium] skipped"
+      ]
+    },
+    "M3D-006": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:397 [chromium] skipped"
+      ]
+    },
+    "M3D-007": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:491 [chromium] skipped"
+      ]
+    },
+    "EXP-018": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "house-model.e2e.ts:555 [chromium] skipped"
+      ]
+    },
+    "MAIN-002": {
+      "executed": 0,
+      "passed": 0,
+      "failed": 0,
+      "flaky": 0,
+      "skipped": 1,
+      "inverted": 0,
+      "tests": [
+        "main-flow.e2e.ts:209 [chromium] skipped"
+      ]
+    }
+  },
+  "untraced": []
+}

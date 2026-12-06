@@ -1,0 +1,740 @@
+{
+  "specVersion": 3,
+  "frozenAt": "2026-12-01T12:35:54.832Z",
+  "approvedBy": "owner (remote chat; recorded by Claude)",
+  "scenarios": {
+    "EXP-001": {
+      "fingerprint": "86b5f5279dcf378413b03a96b7e10da64a04499f1afcc26bf2e63617c1f724fe",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ]
+    },
+    "EXP-002": {
+      "fingerprint": "7de626e684f388c611b26baac5c1cb1841b2ea09022527de68d52a775f97a50d",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "EXP-003": {
+      "fingerprint": "aa93fac7f104406e5cb29f1dd89a87d631ee351722d61ef9a709858eb0ecf80a",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ]
+    },
+    "EXP-004": {
+      "fingerprint": "6c9bc95e9b7eb384a444367131b502d1e050774f408ee4dfad3c8199698e8c58",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "EXP-005": {
+      "fingerprint": "e127c1bb4e6b09bd37fd0706b3a9009207222afdf963c8b1fc95bda7659427c8",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "EXP-006": {
+      "fingerprint": "98dbd8a36cf653f0452f5431c5e012ef86d682e304e44c92956c201b82fccff2",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "EXP-007": {
+      "fingerprint": "87a4ceb3548b90be3ad7902a2ede2eff85aaef0708577b150c75358be86b61a6",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "EXP-008": {
+      "fingerprint": "304d7ab302eeb1109ef465a4c2e4009b9093b4c8933485241360d3587889f7be",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "EXP-009": {
+      "fingerprint": "731af5bf7ee3551f89aa720a6c62948914cb731a55ea302bfb63dca0bfff324d",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "EXP-010": {
+      "fingerprint": "4ba99ed949a60b391a039d32df9fcc47bfa4b852839e238379c6baaee4057fbb",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "EXP-011": {
+      "fingerprint": "e99a2aeac1afb7dc9e8af4b7b12c1f78a74a35f1752d35f902f59b7338af0272",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "EXP-012": {
+      "fingerprint": "d5a936b7dd8a4e1ec28e4bdce26cb4fe8a86a71b8f388d000388daccb710ade6",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "EXP-014": {
+      "fingerprint": "12a4a44ec8a700dcb26fb7face246ff053b5540058bf0668d17aa665c8eb5203",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "EXP-015": {
+      "fingerprint": "7113c1a83bc1004b2d861447bdff1c6b60cc593cd3974495bf487e90e5c34747",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "UPL-001": {
+      "fingerprint": "608964282d7b7a4d395b4667429789de020889eef0678b211f0e59cb050dc179",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "UPL-002": {
+      "fingerprint": "50df1cb9ed5980508f640e8e14b916420a7574dcf9a35b2b8851a48d326ead60",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "UPL-003": {
+      "fingerprint": "a19bec7d02328c1d1bd16ce7b5f85922e8f2fd89bd62e43672961a1e56533d05",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "UPL-004": {
+      "fingerprint": "6c062b730404f226e06203f128b234ac77525dea44aee27503253eba089485c1",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "QLT-001": {
+      "fingerprint": "2dd0a6b9de550b9aef6084d0d53f0ae53817ccff9014686716bef141d3db0cea",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "QLT-002": {
+      "fingerprint": "eb7b882625ec9cadf6b2eaa59a57cfce595abe311b855b4d574673ae9bd8cddd",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "PRC-001": {
+      "fingerprint": "0e708729f9bd204b6a8aa8ea590d354f9487c555f3ec29362aeaf49bfa129d89",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "PRC-002": {
+      "fingerprint": "cdec870a4dd5bc6f7f46e2e07fe4dbee056a3f77b21afa3cf6f1ef9addfe3866",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "EXP-016": {
+      "fingerprint": "c3bc5425903934067120e962f8d6cddcbc16f731511864de2b73a5d506749ff1",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "EXP-017": {
+      "fingerprint": "da769fcca902eedceb02e41f296ebce0fe0a22004921ac269bd771c87f0367ee",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "UPL-005": {
+      "fingerprint": "9a4bfd89e11dea233b13e516418d9121911891a057eda37232c81efe269abc72",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "AUTH-001": {
+      "fingerprint": "565799f680301046d5f9182096f79d28e04891a8356891342f57fbd1329b39ae",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "AUTH-002": {
+      "fingerprint": "238b839032ea724cddb88bd7dad2cece277cf4dec77e4ef4d3aa4188d5138dbe",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "AUTH-003": {
+      "fingerprint": "4041aa60af18e9f7d437fbeae544162758d89f9d9a86529fb149d179edc97bc1",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "AUTH-004": {
+      "fingerprint": "90cbcc49e670c0ad4d3e641b3180b14cf3b26bdc3862d67313b1b11386af6afb",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "DASH-001": {
+      "fingerprint": "62c3e72a289caf5bdd7fa44f3128d6935f99ebc3589e603cc569fa8f9832efbb",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "DASH-002": {
+      "fingerprint": "f874ddc744739e3d97796df0d330e0e68fb53da43fccd07180147efa8f99d706",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "DASH-003": {
+      "fingerprint": "bcc652f59c87bcc0582e73459793190eaa7eea0723a66cc5e89a8725b3d7aa09",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "FLR-001": {
+      "fingerprint": "b1c88f119ef7779c2e08cb6e7bac8fd0523f2387db4b87a1621b326425023c22",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "FLR-002": {
+      "fingerprint": "254feeada86ee3fdb96b85c65e9eb92fef08695623e62b1451a6e39b36a958ed",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "FLR-003": {
+      "fingerprint": "1b01d22cc1a767ac846d28bcae3b47bf08b2482439855c9f0da6ecad045ca623",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "FLR-004": {
+      "fingerprint": "441d045dc71305b876ece63bb85ac81ae456e308a5054e01292e98da8c43b66d",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "FLR-005": {
+      "fingerprint": "0dae96f08727b6725f165ce2dab5ec5be6227a0bb906fe63e914a953b1af244a",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "FLR-006": {
+      "fingerprint": "021b4a1d63bedf46038c4898ee6796efbcbb5bd645080b004ef929abf1df8e3e",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "FLR-007": {
+      "fingerprint": "1dccc6251c488c7d6d36d8623edd48fb02fdc28866a0e79882740b2eff91acd6",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "M3D-001": {
+      "fingerprint": "c976ee54e2f46508f9613790e8cbb60bf4d829be7f2028e4915f91f355b7ee4d",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "M3D-002": {
+      "fingerprint": "45419dd336be050a5f19772f01d9621edc5e7280bf8571279e057ee444478378",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "M3D-003": {
+      "fingerprint": "5517a2c4b8ca686cc3c59fca314a65b7861e4f4ba2c45078bc3943f17c436c9d",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "M3D-004": {
+      "fingerprint": "1fd3bd1aad288aad058ea8d0c45554efe459cef3255d3f2578b01abb1cb74567",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC3"
+      ]
+    },
+    "M3D-005": {
+      "fingerprint": "55360dc5334de996178f65f97691dbdb1254a4e215866313071300c0b01bdf8a",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "SAV-001": {
+      "fingerprint": "10267fb3a1e9c439a6b1686164201c8a4c6ac53dcb16bfe7087ca87e8871d6c3",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "SAV-002": {
+      "fingerprint": "07d3c9632c3bf281d8a4325f733f71a8550d07f4f098234d7a05dad30efadab8",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "SAV-003": {
+      "fingerprint": "118684bb496a641cc5d9b0d4878c84850997dd867e65b2a29e84e29c1499d63c",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "SAV-004": {
+      "fingerprint": "01c85ffbd602bf5e10d1f12c1695f45b819e2a92eefca90910c27e50acdb8c90",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "VER-001": {
+      "fingerprint": "064301c8c527661a33af2204ca6956eed8e22690b1b38d0d3e8df113d0600ad8",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "VER-002": {
+      "fingerprint": "27cbb8d81d1ddd4c51b4fac220776b3466bed85e9d9f9746cd861eebf2fbbabf",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "VER-003": {
+      "fingerprint": "1dca304c51efb81f8680bfa23155e02e87cfa4350311910091c9309d4f204367",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "VER-004": {
+      "fingerprint": "c609a16133df062a7f60b25c7bf44234db0de41bfeccd0371dc604c3c0407681",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "RUL-001": {
+      "fingerprint": "ef12debc6d973e4a14a455643af3e7229eb0191dbd31d796b50e968b99984a9c",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "RUL-002": {
+      "fingerprint": "b5248283f0ac00f93a863462d3cc60c3fc7be880154dec6530dae8cb5fa3bdc2",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "RUL-003": {
+      "fingerprint": "f17fe12ee8d917011b6780d52bb80eb0eb396e97f1340d3332ab4c11c0480e26",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "ADM-001": {
+      "fingerprint": "8f65fba447bc5543dd7b2fa2bd7d8ffd7cbfe46b839e9a24dadbf1cd4bfd9a3c",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "ADM-002": {
+      "fingerprint": "5f04e2e855294f5c03323ab8b63b29dbe52cc1fc4a17e916a55311f5f611d578",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "REG-001": {
+      "fingerprint": "bc761a4d8ef8ff26e78fb730c0499a6ad81118fc8d86b9b4410187948c99544a",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "SHR-001": {
+      "fingerprint": "1c15ea5f06f0997af9ee7671953989f5c0395864a50509482fad15a1a9e5cb71",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "SET-001": {
+      "fingerprint": "f74ab9f3d34b8de6a77484f4986330835964988c95e81791af5196795ed2eda5",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "FLR-008": {
+      "fingerprint": "bb392e981a64a0f76755278adc796383f8740f113c982c03f0811ef37d1523c3",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "FLR-010": {
+      "fingerprint": "1afe2f55fd35351467af1d86c4f5ea99b495c0eec3032a26d93ecb873921b11a",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "PRC-004": {
+      "fingerprint": "d1066a9bd463c167bc07ebe9b6643dcdcf87e7012f3458f9ef009cc12a810122",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "SET-002": {
+      "fingerprint": "d6094be01c87606476d2d2853b54d651cc46932ad1e2a286b794871b02f758c7",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "SET-003": {
+      "fingerprint": "621f379b1b9a01d34ccbba5a4811205a39e8faebae3ce376684ab63a0f14a73e",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "SET-004": {
+      "fingerprint": "fb50f852f8d54023283ad654cb5151d45641813e294f2b2fe3a13438bbd7fba2",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "SET-005": {
+      "fingerprint": "f648408ce8026227f81a52081fdcc147fbab8c33a1c5c0d6f634de7a9c5db23d",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "SET-006": {
+      "fingerprint": "88adca8fa8e216fb88bc9a21c4749fb55720b14d2d56e51333ce09593fc5003b",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "STK-001": {
+      "fingerprint": "d33eb647383d419debb6103565639b02777f9a0f1c875616f08f57821f9386eb",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "STK-002": {
+      "fingerprint": "a3827fba24aa78c9b8c7c4dde1aaec67f22a6f1da0081c9fe636423b01bcc24d",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "STK-003": {
+      "fingerprint": "0c27d51cd030a3f827dd5d077ecf273d0b12b5fba3c2c7a7204e74ae2a986421",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "STK-004": {
+      "fingerprint": "67ca6bef5c19a31da2dd5c2515415b4b36785755f2ca10cd3684d0bb850cd6b5",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "STK-005": {
+      "fingerprint": "db0033cc027de87d7b16162a395203911942d4f023402109a77dd2fb3ed1c979",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "STK-006": {
+      "fingerprint": "bb28cf36d37d8574132494d8dab206c0e67c2654971a13055ee1bd95f6e367d5",
+      "status": "deferred",
+      "acceptanceCriteria": [
+        "AC1"
+      ]
+    },
+    "ROOF-001": {
+      "fingerprint": "2540c1d5a5885f1740acadcf145b1482c9bf070e1a59d6fdc4de43c540708b09",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "ROOF-002": {
+      "fingerprint": "7b2e0cd9aae4fdfd3c818a0e6bb383f890fa7a378ba53d8a7603ef264a2cae58",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "M3D-006": {
+      "fingerprint": "d4acd339e5e12f045ffcf54ffa3ba49e1e85f585d4ee88cfbc0c258b57f89f71",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5",
+        "AC6"
+      ]
+    },
+    "M3D-007": {
+      "fingerprint": "a4b997e684efe47ed28d89943273ec17a5b7ddccdf3d4d7c24589214862ea366",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4"
+      ]
+    },
+    "EXP-018": {
+      "fingerprint": "c7dec747e7d6d660f2671710478d5ad9c0d202f7280872c7f492c38908f2a5a2",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "MAIN-002": {
+      "fingerprint": "12184f84f35246ed50313c6cc6aa14ce84d624f01d399b51001ecbe384f92516",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3",
+        "AC4",
+        "AC5"
+      ]
+    },
+    "MAIN-001": {
+      "fingerprint": "582b08522c8a445279b766fe91229b71f41d5c5d7f1957c9a48face61419b1c2",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "UPL-006": {
+      "fingerprint": "f0b19fdae8e5898c69c7ae37b9b60e1319e4ff73dedbc5bdd11748fefd674810",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "PRC-005": {
+      "fingerprint": "c8247e0c1afff23f73d084a09805583c8ee161da89e7a735b7ef3d07430e7db1",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "ROOF-003": {
+      "fingerprint": "b733b8ef621a6c61f82fffa16fe68ce8d4a6bf70c790166358d0530897c59aa6",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    },
+    "SET-007": {
+      "fingerprint": "afad9c7583562cf6d32399462955f64b6145dc46fbcc9ca93694fe46b89b4262",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2",
+        "AC3"
+      ]
+    },
+    "SET-008": {
+      "fingerprint": "e1fb40ef350ec14f32fa76e71eb2fe330d2e9449ae32aca53e73f5b91bc89918",
+      "status": "approved",
+      "acceptanceCriteria": [
+        "AC1",
+        "AC2"
+      ]
+    }
+  }
+}

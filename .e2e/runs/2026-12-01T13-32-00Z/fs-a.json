@@ -1,0 +1,146 @@
+{
+  "config": {
+    "configFile": "F:\\App\\AppFront\\e2e\\fullstack\\contract.config.ts",
+    "rootDir": "F:/App/AppFront/e2e/fullstack/contract",
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": "F:\\App\\AppFront\\e2e\\fullstack\\contract.globalSetup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "F:/App/AppFront/test-results/fullstack-contract",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "F:/App/AppFront/e2e/fullstack/contract",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.e2e\\.ts$/"
+        ],
+        "timeout": 900000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.45.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "intake.e2e.ts",
+      "file": "intake.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Intake: upload, quality, processing @J-INTAKE",
+          "file": "intake.e2e.ts",
+          "line": 81,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UPL-001 engineer attaches a drawing to a floor",
+              "ok": true,
+              "tags": [
+                "J-INTAKE",
+                "UPL-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "status": "passed",
+                      "duration": 6249,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "steps": [
+                        {
+                          "title": "precondition: every floor has no drawing; the first card on screen is not the target floor",
+                          "duration": 1136
+                        },
+                        {
+                          "title": "choose drawing.png (one file the app cannot place by name)",
+                          "duration": 47
+                        },
+                        {
+                          "title": "UPL-001.AC1: drawing.png is attached to the first floor without a drawing, which shows 'Đã tự gán tệp vào tầng này — kiểm tra lại cho đúng tầng'",
+                          "duration": 56
+                        },
+                        {
+                          "title": "move it to the target floor with 'Gán cho tầng khác'",
+                          "duration": 393
+                        },
+                        {
+                          "title": "UPL-001.AC2: the floor shows 'Đã có bản vẽ' and no longer 'Chưa có bản vẽ'",
+                          "duration": 137
+                        },
+                        {
+                          "title": "UPL-001.AC3: no file is left under 'Tệp chưa gán tầng' (absent or empty)",
+                          "duration": 8
+                        },
+                        {
+                          "title": "UPL-001.AC4: two files the app cannot place are both listed under 'Tệp chưa gán tầng'",
+                          "duration": 978
+                        }
+                      ],
+                      "startTime": "2026-12-01T13:08:24.535Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-01e870795b8327c385b0",
+              "file": "intake.e2e.ts",
+              "line": 82,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T13:08:21.260Z",
+    "duration": 10783.297999999999,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

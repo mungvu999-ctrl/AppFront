@@ -1,0 +1,71 @@
+{
+  "config": {
+    "configFile": "F:\\App\\AppFront\\e2e\\fullstack\\contract.config.ts",
+    "rootDir": "F:/App/AppFront/e2e/fullstack/contract",
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": "F:\\App\\AppFront\\e2e\\fullstack\\contract.globalSetup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "F:/App/AppFront/test-results/fullstack-contract",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "F:/App/AppFront/e2e/fullstack/contract",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.e2e\\.ts$/"
+        ],
+        "timeout": 900000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.45.2",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [],
+  "errors": [
+    {
+      "message": "Error: chưa có AppBack ở http://localhost:38080: xem e2e/fullstack/README.md (Error: apiRequestContext.get: Request timed out after 5000ms\nCall log:\n  \u001b[2m- → GET http://localhost:38080/api/health\u001b[22m\n\u001b[2m  -   user-agent: Playwright/1.45.2 (x64; windows 10.0) node/24.16\u001b[22m\n\u001b[2m  -   accept: */*\u001b[22m\n\u001b[2m  -   accept-encoding: gzip,deflate,br\u001b[22m\n)",
+      "stack": "Error: chưa có AppBack ở http://localhost:38080: xem e2e/fullstack/README.md (Error: apiRequestContext.get: Request timed out after 5000ms\nCall log:\n  \u001b[2m- → GET http://localhost:38080/api/health\u001b[22m\n\u001b[2m  -   user-agent: Playwright/1.45.2 (x64; windows 10.0) node/24.16\u001b[22m\n\u001b[2m  -   accept: */*\u001b[22m\n\u001b[2m  -   accept-encoding: gzip,deflate,br\u001b[22m\n)\n    at missing (F:\\App\\AppFront\\e2e\\fullstack\\globalSetup.ts:17:5)\n    at F:\\App\\AppFront\\e2e\\fullstack\\globalSetup.ts:22:13\n    at globalSetup (F:\\App\\AppFront\\e2e\\fullstack\\globalSetup.ts:21:20)\n    at contractGlobalSetup (F:\\App\\AppFront\\e2e\\fullstack\\contract.globalSetup.ts:17:3)",
+      "location": {
+        "file": "F:\\App\\AppFront\\e2e\\fullstack\\globalSetup.ts",
+        "column": 5,
+        "line": 17
+      },
+      "snippet": "   at ..\\globalSetup.ts:17\n\n\u001b[0m \u001b[90m 15 |\u001b[39m   \u001b[36mconst\u001b[39m base \u001b[33m=\u001b[39m readBaseUrl()\u001b[33m;\u001b[39m\n \u001b[90m 16 |\u001b[39m   \u001b[36mconst\u001b[39m missing \u001b[33m=\u001b[39m (why\u001b[33m:\u001b[39m string)\u001b[33m:\u001b[39m \u001b[33mError\u001b[39m \u001b[33m=>\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 17 |\u001b[39m     \u001b[36mnew\u001b[39m \u001b[33mError\u001b[39m(\u001b[32m`chưa có AppBack ở ${base}: xem e2e/fullstack/README.md (${why})`\u001b[39m)\u001b[33m;\u001b[39m\n \u001b[90m    |\u001b[39m     \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 18 |\u001b[39m   \u001b[36mconst\u001b[39m api \u001b[33m=\u001b[39m \u001b[36mawait\u001b[39m request\u001b[33m.\u001b[39mnewContext({ baseURL\u001b[33m:\u001b[39m base\u001b[33m,\u001b[39m timeout\u001b[33m:\u001b[39m \u001b[33mSETUP_REQUEST_TIMEOUT_MS\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 19 |\u001b[39m\n \u001b[90m 20 |\u001b[39m   \u001b[36mtry\u001b[39m {\u001b[0m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-01T05:38:47.606Z",
+    "duration": 5370.679,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

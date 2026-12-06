@@ -1,0 +1,1523 @@
+{
+  "config": {
+    "configFile": "F:\\App\\AppFront\\e2e\\fullstack\\contract.config.ts",
+    "rootDir": "F:/App/AppFront/e2e/fullstack/contract",
+    "forbidOnly": true,
+    "fullyParallel": true,
+    "globalSetup": "F:\\App\\AppFront\\e2e\\fullstack\\contract.globalSetup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 2
+    },
+    "preserveOutput": "always",
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 15000
+    },
+    "quiet": false,
+    "projects": [
+      {
+        "outputDir": "F:/App/AppFront/test-results/fullstack-contract",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "chromium",
+        "name": "chromium",
+        "testDir": "F:/App/AppFront/e2e/fullstack/contract",
+        "testIgnore": [],
+        "testMatch": [
+          "/\\.e2e\\.ts$/"
+        ],
+        "timeout": 900000
+      }
+    ],
+    "shard": null,
+    "updateSnapshots": "missing",
+    "version": "1.45.2",
+    "workers": 2,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "edit-safety.e2e.ts",
+      "file": "edit-safety.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Edit safety @J-EDIT-SAFETY",
+          "file": "edit-safety.e2e.ts",
+          "line": 52,
+          "column": 6,
+          "specs": [
+            {
+              "title": "SAV-001 reloading right after an edit keeps it",
+              "ok": false,
+              "tags": [
+                "J-EDIT-SAFETY",
+                "SAV-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.706Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2af2cfac73f461c7cb92-8b9ea5b943052d42c06c",
+              "file": "edit-safety.e2e.ts",
+              "line": 53,
+              "column": 3
+            },
+            {
+              "title": "SAV-002 a change made elsewhere is not overwritten",
+              "ok": false,
+              "tags": [
+                "J-EDIT-SAFETY",
+                "SAV-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.710Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2af2cfac73f461c7cb92-10f4e7dbf94619f01638",
+              "file": "edit-safety.e2e.ts",
+              "line": 96,
+              "column": 3
+            },
+            {
+              "title": "SAV-003 undo restores a deleted wall and the restored state is saved",
+              "ok": false,
+              "tags": [
+                "J-EDIT-SAFETY",
+                "SAV-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.709Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2af2cfac73f461c7cb92-08b21311ef90bf0c716d",
+              "file": "edit-safety.e2e.ts",
+              "line": 174,
+              "column": 3
+            },
+            {
+              "title": "SAV-004 a failed save is reported as failed, never as saved",
+              "ok": false,
+              "tags": [
+                "J-EDIT-SAFETY",
+                "SAV-004",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.723Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "2af2cfac73f461c7cb92-9b8145fb0caff99ab9a9",
+              "file": "edit-safety.e2e.ts",
+              "line": 238,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "export.e2e.ts",
+      "file": "export.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Export @J-EXPORT",
+          "file": "export.e2e.ts",
+          "line": 76,
+          "column": 6,
+          "specs": [
+            {
+              "title": "EXP-001 engineer exports the spatial data as .json and gets the file",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.716Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-18698861db69220b34a5",
+              "file": "export.e2e.ts",
+              "line": 77,
+              "column": 3
+            },
+            {
+              "title": "EXP-002 engineer exports a floor's 3D model as .glb",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.746Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-6bb07c9dff296bc15825",
+              "file": "export.e2e.ts",
+              "line": 135,
+              "column": 3
+            },
+            {
+              "title": "EXP-003 unapproved floor: warned, asked to confirm, and still able to export",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.748Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-2050196f4a4f9ca1bd65",
+              "file": "export.e2e.ts",
+              "line": 185,
+              "column": 3
+            },
+            {
+              "title": "EXP-005 a failed export says so and leaves no file behind",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-005",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.750Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-4deb8225f0d46eedc62b",
+              "file": "export.e2e.ts",
+              "line": 265,
+              "column": 3
+            },
+            {
+              "title": "EXP-009 export before anything is processed shows 'nothing to export'",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-009",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.767Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-7871ba47732bcb1dd650",
+              "file": "export.e2e.ts",
+              "line": 312,
+              "column": 3
+            },
+            {
+              "title": "EXP-011 double-clicking 'Xuất' produces one file and one row",
+              "ok": false,
+              "tags": [
+                "J-EXPORT",
+                "EXP-011",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.776Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-5e6a83b687906efe79b1",
+              "file": "export.e2e.ts",
+              "line": 353,
+              "column": 3
+            }
+          ]
+        },
+        {
+          "title": "Export access @J-EXPORT-ACCESS",
+          "file": "export.e2e.ts",
+          "line": 386,
+          "column": 6,
+          "specs": [
+            {
+              "title": "EXP-012 a signed-in non-member cannot export",
+              "ok": false,
+              "tags": [
+                "J-EXPORT-ACCESS",
+                "EXP-012",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.768Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "c5a644ad79b5b3f19f1a-991849fe50e90ec14db4",
+              "file": "export.e2e.ts",
+              "line": 387,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "floor-review.e2e.ts",
+      "file": "floor-review.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Floor review @J-FLOOR-REVIEW",
+          "file": "floor-review.e2e.ts",
+          "line": 86,
+          "column": 6,
+          "specs": [
+            {
+              "title": "FLR-001 approved walls stay approved after reload",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.783Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-35bb56668bb72b84ed0d",
+              "file": "floor-review.e2e.ts",
+              "line": 87,
+              "column": 3
+            },
+            {
+              "title": "FLR-002 deleting an outer or long wall asks first and removes its doors",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.777Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-49c2a3b65ef3ccd7866c",
+              "file": "floor-review.e2e.ts",
+              "line": 136,
+              "column": 3
+            },
+            {
+              "title": "FLR-004 confirming a real dimension sets the scale and every derived size follows",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-004",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.792Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-babf584986049893e75a",
+              "file": "floor-review.e2e.ts",
+              "line": 207,
+              "column": 3
+            },
+            {
+              "title": "FLR-006 deleting a floor can be undone within the undo window",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-006",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.784Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-3064f4b9447601a28938",
+              "file": "floor-review.e2e.ts",
+              "line": 317,
+              "column": 3
+            },
+            {
+              "title": "FLR-007 dimension review never claims a save that did not happen",
+              "ok": false,
+              "tags": [
+                "J-FLOOR-REVIEW",
+                "FLR-007",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.801Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "e66a88f1a9ed8a0c34b7-58cdb9646d8f93792689",
+              "file": "floor-review.e2e.ts",
+              "line": 354,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "intake.e2e.ts",
+      "file": "intake.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Intake: upload, quality, processing @J-INTAKE",
+          "file": "intake.e2e.ts",
+          "line": 55,
+          "column": 6,
+          "specs": [
+            {
+              "title": "UPL-001 engineer attaches drawing.png to a floor from the tray",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "UPL-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.793Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-969a36de094f13400dea",
+              "file": "intake.e2e.ts",
+              "line": 56,
+              "column": 3
+            },
+            {
+              "title": "UPL-004 starting processing with an empty floor names that floor",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "UPL-004",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.809Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-ca0f2cf215237abd7a79",
+              "file": "intake.e2e.ts",
+              "line": 98,
+              "column": 3
+            },
+            {
+              "title": "QLT-001 a poor-quality drawing: pressing Tiếp tục xử lý is the consent",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "QLT-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.803Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-803fa4198e0db19460ef",
+              "file": "intake.e2e.ts",
+              "line": 157,
+              "column": 3
+            },
+            {
+              "title": "QLT-002 a good-quality drawing continues without the acknowledgement box",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "QLT-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.817Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-0ee12ac39245e2f13434",
+              "file": "intake.e2e.ts",
+              "line": 184,
+              "column": 3
+            },
+            {
+              "title": "PRC-001 processing finishes for every floor with a drawing",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "PRC-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.810Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-57a8f95e2279c16c7cca",
+              "file": "intake.e2e.ts",
+              "line": 223,
+              "column": 3
+            },
+            {
+              "title": "PRC-002 failed processing names the step and offers recovery",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "PRC-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.829Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-8f3ff75a852e6f628c63",
+              "file": "intake.e2e.ts",
+              "line": 257,
+              "column": 3
+            },
+            {
+              "title": "PRC-005 a re-run never fakes progress or loses approved walls",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "PRC-005",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.819Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f1d98864ef6af62a6e22-040322894de692154722",
+              "file": "intake.e2e.ts",
+              "line": 301,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "main-flow.e2e.ts",
+      "file": "main-flow.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "End to end from one drawing @J-INTAKE",
+          "file": "main-flow.e2e.ts",
+          "line": 291,
+          "column": 6,
+          "specs": [
+            {
+              "title": "MAIN-001 one drawing → processing → review → 3D → export",
+              "ok": false,
+              "tags": [
+                "J-INTAKE",
+                "MAIN-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.838Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7c0aa78fde07c5a660a5-8b5a4b8682be9f905637",
+              "file": "main-flow.e2e.ts",
+              "line": 292,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "model-3d.e2e.ts",
+      "file": "model-3d.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "3D model @J-3D-MODEL",
+          "file": "model-3d.e2e.ts",
+          "line": 158,
+          "column": 6,
+          "specs": [
+            {
+              "title": "M3D-001 an edit in the 3D editor survives reload",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.830Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-b81f3e34032af3766949",
+              "file": "model-3d.e2e.ts",
+              "line": 161,
+              "column": 3
+            },
+            {
+              "title": "M3D-002 offline edits in 3D are not reported as saved and sync on reconnect",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.849Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-027b2b611318e6c25351",
+              "file": "model-3d.e2e.ts",
+              "line": 209,
+              "column": 3
+            },
+            {
+              "title": "M3D-003 a room's area is the same on every screen and in the export",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.839Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-3fbb654491a1e815aeb8",
+              "file": "model-3d.e2e.ts",
+              "line": 263,
+              "column": 3
+            },
+            {
+              "title": "M3D-005 non-member opening a project's 3D link sees no model",
+              "ok": false,
+              "tags": [
+                "J-3D-MODEL",
+                "M3D-005",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 600000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.858Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "f02df32810b5ef98386a-dc5d5b35c09b3ec509d8",
+              "file": "model-3d.e2e.ts",
+              "line": 313,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "rules.e2e.ts",
+      "file": "rules.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "Rule check @J-RULES",
+          "file": "rules.e2e.ts",
+          "line": 70,
+          "column": 6,
+          "specs": [
+            {
+              "title": "RUL-001 running the rule check gives consistent totals",
+              "ok": false,
+              "tags": [
+                "J-RULES",
+                "RUL-001",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.850Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7e1151f9ed4038150837-63304fec1fe0571c45be",
+              "file": "rules.e2e.ts",
+              "line": 71,
+              "column": 3
+            },
+            {
+              "title": "RUL-002 no model means no rule result, never a pass",
+              "ok": false,
+              "tags": [
+                "J-RULES",
+                "RUL-002",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.862Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7e1151f9ed4038150837-550ce38be6d972890a90",
+              "file": "rules.e2e.ts",
+              "line": 112,
+              "column": 3
+            },
+            {
+              "title": "RUL-003 going to export with serious findings asks once",
+              "ok": false,
+              "tags": [
+                "J-RULES",
+                "RUL-003",
+                "fs-a"
+              ],
+              "tests": [
+                {
+                  "timeout": 900000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "chromium",
+                  "projectName": "chromium",
+                  "results": [
+                    {
+                      "workerIndex": -1,
+                      "status": "failed",
+                      "duration": 0,
+                      "error": {
+                        "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                      },
+                      "errors": [
+                        {
+                          "message": "Error: worker process exited unexpectedly (code=3221225794, signal=null)"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-01T05:16:18.859Z",
+                      "attachments": []
+                    }
+                  ],
+                  "status": "unexpected"
+                }
+              ],
+              "id": "7e1151f9ed4038150837-ff96e3130ef3983eb9dc",
+              "file": "rules.e2e.ts",
+              "line": 144,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-01T05:16:16.306Z",
+    "duration": 2557.411,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 31,
+    "flaky": 0
+  }
+}

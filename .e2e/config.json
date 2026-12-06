@@ -1,0 +1,158 @@
+{
+  "configVersion": 1,
+  "framework": "playwright",
+  "frameworkVersion": "1.45.2",
+  "language": "typescript",
+  "packageManager": "pnpm",
+  "testDir": "e2e",
+  "testGlobs": [
+    "**/*.{spec,test,e2e}.{ts,tsx,js,jsx,mjs,cjs,mts,cts}"
+  ],
+  "playwrightConfig": "playwright.config.ts",
+  "baseURL": "http://127.0.0.1:5173",
+  "startCommand": "pnpm dev",
+  "webServerConfigured": false,
+  "testCommand": "node scripts/run-playwright.mjs",
+  "auth": {
+    "storageStateFiles": [],
+    "setupFiles": [
+      "e2e/fixtures/session.ts",
+      "e2e/fullstack/globalSetup.ts"
+    ],
+    "notes": "Three suites. (1) Default e2e/ (mock, CI gates e2e-smoke/e2e-stability): `node scripts/run-playwright.mjs` builds Pascal assets, starts Vite on E2E_PORT (default 5173) and warms it; no webServer in playwright.config.ts. No storageState: VITE mock API grants role engineer when nobody is signed in (MOCK_FALLBACK_ROLES); other roles sign in through the real form via e2e/fixtures/session.ts (role chosen by mock email, no secrets). Session lives in page memory, so a reload loses it. (2) e2e/fullstack/ (pnpm e2e:fullstack) and (3) qa/ (qa/playwright.config.ts) run against real AppBack on compose: E2E_FULLSTACK_BASE_URL (must be localhost, must equal BE PUBLIC_BASE_URL), E2E_ADMIN_EMAIL, E2E_ADMIN_PASSWORD from env only (qa.config.json points to a secrets file in AppBack; never copy values into .e2e/). Traces contain session cookies/tokens."
+  },
+  "testData": {
+    "seedScripts": [
+      "e2e/fixtures/seedSpatial.ts",
+      "e2e/v6/seedQc.ts",
+      "e2e/v7/seedQcb.ts",
+      "qa/tests/support/drawingSeed.ts",
+      "qa/tests/support/layerSeed.ts",
+      "qa/tests/support/phase03Seed.ts"
+    ],
+    "fixtures": [
+      "e2e/fixtures/fakeApi.ts",
+      "e2e/fixtures/routes.ts",
+      "e2e/fixtures/clock.ts",
+      "e2e/fixtures/session.ts"
+    ],
+    "notes": "Mock suite: in-app mock API (VITE_USE_MOCK_API) plus page.route fake backend for /editor3d.html (e2e/fixtures/fakeApi.ts); seeds are in-browser, nothing touches a DB. Fullstack/qa: AppBack compose (create-admin, render_plan(7) drawing via E2E_DRAWING_PNG, registry seed) per e2e/fullstack/README.md; qa phases share one real project via qa/tests/.state/runtime-session.json. Anything against compose DB needs a db-data approval."
+  },
+  "docs": [
+    "README.md",
+    "CLAUDE.md",
+    "qa/E2E-TEST-PLAN.md",
+    "e2e/fullstack/README.md",
+    "src/screens/system/CollaborationLayer/LOGIC-REQUESTS.md",
+    "F:/expectation-workspace/output/business/00-product-overview.md",
+    "F:/expectation-workspace/output/business/01-roles-permissions.md",
+    "F:/expectation-workspace/output/business/02-glossary.md",
+    "F:/expectation-workspace/output/business/03-user-journeys.md",
+    "F:/expectation-workspace/output/business/04-business-rules.md",
+    "F:/expectation-workspace/output/business/05-state-lifecycles.md",
+    "F:/expectation-workspace/output/business/06-open-questions.md",
+    "F:/expectation-workspace/output/business/DECISIONS-NEEDED.md",
+    "F:/expectation-workspace/output/business/routes.md"
+  ],
+  "blackBox": {
+    "implementationPaths": [
+      "src/**",
+      "scripts/**",
+      "vendor/**",
+      "vendor-extra/**",
+      "qa/tests/**",
+      "qa/tools/**"
+    ],
+    "allowPaths": [
+      "**/*.md",
+      "**/*.mdx",
+      "**/locales/**",
+      "**/locale/**",
+      "**/i18n/**",
+      "**/translations/**",
+      "public/**",
+      "**/*.feature",
+      "src/i18n/vi.json",
+      "src/routes/router.tsx"
+    ]
+  },
+  "protected": {
+    "appPaths": [
+      "src/**"
+    ],
+    "dependencyFiles": [
+      "package.json",
+      "package-lock.json",
+      "pnpm-lock.yaml",
+      "yarn.lock",
+      "bun.lockb",
+      "bun.lock"
+    ],
+    "ciPaths": [
+      ".github/workflows/**",
+      ".gitlab-ci.yml",
+      ".circleci/**",
+      "azure-pipelines.yml",
+      "Jenkinsfile",
+      "bitbucket-pipelines.yml"
+    ],
+    "dbPaths": [
+      "**/migrations/**",
+      "prisma/**",
+      "**/*.sql",
+      "**/seeds/**",
+      "**/seeders/**"
+    ],
+    "testInfraPaths": [
+      "e2e/**",
+      "playwright.config.*",
+      "playwright-ct.config.*",
+      "tests/**",
+      "test/**",
+      "playwright/**",
+      "**/.auth/**",
+      "test-results/**",
+      "playwright-report/**",
+      "specs/**",
+      "qa/**"
+    ]
+  },
+  "gates": {
+    "enforce": true,
+    "operationTtlHours": 4
+  },
+  "integrations": {
+    "ecc": {
+      "installed": true,
+      "installs": [
+        {
+          "id": "ecc@ecc",
+          "version": "2.2.3",
+          "scope": "project",
+          "projectPath": "F:\\App",
+          "installPath": "C:\\Users\\mxuan\\.claude\\plugins\\cache\\ecc\\ecc\\2.2.3"
+        }
+      ],
+      "appliesToThisProject": false,
+      "enabledSetting": null,
+      "note": "ecc:* agents (e.g. ecc:typescript-reviewer, ecc:react-reviewer) present in the session agent list; installed at project scope F:App, so it applies here.",
+      "verifiedInSession": "2026-11-30",
+      "agentsAvailable": true
+    },
+    "playwrightAgents": {
+      "present": false,
+      "agents": [],
+      "mcpServer": false,
+      "note": "Absent. Optional: `npx playwright init-agents` (overwrites .mcp.json; run it yourself if wanted)."
+    },
+    "playwrightMcp": {
+      "configured": false,
+      "note": "No Playwright MCP; black-box UI observation can use the built-in browser. Playwright CLI alone is enough.",
+      "browserTools": [
+        "Claude built-in browser pane",
+        "chrome-devtools MCP (ecc plugin)",
+        "Claude in Chrome"
+      ]
+    }
+  }
+}
