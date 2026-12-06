@@ -176,3 +176,21 @@ export function replaceConfirmOf(
     confirmLabel: 'Thay bản vẽ',
   };
 }
+
+/** NO-888: hỏi trước khi gỡ bản vẽ làm mất `count` chỗ sửa tay trên tầng (A9 — không hoàn tác được). */
+export function manualEditLossConfirmOf(
+  floorName: string,
+  fileName: string,
+  count: number,
+): FloorUploadReplaceConfirmModel {
+  return {
+    title: `Gỡ bản vẽ của ${floorName}?`,
+    message: `${formatNumber(count)} chỗ sửa tay trên ${floorName} sẽ mất khi gỡ "${fileName}". Việc này không hoàn tác được: Hoàn tác chỉ đưa bản vẽ về, không đưa lại các chỗ sửa tay.`,
+    confirmLabel: 'Gỡ bản vẽ',
+  };
+}
+
+/** Người dùng thôi ở lần hỏi lại (409): máy chủ chưa gỡ gì. */
+export function drawingKeptSentence(floorName: string): string {
+  return `Chưa gỡ bản vẽ của ${floorName}: bản vẽ và các chỗ sửa tay vẫn còn nguyên.`;
+}

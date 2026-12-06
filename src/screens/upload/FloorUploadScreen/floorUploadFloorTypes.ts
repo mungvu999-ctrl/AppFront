@@ -38,6 +38,10 @@ export interface FloorUploadFloorExtras {
   /** Đồng ý / thôi thay bản vẽ của tầng đã có (QA-04). */
   readonly onConfirmReplace?: (() => void) | undefined;
   readonly onCancelReplace?: (() => void) | undefined;
+  /** Hỏi trước khi gỡ bản vẽ làm mất chỗ sửa tay trên tầng (NO-888, A9); vắng/`null` khi không hỏi. */
+  readonly manualEditLossConfirm?: FloorUploadReplaceConfirmModel | null;
+  readonly onConfirmManualEditLoss?: (() => void) | undefined;
+  readonly onCancelManualEditLoss?: (() => void) | undefined;
 }
 
 /** Mọi prop view nhận: mô hình + hành động gốc, cộng phần thêm ở trên. */
