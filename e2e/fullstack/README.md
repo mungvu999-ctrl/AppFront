@@ -17,7 +17,7 @@ Chuỗi gồm các bước: đăng nhập, CSP/Draco, tạo dự án, thêm tầ
 | `E2E_FULLSTACK_BASE_URL` | Mặc định `http://localhost:8080`. Phải là **`localhost`**, không phải `127.0.0.1`, và phải trùng `PUBLIC_BASE_URL` của BE |
 | `E2E_ADMIN_EMAIL` | Admin do `create-admin` tạo (điều kiện 4) |
 | `E2E_ADMIN_PASSWORD` | Mật khẩu của admin ấy. Không bao giờ in ra |
-| `E2E_DRAWING_PNG` | Đường tới PNG `render_plan(7)` (điều kiện 5). Đặt tên `drawing.png`: tên không đoán ra tầng, nên tệp vào khay "Tệp chưa gán tầng" và chuỗi tự gán nó cho tầng vừa thêm |
+| `E2E_DRAWING_PNG` | Đường tới PNG `render_plan(7)` (điều kiện 5). Đặt tên `drawing.png`: tên không đoán ra tầng, nên chuỗi tải nó từ thẻ của tầng vừa thêm (ô chung sẽ đưa nó vào tầng trống đầu tiên, "Tầng trệt" của dự án mới) |
 | `E2E_DEV_SERVER=1` | Chạy trên Vite `dev:be` (mã FE đang sửa) thay vì ảnh `web`: bỏ kiểm CSP và `?v=` của trang 3D, hai thứ chỉ nginx/bản build mới có |
 | `E2E_SKIP_REGISTRY=1` | Bỏ bước 10. Bắt buộc khi stack đang chạy model đã huấn luyện: bước 10 kích hoạt lại "Bản gốc" và đè mất lựa chọn ấy |
 | `E2E_REAL_PLANS` | Cho `realplan.fullstack.ts`: các ảnh bản vẽ căn hộ thật, ngăn bằng `;`, mỗi ảnh một test (ML thật, đặt tỷ lệ tay nếu máy không đọc được). Nhận `.png/.jpg/.pdf`; PDF nhiều trang thì chọn trang cuối. Trống thì bỏ qua |
