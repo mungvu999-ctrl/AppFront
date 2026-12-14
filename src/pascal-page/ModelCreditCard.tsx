@@ -7,7 +7,8 @@
 /* eslint-disable react-refresh/only-export-components -- hàm thuần đi kèm thẻ để test gọi thẳng. */
 import { Fragment } from 'react';
 
-import { appfrontCreditOf, serverAttributionOf } from '@/lib/pascal/furnitureCatalog';
+import { appfrontCreditOf } from '@/lib/pascal/appfrontCredits';
+import { serverAttributionOf } from '@/lib/pascal/furnitureCatalog';
 
 import type { SwapModelStores } from './SwapModelCard';
 

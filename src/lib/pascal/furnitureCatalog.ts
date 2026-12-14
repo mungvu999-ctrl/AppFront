@@ -4,7 +4,6 @@ import type { FurnitureKind } from '@/domain/spatial/types';
 
 import { SCENE_PALETTE } from './scenePalette';
 import { drapeFileFolderOf } from './sceneDressingDrape';
-import APPFRONT_LICENSES from './appfrontLicenses.json' with { type: 'json' };
 import SURFACE_TOPS from './surfaceTops.json' with { type: 'json' };
 
 export interface CatalogModel {
@@ -752,16 +751,6 @@ export const serverKindOf = (folder: string): FurnitureKind | undefined => SERVE
 
 /** Ghi công tác giả + giấy phép của mẫu máy chủ tải về; mẫu dựng sẵn không có. */
 export const serverAttributionOf = (folder: string): string | undefined => SERVER_FILES.get(canonicalModelId(folder))?.item.attribution;
-
-/** Giấy phép từng mẫu AppFront (`assets/appfront-items/<folder>`); `credit` chỉ có ở mẫu CC BY (bắt buộc ghi công). */
-export const APPFRONT_LICENSE_OF: Readonly<Record<string, { readonly license: string; readonly source: string; readonly credit?: string }>> =
-  APPFRONT_LICENSES;
-
-/** Ghi công mẫu AppFront CC BY theo `asset.src` (`…/items/<folder>/model.glb`): `asset.id` là `appfront-<kind>`, không phải thư mục. */
-export const appfrontCreditOf = (src: string): string | undefined => {
-  const folder = /\/items\/([^/]+)\/model\.glb$/.exec(src)?.[1];
-  return folder === undefined ? undefined : APPFRONT_LICENSE_OF[folder]?.credit;
-};
 
 /**
  * `src` lưu xuống của mẫu máy chủ: URL ký hết hạn nên không lưu được; lưu dạng `/items/<id>/model.glb`

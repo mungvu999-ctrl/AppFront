@@ -5,8 +5,23 @@
  * `<html class="dark">` phải có chỉ vì `app-theme-mode=dark`, trên bất kỳ route nào.
  */
 
-import { waitFor } from '@testing-library/react';
+import { act, waitFor } from '@testing-library/react';
+import type * as ReactDOMClient from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+// main.tsx không gỡ gốc React; còn gốc sống thì việc render có thể chạy sau khi môi trường bị dọn
+// ("window is not defined" ngoài mọi ca). Giữ lại từng gốc để gỡ sau mỗi ca.
+const roots = vi.hoisted((): ReactDOMClient.Root[] => []);
+vi.mock('react-dom/client', async (importOriginal) => {
+  const original = await importOriginal<typeof ReactDOMClient>();
+  const createRoot: typeof original.createRoot = (...args) => {
+    const root = original.createRoot(...args);
+    roots.push(root);
+    return root;
+  };
+
+  return { ...original, default: { ...original, createRoot }, createRoot };
+});
 
 vi.mock('./routes', async () => {
   const { createMemoryRouter } = await import('react-router-dom');
@@ -16,6 +31,7 @@ vi.mock('./routes', async () => {
 vi.mock('./components/shell/ServerFeatureFlagSync', () => ({ ServerFeatureFlagSync: () => null }));
 
 afterEach(() => {
+  act(() => roots.splice(0).forEach((root) => root.unmount()));
   document.documentElement.classList.remove('dark');
   window.localStorage.clear();
 });

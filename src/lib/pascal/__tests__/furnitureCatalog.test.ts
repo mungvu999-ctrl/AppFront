@@ -1,11 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { APPFRONT_LICENSE_OF, appfrontCreditOf } from '../appfrontCredits';
 import {
-  APPFRONT_LICENSE_OF,
   APPFRONT_MODELS,
   CATALOG_MODELS,
-  appfrontCreditOf,
   NO_SLOT_MODELS,
   REALISM_MODEL_SWAP,
   VARIANT_MODEL,
