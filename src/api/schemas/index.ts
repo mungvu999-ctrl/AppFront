@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { MAX_EMAIL_LENGTH } from './auth';
+import { MAX_EMAIL_LENGTH, MIN_PASSWORD_LENGTH, PasswordSchema } from './auth';
 
 const idSchema = z.string().min(1);
 const isoDateTimeSchema = z.string().datetime({ offset: true });
@@ -54,10 +54,7 @@ const wireProjectStatusSchema = z.enum(['draft', 'processing', 'approved', 'erro
  * field, on the way out of it, long before there is a whole form to check.
  */
 
-/** Shortest password the form will send. Anything shorter is a typo, not an attempt. */
-export const MIN_PASSWORD_LENGTH = 8;
-
-export { MAX_EMAIL_LENGTH };
+export { MAX_EMAIL_LENGTH, MIN_PASSWORD_LENGTH, PasswordSchema };
 
 /**
  * `.min(1)` before `.email()` on purpose. `.max()` comes last, so an address that is
@@ -69,25 +66,6 @@ export { MAX_EMAIL_LENGTH };
  * order of these two lines is load-bearing.
  */
 export const EmailSchema = z.string().min(1).email().max(MAX_EMAIL_LENGTH);
-
-/**
- * Same ordering, same reason: empty reads as missing, four characters reads as short.
- * Length counts code points, like the BE `min_length` (BUG-P07-010): `z.string().min()`
- * counts UTF-16 units, so "Aaa1" + two emoji (6 code points) would slip through.
- */
-export const PasswordSchema = z
-  .string()
-  .min(1)
-  .superRefine((value, ctx) => {
-    if (value !== '' && [...value].length < MIN_PASSWORD_LENGTH) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.too_small,
-        minimum: MIN_PASSWORD_LENGTH,
-        type: 'string',
-        inclusive: true,
-      });
-    }
-  });
 
 /** Trimmed first, so a name of three spaces is missing rather than present. */
 export const FullNameSchema = z.string().trim().min(1);

@@ -1,19 +1,19 @@
 /**
- * Ghi công mẫu 3D tải về: chọn đúng một món đồ dùng mẫu thư viện máy chủ có ghi công thì hiện
- * "Mẫu 3D: …" trong cụm chỉnh cảnh. Máy chủ gửi một dòng nối bằng " · " (CC BY đủ TASL, NO-437):
+ * Ghi công mẫu 3D tải về: chọn đúng một món đồ dùng mẫu thư viện máy chủ có ghi công, hay mẫu AppFront CC BY
+ * (`appfrontLicenses.json`), thì hiện "Mẫu 3D: …" trong cụm chỉnh cảnh. Máy chủ gửi một dòng nối bằng " · " (CC BY đủ TASL, NO-437):
  * [“tên gốc”] · tác giả · giấy phép · URL giấy phép · URL nguồn… · đã chỉnh sửa: …
  * Phần là URL hiện thành liên kết ngắn ("giấy phép" / "nguồn"); ghi chú chỉnh sửa rút gọn, câu đủ ở chú thích.
  */
 /* eslint-disable react-refresh/only-export-components -- hàm thuần đi kèm thẻ để test gọi thẳng. */
 import { Fragment } from 'react';
 
-import { serverAttributionOf } from '@/lib/pascal/furnitureCatalog';
+import { appfrontCreditOf, serverAttributionOf } from '@/lib/pascal/furnitureCatalog';
 
 import type { SwapModelStores } from './SwapModelCard';
 
 interface LooseNode {
   readonly type: string;
-  readonly asset?: { readonly id: string };
+  readonly asset?: { readonly id: string; readonly src?: string };
 }
 
 export type CreditPart =
@@ -36,11 +36,13 @@ export function creditPartsOf(credit: string): readonly CreditPart[] {
 
 export function ModelCreditCard({ stores }: { readonly stores: SwapModelStores }) {
   const ids = stores.useViewer((s) => s.selection.selectedIds);
-  const assetId = stores.useScene((s) => {
+  // Chuỗi (giá trị nguyên thuỷ) ra khỏi selector, để store không vẽ lại thẻ mỗi lượt đổi cảnh.
+  const credit = stores.useScene((s) => {
     const node = ids.length === 1 ? (s.nodes as Record<string, LooseNode | undefined>)[ids[0] as string] : undefined;
-    return node?.type === 'item' ? node.asset?.id : undefined;
+    const asset = node?.type === 'item' ? node.asset : undefined;
+    if (asset === undefined) return undefined;
+    return serverAttributionOf(asset.id) ?? (asset.src === undefined ? undefined : appfrontCreditOf(asset.src));
   });
-  const credit = assetId === undefined ? undefined : serverAttributionOf(assetId);
   if (credit === undefined) return null;
 
   return (

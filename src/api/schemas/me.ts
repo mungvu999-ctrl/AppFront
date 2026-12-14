@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { PasswordSchema } from './auth';
+
 /**
  * N11–N14 — hồ sơ của người đang đăng nhập (HOP-DONG-MOI §3).
  *
@@ -112,8 +114,6 @@ export const PreferencesPatchSchema = z
   .strict();
 
 export type PreferencesPatch = z.infer<typeof PreferencesPatchSchema>;
-const passwordSchema = z.string().min(1).min(8);
-
 export const MeSchema = z
   .object({
     avatarUrl: z.string().url().optional(),
@@ -172,7 +172,7 @@ export type UpdateMe = z.infer<typeof UpdateMeSchema>;
 export const ChangePasswordSchema = z
   .object({
     currentPassword: z.string().min(1),
-    newPassword: passwordSchema,
+    newPassword: PasswordSchema,
   })
   .strict();
 

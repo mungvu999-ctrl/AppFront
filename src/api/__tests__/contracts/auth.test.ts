@@ -99,7 +99,7 @@ describe('PasswordResetConfirmSchema', () => {
     expect(issuePaths(PasswordResetConfirmSchema, { ...body, ...patch })).toStrictEqual([[key]]);
   });
 
-  it('mật khẩu rỗng báo "chưa nhập" (min 1) trước "quá ngắn" (min 8)', () => {
+  it('mật khẩu rỗng chỉ báo "chưa nhập" (min 1), không kèm "quá ngắn"', () => {
     const result = PasswordResetConfirmSchema.safeParse({ ...body, newPassword: '' });
     expect(
       result.error?.issues.map((issue) => [
@@ -107,10 +107,7 @@ describe('PasswordResetConfirmSchema', () => {
         issue.path,
         issue.code === 'too_small' ? issue.minimum : null,
       ]),
-    ).toStrictEqual([
-      ['too_small', ['newPassword'], 1],
-      ['too_small', ['newPassword'], 8],
-    ]);
+    ).toStrictEqual([['too_small', ['newPassword'], 1]]);
   });
 
   it('nhận token đúng 512 ký tự và mật khẩu đúng 8 ký tự', () => {

@@ -116,7 +116,7 @@ const AUDIO_TARGET = join('public', 'audios');
  */
 const ITEMS_SOURCE = join('vendor', 'pascal', 'assets', 'items');
 const ITEMS_TARGET = join('public', 'pascal', 'items');
-/** Mẫu của AppFront (không thuộc catalog Pascal): `scripts/gen-decor-models.mjs` sinh ra, giấy phép ở LICENSES.md. */
+/** Mẫu của AppFront (không thuộc catalog Pascal): `scripts/gen-decor-models.mjs` sinh ra, giấy phép ở src/lib/pascal/appfrontLicenses.json. */
 const APPFRONT_ITEMS_SOURCE = join('assets', 'appfront-items');
 
 /** Đếm đệ quy, để dòng tổng kết nói được số thật chứ không nói "xong". */

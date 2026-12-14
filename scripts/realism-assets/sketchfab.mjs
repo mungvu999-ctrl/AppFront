@@ -7,7 +7,7 @@
  *
  * Mỗi mẫu: giữ/bỏ nút theo tên, lọc tam giác (bàn ăn liền ghế), xoay mặt trước về +z, đổi đơn vị về mét
  * (theo một kích thước thật), giảm lưới, ảnh webp để ngoài GLB (CSP chặn blob:), Draco, đáy y = 0.
- * Ghi nguồn: assets/appfront-items/LICENSES.md (CC BY bắt buộc ghi tên mẫu, tác giả, link).
+ * Ghi nguồn: src/lib/pascal/appfrontLicenses.json (CC BY bắt buộc ghi tên mẫu, tác giả, link).
  */
 import { join } from 'node:path';
 import process from 'node:process';

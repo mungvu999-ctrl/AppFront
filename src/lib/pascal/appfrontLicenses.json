@@ -1,0 +1,179 @@
+{
+  "armchair-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/modern_arm_chair_01 (2k glTF, simplify 0.3, cushion diffuse lightened to light grey; B1b)"
+  },
+  "bed-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Soho bed - 3D Model\" by BertO (@bertosalotti) — https://sketchfab.com/3d-models/97e361e8beda4112ac5b1b5bcd388cdf",
+    "credit": "“Soho bed - 3D Model” · BertO (@bertosalotti) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/97e361e8beda4112ac5b1b5bcd388cdf · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "bedside-table-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/side_table_01 (1k glTF; review2 pack 2A)"
+  },
+  "bookshelf-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/wooden_display_shelves_01 (1k glTF, turned 90 deg about y; pack 2A)"
+  },
+  "ceiling-lamp-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/modern_ceiling_lamp_01 (1k glTF; pack 2A)"
+  },
+  "ceramic-vase": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/ceramic_vase_01"
+  },
+  "ceramic-vase-slim": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/ceramic_vase_03"
+  },
+  "closet-gen": {
+    "license": "project code",
+    "source": "procedural, `scripts/realism-assets/cabinets.mjs` (AppFront; pack 4B, replace the Pascal box cabinets)"
+  },
+  "coffee-table-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Simple Wooden Coffee Table – Game Asset\" by AspectStudios (@AspectStudio) — https://sketchfab.com/3d-models/e80cccd7091049d2becc13384e218bc5",
+    "credit": "“Simple Wooden Coffee Table – Game Asset” · AspectStudios (@AspectStudio) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/e80cccd7091049d2becc13384e218bc5 · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "curtain": {
+    "license": "project code",
+    "source": "procedural, `scripts/gen-decor-models.mjs` (AppFront)"
+  },
+  "curtain-uv": {
+    "license": "project code",
+    "source": "same generator with UV (`--uv-only`), used by `?drape=uv`"
+  },
+  "dining-chair-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/dining_chair_02 (homepage-audit `public/models/dining-chair.glb`)"
+  },
+  "dining-table-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Dining Table Glass\" by Francesco Coldesina (@topfrank2013) — https://sketchfab.com/3d-models/c41a27d7a1b24dc484bc603e1bc2d0ef",
+    "credit": "“Dining Table Glass” · Francesco Coldesina (@topfrank2013) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/c41a27d7a1b24dc484bc603e1bc2d0ef · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "dresser-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Cabinets and shelf IKEA style\" by janexx (@janexx) — https://sketchfab.com/3d-models/a1a84be7512f4389af7fd7bbd7060c2f",
+    "credit": "“Cabinets and shelf IKEA style” · janexx (@janexx) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/a1a84be7512f4389af7fd7bbd7060c2f · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "fancy-picture-frame": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/fancy_picture_frame_01"
+  },
+  "fridge-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Refrigerator - Grey Polished Metal\" by Glowbox 3D (@glowbox3d) — https://sketchfab.com/3d-models/2071bda681b642218b6829b82e4fd93b",
+    "credit": "“Refrigerator - Grey Polished Metal” · Glowbox 3D (@glowbox3d) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/2071bda681b642218b6829b82e4fd93b · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "hob-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"IKEA Range with Gas Cooktop\" (cooktop part only) by MUSHROOM_BUILDS (@MUSHROOM_BUILDS) — https://sketchfab.com/3d-models/0568b8cf6a8444099c55eab7ca1a7de0",
+    "credit": "“IKEA Range with Gas Cooktop” (cooktop part only) · MUSHROOM_BUILDS (@MUSHROOM_BUILDS) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/0568b8cf6a8444099c55eab7ca1a7de0 · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "hood-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Range Hood (Kitchen Hood)\" by govindu94 (@govindu94) — https://sketchfab.com/3d-models/e846cb48e88446808af55976ff76b1da",
+    "credit": "“Range Hood (Kitchen Hood)” · govindu94 (@govindu94) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/e846cb48e88446808af55976ff76b1da · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "kitchen-cabinet-gen": {
+    "license": "project code",
+    "source": "procedural, `scripts/realism-assets/cabinets.mjs` (AppFront; pack 4B, replace the Pascal box cabinets)"
+  },
+  "kitchen-counter-gen": {
+    "license": "project code",
+    "source": "procedural, `scripts/realism-assets/cabinets.mjs` (AppFront; pack 4B, replace the Pascal box cabinets)"
+  },
+  "kitchen-shelf-gen": {
+    "license": "project code",
+    "source": "procedural, `scripts/realism-assets/cabinets.mjs` (AppFront; pack 4B, replace the Pascal box cabinets)"
+  },
+  "kitchen-sink-gen": {
+    "license": "project code",
+    "source": "procedural, `scripts/realism-assets/cabinets.mjs` (AppFront; pack 4B)"
+  },
+  "ottoman": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/Ottoman_01"
+  },
+  "picture-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/hanging_picture_frame_02 (1k glTF; pack 2A)"
+  },
+  "pillow": {
+    "license": "project code",
+    "source": "procedural, `scripts/gen-decor-models.mjs` (AppFront)"
+  },
+  "pillow-uv": {
+    "license": "project code",
+    "source": "same generator with UV (`--uv-only`), used by `?drape=uv`"
+  },
+  "plant-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/pachira_aquatica_01 (tallest of the 4 trees) in the pot + soil of https://polyhaven.com/a/potted_plant_02 (1k glTF, real `*_leaves_alpha_1k.png`; P1)"
+  },
+  "planter-long": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/planter_box_02 (stretched 1.9 x 0.9 x 1.4) + 3 copies of the foliage of https://polyhaven.com/a/potted_plant_02 (real `*_leaves_alpha_1k.png`; pack 2A)"
+  },
+  "planter-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/potted_plant_02 (1k glTF, real `*_leaves_alpha_1k.png`; P1)"
+  },
+  "rug-nf": {
+    "license": "same as vendor/pascal assets",
+    "source": "vendor Pascal `rectangular-carpet` with the fringe tabs removed (`scripts/realism-assets/carpet.mjs`; review2 pack 1)"
+  },
+  "shower-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Shower Cabin\" by Heliona (@Heliona) — https://sketchfab.com/3d-models/e2c6a8dd490e4e4398378e1f6c9121a8",
+    "credit": "“Shower Cabin” · Heliona (@Heliona) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/e2c6a8dd490e4e4398378e1f6c9121a8 · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "sofa-ph": {
+    "license": "CC0 1.0 (Poly Haven)",
+    "source": "https://polyhaven.com/a/sofa_02 (2k glTF, textures -> 512 webp; B1b: diffuse lightened to light grey)"
+  },
+  "stove-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"IKEA Range with Gas Cooktop\" by MUSHROOM_BUILDS (@MUSHROOM_BUILDS) — https://sketchfab.com/3d-models/0568b8cf6a8444099c55eab7ca1a7de0",
+    "credit": "“IKEA Range with Gas Cooktop” · MUSHROOM_BUILDS (@MUSHROOM_BUILDS) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/0568b8cf6a8444099c55eab7ca1a7de0 · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "throw-blanket": {
+    "license": "project code",
+    "source": "procedural, `scripts/gen-decor-models.mjs` (AppFront)"
+  },
+  "throw-blanket-uv": {
+    "license": "project code",
+    "source": "same generator with UV (`--uv-only`), used by `?drape=uv`"
+  },
+  "toilet-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Toilet\" by HippoStance (@hippostance) — https://sketchfab.com/3d-models/132a8ee2af3a40d39d270fbed3d3666c",
+    "credit": "“Toilet” · HippoStance (@hippostance) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/132a8ee2af3a40d39d270fbed3d3666c · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "tv-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Flat Screen Television\" by HippoStance (@hippostance) — https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591",
+    "credit": "“Flat Screen Television” · HippoStance (@hippostance) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/f90d4fb91dd34b6791e8d66d00f96591 · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "tv-stand-gen": {
+    "license": "project code",
+    "source": "procedural, `scripts/realism-assets/cabinets.mjs` (AppFront; pack 4B, replace the Pascal box cabinets)"
+  },
+  "vanity-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Designer vessel on wooden vanity unit\" by attilakozma (@attilakozma) — https://sketchfab.com/3d-models/b0b478131827419c8965132a19eb8993",
+    "credit": "“Designer vessel on wooden vanity unit” · attilakozma (@attilakozma) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/b0b478131827419c8965132a19eb8993 · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  },
+  "wall-sconce": {
+    "license": "project code",
+    "source": "procedural, `scripts/gen-decor-models.mjs` (AppFront)"
+  },
+  "wardrobe-sf": {
+    "license": "CC BY 4.0",
+    "source": "\"Modern Wardrobe IKEA Style (White colors)\" by Igor Piotrowiak (@Relowsky) — https://sketchfab.com/3d-models/b1c75cea276f4239b65d08d34c5eabe5",
+    "credit": "“Modern Wardrobe IKEA Style (White colors)” · Igor Piotrowiak (@Relowsky) · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/ · https://sketchfab.com/3d-models/b1c75cea276f4239b65d08d34c5eabe5 · đã chỉnh sửa: chuyển định dạng, giảm lưới, cắt phần thừa"
+  }
+}

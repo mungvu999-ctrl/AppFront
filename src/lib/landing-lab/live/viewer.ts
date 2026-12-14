@@ -16,11 +16,11 @@ import {
   Quaternion,
   Scene,
   SRGBColorSpace,
+  Texture,
   TextureLoader,
   Vector3,
   WebGLRenderer,
   type Material,
-  type Texture,
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -129,6 +129,20 @@ export function createLiveViewer(canvas: HTMLCanvasElement, base: string, startP
   let pose: LivePose | null = null;
   let raf = 0;
   let active = 0;
+  // Set by dispose(); the async load checks it after every await, or a finished load would restart the loop.
+  let disposed = false;
+
+  const freeScene = () => {
+    scene.traverse((o) => {
+      if (!(o instanceof Mesh)) return;
+      o.geometry.dispose();
+      for (const m of [o.material].flat() as Material[]) {
+        for (const v of Object.values(m)) if (v instanceof Texture) v.dispose();
+        m.dispose();
+      }
+    });
+    if (scene.background instanceof Texture) scene.background.dispose();
+  };
 
   const resize = () => {
     const w = canvas.clientWidth;
@@ -172,6 +186,7 @@ export function createLiveViewer(canvas: HTMLCanvasElement, base: string, startP
   };
 
   const tick = () => {
+    if (disposed) return;
     raf = requestAnimationFrame(tick);
     if (controls.update()) active = 2;
     if (active > 0) {
@@ -184,6 +199,7 @@ export function createLiveViewer(canvas: HTMLCanvasElement, base: string, startP
 
   const ready = (async () => {
     manifest = (await new FileLoader().setResponseType('json').loadAsync(`${base}/scene.json`)) as unknown as LiveScene;
+    if (disposed) return;
     scene.background = new Color(manifest.background);
     cam.near = manifest.near ?? cam.near;
     cam.far = manifest.far ?? cam.far;
@@ -193,6 +209,7 @@ export function createLiveViewer(canvas: HTMLCanvasElement, base: string, startP
       env.mapping = EquirectangularReflectionMapping;
       env.colorSpace = SRGBColorSpace;
       scene.background = env;
+      if (disposed) return freeScene();
     }
     MeshoptDecoder.useWorkers(2); // decode the meshopt buffers off the main thread
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -208,6 +225,7 @@ export function createLiveViewer(canvas: HTMLCanvasElement, base: string, startP
       if (o instanceof Mesh) o.material = liveMaterial(o.material as Material, env);
     });
     scene.add(gltf.scene);
+    if (disposed) return freeScene();
     resize();
     setPose(startPose);
     renderer.compile(scene, cam);
@@ -235,9 +253,11 @@ export function createLiveViewer(canvas: HTMLCanvasElement, base: string, startP
     setPose,
     bench,
     dispose() {
+      disposed = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       controls.dispose();
+      freeScene();
       renderer.dispose();
     },
   };

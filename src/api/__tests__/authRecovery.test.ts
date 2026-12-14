@@ -140,3 +140,16 @@ describe('auth recovery endpoints', () => {
     expect('register' in ENDPOINTS.auth).toBe(false);
   });
 });
+
+describe('password length rule (BUG-P07-010)', () => {
+  // 6 code points but 9 UTF-16 units: the BE rejects it, so reset and invitation forms must too.
+  const emojiPassword = 'Aa1\u{1F600}\u{1F600}\u{1F600}';
+
+  it('counts code points on reset and on invitation accept', () => {
+    expect(PasswordResetConfirmSchema.safeParse({ token: 'abc', newPassword: emojiPassword }).success).toBe(false);
+    expect(
+      AcceptInvitationSchema.safeParse({ fullName: 'An', password: emojiPassword, token: 'abc' }).success,
+    ).toBe(false);
+    expect(PasswordResetConfirmSchema.safeParse({ token: 'abc', newPassword: 'Aa1\u{1F600}abcd' }).success).toBe(true);
+  });
+});

@@ -4,6 +4,7 @@ import type { FurnitureKind } from '@/domain/spatial/types';
 
 import { SCENE_PALETTE } from './scenePalette';
 import { drapeFileFolderOf } from './sceneDressingDrape';
+import APPFRONT_LICENSES from './appfrontLicenses.json' with { type: 'json' };
 import SURFACE_TOPS from './surfaceTops.json' with { type: 'json' };
 
 export interface CatalogModel {
@@ -372,7 +373,7 @@ const SCONCE_INTERACTIVE = {
 /**
  * Mẫu riêng của AppFront (FE3D-FIX-004 D), không có dòng trong catalog Pascal: nguồn ở
  * `assets/appfront-items/<folder>/` (sinh bằng `scripts/gen-decor-models.mjs`; 4 mẫu CC0 Poly Haven —
- * xem LICENSES.md), `copy-pascal-assets.mjs` chép tới `/pascal/items/`. Quy ước như mẫu Pascal: mét,
+ * xem appfrontLicenses.json), `copy-pascal-assets.mjs` chép tới `/pascal/items/`. Quy ước như mẫu Pascal: mét,
  * tâm x/z, đáy y = 0, mặt trước +z — nên offset/rotation đều 0. Kích thước = hộp bao của GLB.
  */
 export const APPFRONT_MODELS: Readonly<Record<string, CatalogModel>> = {
@@ -449,7 +450,7 @@ export const APPFRONT_MODELS: Readonly<Record<string, CatalogModel>> = {
   'planter-long': { folder: 'planter-long', dimensions: [2.378, 0.873, 0.653], offset: [0, 0, 0], rotation: [0, 0, 0] },
   // Gói 4B: tủ sinh bằng code (scripts/realism-assets/cabinets.mjs) thay tủ khối hộp Pascal — chân đế lùi, cánh tách
   // khe 3 mm, mép vát, tay nắm thanh, mặt đá nhô. Khe vật liệu đúng tên mẫu Pascal; hộp = hộp Pascal.
-  // Gói 5: Sketchfab CC BY 4.0 (ghi nguồn ở LICENSES.md).
+  // Gói 5: Sketchfab CC BY 4.0 (ghi nguồn ở appfrontLicenses.json).
   'wardrobe-sf': { folder: 'wardrobe-sf', dimensions: [1.203, 2.2, 0.637], offset: [0, 0, 0], rotation: [0, 0, 0] },
   'fridge-sf': { folder: 'fridge-sf', dimensions: [0.921, 1.85, 0.795], offset: [0, 0, 0], rotation: [0, 0, 0] },
   'toilet-sf': { folder: 'toilet-sf', dimensions: [0.476, 0.74, 0.604], offset: [0, 0, 0], rotation: [0, 0, 0] },
@@ -751,6 +752,16 @@ export const serverKindOf = (folder: string): FurnitureKind | undefined => SERVE
 
 /** Ghi công tác giả + giấy phép của mẫu máy chủ tải về; mẫu dựng sẵn không có. */
 export const serverAttributionOf = (folder: string): string | undefined => SERVER_FILES.get(canonicalModelId(folder))?.item.attribution;
+
+/** Giấy phép từng mẫu AppFront (`assets/appfront-items/<folder>`); `credit` chỉ có ở mẫu CC BY (bắt buộc ghi công). */
+export const APPFRONT_LICENSE_OF: Readonly<Record<string, { readonly license: string; readonly source: string; readonly credit?: string }>> =
+  APPFRONT_LICENSES;
+
+/** Ghi công mẫu AppFront CC BY theo `asset.src` (`…/items/<folder>/model.glb`): `asset.id` là `appfront-<kind>`, không phải thư mục. */
+export const appfrontCreditOf = (src: string): string | undefined => {
+  const folder = /\/items\/([^/]+)\/model\.glb$/.exec(src)?.[1];
+  return folder === undefined ? undefined : APPFRONT_LICENSE_OF[folder]?.credit;
+};
 
 /**
  * `src` lưu xuống của mẫu máy chủ: URL ký hết hạn nên không lưu được; lưu dạng `/items/<id>/model.glb`

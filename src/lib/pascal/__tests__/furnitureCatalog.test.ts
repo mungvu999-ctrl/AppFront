@@ -2,8 +2,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  APPFRONT_LICENSE_OF,
   APPFRONT_MODELS,
   CATALOG_MODELS,
+  appfrontCreditOf,
   NO_SLOT_MODELS,
   REALISM_MODEL_SWAP,
   VARIANT_MODEL,
@@ -93,16 +95,21 @@ describe('furnitureCatalog', () => {
   });
 
   it('dòng AppFront (D): model.glb + thumbnail.webp ở assets/appfront-items, có giấy phép, cỡ hợp lý, offset/rotation 0', () => {
-    const licenses = readFileSync(resolve(ROOT, 'assets/appfront-items/LICENSES.md'), 'utf8');
     for (const [f, row] of Object.entries(APPFRONT_MODELS)) {
       expect(row.folder).toBe(f);
       for (const file of ['model.glb', 'thumbnail.webp'])
         expect(existsSync(resolve(ROOT, 'assets/appfront-items', f, file)), `${f}/${file}`).toBe(true);
-      expect(licenses, f).toContain(f);
+      const license = APPFRONT_LICENSE_OF[f];
+      expect(license, `${f}: thiếu dòng trong appfrontLicenses.json`).toBeDefined();
+      // CC BY bắt buộc ghi công trên sản phẩm: thiếu `credit` thì thẻ "Mẫu 3D" không có gì để hiện.
+      if (license?.license.startsWith('CC BY')) expect(license.credit, f).toMatch(/creativecommons\.org\/licenses\/by\/4\.0/);
       expect(row.dimensions.every((v) => v > 0.01 && v <= 2.5), f).toBe(true);
       expect(row.offset).toEqual([0, 0, 0]);
       expect(row.rotation).toEqual([0, 0, 0]);
     }
+    // Thẻ "Mẫu 3D" tra theo `asset.src` (modelSrcOf), không theo `asset.id` (`appfront-<kind>`).
+    expect(appfrontCreditOf(modelSrcOf('bed-sf'))).toContain('BertO');
+    expect(appfrontCreditOf(modelSrcOf('sofa-ph'))).toBeUndefined();
     expect(CATALOG_MODELS['wall-sconce']?.attachTo).toBe('wall-side');
     // Đèn tường phát sáng: lampInteractiveOf đọc khối interactive của dòng AppFront, bật sẵn.
     const lamp = lampInteractiveOf('wall-sconce') as { controls: { kind: string; default?: unknown }[]; effects: { kind: string }[] };

@@ -17,8 +17,30 @@ import { z } from 'zod';
  */
 export const MAX_EMAIL_LENGTH = 254;
 
+/** Shortest password the form will send. Anything shorter is a typo, not an attempt. */
+export const MIN_PASSWORD_LENGTH = 8;
+
 const emailSchema = z.string().min(1).email().max(MAX_EMAIL_LENGTH);
-const passwordSchema = z.string().min(1).min(8);
+
+/**
+ * `.min(1)` first: empty reads as missing, four characters reads as short.
+ * Length counts code points, like the BE `min_length` (BUG-P07-010): `z.string().min()`
+ * counts UTF-16 units, so "Aaa1" + two emoji (6 code points) would slip through.
+ * Declared in this leaf so reset, invitation and account forms share one rule.
+ */
+export const PasswordSchema = z
+  .string()
+  .min(1)
+  .superRefine((value, ctx) => {
+    if (value !== '' && [...value].length < MIN_PASSWORD_LENGTH) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.too_small,
+        minimum: MIN_PASSWORD_LENGTH,
+        type: 'string',
+        inclusive: true,
+      });
+    }
+  });
 const tokenSchema = z.string().min(1).max(512);
 
 /** N8 — luôn 204, kể cả khi địa chỉ không có tài khoản (C27). */
@@ -33,7 +55,7 @@ export type PasswordResetRequest = z.infer<typeof PasswordResetRequestSchema>;
 /** N9 — token sai hoặc hết hạn → 422 `PASSWORD_RESET_TOKEN_INVALID`. */
 export const PasswordResetConfirmSchema = z
   .object({
-    newPassword: passwordSchema,
+    newPassword: PasswordSchema,
     token: tokenSchema,
   })
   .strict();
@@ -51,7 +73,7 @@ export type PasswordResetConfirm = z.infer<typeof PasswordResetConfirmSchema>;
 export const AcceptInvitationSchema = z
   .object({
     fullName: z.string().trim().min(1).max(120),
-    password: passwordSchema,
+    password: PasswordSchema,
     token: tokenSchema,
   })
   .strict();
