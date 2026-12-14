@@ -122,3 +122,7 @@ public/models/
 
 # Kết quả bộ đo `scripts/perf/` (L7-03) — số đo cục bộ, không commit.
 perf-runs/
+
+# Tài liệu nội bộ: giữ ở máy, repo public (2026-12-14).
+qa/**/*.md
+src/screens/system/CollaborationLayer/LOGIC-REQUESTS.md

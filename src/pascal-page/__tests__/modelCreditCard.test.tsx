@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { create } from 'zustand';
 
-import { clearServerLibrary, registerServerLibrary } from '@/lib/pascal/furnitureCatalog';
+import { clearServerLibrary, modelSrcOf, registerServerLibrary } from '@/lib/pascal/furnitureCatalog';
 
 import { creditPartsOf, ModelCreditCard } from '../ModelCreditCard';
 import type { SwapModelStores } from '../SwapModelCard';
@@ -58,5 +58,17 @@ describe('ModelCreditCard', () => {
     expect(source.getAttribute('href')).toBe(SOURCE);
     expect(source.getAttribute('rel')).toBe('noopener noreferrer');
     expect(container.firstElementChild?.getAttribute('title')).toBe(CC_BY);
+  });
+
+  it('credits a bundled CC BY model by its asset src, since its asset id is `appfront-<kind>`', () => {
+    const useViewer = create(() => ({ selection: { selectedIds: ['item_b'] as readonly string[] } }));
+    const useScene = create(() => ({
+      nodes: { item_b: { id: 'item_b', type: 'item', asset: { id: 'appfront-bed', src: modelSrcOf('bed-sf') } } },
+    }));
+
+    const { container } = render(<ModelCreditCard stores={{ useViewer, useScene } as unknown as SwapModelStores} />);
+
+    expect(container.textContent).toContain('BertO (@bertosalotti)');
+    expect(screen.getByRole('link', { name: 'giấy phép' }).getAttribute('href')).toBe(LICENSE);
   });
 });

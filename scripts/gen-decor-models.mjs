@@ -281,7 +281,7 @@ export const writeModel = async (io, folder, doc, label, { keepAttributes = fals
   console.log(`${folder}: ${glb.byteLength} B, ${s.tris} tris, size ${s.size.join(' x ')} m`);
 };
 
-/** Poly Haven id -> AppFront folder (CC0, see assets/appfront-items/LICENSES.md). */
+/** Poly Haven id -> AppFront folder (CC0, see src/lib/pascal/appfrontLicenses.json). */
 export const POLYHAVEN = {
   ceramic_vase_01: { folder: 'ceramic-vase', label: 'Vase', simplify: 0.2 },
   ceramic_vase_03: { folder: 'ceramic-vase-slim', label: 'Vase', simplify: 0.2 },
