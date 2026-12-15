@@ -89,6 +89,7 @@ import {
   SCENE_MATERIALS,
 } from './sceneDressing';
 import { SCENE_STYLE_MATERIALS, SCENE_STYLES, sceneStyleOf } from './sceneStyles';
+import { stairPlacementOf } from './stairs';
 import type {
   PascalDoorNode,
   PascalLevelNode,
@@ -1112,23 +1113,22 @@ const collectLevelChildren = (
           Math.abs(max.y - min.y - sizeY) <= 1 &&
           Math.abs((min.x + max.x) / 2 - centre.x) <= 1 &&
           Math.abs((min.y + max.y) / 2 - centre.y) <= 1;
+        // Thang do `stairNodesOf` dựng (hai vế, hộp tầng trên, đổi đầu chân thang) mang sẵn tư thế gốc (STAIR-U).
+        const placed = stairPlacementOf(child, fields, min !== null && max !== null ? { min, max } : null, planDegreesOf) ?? {
+          centre,
+          boundingBox: stored ? { min, max } : { min: { x: centre.x - sizeX / 2, y: centre.y - sizeY / 2 }, max: { x: centre.x + sizeX / 2, y: centre.y + sizeY / 2 } },
+          // Viết −(bù − yaw) chứ không phải yaw − bù: yaw 0 phải ra 0° chứ không phải −0° (diff so giá trị).
+          rotationDeg: planDegreesOf(-((runAlongX ? Math.PI / 2 : 0) - child.rotation)),
+        };
 
         collector.furniture.push({
           ...reviewOf(child, knownId !== null),
           id: knownId ?? collector.mint('furniture', child.id),
           levelId,
           kind: 'stair',
-          centre,
-          boundingBox: wholeBox(
-            stored
-              ? { min, max }
-              : {
-                  min: { x: centre.x - sizeX / 2, y: centre.y - sizeY / 2 },
-                  max: { x: centre.x + sizeX / 2, y: centre.y + sizeY / 2 },
-                },
-          ),
-          // Viết −(bù − yaw) chứ không phải yaw − bù: yaw 0 phải ra 0° chứ không phải −0° (diff so giá trị).
-          rotationDeg: planDegreesOf(-((runAlongX ? Math.PI / 2 : 0) - child.rotation)),
+          centre: placed.centre,
+          boundingBox: wholeBox(placed.boundingBox),
+          rotationDeg: placed.rotationDeg,
           ...(roomId !== null && isIdOfKind('room', roomId) ? { roomId } : {}),
           ...(variant === null ? {} : { variant }),
         });

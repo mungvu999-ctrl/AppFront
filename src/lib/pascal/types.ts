@@ -183,18 +183,23 @@ export interface PascalWallTrim {
 }
 
 /**
- * Cửa đi; con của tường, `position` trong hệ toạ độ của tường.
+ * Phần chung của cửa đi và cửa sổ; con của tường, `position` trong hệ toạ độ của tường.
  *
  * `rotation` khai tường minh vì lược đồ để nó `.default([0,0,0])` mà đường
  * chạy thật (`setScene`) không parse — xem chú thích của `PascalSiteNode`.
  */
-export interface PascalDoorNode extends PascalNodeCommon {
-  readonly type: 'door';
+interface PascalOpeningBase extends PascalNodeCommon {
   readonly wallId: PascalNodeId;
   readonly position: PascalVec3;
   readonly rotation: PascalVec3;
   readonly width: number;
   readonly height: number;
+  /** Vật liệu theo khe (cửa đi `panel`/`frame`/`hardware`, cửa sổ `frame`/`glass`), tham chiếu `library:`/`scene:`. */
+  readonly slots?: Readonly<Record<string, string>>;
+}
+
+export interface PascalDoorNode extends PascalOpeningBase {
+  readonly type: 'door';
   readonly leafCount?: 1 | 2 | 3 | 4;
   readonly hingesSide?: 'left' | 'right';
   /** Tập con `DoorType` AppFront ghi/đọc; Pascal còn french/barn/garage-* (lượt về đọc lỏng). */
@@ -210,20 +215,12 @@ export interface PascalDoorNode extends PascalNodeCommon {
   readonly operationState?: number;
 }
 
-/** Cửa sổ; con của tường. Xem `PascalDoorNode` về `rotation`. */
-export interface PascalWindowNode extends PascalNodeCommon {
+export interface PascalWindowNode extends PascalOpeningBase {
   readonly type: 'window';
-  readonly wallId: PascalNodeId;
-  readonly position: PascalVec3;
-  readonly rotation: PascalVec3;
-  readonly width: number;
-  readonly height: number;
   readonly openingKind?: 'window' | 'opening';
   readonly windowType?: 'fixed' | 'sliding' | 'casement';
   readonly casementStyle?: 'single' | 'french';
   readonly hingesSide?: 'left' | 'right';
-  /** Vật liệu khung/kính (`frame`/`glass`), tham chiếu `library:`/`scene:` — `window.ts:34-37`. */
-  readonly slots?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -363,7 +360,7 @@ export interface PascalStairNode extends PascalNodeCommon {
   readonly stairType: 'straight';
   readonly fromLevelId: PascalNodeId | null;
   readonly toLevelId: PascalNodeId | null;
-  readonly slabOpeningMode: 'none';
+  readonly slabOpeningMode: 'none' | 'destination';
   readonly openingOffset: number;
   readonly width: number;
   readonly totalRise: number;
@@ -387,12 +384,12 @@ export interface PascalStairSegmentNode extends PascalNodeCommon {
   readonly type: 'stair-segment';
   readonly position: PascalVec3;
   readonly rotation: number;
-  readonly segmentType: 'stair';
+  readonly segmentType: 'stair' | 'landing';
   readonly width: number;
   readonly length: number;
   readonly height: number;
   readonly stepCount: number;
-  readonly attachmentSide: 'front';
+  readonly attachmentSide: 'front' | 'left' | 'right';
   readonly fillToFloor: boolean;
   readonly thickness: number;
 }

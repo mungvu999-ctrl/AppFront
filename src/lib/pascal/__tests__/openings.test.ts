@@ -60,6 +60,8 @@ describe('ô mở → Pascal (T11)', () => {
     expect(node?.type).toBe(kind);
     expect(pick(node, kind === 'door' ? DOOR_KEYS : WINDOW_KEYS)).toEqual(kind === 'door' ? DOOR[swing] : WINDOW[swing]);
     if (kind === 'window') expect((node as { slots?: unknown }).slots).toEqual({ frame: 'library:preset-white', glass: 'scene:mat_appfront_glass' });
+    // Cửa đi: cánh gỗ, khuôn trắng — không để Pascal lấy `preset-softwhite` trùng màu tường.
+    if (kind === 'door') expect((node as { slots?: unknown }).slots).toEqual({ panel: 'library:wood-woodfine1', frame: 'library:preset-white', hardware: 'library:metal-brass' });
   });
 
   it('cánh bản lề chỉ hé: chìa vào phòng ≤ nửa bề rộng cửa, vẫn khác 0 để đọc ra là cửa', () => {
