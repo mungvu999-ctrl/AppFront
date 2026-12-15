@@ -37,6 +37,8 @@ import {
   SESSION_LOST_UNSAVED,
   undrawnFloors,
   markUndrawn,
+  markSections,
+  SECTION_KEY,
   UNDRAWN_KEY,
   unsavedNoticeOf,
   usePascalProjectBridge,
@@ -999,6 +1001,14 @@ describe('undrawnFloors (U52, BUG-03)', () => {
     const marked = markUndrawn(scene, new Set(['h']));
     expect((marked.nodes['level_h' as never] as { metadata: Record<string, unknown> }).metadata[UNDRAWN_KEY]).toBe(true);
     expect(markUndrawn(scene, new Set())).toBe(scene);
+  });
+
+  it('markSections gắn dấu mặt cắt lên node tầng theo id', () => {
+    const scene = { nodes: { level_s: { id: 'level_s', type: 'level', metadata: {} } }, rootNodeIds: [] } as unknown as Parameters<
+      typeof markSections
+    >[0];
+    const marked = markSections(scene, new Set(['s']));
+    expect((marked.nodes['level_s' as never] as { metadata: Record<string, unknown> }).metadata[SECTION_KEY]).toBe(true);
   });
 });
 

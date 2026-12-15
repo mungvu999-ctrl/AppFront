@@ -98,35 +98,6 @@ export function DrawingSetReviewView(props: DrawingSetReviewViewProps) {
         />
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          aria-describedby={blockedHint === null ? undefined : 'drawing-set-confirm-hint'}
-          disabled={!check.canConfirm || floors === null}
-          onClick={actions.openConfirm}
-          variant="primary"
-        >
-          {TEXT.confirm}
-        </Button>
-        <Button onClick={actions.openRemove} variant="ghost">
-          {TEXT.remove}
-        </Button>
-        {blockedHint === null ? null : (
-          <p className="basis-full text-[13px] text-text-secondary" id="drawing-set-confirm-hint">
-            {blockedHint}
-          </p>
-        )}
-        {saveLabel === null ? null : (
-          <div aria-live="polite" className="ml-auto" role="status">
-            <SaveIndicator label={props.saveSentence ?? saveLabel} saveState={props.saveState} />
-            {props.saveState === 'error' ? (
-              <Button onClick={props.onRetrySave} size="sm" variant="ghost">
-                {TEXT.retry}
-              </Button>
-            ) : null}
-          </div>
-        )}
-      </div>
-
       <section aria-label={TEXT.infoTitle} className="flex flex-col gap-2 rounded-lg border border-border-default bg-bg-surface p-3">
         <h2 className="text-[14px] font-semibold text-text-primary">{TEXT.infoTitle}</h2>
         <Input
@@ -181,6 +152,36 @@ export function DrawingSetReviewView(props: DrawingSetReviewViewProps) {
         </ul>
       )}
       {floors === null && props.floorsError === null ? <Skeleton className="h-4 w-48" preset="block" /> : null}
+
+      {/* Thanh việc dính đáy khung nhìn: cuộn qua bao nhiêu thẻ thì nút xác nhận và lý do bị khoá vẫn trước mắt. */}
+      <div className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 rounded-lg border border-border-default bg-bg-surface p-3 shadow-float">
+        <Button
+          aria-describedby={blockedHint === null ? undefined : 'drawing-set-confirm-hint'}
+          disabled={!check.canConfirm || floors === null}
+          onClick={actions.openConfirm}
+          variant="primary"
+        >
+          {TEXT.confirm}
+        </Button>
+        <Button onClick={actions.openRemove} variant="ghost">
+          {TEXT.remove}
+        </Button>
+        {blockedHint === null ? null : (
+          <p className="basis-full text-[13px] text-text-secondary" id="drawing-set-confirm-hint">
+            {blockedHint}
+          </p>
+        )}
+        {saveLabel === null ? null : (
+          <div aria-live="polite" className="ml-auto" role="status">
+            <SaveIndicator label={props.saveSentence ?? saveLabel} saveState={props.saveState} />
+            {props.saveState === 'error' ? (
+              <Button onClick={props.onRetrySave} size="sm" variant="ghost">
+                {TEXT.retry}
+              </Button>
+            ) : null}
+          </div>
+        )}
+      </div>
 
       <Modal.Root isOpen={dialog !== null} onClose={actions.closeDialog} width={480}>
         {dialog === null ? null : (

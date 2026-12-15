@@ -125,15 +125,19 @@ export function FloorManager(props: FloorManagerProps) {
   /* Đọc hỏng (404, mạng, 5xx): chỉ còn câu lỗi và lối đi — câu "chỉ sống trong phiên" và
      lát cắt trống cạnh nó là nói về những tầng chưa đọc được (BUG-060). */
   const isLoadError = state === 'error';
-  const nextTask = nextTaskOf(props.rows, props.canEdit);
+  /* Mặt cắt không phải tầng (NO-482): không vào bảng tầng, "Việc tiếp" hay bộ đếm. Kéo đổi thứ tự vẫn gửi đủ mã,
+     mặt cắt xếp sau cùng. Bỏ dấu mặt cắt ở khối "Đề xuất của máy cho cả nhà". */
+  const rows = props.rows.filter((row) => !row.isSection);
+  const sectionIds = props.rows.filter((row) => row.isSection).map((row) => row.id);
+  const nextTask = nextTaskOf(rows, props.canEdit);
   const removal = useFloorRemoveConfirm(props.rows, props.onRemoveFloor); // BUG-48: tầng có bản vẽ hỏi trước khi xoá
   const separateUnits = props.separateUnits === true;
   const [confirmUnitsOff, setConfirmUnitsOff] = useState(false); // APT-02: tắt thì hỏi trước
-  const unbuiltCount = props.rows.filter((row) => row.needsDrawing || row.isScaleMissing).length;
+  const unbuiltCount = rows.filter((row) => row.needsDrawing || row.isScaleMissing).length;
   const showSeparateUnitsSwitch =
-    props.onToggleSeparateUnits !== undefined && !isLoadError && state !== 'loading' && (props.rows.length > 1 || separateUnits);
+    props.onToggleSeparateUnits !== undefined && !isLoadError && state !== 'loading' && (rows.length > 1 || separateUnits);
   const sectionCut =
-    isLoadError || isCollapsed || separateUnits || props.rows.length === 1 ? null : (
+    isLoadError || isCollapsed || separateUnits || rows.length === 1 ? null : (
       <div
         className={cn('shrink-0 self-start', isCompact ? 'w-full' : 'w-[360px]')}
         // Khung cao theo số tầng, không kéo dài 400 px trống khi chỉ có một tầng (bản Z).
@@ -237,7 +241,7 @@ export function FloorManager(props: FloorManagerProps) {
       )}
 
       {/* Một dải cho mọi khoản chưa lưu được, không một tiêu đề cộng một dải mỗi câu (BUG-287). */}
-      {isLoadError || state === 'loading' || props.rows.length === 0 || unsupportedNotices.length === 0 ? null : (
+      {isLoadError || state === 'loading' || rows.length === 0 || unsupportedNotices.length === 0 ? null : (
         <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
           <InlineAlert
             level="attention"
@@ -284,7 +288,7 @@ export function FloorManager(props: FloorManagerProps) {
             isCompact || isCollapsed ? 'flex-col' : 'flex-row',
           )}
         >
-          {isLoadError || !isCollapsed || separateUnits || props.rows.length === 1 ? null : (
+          {isLoadError || !isCollapsed || separateUnits || rows.length === 1 ? null : (
             <button className={EXPAND_BUTTON_CLASS_NAME} onClick={onToggleCollapsed} type="button">
               {EXPAND_SECTION_LABEL}
             </button>
@@ -309,7 +313,7 @@ export function FloorManager(props: FloorManagerProps) {
               onFloorFieldCommit={props.onFloorFieldCommit}
               onHoverFloor={props.onHoverFloor}
               onRemoveFloor={removal.onRemoveFloor}
-              onReorderFloors={props.onReorderFloors}
+              onReorderFloors={(ids) => props.onReorderFloors([...ids, ...sectionIds])}
               onRetry={props.onRetry}
               onSelectFloor={props.onSelectFloor}
               onToggleAutoElevation={props.onToggleAutoElevation}
@@ -317,7 +321,7 @@ export function FloorManager(props: FloorManagerProps) {
               onUploadDrawing={props.onUploadDrawing}
               onOpenOverlay={props.onOpenOverlay}
               onOpenFloorScreen={props.onOpenFloorScreen}
-              rows={props.rows}
+              rows={rows}
               separateUnits={separateUnits}
               state={state}
             />

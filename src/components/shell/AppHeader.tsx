@@ -108,6 +108,8 @@ function ProjectStepBar({ project }: { readonly project: AppHeaderProject }) {
   const routerLocation = useLocation();
   // Màn Xử lý tự giữ cổng sang bước sau (thiếu tỷ lệ thì chặn, S-10 cụm 3): header không mời "Tiếp" song song.
   const onPipelineScreen = /\/pipeline\/?$/u.test(routerLocation.pathname);
+  // Màn "Tải cả bộ hồ sơ" đang là chỗ tải bản vẽ: không mời "Tải bản vẽ để bắt đầu" dẫn ra khỏi nó.
+  const onDrawingSetScreen = /\/drawing-sets(?:\/|$)/u.test(routerLocation.pathname);
   // Màn đang giữ cổng riêng (FlowGate): nút "Tiếp" mặc định nhường chỗ cho cổng của màn.
   const gateOwned = useFlowGateOwned();
   // Bước đang đứng xong → nút chính; chưa xong → nút phụ (màn tự có nút chính trong thân trang).
@@ -155,7 +157,7 @@ function ProjectStepBar({ project }: { readonly project: AppHeaderProject }) {
       {gateOwned ? null : project.stepIndex >= 0 && project.blocker === 'no-drawings' ? (
         project.stepIndex === 0 ? (
           <span className="shrink-0 text-[13px] text-text-secondary">Tải bản vẽ lên để đi tiếp</span>
-        ) : (
+        ) : onDrawingSetScreen ? null : (
           <Link to={ROUTES.project.upload(project.id)} className={cn(getButtonStyles({ variant: 'primary', size: 'sm' }), 'shrink-0 gap-2')}>
             Tải bản vẽ để bắt đầu
             <ArrowRight size={16} aria-hidden="true" />

@@ -766,13 +766,14 @@ describe('tên tầng đang gõ dở (UX-19)', () => {
 });
 
 describe('dòng mặt cắt không phải tầng (NO-482)', () => {
-  it('dòng mặt cắt mang nhãn "Mặt cắt", tầng thường thì không, tiêu đề đếm không tính mặt cắt', () => {
+  it('dòng mặt cắt không nằm trong bảng tầng, tiêu đề đếm không tính mặt cắt', () => {
     const base = scenarioArgsFor('partial');
     const rows = base.rows.map((row, index) => (index === 1 ? { ...row, isSection: true } : row));
     renderWithProviders(<FloorManager {...base} rows={rows} />);
 
-    expect(screen.getAllByText('Mặt cắt')).toHaveLength(1);
-    expect(within(screen.getByRole('row', { name: new RegExp(`^${rows[1]!.name}, `, 'u') })).getByText('Mặt cắt')).toBeInTheDocument();
+    expect(screen.queryByText('Mặt cắt')).not.toBeInTheDocument();
+    expect(screen.queryByRole('row', { name: new RegExp(`^${rows[1]!.name}, `, 'u') })).not.toBeInTheDocument();
+    expect(screen.getByRole('row', { name: new RegExp(`^${rows[0]!.name}, `, 'u') })).toBeInTheDocument();
     expect(screen.getByText('Các tầng').parentElement?.textContent?.startsWith(`Các tầng ${String(rows.length - 1)}`)).toBe(true);
   });
 });
