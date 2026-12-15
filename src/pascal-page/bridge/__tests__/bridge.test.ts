@@ -19,6 +19,7 @@ import type { ProjectRole } from '@/types/project';
 import {
   BRIDGE_EMPTY_ERROR,
   BRIDGE_LOAD_ERROR,
+  BRIDGE_NOT_FOUND_ERROR,
   BRIDGE_SAVE_BLOCKED,
   BRIDGE_OFFLINE,
   BRIDGE_SAVE_FAILED,
@@ -59,7 +60,16 @@ const conceptApi = vi.hoisted(() => ({
   read: { ok: true, data: { enabled: false } } as { ok: boolean; data?: unknown; error?: unknown },
   delayMs: 0,
 }));
-const detail = vi.hoisted(() => ({ fail: false, levels: 1, walls: 1, role: 'engineer' as ProjectRole }));
+/** `gate` khác null = lượt đọc dự án treo tới khi nó về; `graphError` khác null = lượt đọc đồ thị ném nó. */
+const detail = vi.hoisted(() => ({
+  fail: false,
+  levels: 1,
+  walls: 1,
+  role: 'engineer' as ProjectRole,
+  gate: null as Promise<void> | null,
+  graphError: null as unknown,
+  graphCalls: 0,
+}));
 /** Kết quả `onSceneCommit` giả: `reason` khác `null` = có lời từ chối qua `onRejected`. */
 const commit = vi.hoisted(() => ({
   ok: true,
@@ -139,12 +149,20 @@ vi.mock('@/hooks/useAutosave', () => ({
   }),
 }));
 vi.mock('@/api/floorLayerGraph', () => ({
-  readProjectDetail: () =>
-    detail.fail ? Promise.reject(new Error('mạng hỏng')) : Promise.resolve({ id: 'p1', name: 'Nhà mẫu' }),
-  readProjectGraph: () =>
-    Promise.resolve({
+  readProjectDetail: async () => {
+    await detail.gate;
+    if (detail.fail) throw new Error('mạng hỏng');
+
+    return { id: 'p1', name: 'Nhà mẫu' };
+  },
+  readProjectGraph: () => {
+    detail.graphCalls += 1;
+    if (detail.graphError !== null) return Promise.reject(detail.graphError);
+
+    return Promise.resolve({
       graph: { levels: Array.from({ length: detail.levels }, () => ({})), walls: Array.from({ length: detail.walls }, () => ({})), rooms: [] },
-    }),
+    });
+  },
   toProjectSpatial: () => ({}),
 }));
 vi.mock('@/store/projectHydration', () => ({
@@ -236,6 +254,9 @@ describe('usePascalProjectBridge', () => {
     detail.levels = 1;
     detail.walls = 1;
     detail.role = 'engineer';
+    detail.gate = null;
+    detail.graphError = null;
+    detail.graphCalls = 0;
     commit.ok = true;
     commit.reason = null;
     commit.unsaved = [];
@@ -533,6 +554,49 @@ describe('usePascalProjectBridge', () => {
 
     await waitFor(() => expect(result.current.status).toBe('error'));
     expect(result.current.error).toBe(BRIDGE_LOAD_ERROR);
+  });
+
+  /** Lượt đọc dự án treo tới khi gọi hàm trả về. */
+  const holdProjectRead = (): (() => void) => {
+    let release = (): void => undefined;
+    detail.gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+
+    return () => release();
+  };
+  /** Lỗi dây 404 — `messageOf` đổi thành `BRIDGE_NOT_FOUND_ERROR`, khác câu của lỗi mạng thường. */
+  const notFound = { kind: 'http', status: 404, code: 'NOT_FOUND', requestId: 'r1', retryable: false, raw: {} };
+
+  it('đồ thị được xin song song, không đợi lượt đọc dự án về', async () => {
+    const release = holdProjectRead();
+    const { result } = renderHook(() => usePascalProjectBridge('p1'));
+
+    await waitFor(() => expect(detail.graphCalls).toBe(1));
+    expect(result.current.status).toBe('loading');
+    release();
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+  });
+
+  it('cả hai lượt đọc hỏng, đồ thị hỏng trước: lỗi dự án vẫn thắng', async () => {
+    const release = holdProjectRead();
+    detail.fail = true;
+    detail.graphError = notFound;
+    const { result } = renderHook(() => usePascalProjectBridge('p1'));
+
+    // Đồ thị đã ném khi dự án còn treo; thiếu `catch` ở cầu thì vitest báo unhandled rejection và lượt chạy đỏ.
+    await waitFor(() => expect(detail.graphCalls).toBe(1));
+    release();
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    expect(result.current.error).toBe(BRIDGE_LOAD_ERROR);
+  });
+
+  it('dự án về, đồ thị hỏng: báo lỗi của đồ thị', async () => {
+    detail.graphError = notFound;
+    const { result } = renderHook(() => usePascalProjectBridge('p1'));
+
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    expect(result.current.error).toBe(BRIDGE_NOT_FOUND_ERROR);
   });
 
   it('chưa có tầng nào: trạng thái rỗng (C15)', async () => {

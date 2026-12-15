@@ -158,8 +158,10 @@ async function loadProject(projectId: string, signal?: AbortSignal): Promise<{
     const result = await client.floors.list({ projectId });
     return result.ok ? result.data : [];
   })().catch(() => []);
+  const graphRead = readProjectGraph(client.spatial, { projectId }); // song song với lượt đọc dự án, như `useProjectSpatial`
+  graphRead.catch(() => undefined); // dự án ném trước thì lượt này hỏng không thành unhandled rejection; lỗi dự án vẫn thắng như cũ
   const project = await readProjectDetail(client.projects, { projectId });
-  const document = await readProjectGraph(client.spatial, { projectId });
+  const document = await graphRead;
   /* Chưa có tầng nào thì không có chỗ để vẽ — báo trạng thái rỗng (C15). Có tầng mà chưa
      có tường thì vẫn mở: người dùng vẽ tường ngay trong 3D. */
   if (document.graph.levels.length === 0) {
