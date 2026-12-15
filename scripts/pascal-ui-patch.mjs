@@ -54,6 +54,13 @@ export const UI_PATCHES = {
       "data-level-gutter={reversedLevels.length > 1 ? '' : undefined} className=\"flex flex-col gap-0.5 rounded-xl border border-border bg-background/90 p-1 shadow-2xl backdrop-blur-md\"",
       1,
     ],
+    // Mặt cắt không phải tầng (NO-482): cầu gắn `metadata.appfrontSection` (bridge `markSections`); danh sách không vẽ dòng
+    // cho nó. Chỉ lọc lúc vẽ: `levels` giữ đủ để số thứ tự tầng mới và phép kéo đổi chỗ không trùng số với dòng mặt cắt.
+    [
+      'const reversedLevels = [...levels].reverse()',
+      'const reversedLevels = [...levels].filter((level) => (level.metadata as Record<string, unknown> | undefined)?.appfrontSection !== true).reverse()',
+      1,
+    ],
     ['onClick={() => handleInsertBetween(sortedIndex - 1)}', 'data-level-insert="" onClick={() => handleInsertBetween(sortedIndex - 1)}', 1],
     // UX-R2 K36: tầng chưa có tỷ lệ bị cầu bỏ nội dung và gắn `metadata.appfrontNotBuilt` (bridge `markNotBuilt`).
     // Dòng của nó mờ đi và có nhãn "Chưa dựng" thay vì trông như mọi tầng khác. Kiểu ở pascal-chrome.css.

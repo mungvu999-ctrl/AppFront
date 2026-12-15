@@ -92,7 +92,7 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
     <article
       aria-label={sourceLabel}
       className={cn(
-        'flex flex-col gap-3 rounded-lg border bg-bg-surface p-3',
+        'flex h-full flex-col gap-3 rounded-lg border bg-bg-surface p-3',
         problem === null ? 'border-border-default' : 'border-state-violation',
         draft.excluded && 'opacity-70',
       )}
@@ -159,6 +159,8 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
         </ul>
       )}
 
+      {/* Thẻ cùng hàng cao bằng nhau (`h-full`); khối điều khiển dồn xuống đáy để ô chọn và nút thẳng hàng. */}
+      <div className="mt-auto flex flex-col gap-3">
       {draft.excluded ? (
         <p className="text-[13px] text-text-secondary">{TEXT.excluded}</p>
       ) : (
@@ -251,6 +253,7 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
       >
         {draft.excluded ? TEXT.include : TEXT.exclude}
       </Button>
+      </div>
     </article>
   );
 }

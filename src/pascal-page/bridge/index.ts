@@ -42,7 +42,7 @@ import { scaleStatusOf } from '../useScaleStatus';
 import { resolveBackHref } from './backHref';
 import { createDerivedHistory, recordDerived, restoreDerived, touchedTargetFor } from './derivedHistory';
 import { type FloorPatch, queueFloorPatches } from './floorPatches';
-import { markNotBuilt, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
+import { markNotBuilt, markSections, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
 import { loadStackShifts, type StackShifts } from './stackShifts';
 import type { PascalBridge, PascalConfirm, PascalNotice, PascalSaveStatus, PascalSceneGraph } from './types';
 import { BRIDGE_EMPTY_ERROR, BRIDGE_LOAD_ERROR, BRIDGE_NOT_FOUND_ERROR, BRIDGE_OFFLINE, BRIDGE_SAVE_BLOCKED, BRIDGE_SAVE_FAILED, BRIDGE_SESSION_ERROR, MASS_DELETE_TITLE, RELOAD_CONFIRM_BODY, RELOAD_CONFIRM_TITLE, SESSION_LOST, SESSION_LOST_UNSAVED, loginHrefOf, massDeleteBodyOf, unsavedNoticeOf } from './messages';
@@ -56,7 +56,7 @@ export { CONCEPT_FALLBACK_NOTICE } from '@/lib/pascal/sceneConcept';
 
 class BridgeLoadError extends Error {}
 
-export { NOT_BUILT_KEY, UNDRAWN_KEY, drawnFloorIds, markNotBuilt, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
+export { NOT_BUILT_KEY, SECTION_KEY, UNDRAWN_KEY, drawnFloorIds, markNotBuilt, markSections, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
 /** Phong cách cảnh của lượt mở trang (W4a) — thẻ "Phong cách" đọc nó. */
 export interface ProjectSceneStyle {
   readonly projectId: string;
@@ -86,6 +86,8 @@ export const UNDRAWN_FLOORS_KEY = '__appfrontUndrawnFloors';
 
 /** BUG-03: tầng có trong cảnh nhưng chưa có bản vẽ — chốt lúc cầu nạp, mọi lượt dựng gắn cùng dấu (theo id). */
 let undrawnLevelIds: ReadonlySet<string> = new Set();
+/** Mã các tầng là dòng mặt cắt, đọc cùng lượt N3 lúc mở trang. */
+let sectionLevelIds: ReadonlySet<string> = new Set();
 
 let separateUnits = false;
 
@@ -167,7 +169,9 @@ async function loadProject(projectId: string, signal?: AbortSignal): Promise<{
 
   /* U52: tầng chưa có bản vẽ không có trong N15 nên danh sách tầng chỉ thấy tầng đã vẽ. Ghi tên để
      danh sách vẽ thêm dòng mờ "Chưa có bản vẽ" (chỉ hiển thị, không là node cảnh). */
-  const undrawn = undrawnFloors(await floorsRead, document.graph);
+  const floors = await floorsRead;
+  const undrawn = undrawnFloors(floors, document.graph);
+  sectionLevelIds = new Set(floors.filter((floor) => floor.isSection === true).map((floor) => floor.id));
   (window as unknown as Record<string, unknown>)[UNDRAWN_FLOORS_KEY] = undrawn.names;
   undrawnLevelIds = undrawn.levelIds;
 
@@ -463,7 +467,7 @@ export function usePascalProjectBridge(
       }),
     );
     sceneRepairStore.set({ repairs, session: repairSession.current, layer });
-    const built = markUndrawn(markNotBuilt(scene, missingFloors.current), undrawnLevelIds);
+    const built = markSections(markUndrawn(markNotBuilt(scene, missingFloors.current), undrawnLevelIds), sectionLevelIds);
     if (sceneTrace.enabled) {
       sceneTrace.built({
         reason: missingFloors.current.size === 0 ? reason : `${reason}:missingFloors=${missingFloors.current.size}`,

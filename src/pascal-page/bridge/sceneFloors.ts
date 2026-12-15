@@ -56,6 +56,13 @@ export const UNDRAWN_KEY = 'appfrontUndrawn';
 export const markUndrawn = (scene: PascalScene, floorIds: ReadonlySet<string>): PascalScene =>
   markLevels(scene, floorIds, UNDRAWN_KEY);
 
+/** Khoá siêu dữ liệu: tầng là dòng mặt cắt (`isSection`) — danh sách tầng của editor không vẽ dòng cho nó. */
+export const SECTION_KEY = 'appfrontSection';
+
+/** Mặt cắt không phải tầng (NO-482): node vẫn ở trong cảnh để đường lưu không đổi, chỉ gắn dấu để ẩn khỏi danh sách. */
+export const markSections = (scene: PascalScene, floorIds: ReadonlySet<string>): PascalScene =>
+  markLevels(scene, floorIds, SECTION_KEY);
+
 function markLevels(scene: PascalScene, floorIds: ReadonlySet<string>, key: string): PascalScene {
   if (floorIds.size === 0) return scene;
   const nodes: Record<PascalNodeId, PascalNode> = { ...scene.nodes };

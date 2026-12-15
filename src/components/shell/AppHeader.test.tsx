@@ -120,6 +120,15 @@ describe('AppHeader', () => {
     expect(screen.getByText('Đang xử lý bản vẽ: chờ xong rồi đi tiếp')).toBeInTheDocument();
   });
 
+  it('màn Tải cả bộ hồ sơ: không mời "Tải bản vẽ để bắt đầu" dẫn ra khỏi chính nó', () => {
+    render(
+      <MemoryRouter initialEntries={[ROUTES.project.drawingSets('p1', 's1')]}>
+        <AppHeader accountLabel="Hà" onSignOut={vi.fn()} project={{ id: 'p1', name: null, stepIndex: 2, blocker: 'no-drawings' }} showAdmin={false} />
+      </MemoryRouter>,
+    );
+    expect(screen.queryByRole('link', { name: /Tải bản vẽ để bắt đầu/ })).toBeNull();
+  });
+
   it('chưa có bản vẽ hoặc xử lý lỗi: nút chính không mời sang bước sau', () => {
     const { unmount } = renderHeader({ project: { id: 'p1', name: null, stepIndex: 1, blocker: 'no-drawings' } });
     expect(screen.queryByRole('link', { name: /^Tiếp:/ })).toBeNull();
