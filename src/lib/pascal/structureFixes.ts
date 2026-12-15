@@ -17,6 +17,7 @@ import { toPointMm } from '@/lib/commands/business/shared';
 import { worldBoxOf } from './orientDetected';
 import { furnitureFacingDeg, roomEdges } from './placement';
 import { GENERATED_DRESS_PREFIX } from './sceneDressing';
+import { insideOutline } from './swingDirection';
 
 /* V5 ----------------------------------------------------------------------- */
 
@@ -282,4 +283,17 @@ export const orphanWallIds = (graph: Pick<SpatialGraph, 'walls' | 'rooms'>): Rea
     }
   }
   return out;
+};
+
+/**
+ * Gợi ý không đáng vẽ viền: loại `other` (hộp mực dư, máy không biết là gì) hoặc tâm nằm ngoài mọi phòng của
+ * một tầng đã có phòng. Viền của chúng là mảng hổ phách lớn giữa phòng tắm hay ngoài nhà (thang "gợi ý" 7,7 × 3,8 m trên sân
+ * gỗ của can01) mà người xem 3D không làm gì được; duyệt gợi ý là việc của màn duyệt tầng.
+ */
+export const isNoiseSuggestion = (f: Furniture, rooms: readonly Room[]): boolean => {
+  if (f.kind === 'other') return true;
+  const homes = rooms.filter((r) => r.levelId === f.levelId);
+
+  // Tầng chưa dò ra phòng nào thì không có căn cứ nói gợi ý nằm ngoài nhà: giữ viền.
+  return homes.length > 0 && !homes.some((r) => insideOutline(f.centre, r.outline));
 };

@@ -101,6 +101,18 @@ describe('C6 — đồ gợi ý chưa nhận là viền mỏng trên sàn', () =
     const { scene } = toPascalScene(graphOf({ furniture: [suggested] }));
     expect(toSpatialGraph(scene).graph.furniture).toEqual([]);
   });
+
+  it('gợi ý loại `other` hoặc nằm ngoài mọi phòng của tầng thì không vẽ viền; trong phòng thì vẫn vẽ', () => {
+    const home = room('R-HOME', 'bedroom', square(0, 0, 3000, 3000));
+    const outlineIds = (furniture: Furniture[]): string[] =>
+      itemsOf(graphOf({ rooms: [home], furniture }))
+        .map((n) => n.id)
+        .filter((id) => id.startsWith('item_DRESS-suggested-'));
+
+    expect(outlineIds([suggested])).toEqual(['item_DRESS-suggested-F-SUG']);
+    expect(outlineIds([item('F-OUT', 'stair', 9000, 9000, 7700, 3800, { suggested: true })])).toEqual([]);
+    expect(outlineIds([item('F-INK', 'other', 1000, 1000, 1200, 600, { suggested: true })])).toEqual([]);
+  });
 });
 
 describe('C7 — scenePlacementIssues', () => {

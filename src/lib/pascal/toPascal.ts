@@ -59,6 +59,7 @@ import { libRoles2Apply, libRoles2LampOf } from './libraryRoles2';
 import { loggiaOpenSpansOf } from './loggiaRailing';
 import { isAutoFaced, orientDetectedFurniture } from './orientDetected';
 import { roofNodesOf } from './roofs';
+import { DOOR_SLOTS, WINDOW_SLOTS } from './openingSlots';
 import { insideOutline, swingDirectionOf } from './swingDirection';
 import {
   ceilingNodesOf,
@@ -83,6 +84,7 @@ import {
   wallDressingOf,
 } from './sceneDressing';
 import { SCENE_STYLE_MATERIALS, sceneStyleOf, type SceneStyle } from './sceneStyles';
+import { stairLinksOf, stairNodesOf } from './stairs';
 import { dressingOf, hostTopMm } from './sceneDressingRules';
 import { furnishEmptyRooms } from './sceneFurnish';
 import {
@@ -113,6 +115,7 @@ import {
 import { USER_SEEN_FIELD } from './toSpatial';
 import {
   furnishingUsageOf,
+  isNoiseSuggestion,
   isPlausibleStair,
   lShapedRunArms,
   orphanWallIds,
@@ -148,8 +151,6 @@ import type {
   PascalPoint2,
   PascalSiteNode,
   PascalSlabNode,
-  PascalStairNode,
-  PascalStairSegmentNode,
   PascalStructuralGridNode,
   PascalVec3,
   PascalWallNode,
@@ -705,13 +706,6 @@ const windowStyleOf = (
   }
 };
 
-/**
- * Khung sáng + kính sáng (`mat_appfront_glass`, `sceneDressing.ts`) để cửa sổ đọc ra là kính, không
- * phải tấm màu (V5 D5). Không dùng `preset-glass`: xanh trời 0,3 nên Pascal phủ fresnel phản chiếu
- * môi trường tối của `night` → ô kính xanh két sẫm.
- */
-const WINDOW_SLOTS = { frame: 'library:preset-white', glass: 'scene:mat_appfront_glass' } as const;
-
 export const openingNodeOf = (
   opening: Opening,
   wallNodeId: PascalNodeId,
@@ -731,7 +725,7 @@ export const openingNodeOf = (
   } as const;
 
   return opening.kind === 'door'
-    ? { ...shared, type: 'door', ...doorLeafOf(opening, swingDirection) }
+    ? { ...shared, type: 'door', ...doorLeafOf(opening, swingDirection), slots: DOOR_SLOTS }
     : { ...shared, type: 'window', ...windowStyleOf(opening), slots: WINDOW_SLOTS };
 };
 
@@ -907,102 +901,6 @@ const counterTopMmOf = (
       coversPoint(h, hob.centre),
   );
   return host === undefined ? 0 : Math.round(hostTopMm(host, style, usageOf(host)));
-};
-
-/** Chiều cao một bậc mục tiêu, mét — số bậc = max(3, round(chiều cao tầng / số này)). */
-const STAIR_RISER_M = 0.175;
-/** Vật liệu thành thang: vữa trát (đã giải được hôm nay, J6). */
-const STAIR_SIDE_MATERIAL = 'library:concrete-plaster';
-/** Thang rộng từ chừng này (mét) thì lan can hai bên, hẹp hơn chỉ bên phải (V5 D12). */
-const STAIR_BOTH_RAILS_M = 1.2;
-
-/**
- * Đồ nội thất `stair` thành thang Pascal thật: một `stair` + một `stair-segment`.
- *
- * Bộ vẽ dựng đoạn thang từ GỐC của nó theo +z cục bộ, bề rộng cân quanh x = 0
- * (`viewer/systems/stair/stair-system.tsx:166-169,209-210`), đoạn đầu ở gốc của thang
- * (`:476-486`), và nhóm thang đặt ở `position`/`rotation` (`parametric-node-renderer.tsx:71-88`).
- * Nên `position` = tâm hộp bao lùi nửa thân thang. Thân chạy theo cạnh DÀI của hộp bao
- * (K1, cục bộ): cạnh dài là y cục bộ → yaw = −rotationDeg; là x cục bộ → yaw + π/2.
- */
-const stairNodesOf = (
-  furniture: Furniture,
-  levelNodeId: PascalNodeId,
-  levelHeightMm: number,
-  style: SceneStyle,
-): readonly [PascalStairNode, PascalStairSegmentNode] => {
-  const sizeX = metresOf(furniture.boundingBox.max.x - furniture.boundingBox.min.x);
-  const sizeY = metresOf(furniture.boundingBox.max.y - furniture.boundingBox.min.y);
-  const runAlongX = sizeX > sizeY;
-  const width = runAlongX ? sizeY : sizeX;
-  const length = runAlongX ? sizeX : sizeY;
-  const rotation = yawOf(furniture.rotationDeg) + (runAlongX ? Math.PI / 2 : 0);
-  const rise = metresOf(levelHeightMm);
-  const stepCount = Math.max(3, Math.round(rise / STAIR_RISER_M));
-  const stairId = toPascalId('stair', furniture.id);
-  const segmentId: PascalNodeId = `sseg_${furniture.id}`;
-
-  return [
-    {
-      object: 'node',
-      id: stairId,
-      type: 'stair',
-      name: FURNITURE_KIND_LABELS.stair,
-      parentId: levelNodeId,
-      children: [segmentId],
-      position: [
-        metresOf(furniture.centre.x) - (Math.sin(rotation) * length) / 2,
-        0,
-        metresOf(furniture.centre.y) - (Math.cos(rotation) * length) / 2,
-      ],
-      rotation,
-      stairType: 'straight',
-      fromLevelId: levelNodeId,
-      toLevelId: null,
-      slabOpeningMode: 'none',
-      openingOffset: 0,
-      width,
-      totalRise: rise,
-      stepCount,
-      thickness: 0.25,
-      fillToFloor: true,
-      innerRadius: 0.9,
-      sweepAngle: Math.PI / 2,
-      topLandingMode: 'none',
-      topLandingDepth: 0.9,
-      showCenterColumn: true,
-      showStepSupports: true,
-      railingMode: width >= STAIR_BOTH_RAILS_M ? 'both' : 'right',
-      railingHeight: 0.92,
-      treadMaterialPreset: style.floor.wood,
-      sideMaterialPreset: STAIR_SIDE_MATERIAL,
-      metadata: {
-        appfront: originOf(furniture, {
-          kind: furniture.kind,
-          boundingBox: furniture.boundingBox,
-          ...(furniture.roomId === undefined ? {} : { roomId: furniture.roomId }),
-          // Chỉ để ghi trả (`toSpatial`): nhánh này luôn dựng thang thẳng.
-          ...(furniture.variant === undefined ? {} : { variant: furniture.variant }),
-        }),
-      },
-    },
-    {
-      object: 'node',
-      id: segmentId,
-      type: 'stair-segment',
-      parentId: stairId,
-      position: [0, 0, 0],
-      rotation: 0,
-      segmentType: 'stair',
-      width,
-      length,
-      height: rise,
-      stepCount,
-      attachmentSide: 'front',
-      fillToFloor: true,
-      thickness: 0.25,
-    },
-  ];
 };
 
 const SWAPPED_MODEL_SRC = /^\/items\/([a-z0-9_-]+)\/model\.glb$/;
@@ -1736,11 +1634,14 @@ export const toPascalScene = (
   const layoutShown = new Map<string, Furniture>();
   const layoutRepairs: SceneRepair[] = [];
 
+  const stairLinks = stairLinksOf(graph);
+
   for (const furniture of furnitureToBuild) {
     /* Gợi ý của máy chưa được nhận thì chưa vào cảnh 3D (B3, C6): chỉ một viền mỏng trên sàn,
        đồ sinh ra (`DRESS-`) nên không bao giờ lưu, không tính là đồ. */
     if (furniture.suggested === true) {
       skipped.push(skip(furniture.id, 'đồ nội thất', 'Gợi ý của máy chưa được nhận.'));
+      if (isNoiseSuggestion(furniture, graph.rooms)) continue;
       const outlineLevel = levelNodeIdOf.get(furniture.levelId);
       const outline = suggestedOutlineOf(
         furniture,
@@ -1793,12 +1694,24 @@ export const toPascalScene = (
     builtFurniture.push(furniture);
 
     if (furniture.kind === 'stair') {
-      const [stair, segment] = stairNodesOf(furniture, levelNodeId, levelHeightMm, style);
+      const link = stairLinks.get(furniture.id);
+      const [stair, ...segments] = stairNodesOf(
+        furniture,
+        levelNodeId,
+        levelHeightMm,
+        style.floor.wood,
+        (fields) => originOf(furniture, fields),
+        link,
+        graph.rooms.filter((room) => room.levelId === furniture.levelId),
+        link?.to === undefined ? null : (levelNodeIdOf.get(link.to.levelId) ?? null),
+      );
 
       /* V5 — ký hiệu dò nhầm (0,25 × 0,84 m) không dựng cột thang, nhưng node vẫn phải có:
-         thiếu node là lượt lưu đọc thành xoá. Ẩn đi; lượt về không đọc `visible`. */
-      nodes[stair.id] = isPlausibleStair(furniture) ? stair : { ...stair, visible: false };
-      nodes[segment.id] = segment;
+         thiếu node là lượt lưu đọc thành xoá. Ẩn đi; lượt về không đọc `visible`. Hộp "thang tới" của tầng trên
+         cùng (STAIR-U) cũng ẩn: thang ấy đã dựng từ tầng dưới. */
+      const shown = isPlausibleStair({ boundingBox: link?.box ?? furniture.boundingBox }) && link?.arrival !== true;
+      nodes[stair.id] = shown ? stair : { ...stair, visible: false };
+      for (const segment of segments) nodes[segment.id] = segment;
       adopt(levelNodeId, stair.id);
       continue;
     }
