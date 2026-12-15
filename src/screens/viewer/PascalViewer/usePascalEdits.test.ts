@@ -693,7 +693,8 @@ describe('usePascalEdits', () => {
     const [labels, restored] = onUnsaved.mock.calls[0] as [string[], Record<string, PascalNode>];
     expect(labels).toEqual(['màu cửa']);
     expect(Object.keys(restored)).toEqual([door.id]);
-    expect((restored[door.id] as unknown as { slots?: unknown }).slots).toBeUndefined();
+    // "Về như cũ" = khe vật liệu mặc định của cửa (`DOOR_SLOTS`), không phải màu vừa sơn.
+    expect((restored[door.id] as unknown as { slots?: unknown }).slots).toEqual((door as unknown as { slots?: unknown }).slots);
 
     // Editor đã nhận cảnh đặt lại: so với mốc mới thì không còn gì, không báo lần hai cho lượt ấy.
     onUnsaved.mockClear();
