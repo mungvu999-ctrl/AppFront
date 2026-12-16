@@ -25,6 +25,22 @@ export const SELF_HOST_RULES = [
     `new URL('./pdf-fonts/${name}.ttf', import.meta.url)`,
     `new URL('/pascal/pdf-fonts/${name}.ttf', self.location.href)`,
   ]),
+  /*
+   * Bộ giải MẶC ĐỊNH của three (`DRACOLoader.js`, `KTX2Loader.js`): chế độ `lib` nhúng bảy `new URL(…,
+   * import.meta.url)` này thành base64 — 2,53 MB chữ, ~854 kB gzip trong `renderer-*.js` + `index-*.js` — mà
+   * không lượt nạp nào đọc tới: hai nơi duy nhất nhập hai lớp ấy (hai luật đầu tệp) đều đặt đường tự host ngay
+   * sau `new`, và `fetch(data:)` đằng nào cũng bị `connect-src 'self'` chặn. Trỏ mặc định về đúng tệp tự host:
+   * `public/draco/` là bản `libs/draco/gltf` (`copy-draco.mjs`) nên cả hai biến thể về chung một chỗ.
+   */
+  ...[
+    'draco/draco_decoder.wasm',
+    'draco/draco_wasm_wrapper.js',
+    'draco/draco_decoder.js',
+    'draco/gltf/draco_wasm_wrapper.js',
+    'draco/gltf/draco_decoder.wasm',
+    'basis/basis_transcoder.wasm',
+    'basis/basis_transcoder.js',
+  ].map((file) => [`new URL( '../libs/${file}', import.meta.url ).toString()`, `'/${file.replace('/gltf/', '/')}'`]),
 ];
 
 /**
