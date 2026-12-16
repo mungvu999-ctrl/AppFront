@@ -53,6 +53,9 @@ const CONTENT_VERSION = /\?v=[0-9a-f]{8}$/u;
 const PASCAL_SAVED_PATTERN = /^Đã lưu/u;
 const THICKNESS_M = 0.25;
 const THICKNESS_ALT_M = 0.3;
+/** Ô chọn tệp trên thẻ một tầng (`FloorUploadCard.tsx`): "<nhãn> <tên tầng>". */
+const UPLOAD_FOR_FLOOR_LABEL = 'Tải bản vẽ cho tầng này';
+const LIGHTING_BAKE_LATEST_PATH = /^\/api\/projects\/[^/]+\/lighting-bakes\/latest$/u;
 const OPENING_FAMILY = 'openingAndFurnitureDetection';
 const OPENING_FAMILY_LABEL = /nhận diện cửa và đồ nội thất/iu;
 /** Nút phục hồi của màn phiên bản (`VersionHistory.tsx`): "Phục hồi về <nhãn>". */
@@ -301,11 +304,9 @@ async function runChain(
     const chunk = waitForApi(page, null, /\/drawings\/uploads\/[^/]+\/chunks$/u, [200, 201, 204]);
     const complete = waitForApi(page, 'POST', /\/drawings\/uploads\/[^/]+\/complete$/u, [200]);
 
-    await page.getByTestId('floor-upload-file-input').setInputFiles(drawingPng);
-    // Tên tệp không đoán được tầng → khay "Tệp chưa gán tầng"; gán cho tầng của bước 4.
-    // Ô chọn của khay tên "Gán cho tầng" từ 3c310f99; "Gán cho tầng khác" là ô trên thẻ một tầng.
-    await page.getByRole('combobox', { name: 'Gán cho tầng', exact: true }).click();
-    await page.getByRole('option', { name: floorName, exact: true }).click();
+    // Tải từ thẻ của tầng bước 4: thả vào ô chung thì tệp tên không đoán được tầng rơi vào tầng TRỐNG ĐẦU TIÊN (U28),
+    // tức "Tầng trệt" mà dự án mới tự có, không vào khay và không vào tầng của bước 4.
+    await page.getByLabel(`${UPLOAD_FOR_FLOOR_LABEL} ${floorName}`, { exact: true }).setInputFiles(drawingPng);
     await init;
     await chunk;
     await complete;
@@ -678,7 +679,12 @@ async function runChain(
     expectNoApiErrors(
       api,
       (entry, index) =>
-        entry.method === 'POST' && entry.path === '/api/auth/refresh' && entry.status === 401 && index < loginIndex,
+        (entry.method === 'POST' && entry.path === '/api/auth/refresh' && entry.status === 401 && index < loginIndex) ||
+        // N42: dự án chưa nướng ánh sáng lần nào → 404, client đọc thành `null` (`src/api/client.ts` readLatest).
+        (entry.method === 'GET' &&
+          LIGHTING_BAKE_LATEST_PATH.test(entry.path) &&
+          entry.status === 404 &&
+          entry.code === 'NOT_FOUND'),
     );
     return Promise.resolve();
   });

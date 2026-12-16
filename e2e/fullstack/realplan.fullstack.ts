@@ -69,9 +69,8 @@ async function upload(page: Page, projectId: string, floor: { id: string; name: 
   await page.goto(ROUTES.project.upload(projectId));
   const complete = waitForApi(page, 'POST', /\/drawings\/uploads\/[^/]+\/complete$/u, [200]);
 
-  await page.getByTestId('floor-upload-file-input').setInputFiles(file);
-  await page.getByRole('combobox', { name: 'Gán cho tầng', exact: true }).click();
-  await page.getByRole('option', { name: floor.name, exact: true }).click();
+  // Thẻ của chính tầng: ô chung đưa tệp tên không đoán được tầng vào tầng trống đầu tiên (U28), không phải `floor`.
+  await page.getByLabel(`Tải bản vẽ cho tầng này ${floor.name}`, { exact: true }).setInputFiles(file);
   // PDF nhiều trang: màn đòi chọn trang trước khi tải. Bản vẽ thử để mặt bằng ở trang cuối (sau bìa).
   const pagePicker = page.getByRole('combobox', { name: 'Chọn trang', exact: true });
 
