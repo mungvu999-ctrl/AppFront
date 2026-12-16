@@ -58,7 +58,8 @@ describe('nướng ánh sáng', () => {
       error: { kind: 'http', status: 409, code: 'LIGHTING_BAKE_IN_PROGRESS', requestId: 'r', retryable: false, raw: null },
     });
     const readLatest = vi.fn().mockResolvedValueOnce({ ok: true, data: null }).mockResolvedValue({ ok: true, data: queued });
-    const client = { lightingBakes: { start, readLatest, readFile: vi.fn() } } as unknown as ApiClient;
+    const readAvailability = async () => ({ ok: true, data: { enabled: true } });
+    const client = { lightingBakes: { start, readAvailability, readLatest, readFile: vi.fn() } } as unknown as ApiClient;
     const exportGlb = async () => glb;
     const loadClient = async () => client;
     const { result } = renderHook(() => useLightingBake('P-1', exportGlb, loadClient));
@@ -78,6 +79,17 @@ describe('nướng ánh sáng', () => {
 });
 
 describe('công tắc nướng ánh sáng (N50)', () => {
+  it('máy chủ tắt nướng thì không hỏi lượt mới nhất (N43 404 = lỗi mạng trên console)', async () => {
+    const readAvailability = vi.fn().mockResolvedValue({ ok: true, data: { enabled: false } });
+    const readLatest = vi.fn();
+    const client = { lightingBakes: { readAvailability, readLatest } } as unknown as ApiClient;
+    const { result } = renderHook(() => useLightingBake('P-1', async () => null, async () => client));
+    await waitFor(() => expect(readAvailability).toHaveBeenCalledOnce());
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(readLatest).not.toHaveBeenCalled();
+    expect(result.current.bake).toBeNull();
+  });
+
   const card = () => render(<BakeLightingCard exportGlb={async () => null} projectId="P-1" />);
 
   it('hiện khi API báo enabled=true', async () => {

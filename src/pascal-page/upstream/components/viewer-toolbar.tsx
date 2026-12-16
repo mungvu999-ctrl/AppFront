@@ -78,6 +78,7 @@ import { createPortal, flushSync } from 'react-dom'
 import { isTopDown, topViewPose } from '../lib/top-view-pose'
 import { cn } from '../lib/utils'
 import { roomsOf } from '../lib/fit-on-ready'
+import { hasStackableLevels } from '../lib/level-shown'
 import { useSceneLayers } from '../lib/scene-layers'
 import { barLayoutVars, type DockFit, dockLayout, toolsShift } from '../lib/dock-fit'
 import { CanvasHelpButton } from './canvas-help'
@@ -317,13 +318,6 @@ const LEVEL_MODE_ICONS: Record<(typeof levelModeOrder)[number], string> = {
   solo: 'lucide:diamond',
 }
 
-/** True once the scene has two level nodes (stops counting there). */
-function hasManyLevels(nodes: Record<string, unknown>): boolean {
-  let count = 0
-  for (const id in nodes) if ((nodes[id] as { type?: unknown } | undefined)?.type === 'level' && ++count > 1) return true
-  return false
-}
-
 /** impeccable D1: a menu (chồng / tách / một tầng) instead of a blind 3-way cycle; the button names the current state. */
 function LevelModeToggle() {
   const levelMode = useViewer((state) => state.levelMode)
@@ -332,9 +326,10 @@ function LevelModeToggle() {
   const isDefault = levelMode === 'solo'
   const current = levelMode === 'manual' ? 'Tầng: tuỳ chỉnh' : (levelModeLabels[levelMode] ?? 'Tầng: chồng')
   const icon = levelMode === 'solo' || levelMode === 'exploded' ? LEVEL_MODE_ICONS[levelMode] : LEVEL_MODE_ICONS.stacked
-  const label = `Cách xem tầng, đang chọn: ${current.replace('Tầng: ', '')}. Chồng hoặc tách cần từ 2 tầng đã dựng`
-  // Editor3D G2 (A1-06): one floor -> nothing to stack or split, so no menu.
-  const manyLevels = useScene((state) => hasManyLevels(state.nodes))
+  // The menu only exists with 2+ built floors (below), so the label states the choice, not a requirement.
+  const label = `Cách xem tầng, đang chọn: ${current.replace('Tầng: ', '')}`
+  // Editor3D G2 (A1-06): under two built floors (section rows and empty floors do not count) nothing to stack or split, so no menu.
+  const manyLevels = useScene((state) => hasStackableLevels(state.nodes))
   // UX-R2: "Đây là các căn hộ riêng" — floors never stack (page.tsx pins solo), so no menu to offer.
   if (isSeparateUnits() || !manyLevels) return null
 

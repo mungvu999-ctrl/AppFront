@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { isBelowGradeView, isLevelShown, isRoomLabelShown } from './level-shown';
+import { hasStackableLevels, isBelowGradeView, isLevelShown, isRoomLabelShown } from './level-shown';
 
 describe('isLevelShown', () => {
   it('shows every level outside solo mode', () => {
@@ -48,5 +48,21 @@ describe('isBelowGradeView (QA-31)', () => {
     expect(isBelowGradeView({ levelMode: 'exploded', lowestBaseY: -3 })).toBe(true);
     expect(isBelowGradeView({ levelMode: 'exploded', lowestBaseY: 0 })).toBe(false);
     expect(isBelowGradeView({ levelMode: 'stacked', selectedBaseY: -3, lowestBaseY: -3 })).toBe(false);
+  });
+});
+
+describe('hasStackableLevels', () => {
+  const level = (children: string[], visible?: boolean) => ({ type: 'level', children, ...(visible === undefined ? {} : { visible }) });
+
+  it('needs two levels that hold something', () => {
+    expect(hasStackableLevels({ a: level(['w1']), b: level(['w2']) })).toBe(true);
+    expect(hasStackableLevels({ a: level(['w1']), wall: { type: 'wall', children: [] } })).toBe(false);
+  });
+
+  it('section rows, failed and hidden floors do not count', () => {
+    // căn 07: one built floor, a failed floor and two section rows (all empty) — nothing to stack.
+    const nodes = { g: level(['w1']), tum: level([]), s1: level([]), s2: level([]), hid: level(['w9'], false) };
+    expect(hasStackableLevels(nodes)).toBe(false);
+    expect(hasStackableLevels({ ...nodes, f2: level(['w2']) })).toBe(true);
   });
 });
