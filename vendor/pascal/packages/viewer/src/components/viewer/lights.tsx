@@ -194,6 +194,8 @@ export function Lights() {
           cam.near = near
           cam.far = far
           cam.updateProjectionMatrix()
+          // The frustum grows with the plan, so one texel does too; a fixed bias left acne stripes on large apartments.
+          light.shadow.normalBias = Math.max(SHADOW_NORMAL_BIAS, (5 * size) / light.shadow.mapSize.x)
           if (SHADOW_CAMERA_DEBUG) {
             let helper = shadowHelpers.current[0]
             if (!helper) {
