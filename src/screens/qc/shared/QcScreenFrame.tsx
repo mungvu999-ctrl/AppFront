@@ -196,7 +196,7 @@ export function QcWorkspace({
               <button
                 aria-controls={QC_DOCK_ID}
                 aria-expanded={isSheetOpen}
-                className={cn('min-h-8 rounded-lg bg-bg-surface px-3 py-1.5 text-body-sm font-medium text-text-primary shadow-float hover:bg-bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent', isComparing && 'lg:hidden')}
+                className={cn('touch-44 min-h-8 rounded-lg bg-bg-surface px-3 py-1.5 text-body-sm font-medium text-text-primary shadow-float hover:bg-bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent', isComparing && 'lg:hidden')}
                 onClick={() => setSheet({ key: selectionKey, open: !isSheetOpen })}
                 type="button"
               >
@@ -206,7 +206,7 @@ export function QcWorkspace({
             {hasInspector && !column ? (
               <button
                 aria-expanded={isDrawerOpen}
-                className="hidden rounded-lg bg-bg-surface px-2.5 py-1 text-body-sm text-text-secondary shadow-float hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent lg:max-xl:block"
+                className="touch-44 hidden rounded-lg bg-bg-surface px-2.5 py-1 text-body-sm text-text-secondary shadow-float hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent lg:max-xl:block"
                 onClick={() => setManual({ key: selectionKey, open: !isDrawerOpen })}
                 type="button"
               >
@@ -283,7 +283,7 @@ export function QcStatusBar({ onUndo, onRedo, saveLabel, saveFailed = false, chi
       role="status"
     >
       <button
-        className="rounded-md px-2 py-0.5 text-body font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:text-text-muted disabled:hover:bg-transparent"
+        className="touch-44 rounded-md px-2 py-0.5 text-body font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:text-text-muted disabled:hover:bg-transparent"
         disabled={onUndo === undefined}
         onClick={onUndo}
         title={onUndo === undefined ? QC_UNDO_EMPTY_HINT : undefined}
@@ -293,7 +293,7 @@ export function QcStatusBar({ onUndo, onRedo, saveLabel, saveFailed = false, chi
       </button>
       {onRedo === undefined ? null : (
         <button
-          className="rounded-md px-2 py-0.5 text-body font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
+          className="touch-44 rounded-md px-2 py-0.5 text-body font-medium text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
           onClick={onRedo}
           title="Ctrl+Shift+Z"
           type="button"

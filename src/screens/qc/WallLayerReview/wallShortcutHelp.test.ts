@@ -15,7 +15,7 @@ describe('WALL_PAGE_SHORTCUTS (UX-18)', () => {
       WALL_LAYER_TEXT.shortcutPrevious,
       WALL_LAYER_TEXT.shortcutApproveNext,
       WALL_LAYER_TEXT.shortcutDelete,
-    ].map((text) => `${text} (ở lớp tường)`);
+    ].map((text) => `${text.replace(/\.$/u, '')} (ở lớp tường)`);
     expect(WALL_PAGE_SHORTCUTS.map((s) => s.description)).toEqual(expected);
     expect(WALL_PAGE_SHORTCUTS.map((s) => s.combo)).toEqual(['V', 'W', 'X', 'M', 'J', 'K', 'A', 'Delete']);
   });

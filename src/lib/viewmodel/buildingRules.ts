@@ -95,7 +95,7 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'T-04': () => 'Hai hình mặt bằng cùng được gán cho một tầng.',
   'T-05': (values) =>
     values[2] === EXISTING_FLOOR
-      ? `Tầng có sẵn đang ở cốt ${mm(values[1])}, bản vẽ cho cốt ${mm(values[0])}. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.`
+      ? `Tầng có sẵn đang ở cốt ${mm(values[1])}, bản vẽ cho cốt ${mm(values[0])}. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Duyệt tầng.`
       : `Cốt của tầng này khác nhau giữa các nguồn: ${values.map(mm).join(' và ')}. Hãy chọn nguồn đúng.`,
   'T-06': ([metric, imperial]) =>
     Number(metric) > 0 && Number(imperial) > 0

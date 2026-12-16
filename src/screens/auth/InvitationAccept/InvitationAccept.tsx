@@ -25,6 +25,7 @@ import {
 import { PasswordField } from '../PasswordField';
 import {
   FIELD_ERROR_SLOT,
+  FIELD_HINT_SLOT,
   FIELD_ERROR_SLOT_THREE_LINES,
   RecoveryDeadEnd,
   RecoveryLink,
@@ -181,7 +182,7 @@ export function InvitationAcceptView(props: InvitationAcceptViewProps) {
               label={AUTH_MESSAGES.fields.password}
               hint={passwordTooShort()}
               autoComplete="new-password"
-              wrapperClassName={FIELD_ERROR_SLOT}
+              wrapperClassName={FIELD_HINT_SLOT}
               value={values.password}
               disabled={fieldsDisabled}
               {...(problems.password !== undefined ? { error: problems.password } : {})}

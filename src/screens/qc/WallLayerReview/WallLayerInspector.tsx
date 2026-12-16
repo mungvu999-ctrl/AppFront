@@ -187,7 +187,7 @@ export function WallLayerInspector(props: WallLayerInspectorProps) {
               <select
                 aria-describedby={showLockHere ? lockId : undefined}
                 aria-label={THICKNESS_ARIA_LABEL}
-                className="my-1 h-9 min-w-0 rounded-md border border-border-default bg-bg-surface px-2 text-body-sm tabular-nums text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
+                className="my-1 h-9 min-w-0 rounded-md border border-border-control bg-bg-surface px-2 text-body-sm tabular-nums text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60"
                 disabled={lockText !== null}
                 onChange={(event) => {
                   if (event.target.value === CUSTOM_OPTION_VALUE) {

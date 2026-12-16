@@ -42,7 +42,7 @@ const TEXT = {
     'Mọi lượt xử lý mới của mọi người dùng sẽ tách tường bằng thuật toán cũ, không dùng mô hình AI. Chỉ làm khi mô hình đang dùng hỏng; bật lại bằng Kích hoạt một phiên bản.',
   reload: 'Tải lại',
   retry: 'Thử lại',
-  errorTitle: 'Không đọc được danh sách model',
+  errorTitle: 'Không đọc được danh sách mô hình',
   errorBadge: 'Không đọc được',
   betterBadge: 'Có bản tốt hơn',
   aiBadge: 'Đang dùng mô hình AI',
@@ -50,7 +50,7 @@ const TEXT = {
   loadMore: 'Xem thêm',
   emptyTitle: 'Chưa có phiên bản',
   forbiddenTitle: 'Không có quyền truy cập',
-  forbiddenBody: 'Chỉ quản trị viên hệ thống xem được model AI.',
+  forbiddenBody: 'Chỉ quản trị viên hệ thống xem được mô hình AI.',
   detailPanel: 'Chi tiết phiên bản',
 } as const;
 
@@ -240,7 +240,7 @@ function VersionsArea({ actions, model }: ModelRegistryProps) {
 }
 
 export function ModelRegistry({ actions, model }: ModelRegistryProps) {
-  const shell = 'mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-8 py-8 min-[120rem]:max-w-[1440px]';
+  const shell = 'mx-auto flex w-full max-w-[1344px] flex-col gap-6 px-8 py-8';
 
   if (model.state === 'forbidden') {
     return (

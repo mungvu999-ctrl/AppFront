@@ -9,6 +9,12 @@
 .bg-sidebar { background: var(--pa-surface); }
 .bg-sidebar [class*="border-border/"] { border-color: var(--pa-border); }
 .bg-sidebar [class*="bg-border/"] { background: var(--pa-border); }
+/* Thanh thẻ (Cảnh, Dựng…) và các nút "+" tầng của vendor không có vòng tiêu điểm. */
+.bg-sidebar button.h-11.w-11:focus-visible,
+.absolute.top-14.left-3.z-20 button.rounded-full.h-4.w-4:focus-visible {
+  outline: 2px solid var(--pa-accent);
+  outline-offset: -2px;
+}
 .bg-sidebar button.h-11.w-11 {
   border-radius: var(--pa-radius-lg);
   color: var(--pa-text-2);

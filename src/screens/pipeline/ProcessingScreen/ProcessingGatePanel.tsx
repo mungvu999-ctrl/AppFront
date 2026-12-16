@@ -138,7 +138,7 @@ export function ProcessingGatePanel({
         ) : summaryLine !== undefined ? (
           // Câu tóm tắt nằm ở hàng "AI xử lý xong" của cổng, không trong ô cuộn này (BUG-08).
           <details>
-            <summary className="cursor-pointer select-none text-[13px] font-medium text-text-secondary hover:text-text-primary">
+            <summary className="touch-44 cursor-pointer select-none text-[13px] font-medium leading-6 text-text-secondary hover:text-text-primary">
               {STEPS_DETAIL_LABEL}
             </summary>
             {list}
@@ -174,7 +174,7 @@ export function ProcessingGatePanel({
               <div className="min-w-0 flex-1 text-[13px] text-text-secondary">
                 <p>{row.sentence}</p>
                 <button
-                  className="mt-0.5 rounded font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid"
+                  className="rounded font-medium leading-6 text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid"
                   onClick={row.onOpen}
                   type="button"
                 >
@@ -196,7 +196,7 @@ export function ProcessingGatePanel({
                 <p className="text-[13px] text-text-secondary">{lowConfidence}</p>
                 {props.summary?.isLowConfidenceClear !== true && props.summary?.onReviewLowConfidence !== undefined ? (
                   <button
-                    className="mt-0.5 rounded text-[13px] font-medium text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid"
+                    className="touch-44 rounded text-[13px] font-medium leading-6 text-accent underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent focus-visible:outline-solid"
                     onClick={props.summary.onReviewLowConfidence}
                     type="button"
                   >

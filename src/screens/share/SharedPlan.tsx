@@ -11,6 +11,7 @@ import { Maximize, Minus, Plus } from 'lucide-react';
 
 import { Button } from '@/components/ui/Button';
 import type { Opening, Room, Wall } from '@/domain/spatial/types';
+import { AVERAGE_GLYPH_RATIO, fitText } from '@/lib/export/fitText';
 import { formatArea } from '@/lib/format/measure';
 
 import {
@@ -31,6 +32,8 @@ import {
 const ZOOM_STEP = 1.4;
 /** Cỡ chữ tên phòng so với cạnh dài bản vẽ. */
 const LABEL_RATIO = 1 / 55;
+/** Tên dài chỉ co tới mức còn đọc được, dài nữa thì cắt "…" (tên đủ ở chú giải khi rê chuột). */
+const MIN_LABEL_SHRINK = 0.7;
 /** Diện tích dưới mức này là bản vẽ chưa hiệu chỉnh tỉ lệ: không in số sai. */
 const MIN_SHOWN_AREA_M2 = 1;
 
@@ -45,8 +48,9 @@ interface SharedPlanProps {
 function RoomFigure({ room, fontSize, provisionalArea }: { room: Room; fontSize: number; provisionalArea: boolean }) {
   const anchor = roomLabelAnchor(room);
   const name = roomDisplayName(room.name, room.usage);
-  // Tên dài hơn hộp thì co chữ cho vừa (ước 0,6 em mỗi ký tự).
-  const size = anchor.width > 0 ? Math.min(fontSize, anchor.width / (name.length * 0.6)) : fontSize;
+  const room90 = anchor.width * 0.9;
+  const fitted = room90 / (name.length * AVERAGE_GLYPH_RATIO);
+  const size = room90 > 0 ? Math.min(fontSize, Math.max(fontSize * MIN_LABEL_SHRINK, fitted)) : fontSize;
 
   return (
     <g>
@@ -57,7 +61,8 @@ function RoomFigure({ room, fontSize, provisionalArea }: { room: Room; fontSize:
         strokeWidth={fontSize / 10}
       />
       <text x={anchor.x} y={anchor.y} fontSize={size} textAnchor="middle" fill="var(--text-primary)">
-        {name}
+        <title>{name}</title>
+        {room90 > 0 ? fitText(name, size, room90) : name}
       </text>
       {room.areaM2 >= MIN_SHOWN_AREA_M2 ? (
         <text x={anchor.x} y={anchor.y + size * 1.2} fontSize={size * 0.8} textAnchor="middle" fill="var(--text-secondary)">

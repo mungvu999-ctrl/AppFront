@@ -74,6 +74,9 @@ function isInsidePolygon(point: { readonly x: number; readonly y: number }, poly
   return inside;
 }
 
+/** `fitText` ước theo chữ thường; tên phòng vẽ chữ đậm nên chừa thêm, không thì tràn qua tường. */
+const BOLD_FIT = 0.85;
+
 /** Tên cắt còn chừng này ký tự (kể cả "…") thì không đọc được — hiện tên ngắn hoặc mã phòng thay vào. */
 const MIN_NAME_GLYPHS = 4;
 
@@ -159,9 +162,9 @@ function RoomLabelText({
    */
   const nameText = room.hasName ? room.name : ROOM_LABEL_CANVAS_COPY.unnamedPlaceholder;
   const candidates = room.hasName ? [nameText, shortRoomName(nameText)] : [nameText];
-  const fitsAt = (fontPx: number) => candidates.find((text) => fitText(text, fontPx, maxWidthPx) === text);
+  const fitsAt = (fontPx: number) => candidates.find((text) => fitText(text, fontPx, maxWidthPx * BOLD_FIT) === text);
   const lastCandidate = candidates[candidates.length - 1] ?? nameText;
-  const truncated = fitText(lastCandidate, ROOM_LABEL_NAME_FONT_PX, maxWidthPx);
+  const truncated = fitText(lastCandidate, ROOM_LABEL_NAME_FONT_PX, maxWidthPx * BOLD_FIT);
   const isStub = truncated === '' || truncated.length <= MIN_NAME_GLYPHS;
   const largeText = room.labelFits ? (fitsAt(ROOM_LABEL_NAME_FONT_PX) ?? (isStub ? undefined : truncated)) : undefined;
   const titleOf = (shown: string) => (shown === nameText ? null : <title>{nameText}</title>);

@@ -23,6 +23,8 @@
 .fixed.bottom-6.rounded-2xl > div { padding: 3px; gap: 2px; }
 .fixed.bottom-6.rounded-2xl button.h-11.w-11 img { width: 24px; height: 24px; }
 .fixed.bottom-6.rounded-2xl button.h-11 { height: 34px; } /* mũi tên menu thước (h-11 w-6) */
+.fixed.bottom-6.rounded-2xl button.h-11.w-6:hover { background: var(--pa-sunken); color: var(--pa-text); }
+.fixed.bottom-6.rounded-2xl button.h-11.w-6[aria-expanded="true"] { background: var(--pa-selected); color: var(--pa-accent); }
 [data-appfront-dock],
 [data-appfront-undo] {
   height: 42px;
@@ -44,6 +46,7 @@
 }
 .fixed.bottom-6.rounded-2xl button.h-11.w-11.bg-white\/10,
 .fixed.bottom-6.rounded-2xl button.h-11.w-11[class*=" bg-blue-500"],
+.fixed.bottom-6.rounded-2xl button.h-11.w-11[class*=" bg-cyan-500"],
 .fixed.bottom-6.rounded-2xl button.h-11.w-11[class*=" bg-green-500"] {
   background: var(--pa-selected);
   color: var(--pa-accent);
@@ -356,7 +359,7 @@ button[data-slot="button"]:has(> svg.lucide-volume-x) {
   top: 0.75rem;
 }
 /* Bảng trái mở trên màn hẹp: canvas không đủ chỗ cho ô tầng và bảng Xem chung một hàng, ô tầng xuống dưới bảng Xem. */
-@media (max-width: 1023px) {
+@media (max-width: 1365px) {
   .absolute.top-14.left-3.z-20 {
     top: calc(var(--appfront-bar-bottom, 54px) + 0.5rem);
   }
@@ -426,8 +429,8 @@ button[data-slot="button"]:has(> svg.lucide-volume-x) {
     flex-direction: row;
     align-items: center;
     width: max-content;
-    /* 56 rail + 2×12 khe + 480 bảng Xem: tên dự án co lại trước khi chạm bảng Xem. */
-    max-width: calc(100vw - 560px);
+    /* Chỗ còn lại tới bảng Xem (đo ở viewer-toolbar.tsx `useBarLayoutVars`): tên dự án co lại trước khi chạm bảng Xem. */
+    max-width: var(--appfront-head-room, calc(100vw - 560px));
   }
   [data-appfront-panel-head="floating"] > div { display: contents; }
   [data-appfront-panel-head="floating"] > div:first-child > :last-child { order: 9; }
@@ -443,6 +446,12 @@ button[data-slot="button"]:has(> svg.lucide-volume-x) {
 }
 html:has([data-appfront-panel-head="floating"]) .absolute.top-14.left-3.z-20 {
   top: calc(var(--appfront-head-bottom, 6rem) + 0.5rem);
+}
+/* Nhà nhiều tầng: danh sách tự cuộn trên hàng công cụ đáy (24 + 42 px, chừa 16 px cho nút "+"), tên dài thì cắt "…". */
+.absolute.top-14.left-3.z-20 [data-level-gutter] {
+  max-width: 24rem;
+  max-height: calc(100vh - var(--appfront-head-bottom, 6rem) - 0.5rem - 82px);
+  overflow: hidden auto;
 }
 /* Thẻ "Cảnh" của bảng trái đã liệt kê các tầng (main.tsx `PanelFlag`): bỏ chip tầng trùng. */
 html[data-appfront-panel="site"] .absolute.top-14.left-3.z-20 {

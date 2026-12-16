@@ -71,7 +71,7 @@ const SegmentedItem = React.forwardRef<HTMLButtonElement, SegmentedItemProps>(
       role="radio"
       aria-checked={isActive}
       className={cn(
-        'relative flex min-w-0 flex-1 items-center justify-center gap-1.5 self-stretch rounded-sm px-3 py-1 text-center text-sm leading-tight font-medium outline-hidden transition-colors duration-120',
+        'touch-44 relative flex min-w-0 flex-1 items-center justify-center gap-1.5 self-stretch rounded-sm px-3 py-1 text-center text-sm leading-tight font-medium outline-hidden transition-colors duration-120',
         'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-bg-sunken',
         isActive ? 'text-text-primary' : 'text-text-secondary hover:text-text-primary',
         props.disabled && 'cursor-not-allowed opacity-40 hover:text-text-secondary',

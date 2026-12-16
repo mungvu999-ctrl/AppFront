@@ -29,7 +29,7 @@
  *
  * ## Bố cục — số đo mục E của bản thiết kế
  *
- * Nội dung tối đa 1120px, đệm 32px, cột trái 360px, khoảng cách hai cột 24px.
+ * Nội dung tối đa 1280px, đệm 32px, cột trái 360px, khoảng cách hai cột 24px.
  * Dưới 1024px (`isCompact`, đo ở lớp trên và truyền vào — màn KHÔNG tự đo bề
  * rộng) hai cột xếp dọc và lát cắt được dựng SAU bảng trong DOM, không dời bằng `order`:
  * `order` chỉ dời hình, còn Tab và trình đọc màn hình đi theo DOM, nên "Thu gọn lát cắt"
@@ -157,7 +157,8 @@ export function FloorManager(props: FloorManagerProps) {
 
   return (
     <div aria-label={SCREEN_TITLE} className="flex h-full min-h-0 w-full flex-col overflow-y-auto bg-bg-app" role="region">
-      <div className="mx-auto flex w-full max-w-[1280px] shrink-0 flex-col gap-4 px-8 pb-4 pt-8">
+      <div className="mx-auto flex w-full max-w-[1344px] shrink-0 flex-col gap-4 px-8 pb-4 pt-6">
+        <div className="mb-2">
         <Breadcrumb
           items={[
             // Cấp "Dự án" về được danh sách dự án khi nơi gọi cho lối về.
@@ -170,6 +171,7 @@ export function FloorManager(props: FloorManagerProps) {
             { id: 'floors', label: SCREEN_TITLE },
           ]}
         />
+        </div>
         {/* Lối sang 3D là nút của thanh bước; nút chính ở đây đi tới việc của MỘT tầng (K5). */}
         <PageHead
           className="mb-0"
@@ -182,6 +184,7 @@ export function FloorManager(props: FloorManagerProps) {
         </p>
         {/* PERF-04: giữ chỗ khối "Việc tiếp" khi đang tải — nó hiện sau sẽ đẩy cả bảng xuống (CLS). */}
         {state === 'loading' ? <Skeleton aria-hidden="true" className="h-[104px] rounded-xl" preset="block" /> : null}
+        {state === 'loading' && props.onToggleSeparateUnits !== undefined ? <Skeleton aria-hidden="true" className="h-[42px] w-96 max-w-full" preset="block" /> : null}
         {nextTask === null || isLoadError || state === 'loading' ? null : (
           <FloorNextTask
             onAction={
@@ -216,7 +219,7 @@ export function FloorManager(props: FloorManagerProps) {
 
       {/* K19: tầng không chung trục nào — có thể là các căn riêng bị dựng thành một nhà. */}
       {isLoadError || state === 'loading' || separateUnits || !props.axisMismatchNotice ? null : (
-        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
+        <div className="mx-auto w-full max-w-[1344px] shrink-0 px-8 pb-4">
           <InlineAlert
             {...(props.canEdit && props.onToggleSeparateUnits !== undefined
               ? { action: { label: SEPARATE_UNITS_ACTION, onClick: () => props.onToggleSeparateUnits?.(true) } }
@@ -230,7 +233,7 @@ export function FloorManager(props: FloorManagerProps) {
       )}
 
       {forbiddenNotice === null ? null : (
-        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
+        <div className="mx-auto w-full max-w-[1344px] shrink-0 px-8 pb-4">
           <InlineAlert
             level="attention"
             message={forbiddenNotice}
@@ -242,7 +245,7 @@ export function FloorManager(props: FloorManagerProps) {
 
       {/* Một dải cho mọi khoản chưa lưu được, không một tiêu đề cộng một dải mỗi câu (BUG-287). */}
       {isLoadError || state === 'loading' || rows.length === 0 || unsupportedNotices.length === 0 ? null : (
-        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
+        <div className="mx-auto w-full max-w-[1344px] shrink-0 px-8 pb-4">
           <InlineAlert
             level="attention"
             message={unsupportedNotices.join(' ')}
@@ -253,7 +256,7 @@ export function FloorManager(props: FloorManagerProps) {
       )}
 
       {props.versionConflict == null ? null : (
-        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
+        <div className="mx-auto w-full max-w-[1344px] shrink-0 px-8 pb-4">
           <InlineAlert
             action={{ label: RELOAD_LATEST_LABEL, onClick: props.versionConflict.onReload, variant: 'secondary' }}
             level="attention"
@@ -264,23 +267,23 @@ export function FloorManager(props: FloorManagerProps) {
       )}
 
       {duplicateElevationMessage === null ? null : (
-        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">
+        <div className="mx-auto w-full max-w-[1344px] shrink-0 px-8 pb-4">
           <InlineAlert level="violation" message={duplicateElevationMessage} role="status" />
         </div>
       )}
 
       {props.proposalPanel === undefined ? null : (
-        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">{props.proposalPanel}</div>
+        <div className="mx-auto w-full max-w-[1344px] shrink-0 px-8 pb-4">{props.proposalPanel}</div>
       )}
 
       {props.drawingSetEntry === undefined ? null : (
-        <div className="mx-auto w-full max-w-[1280px] shrink-0 px-8 pb-2">{props.drawingSetEntry}</div>
+        <div className="mx-auto w-full max-w-[1344px] shrink-0 px-8 pb-4">{props.drawingSetEntry}</div>
       )}
 
       {/* Vùng nội dung lấp phần còn lại của khung và có chiều cao xác định, nên khung bảng tự
           cuộn còn "Thêm tầng" và lát cắt đứng yên — 50 tầng không kéo cả trang dài 5850 px (BUG-520).
           Khổ gọn: bảng giữ ít nhất 480 px, lát cắt nằm dưới, trang cuộn phần dư. */}
-      <div className="mx-auto flex min-h-0 w-full max-w-[1280px] flex-1 flex-col px-8 pb-8">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1344px] flex-1 flex-col px-8 pb-8">
         <div
           className={cn(
             'flex flex-1 items-stretch gap-6',

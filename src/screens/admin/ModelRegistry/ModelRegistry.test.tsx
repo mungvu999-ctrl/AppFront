@@ -118,7 +118,7 @@ describe('A11 — bảy trạng thái', () => {
   it('không có quyền: câu cố định, không bảng, không ô chọn họ', () => {
     renderView(MODEL_REGISTRY_SCENARIO_FORBIDDEN);
 
-    expect(screen.getByText('Chỉ quản trị viên hệ thống xem được model AI.')).toBeInTheDocument();
+    expect(screen.getByText('Chỉ quản trị viên hệ thống xem được mô hình AI.')).toBeInTheDocument();
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByRole('radiogroup')).toBeNull();
   });
@@ -287,7 +287,7 @@ describe('Hộp thoại A9', () => {
   const dialogModel: ModelRegistryViewModel = {
     ...MODEL_REGISTRY_SCENARIO_SUCCESS,
     dialog: {
-      body: 'Lượt xử lý mới dùng bản này ngay; lượt đang chạy giữ model đã ghim.',
+      body: 'Lượt xử lý mới dùng bản này ngay; lượt đang chạy giữ mô hình đã ghim.',
       confirmLabel: 'Kích hoạt',
       errorMessage: null,
       isSubmitting: false,

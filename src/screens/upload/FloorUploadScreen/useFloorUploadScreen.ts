@@ -150,7 +150,7 @@ const COPY = Object.freeze({
   blockedTitle: 'Không thể bắt đầu xử lý',
   blockedTitleKey: 'floorUpload.blockedSubmit.title',
   replaceTitle: (label: string) => `Xử lý lại sẽ thay bản vẽ đang có. Bấm "${label}" lần nữa để đồng ý.`,
-  noFloors: 'Dự án chưa có tầng nào. Thêm tầng ở màn Quản lý tầng trước khi xử lý.',
+  noFloors: 'Dự án chưa có tầng nào. Thêm tầng ở màn Duyệt tầng trước khi xử lý.',
   uploadErrorTitleKey: 'errors.upload.title',
   validationErrorTitleKey: 'errors.validation.title',
 });

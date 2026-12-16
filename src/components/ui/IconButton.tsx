@@ -54,7 +54,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         {...props}
       >
         <span className="flex h-[18px] w-[18px] items-center justify-center [&>svg]:stroke-[1.5px]">
-          {loading ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : icon}
+          {loading ? <Loader2 className="h-[18px] w-[18px] animate-spin motion-reduce:animate-none" /> : icon}
         </span>
       </button>
     );

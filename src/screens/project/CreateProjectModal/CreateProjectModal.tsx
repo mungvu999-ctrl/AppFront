@@ -261,7 +261,7 @@ export function CreateProjectModalView(props: CreateProjectModalViewProps) {
       <Modal.Root isOpen={isOpen} onClose={props.requestClose} width={MODAL_WIDTH} titleId={TITLE_ID}>
         <Modal.Header>
           <Eyebrow />
-          <span id={TITLE_ID}>Tạo dự án mới</span>
+          Tạo dự án mới
         </Modal.Header>
         <Modal.Body className="px-6 py-6 min-h-80">
           <InlineAlert
@@ -291,7 +291,7 @@ export function CreateProjectModalView(props: CreateProjectModalViewProps) {
       {/* X is locked with the footer while "Tạo dự án" runs: requestClose ignores it then (BUG-184, BUG-218). */}
       <Modal.Header className="px-4 sm:px-6 pb-3" closeDisabled={isSubmitting}>
         <Eyebrow />
-        <span id={TITLE_ID}>Tạo dự án mới</span>
+        Tạo dự án mới
       </Modal.Header>
       {/* scroll-pt-10: the floor table's sticky 40 px header covered the field Shift+Tab or a 422 scrolled to
           (WCAG 2.4.11); scroll-pb-6 keeps it off the bottom fade too. */}

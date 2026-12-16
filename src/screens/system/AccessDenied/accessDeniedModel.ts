@@ -218,6 +218,8 @@ export interface AccessDeniedVm {
 
   /** Email đang đăng nhập. `null` khi phiên không mang email (`AuthUser.email` tuỳ chọn). */
   readonly currentEmail: string | null;
+  /** Tên đang đăng nhập, để chữ tắt khớp với header; vắng thì lấy từ email. */
+  readonly currentName?: string | undefined;
   /**
    * Phần chữ đứng trước email — KHÔNG chứa email. View vẽ `currentEmail` ở một
    * `span` riêng ngay sau nhãn này (B-V1-45). Khi `currentEmail === null` thì là

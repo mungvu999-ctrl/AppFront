@@ -53,7 +53,7 @@ describe('QcFloorNav (UX-R1 K25, UX-R2 K04)', () => {
     const steps = renderNav();
 
     expect(screen.queryByText('Nhà A')).toBeNull();
-    expect(screen.getByLabelText('Đổi tầng: đang ở Tầng 1').closest('div.h-8')).toBe(steps.parentElement);
+    expect(screen.getByLabelText('Đổi tầng: đang ở Tầng 1').closest('div.min-h-8')).toBe(steps.parentElement);
     expect(steps.textContent).toContain('1Tỷ lệ2Tường3Cửa và nội thất4Phòng');
     expect(within(steps).queryByText(/Nâng cao/u)).toBeNull();
     expect(within(steps).getByRole('link', { name: /Tường/u })).toHaveAttribute('aria-current', 'page');
@@ -96,7 +96,7 @@ describe('QcFloorNav (UX-R1 K25, UX-R2 K04)', () => {
     /* Đổi tầng nằm TRONG menu dự án, không còn nút "Tầng ▾" riêng; tên tầng đứng làm chữ. */
     expect(within(block).queryByLabelText('Đổi tầng: đang ở Tầng 1')).toBeNull();
     expect(within(within(block).getByRole('list', { name: 'Tầng' })).getByRole('link', { name: 'Tầng 2' })).toHaveAttribute('href', expect.stringContaining('f2'));
-    expect(within(block).getByText('Tầng 1', { selector: 'p' })).toBeInTheDocument();
+    expect(within(block).getByText('Tầng 1', { selector: 'p > span' })).toBeInTheDocument();
     expect(steps.textContent).toMatch(/^1Tỷ lệ.*2Tường3Cửa và nội thất4Phòng/u);
     /* Không còn nút đi tiếp ở đây: nút đó chỉ ở đáy cột việc (cả khi cột là ngăn kéo dưới lg). */
     expect(within(block).queryByRole('link', { name: /^Tiếp:/u })).toBeNull();

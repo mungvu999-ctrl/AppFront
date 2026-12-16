@@ -30,7 +30,7 @@ function closeOnEscape(event: KeyboardEvent<HTMLDetailsElement>): void {
 }
 
 const SUMMARY_CLASS =
-  'flex h-8 min-w-0 cursor-pointer list-none items-center gap-1 rounded-md px-2 text-[13px] hover:bg-bg-sunken outline-hidden focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden';
+  'touch-44 flex h-8 min-w-0 cursor-pointer list-none items-center gap-1 rounded-md px-2 text-[13px] hover:bg-bg-sunken outline-hidden focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden';
 const PANEL_CLASS = 'absolute left-0 top-full z-30 mt-1 min-w-[220px] rounded-md border border-border-default bg-bg-surface p-1 shadow-float';
 const ITEM_CLASS =
   'flex min-h-8 w-full items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-left text-[13px] font-medium text-text-secondary transition-colors duration-fast hover:bg-bg-sunken hover:text-text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-accent';

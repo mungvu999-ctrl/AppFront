@@ -122,7 +122,7 @@ export function nextCreateAttempt(
 
 export const TRAINING_ERROR_TEXT = {
   versionNotReady: 'Phiên bản này chưa sẵn sàng.',
-  versionFamilyMismatch: 'Phiên bản này không cùng họ model.',
+  versionFamilyMismatch: 'Phiên bản này không cùng họ mô hình.',
   versionNotFound: 'Không tìm thấy phiên bản này.',
   baseModelMismatch: 'Model nền không thuộc họ đã chọn.',
   epochsInvalid: 'Số vòng phải từ 1 đến 300.',

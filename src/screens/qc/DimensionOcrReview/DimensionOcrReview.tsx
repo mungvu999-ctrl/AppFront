@@ -210,7 +210,7 @@ export function DimensionOcrReview({
     return (
       <QcScreenFrame label={SCREEN_ARIA_LABEL}>
         {floorNav != null && <QcFloorNav {...floorNav} layer="dimensions" />}
-        <FloorLayerReadFailureScreen failure={model.readFailure} />
+        <FloorLayerReadFailureScreen failure={model.readFailure} hasScreenHeading />
       </QcScreenFrame>
     );
   }

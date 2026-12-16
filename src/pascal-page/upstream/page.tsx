@@ -392,8 +392,11 @@ function useAutoCollapseSidebar() {
 }
 
 // Pascal's own Preview header (the only node with these classes) is hidden while ours shows.
+// The vendor's own zone name labels repeat ours (`data-room-label-u40`) in Preview: one name per room.
+// `!important`: the vendor sets `display` inline.
 const HIDE_VENDOR_HEADER =
-  '.dark.absolute.top-4.left-4.z-20:not([data-appfront-header] > *) { display: none !important; }'
+  '.dark.absolute.top-4.left-4.z-20:not([data-appfront-header] > *) { display: none !important; }' +
+  'html:has([data-room-label-u40]) [id^="zone"][id$="-label"] { display: none !important; }'
 
 /**
  * AppFront edit (R3d, G5-15): `<Editor>` never passes `projectName` to its Preview overlay, so
@@ -446,7 +449,8 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
     return graph
   }, [onLoad])
   return (
-    <div className="relative h-screen w-screen">
+    <main className="relative h-screen w-screen">
+      <h1 className="sr-only">Mô hình 3D{projectName ? ` của ${projectName}` : ''}</h1>
       <Editor
         layoutVersion="v2"
         onLoad={handleLoad}
@@ -479,6 +483,6 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
       {/* AppFront edit (SketchUp UX): typed wall length + snap label beside the cursor. */}
       <DraftAssist />
       <SmallScreenHint />
-    </div>
+    </main>
   )
 }

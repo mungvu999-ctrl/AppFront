@@ -75,6 +75,7 @@ export function AccessDenied({
   reasonSentence,
   whoCanGrantSentence,
   currentEmail,
+  currentName = '',
   identityLabel,
   switchAccount,
   owner,
@@ -122,7 +123,7 @@ export function AccessDenied({
                   className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-bg-sunken text-[14px] font-medium text-text-primary"
                   aria-hidden="true"
                 >
-                  {initialsOf('', currentEmail)}
+                  {initialsOf(currentName, currentEmail)}
                 </span>
               )}
               <div className="min-w-0 flex-1">

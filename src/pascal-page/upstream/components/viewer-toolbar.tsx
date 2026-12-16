@@ -440,7 +440,7 @@ function RoomList() {
   return (
     <>
       {rooms.map((room) => {
-        const area = `${room.areaM2.toLocaleString('vi-VN', { maximumFractionDigits: 1 })} m²`
+        const area = `${room.areaM2.toLocaleString('vi-VN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m²`
         return (
           // Editor3D đợt 2 (N3): one readable name, "Phòng khách, 18 m²".
           <DropdownMenuItem aria-label={`${room.name}, ${area}`} key={room.id} onSelect={() => goToRoom(room.id)}>
@@ -1255,13 +1255,20 @@ function useBarLayoutVars() {
       for (const [name, value] of Object.entries(vars)) style.setProperty(name, value)
       // chrome-layout: the floating left head has 1 or 2 rows; the floor card and help column sit below it.
       const head = document.querySelector('[data-appfront-panel-head="floating"]')
-      if (head) style.setProperty('--appfront-head-bottom', `${Math.round(head.getBoundingClientRect().bottom)}px`)
+      const panel = document.querySelector('[data-appfront-bar]')
+      if (head && panel) {
+        const { bottom, left } = head.getBoundingClientRect()
+        style.setProperty('--appfront-head-bottom', `${Math.round(bottom)}px`)
+        // The "Xem" panel is as wide as its content (placement chip, level menu), so the head gets the measured room.
+        style.setProperty('--appfront-head-room', `${Math.floor(panel.getBoundingClientRect().left - left - 8)}px`)
+      }
     }
     tick()
     const timer = window.setInterval(tick, 250)
     return () => {
       window.clearInterval(timer)
       style.removeProperty('--appfront-head-bottom')
+      style.removeProperty('--appfront-head-room')
       style.removeProperty('--appfront-bar-bottom')
       style.removeProperty('--appfront-viewer-left')
     }

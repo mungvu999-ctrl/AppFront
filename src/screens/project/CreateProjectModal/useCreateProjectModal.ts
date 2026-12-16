@@ -83,7 +83,7 @@ export interface CreateProjectFloorRowModel {
   readonly name: string;
   readonly kind: 'basement' | 'floor';
   readonly clearHeightM: number | null;
-  /** `"3,2 m"`, already formatted; `null` while no height is typed (G3-05). */
+  /** `"3,20 m"`, already formatted; `null` while no height is typed (G3-05). */
   readonly clearHeightLabel: string | null;
   /** `"-3,0 m"`, already formatted; `null` while the stack cannot be computed yet. */
   readonly elevationLabel: string | null;
@@ -543,7 +543,7 @@ export function useCreateProjectModal(
     name: row.name,
     kind: row.kind,
     clearHeightM: row.clearHeightM,
-    clearHeightLabel: row.clearHeightM === null ? null : `${formatNumber(row.clearHeightM)} m`,
+    clearHeightLabel: row.clearHeightM === null ? null : `${formatNumber(row.clearHeightM, { fractionDigits: 2 })} m`,
     elevationLabel: floorStack.elevationLabelById.get(row.id) ?? null,
     // Step 2 opens neutral (BUG-120): a row complains once a height has been typed or applied — or the server refused it.
     problem:

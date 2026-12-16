@@ -153,7 +153,9 @@ describe('A11 — bảy trạng thái của ShareDialog', () => {
     expectSevenStates((scenario) => {
       covered.push(scenario.label);
 
-      return renderWithProviders(<ShareDialogView {...buildShareDialogProps(scenario.state)} />);
+      const view = renderWithProviders(<ShareDialogView {...buildShareDialogProps(scenario.state)} />);
+      // Hộp thoại vẽ qua cổng ra `body`, không nằm trong `container` của lượt render.
+      return { ...view, container: screen.queryByRole('dialog') ?? view.container };
     }, createSevenStateScenarios());
 
     expect(covered).toHaveLength(SEVEN_STATES.length);
@@ -167,7 +169,7 @@ describe('A11 — bảy trạng thái của ShareDialog', () => {
 describe('R-72 — expectAccessible và expectVietnamese trên cây render thật', () => {
   it('trạng thái "thành công" tiếp cận được và toàn chữ tiếng Việt có dấu', async () => {
     const ShareDialogView = await loadShareDialogView();
-    const { container } = renderWithProviders(
+    const { baseElement: container } = renderWithProviders(
       <ShareDialogView {...buildShareDialogProps('success')} />,
     );
 

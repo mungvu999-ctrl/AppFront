@@ -82,10 +82,10 @@ export function ValuePanel() {
         <p className="hidden text-balance text-title-sm font-medium sm:block lg:text-[22px] lg:leading-[30px]">
           {AUTH_MESSAGES.hero.headline}
         </p>
-        <ol aria-label="Sáu bước của một dự án" className="auth-art-soft m-0 hidden list-none grid-cols-[repeat(3,max-content)] gap-x-6 gap-y-2 p-0 text-[13px] leading-5 lg:grid">
+        <ol aria-label="Sáu bước của một dự án" className="auth-art-soft m-0 hidden list-none flex-wrap gap-x-6 gap-y-2 p-0 text-[13px] leading-5 lg:flex">
           {PROJECT_STEPS.map((step, index) => (
             <li key={step} className="flex items-center gap-1.5 whitespace-nowrap">
-              <span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-full bg-bg-sunken text-[12px] font-medium">
+              <span aria-hidden="true" className="grid h-5 w-5 place-items-center rounded-full border border-current text-[12px] font-medium">
                 {index + 1}
               </span>
               {step}

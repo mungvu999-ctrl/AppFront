@@ -21,8 +21,8 @@ export function AdminGate({ children }: { children: ReactNode }) {
       headingLevel="h1"
       icon={<ShieldOff size={32} aria-hidden="true" />}
       title="Khu Quản trị chỉ dành cho quản trị viên"
-      description="Vai của bạn chưa có quyền quản lý người dùng và model. Nếu cần, hãy nhờ quản trị viên đổi vai cho bạn."
-      action={{ label: 'Về bảng điều khiển', onClick: () => navigate(ROUTES.dashboard) }}
+      description="Vai của bạn chưa có quyền quản lý người dùng và mô hình AI. Nếu cần, hãy nhờ quản trị viên đổi vai cho bạn."
+      action={{ label: 'Về trang Dự án', onClick: () => navigate(ROUTES.dashboard) }}
     />
   );
 }

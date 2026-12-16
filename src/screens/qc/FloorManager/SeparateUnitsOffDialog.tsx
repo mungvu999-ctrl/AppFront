@@ -18,7 +18,7 @@ export function SeparateUnitsOffDialog({ isOpen, onCancel, onConfirm }: Separate
   return (
     <Modal.Root isOpen={isOpen} onClose={onCancel} titleId={TITLE_ID} width={480}>
       <Modal.Header>
-        <span id={TITLE_ID}>Chồng các căn thành một nhà?</span>
+        Chồng các căn thành một nhà?
       </Modal.Header>
       <Modal.Body className="pb-6">
         <p className="text-sm text-text-primary">

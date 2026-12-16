@@ -86,7 +86,8 @@ const SCALE_TEXT_CLASS: Readonly<Record<FloorScaleState, string>> = {
 /** Nơi gọi không truyền `floors` (Tỷ lệ, Cửa, Phòng): tên tầng lấy từ danh sách tầng của dự án, không để chữ "Tầng" trơ. */
 function ProjectFloorLabel({ projectId, floorId }: { readonly projectId: string; readonly floorId: string }) {
   const label = useFloorLabel(projectId, floorId);
-  return <>{label === '' ? FLOOR_FALLBACK : label}</>;
+  const text = label === '' ? FLOOR_FALLBACK : label;
+  return <span title={text}>{text}</span>;
 }
 
 function StatusDot({ tone }: { readonly tone: keyof typeof DOT_CLASS }) {
@@ -94,7 +95,7 @@ function StatusDot({ tone }: { readonly tone: keyof typeof DOT_CLASS }) {
 }
 
 const TAB_CLASS = cn(
-  'flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] transition-colors duration-120',
+  'touch-44 flex min-h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[13px] transition-colors duration-120',
   'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
 );
 const CURRENT_CLASS = 'bg-accent-wash font-medium text-accent';
@@ -252,13 +253,13 @@ export function QcFloorNav({ projectId, floorId, layer, floors = [], progress, t
     <NavMenu
       key={`floor:${floorId}:${layer}`}
       label={`Đổi tầng: đang ở ${floorLabel}`}
-      summary={<span className="font-medium text-text-primary">{floorLabel}</span>}
+      summary={<span className="max-w-60 truncate font-medium text-text-primary" title={floorLabel}>{floorLabel}</span>}
     >
       {floorItems}
     </NavMenu>
   );
   const stepNav = (
-    <nav aria-label={STEP_BAR_LABEL} className={stacked ? 'flex flex-wrap items-stretch gap-1' : 'flex min-w-0 flex-1 items-center gap-1 border-l border-border-default pl-3'}>
+    <nav aria-label={STEP_BAR_LABEL} className={stacked ? 'flex flex-wrap items-stretch gap-1' : 'flex min-w-0 flex-1 flex-wrap items-center gap-1 border-l border-border-default pl-3'}>
       {/* Bốn bước luôn một hàng (hẹp thì tên bước xuống dòng trong ô); mục con của bước nằm hàng dưới. */}
       {/* BUG-80: cột hẹp chia bốn ô bằng nhau — ô co theo chữ làm dải lệch, số đếm không thẳng hàng. */}
       <div className={stacked ? 'grid w-full grid-cols-4 gap-1' : 'contents'}>
@@ -281,10 +282,10 @@ export function QcFloorNav({ projectId, floorId, layer, floors = [], progress, t
             locked={isLocked(item.key)}
             to={item.route(projectId, floorId)}
           >
-            <span className={stacked ? 'flex items-center gap-1 tabular-nums' : 'contents'}>
+            <span className={stacked ? 'flex items-center gap-0.5 tabular-nums' : 'contents'}>
               <span aria-hidden="true" className="tabular-nums text-text-muted">{index + 1}</span>
               {isLocked(item.key) ? null : <StatusDot tone={scaleView?.statusCode ?? (isDone ? 'verified' : 'neutral')} />}
-              {stacked && count !== null ? <span aria-hidden="true" className="ml-auto text-text-muted">{count}</span> : null}
+              {stacked && count !== null && !isLocked(item.key) ? <span aria-hidden="true" className="ml-auto text-text-muted">{count}</span> : null}
             </span>
             {/* Ô hẹp: tên ngắn ("Tỷ lệ", "Phòng") không vỡ giữa chữ; chỉ tên dài ("Cửa và nội thất") xuống dòng. */}
             <span
@@ -324,12 +325,12 @@ export function QcFloorNav({ projectId, floorId, layer, floors = [], progress, t
     /* Đầu cột việc kiểu Figma: MỘT hàng tên dự án ▾ (gồm đổi tầng, chuông, sáu bước dự án) + tên tầng; rồi dải bốn bước. */
     return (
       <div className="flex shrink-0 flex-col gap-1 border-b border-border-default px-2 py-1.5" data-testid="qc-panel-nav">
-        <div className="flex min-w-0 items-center justify-between gap-2">
+        <div className="flex min-h-8 min-w-0 items-center justify-between gap-2">
           {chrome.fileMenu(floorItems)}
           {/* #24: lối ra luôn nhìn thấy, không chỉ trong menu thả của dự án. */}
           <Link
             aria-label="Về danh sách dự án"
-            className="flex h-6 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-caption text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
+            className="touch-44 flex h-6 shrink-0 items-center gap-0.5 rounded-md px-1.5 text-caption text-text-secondary hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
             title="Về danh sách dự án"
             to={ROUTES.dashboard}
           >
@@ -337,7 +338,7 @@ export function QcFloorNav({ projectId, floorId, layer, floors = [], progress, t
             Dự án
           </Link>
           <p className="max-w-[45%] shrink-0 truncate pr-2 text-[13px] font-medium text-text-secondary">
-            {floors.some((floor) => floor.id === floorId) ? floorLabel : <ProjectFloorLabel floorId={floorId} projectId={projectId} />}
+            {floors.some((floor) => floor.id === floorId) ? <span title={floorLabel}>{floorLabel}</span> : <ProjectFloorLabel floorId={floorId} projectId={projectId} />}
           </p>
         </div>
         {stepNav}
@@ -348,7 +349,7 @@ export function QcFloorNav({ projectId, floorId, layer, floors = [], progress, t
   if (chrome !== null) return heading;
 
   return (
-    <div className="flex h-8 shrink-0 items-center gap-3 px-4">
+    <div className="flex min-h-8 shrink-0 items-center gap-3 px-4">
       {heading}
       {floorMenu}
       {stepNav}

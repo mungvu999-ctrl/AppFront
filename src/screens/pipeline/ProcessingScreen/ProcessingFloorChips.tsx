@@ -14,6 +14,7 @@
 
 import { clsx } from 'clsx';
 
+import { Skeleton } from '@/components/feedback/Skeleton';
 import { Badge } from '@/components/ui/Badge';
 
 import { STAGE_DOT_CLASS } from './processingStatusTokens';
@@ -44,6 +45,8 @@ export function ProcessingFloorChips({ floors }: ProcessingFloorChipsProps) {
           <span className="font-medium text-text-primary">{floor.label}</span>
           {floor.isSection === true ? <Badge variant="neutral">{SECTION_LABEL}</Badge> : null}
           <span className="text-text-secondary">{floor.statusLabel}</span>
+          {/* Giữ chỗ số mục: chip giãn dần theo từng tầng sẽ đẩy cả trang xuống nhiều lần. */}
+          {floor.isCounting === true ? <Skeleton aria-hidden="true" className="h-3 w-48" preset="block" /> : null}
           {floor.objectCountLabel !== undefined ? (
             <>
               <span aria-hidden="true" className="text-text-muted">

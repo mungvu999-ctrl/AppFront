@@ -207,7 +207,7 @@ export function DimensionOcrCanvas({
         ) : (
           <img
             alt={backgroundImageAlt}
-            className="pointer-events-none absolute inset-0 block h-full w-full select-none"
+            className="pointer-events-none absolute inset-0 block h-full w-full select-none object-contain"
             draggable={false}
             src={backgroundImageUrl}
             style={{ opacity: BACKGROUND_IMAGE_OPACITY }}
@@ -218,7 +218,7 @@ export function DimensionOcrCanvas({
           aria-label={DIMENSION_OCR_TEXT.screen.canvasAriaLabel}
           className="absolute inset-0 h-full w-full"
           data-canvas-bg
-          preserveAspectRatio="none"
+          preserveAspectRatio="xMidYMid meet"
           role="img"
           {...(drawingSizePx === null ? {} : { viewBox: `0 0 ${drawingSizePx.width} ${drawingSizePx.height}` })}
         >

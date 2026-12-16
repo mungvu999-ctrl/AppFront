@@ -47,7 +47,7 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
     const sentence = ruleSentence({ code: 'T-05', values: [3300, 3000, 'existingFloor'] });
 
     expect(sentence).toBe(
-      'Tầng có sẵn đang ở cốt 3.000 mm, bản vẽ cho cốt 3.300 mm. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Quản lý tầng.',
+      'Tầng có sẵn đang ở cốt 3.000 mm, bản vẽ cho cốt 3.300 mm. Máy không tự đổi cốt tầng có sẵn; nếu cần, hãy sửa ở màn Duyệt tầng.',
     );
     expect(sentence).not.toContain('chọn nguồn');
   });

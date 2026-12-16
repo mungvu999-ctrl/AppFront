@@ -406,7 +406,7 @@ function proposedRow(place: StackPlace, proposal: HouseFloorProposal): HouseProp
   });
   const heightBlocked =
     askedBlocked(questionsFor.height) ??
-    (isBasement(floor, proposal) ? `Tầng hầm: đổi chiều cao sẽ dời tầng ±0.000 phía trên. ${TYPE_IT_TEXT}` : null);
+    (isBasement(floor, proposal) ? `Tầng hầm: đổi chiều cao sẽ dời tầng ±0,00 phía trên. ${TYPE_IT_TEXT}` : null);
   const heightCascade =
     proposal.heightMm === undefined || heightBlocked !== null ? [] : cascadeOf(place, proposal.heightMm);
   const height = buildField({

@@ -489,7 +489,7 @@ describe('Khoá idempotency', () => {
 describe('Lỗi N33 → đúng ô', () => {
   it.each([
     ['DATASET_VERSION_NOT_READY', 422, {}, 'version', 'Phiên bản này chưa sẵn sàng.'],
-    ['DATASET_FAMILY_MISMATCH', 422, {}, 'version', 'Phiên bản này không cùng họ model.'],
+    ['DATASET_FAMILY_MISMATCH', 422, {}, 'version', 'Phiên bản này không cùng họ mô hình.'],
     ['NOT_FOUND', 404, { resource: 'datasetVersion' }, 'version', 'Không tìm thấy phiên bản này.'],
     ['TRAINING_BASE_MODEL_MISMATCH', 422, {}, 'baseModel', 'Model nền không thuộc họ đã chọn.'],
     ['VALIDATION', 422, { field: 'epochs' }, 'epochs', 'Số vòng phải từ 1 đến 300.'],

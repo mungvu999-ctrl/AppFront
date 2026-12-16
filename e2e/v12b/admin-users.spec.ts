@@ -75,7 +75,7 @@ for (const row of ROLE_ROWS) {
 
     // G2-25: cổng thay cả trang — không thanh tab quản trị, không dải forbidden cũ.
     await expect(page.getByRole('heading', { level: 1, name: ADMIN_GATE_TITLE })).toBeVisible({ timeout: FIRST_PAINT_TIMEOUT_MS });
-    await expect(page.getByRole('button', { name: 'Về bảng điều khiển' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Về trang Dự án' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Mục quản trị' })).toHaveCount(0);
     // Không rò người: không hàng, không địa chỉ của ai, không nút ghi.
     await expect(page.getByText(BYSTANDER_EMAIL)).toHaveCount(0);

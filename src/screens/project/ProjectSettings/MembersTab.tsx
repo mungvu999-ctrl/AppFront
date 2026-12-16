@@ -103,9 +103,11 @@ const ROLE_BADGE_TITLE = 'Vai toàn hệ thống — nhờ quản trị viên đ
 function RoleCell({ member, onChange }: { readonly member: MembersTabMember; readonly onChange: (role: ProjectMemberRole) => void }) {
   if (!member.canChangeRole) {
     return (
-      <Badge variant="neutral" title={ROLE_BADGE_TITLE}>
-        {member.roleLabel}
-      </Badge>
+      <span className="flex w-[104px] shrink-0">
+        <Badge variant="neutral" title={ROLE_BADGE_TITLE}>
+          {member.roleLabel}
+        </Badge>
+      </span>
     );
   }
 
@@ -166,9 +168,9 @@ export function MembersTab(props: MembersTabProps) {
                 <li key={member.id} className="flex items-center gap-3 px-3 py-2">
                   <Avatar initials={member.initials} alt={member.name} />
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-[14px] text-text-primary">{member.name}</span>
+                    <span className="truncate text-[14px] text-text-primary" title={member.name}>{member.name}</span>
                     {member.email.length > 0 && member.email !== member.name && (
-                      <span className="truncate text-[12px] text-text-secondary">{member.email}</span>
+                      <span className="truncate text-[12px] text-text-secondary" title={member.email}>{member.email}</span>
                     )}
                   </span>
                   <span className="ml-auto flex items-center gap-2">

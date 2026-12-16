@@ -50,7 +50,7 @@ export function ZoomCluster({
   if (!isVisible) return null;
 
   const btnBase = cn(
-    'flex items-center justify-center w-7 h-7 rounded-lg',
+    'touch-44 flex items-center justify-center w-7 h-7 rounded-lg',
     'text-text-secondary hover:text-text-primary hover:bg-bg-hover',
     'transition-colors duration-120',
     'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'
@@ -92,7 +92,7 @@ export function ZoomCluster({
           id="zoom-reset-btn"
           onClick={resetZoom}
           className={cn(
-            'min-w-[52px] h-7 px-1 rounded-lg',
+            'touch-44 min-w-[52px] h-7 px-1 rounded-lg',
             'font-mono text-sm text-text-primary',
             'hover:bg-bg-hover transition-colors duration-120',
             'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent'

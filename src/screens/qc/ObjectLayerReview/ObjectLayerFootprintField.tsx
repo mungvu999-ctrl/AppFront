@@ -35,7 +35,7 @@ export interface ObjectLayerFootprintFieldProps {
 }
 
 const INPUT_CLASSES =
-  'h-9 w-[84px] rounded-md border border-border-default bg-bg-surface px-2 font-mono text-[14px] text-text-primary tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
+  'h-9 w-[84px] rounded-md border border-border-control bg-bg-surface px-2 font-mono text-[14px] text-text-primary tabular-nums outline-hidden focus-visible:ring-2 focus-visible:ring-accent';
 
 export function ObjectLayerFootprintField({
   objectId,

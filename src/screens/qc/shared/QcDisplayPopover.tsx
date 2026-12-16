@@ -85,7 +85,7 @@ export function QcDisplayPopover({ groups, label = BUTTON_LABEL, popoverLabel = 
         {variant === 'flat' ? <span className="max-xl:sr-only">{label}</span> : label}
         {activeCount > 0 ? (
           <>
-            <span aria-hidden="true" className="rounded-full bg-accent px-1.5 text-caption tabular-nums text-white">{activeCount}</span>
+            <span aria-hidden="true" className="rounded-full bg-accent px-1.5 text-caption tabular-nums text-bg-surface">{activeCount}</span>
             <span className="sr-only">{`: ${activeCount} đang bật`}</span>
           </>
         ) : null}

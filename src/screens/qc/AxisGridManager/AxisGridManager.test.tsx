@@ -75,7 +75,7 @@ import { axisGridScenarioFor } from './axisGridManagerScenarios';
 const SCREEN_ARIA_LABEL = 'Trục và gốc toạ độ';
 const CANVAS_ARIA_LABEL = 'Khung xem bản vẽ quản lý trục và gốc toạ độ';
 const AXIS_PANEL_TITLE = 'Trục';
-const ORIGIN_PANEL_TITLE = 'Gốc ±0.000';
+const ORIGIN_PANEL_TITLE = 'Gốc ±0,000';
 const ALIGN_PANEL_TITLE = 'Lệch giữa các tầng';
 const EXPAND_PANEL_LABEL = 'Bảng trục đang thu gọn';
 

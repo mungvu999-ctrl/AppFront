@@ -104,7 +104,7 @@ export function FloorNameCell({
         ) : canEdit ? (
           <button
             aria-label={`Đổi tên tầng ${row.name}`}
-            className={cn(EDIT_VALUE_CLASS, 'max-w-full justify-start truncate font-medium')}
+            className={cn(EDIT_VALUE_CLASS, 'max-w-full justify-start font-medium')}
             onClick={(event) => {
               event.stopPropagation();
               onRenameStart(row.id);
@@ -115,12 +115,13 @@ export function FloorNameCell({
                 onRenameStart(row.id);
               }
             }}
+            title={row.name}
             type="button"
           >
-            {row.name}
+            <span className="truncate">{row.name}</span>
           </button>
         ) : (
-          <span className="text-[13px] font-medium text-text-primary">{row.name}</span>
+          <span className="truncate text-[13px] font-medium text-text-primary" title={row.name}>{row.name}</span>
         )}
         {row.isSection && (
           <Badge className="w-fit" variant="neutral">
@@ -128,7 +129,7 @@ export function FloorNameCell({
           </Badge>
         )}
         {/* Dòng phụ: số tường, phòng, diện tích. Điểm luật chỉ ở màn Quy chuẩn (UX-R1 K05). */}
-        {row.hasDrawing && <span className="text-[12px] text-text-secondary">{summaryText}</span>}
+        {row.hasDrawing && <span className="whitespace-normal text-[12px] text-text-secondary">{summaryText}</span>}
       </div>
     </Table.Cell>
   );

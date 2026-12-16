@@ -51,6 +51,7 @@ function ProjectNotFound() {
   return (
     <div role="alert" className="flex h-full w-full items-center justify-center bg-bg-app p-6">
       <EmptyState
+        headingLevel="h1"
         icon={<FolderX aria-hidden="true" className="text-state-violation-text" />}
         title={PROJECT_NOT_FOUND_TITLE}
         description={PROJECT_NOT_FOUND_DESCRIPTION}
@@ -79,6 +80,7 @@ export function ProjectSpatialGate({
     return inLandmark(
       <div role="alert" className="flex h-full w-full items-center justify-center bg-bg-app p-6">
         <EmptyState
+          headingLevel="h1"
           icon={<AlertTriangle aria-hidden="true" className="text-state-violation-text" />}
           title={report.description.title}
           description={report.description.description}

@@ -74,7 +74,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
   return (
     <div className={cn('flex flex-col w-full', className)}>
       {label && (
-        <label htmlFor={internalId} className="text-[14px] font-medium text-text-secondary mb-1.5">
+        <label htmlFor={internalId} className="mb-2 text-[14px] font-medium leading-5 text-text-secondary">
           {label}
         </label>
       )}

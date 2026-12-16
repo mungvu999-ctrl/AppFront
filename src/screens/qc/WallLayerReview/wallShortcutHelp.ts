@@ -12,7 +12,7 @@ const row = (id: string, combo: string, description: string): Omit<ShortcutDefin
   id: `wallLayerReview.help.${id}`,
   combo,
   scope: 'global',
-  description: `${description}${WHERE}`,
+  description: `${description.replace(/\.$/u, '')}${WHERE}`,
 });
 
 export const WALL_PAGE_SHORTCUTS: readonly Omit<ShortcutDefinition, 'onTrigger'>[] = [

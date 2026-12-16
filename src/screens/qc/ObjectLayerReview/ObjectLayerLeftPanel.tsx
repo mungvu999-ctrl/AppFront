@@ -126,7 +126,7 @@ export function ObjectLayerLeftPanel({
         <details className="group">
           <summary
             className={cn(
-              'inline-flex h-8 cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-lg px-1.5 text-body-sm font-medium text-text-primary',
+              'touch-44 inline-flex h-8 cursor-pointer list-none items-center gap-1 whitespace-nowrap rounded-lg px-1.5 text-body-sm font-medium text-text-primary',
               'transition-colors duration-120 hover:bg-bg-hover [&::-webkit-details-marker]:hidden',
               FOCUS_RING,
               activeCount > 0 && 'bg-accent-wash text-accent',
@@ -136,7 +136,7 @@ export function ObjectLayerLeftPanel({
             {FILTER_BUTTON}
             {activeCount > 0 ? (
               <>
-                <span aria-hidden="true" className="rounded-full bg-accent px-1.5 text-caption tabular-nums text-white">
+                <span aria-hidden="true" className="rounded-full bg-accent px-1.5 text-caption tabular-nums text-bg-surface">
                   {activeCount}
                 </span>
                 <span className="sr-only">{`: ${activeCount} đang bật`}</span>

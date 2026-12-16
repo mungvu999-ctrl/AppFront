@@ -103,11 +103,12 @@ const roofTrustStores = { useScene, useViewer, singleStep: openingKindStores.sin
 
 function Notice({ children }: { readonly children: ReactNode }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+    <main className="flex min-h-screen items-center justify-center bg-background p-6">
+      <h1 className="sr-only">Mô hình 3D</h1>
       <div className="w-full max-w-md rounded-2xl border border-border/60 bg-background p-6 text-center text-sm shadow-xl">
         {children}
       </div>
-    </div>
+    </main>
   );
 }
 

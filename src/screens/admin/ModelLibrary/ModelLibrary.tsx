@@ -78,7 +78,7 @@ function LibraryStatus({ model }: { readonly model: ModelLibraryModel }) {
 
 function ModelLibraryShell({ children, model }: { readonly children: ReactNode; readonly model: ModelLibraryModel }) {
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-8 py-8 min-[120rem]:max-w-[1440px]">
+    <div className="mx-auto flex w-full max-w-[1344px] flex-col gap-4 px-8 py-8">
       {/* Không breadcrumb: thanh tab quản trị đã chỉ đúng mục này. */}
       <PageHead className="mb-2" eyebrow={PAGE_EYEBROW} status={<LibraryStatus model={model} />} title={PAGE_TITLE} />
       {children}

@@ -381,10 +381,10 @@ describe('ProjectDashboardView, seven states', () => {
   it('keeps the table name box while renaming, at every width: the field overlays it', () => {
     const { rerender } = render(<ProjectDashboardView {...PROPS_BY_STATE.success()} viewMode="table" />);
     expect(screen.getByRole('heading', { name: SAMPLE_ROW.name }).className).toContain('max-sm:leading-8');
-    // A1 P1: at 1024 px the name column broke names mid-word; it is now >= 16rem, one line, full name in `title`.
+    // A1 P1: at 1024 px the name column broke names mid-word; it is now >= 11rem, one line, full name in `title`.
     expect(screen.getByRole('heading', { name: SAMPLE_ROW.name })).toHaveClass('truncate');
     expect(screen.getByRole('heading', { name: SAMPLE_ROW.name })).toHaveAttribute('title', SAMPLE_ROW.name);
-    expect(screen.getByRole('heading', { name: SAMPLE_ROW.name }).closest('td')).toHaveClass('min-w-[16rem]');
+    expect(screen.getByRole('heading', { name: SAMPLE_ROW.name }).closest('td')).toHaveClass('min-w-44');
 
     rerender(<ProjectDashboardView {...PROPS_BY_STATE.success()} viewMode="table" renamingId={SAMPLE_ROW.id} />);
     const field = screen.getByRole('textbox', { name: `Đổi tên ${SAMPLE_ROW.name}` });

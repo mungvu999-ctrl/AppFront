@@ -97,7 +97,7 @@ const RETRY_LABEL = 'Thử lại';
  */
 const NO_FLOORS_TITLE = 'Dự án chưa có tầng nào';
 const NO_FLOORS_MESSAGE =
-  'Bản vẽ được gán theo tầng. Thêm tầng ở màn Quản lý tầng rồi quay lại đây để tải bản vẽ.';
+  'Bản vẽ được gán theo tầng. Thêm tầng ở màn Duyệt tầng rồi quay lại đây để tải bản vẽ.';
 /** Lối tới màn Quản lý tầng — cùng nhãn nút của trạng thái rỗng ở đó (BUG-298). */
 const ADD_FLOORS_LABEL = 'Thêm tầng';
 
@@ -238,7 +238,7 @@ export function FloorUploadScreenView(props: FloorUploadScreenProps) {
         props.onFilesDropped([...event.dataTransfer.files]);
       }}
     >
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-6 py-6 lg:px-8">
+      <div className="mx-auto flex max-w-[1344px] flex-col gap-6 px-6 py-6 lg:px-8">
         <Breadcrumb
           items={[
             {
@@ -311,7 +311,7 @@ export function FloorUploadScreenView(props: FloorUploadScreenProps) {
         ) : (
           <div
             className={clsx(
-              'grid items-start gap-6 transition-opacity duration-instant',
+              'grid grid-cols-[minmax(0,1fr)] items-start gap-6 transition-opacity duration-instant',
               'lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px]',
               props.isDragActive && 'opacity-[0.96]',
             )}

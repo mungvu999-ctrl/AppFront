@@ -228,7 +228,7 @@ export function ProjectDashboardView(props: ProjectDashboardViewProps) {
   return (
     <div className="flex min-h-screen flex-col bg-bg-app">
       {/* The screen's one `<main>` (it sits outside the `ScreenMain` group, `mainLandmark.shell.test.tsx`). */}
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-20 py-8 max-xl:px-8 max-lg:px-6">
+      <main className="mx-auto flex w-full max-w-[1344px] flex-1 flex-col px-8 py-8 max-lg:px-6">
         <DashboardHead
           state={state}
           statusCounts={statusCounts}
@@ -266,7 +266,7 @@ export function ProjectDashboardView(props: ProjectDashboardViewProps) {
           bằng toast (xem `commitRename`) nên không hỏi. */}
       <Modal.Root isOpen={pendingDeleteId !== null} onClose={props.cancelDelete} width={480} titleId="project-delete-title">
         <Modal.Header>
-          <span id="project-delete-title">Xoá dự án?</span>
+          Xoá dự án?
         </Modal.Header>
         {/* 24 px to the footer rule like the header and body gutters, not 8 (BUG-155). */}
         <Modal.Body className="pb-6">

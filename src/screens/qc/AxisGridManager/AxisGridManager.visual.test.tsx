@@ -19,7 +19,7 @@ describe('AxisGridManager — trạng thái nhìn', () => {
   it('[BUG-618] đang tải: cột phải là khung xương, không "Gốc toạ độ 0 px / 0 mm" hay danh sách tầng', () => {
     renderWithProviders(<AxisGridManager {...scenarioArgsFor('loading')} />);
 
-    expect(screen.queryByText('Gốc ±0.000')).toBeNull();
+    expect(screen.queryByText('Gốc ±0,000')).toBeNull();
     expect(screen.queryByText('Lệch giữa các tầng')).toBeNull();
   });
 

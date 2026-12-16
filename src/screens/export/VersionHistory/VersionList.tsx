@@ -58,7 +58,7 @@ function VersionDiffDots({ row }: { row: VersionRowModel }) {
 
   return (
     <span
-      className="flex flex-wrap items-center justify-end gap-x-2 tabular-nums text-[13px] text-text-secondary"
+      className="flex flex-wrap items-center gap-x-2 tabular-nums text-[13px] text-text-secondary"
       aria-hidden="true"
     >
       {DIFF_DOT_TONES.map((tone) => (
@@ -95,19 +95,26 @@ function VersionListRow({
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: durationSeconds('fast') }}
-      className="flex min-h-12 items-center gap-3 border-b py-1.5 border-border-default px-3"
+      className="flex min-h-12 items-start gap-3 border-b border-border-default px-5 py-2"
     >
       <Avatar
         {...(row.avatarUrl !== null ? { src: row.avatarUrl } : {})}
         initials={row.authorInitials}
         alt={row.authorName}
       />
-      <div className="min-w-0 flex-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex items-center gap-2">
           <span className="font-medium tabular-nums text-text-primary">{row.label}</span>
           {row.isCurrent && <Badge variant="neutral">Hiện tại</Badge>}
-          {row.tagLabel !== null && <Badge variant="neutral">{row.tagLabel}</Badge>}
+          <span className="ml-auto shrink-0 text-[13px] text-text-secondary" title={row.absoluteTimeLabel}>
+            {row.relativeTimeLabel}
+          </span>
         </div>
+        {row.tagLabel !== null && (
+          <Badge className="max-w-full self-start" title={row.tagLabel} variant="neutral">
+            <span className="truncate leading-[18px]">{row.tagLabel}</span>
+          </Badge>
+        )}
         {row.snapshotError !== undefined && onRetrySnapshot !== undefined ? (
           <p className="flex items-center gap-2 truncate text-[13px] text-text-secondary">
             {row.snapshotError}
@@ -128,11 +135,6 @@ function VersionListRow({
         {row.isMetadataOnly && row.retentionNotice !== null && (
           <p className="text-[12px] text-text-tertiary">{row.retentionNotice}</p>
         )}
-      </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <span className="text-[13px] text-text-secondary" title={row.absoluteTimeLabel}>
-          {row.relativeTimeLabel}
-        </span>
         <VersionDiffDots row={row} />
         {row.isCountsLoading === true || row.countsUnavailableLabel !== undefined ? null : (
           <span className="sr-only">{row.counts.ariaLabel}</span>
@@ -160,7 +162,7 @@ export function VersionList({
         {failures}
       </p>
       {unsavedNotice !== undefined && (
-        <p className="flex items-start gap-2 border-b border-border-default px-3 py-2 text-[13px] text-text-secondary">
+        <p className="flex items-start gap-2 border-b border-border-default px-5 py-2 text-[13px] text-text-secondary">
           <Badge variant="neutral">Hiện tại</Badge>
           <span>{unsavedNotice}</span>
         </p>

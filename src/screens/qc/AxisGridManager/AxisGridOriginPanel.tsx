@@ -40,7 +40,7 @@ export interface AxisGridOriginPanelProps extends Pick<AxisGridManagerProps, 'on
 }
 
 /** Vòng 6 (Z/S-18): khối cố định thứ nhất của cột chi tiết — cao độ ±0.000 đặt tại giao trục neo. */
-const PANEL_TITLE = 'Gốc ±0.000';
+const PANEL_TITLE = 'Gốc ±0,000';
 const SELECT_LABEL = 'Chọn giao trục neo';
 const SELECT_DESCRIPTION =
   'Gốc toạ độ sẽ tính từ giao điểm trục này, khi di chuyển tầng để căn lên tầng gốc.';
@@ -106,7 +106,7 @@ export function AxisGridOriginPanel({
           </div>
 
           <details className="text-body-sm">
-            <summary className="cursor-pointer text-text-secondary">Chi tiết số</summary>
+            <summary className="touch-44 cursor-pointer leading-6 text-text-secondary hover:text-text-primary">Chi tiết số</summary>
           <div className="mt-2 flex flex-col">
             <OffsetFieldRow label={OFFSET_X_PX_LABEL} suffix={PX_SUFFIX} text={isUnmeasured ? origin.offsetXPxText : offsetXPx.text} />
             <OffsetFieldRow label={OFFSET_Y_PX_LABEL} suffix={PX_SUFFIX} text={isUnmeasured ? origin.offsetYPxText : offsetYPx.text} />

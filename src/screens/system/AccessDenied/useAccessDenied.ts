@@ -535,7 +535,7 @@ export function useAccessDenied(options: UseAccessDeniedOptions = {}): AccessDen
     reasonSentence: REASON_SENTENCE[reason],
     whoCanGrantSentence: ACCESS_DENIED_TEXT.whoCanGrant,
 
-    currentEmail,
+    currentEmail, currentName: session.user?.name,
     identityLabel,
     switchAccount,
 

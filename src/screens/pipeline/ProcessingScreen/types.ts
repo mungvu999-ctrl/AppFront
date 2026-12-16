@@ -90,6 +90,8 @@ export interface ProcessingFloorChipViewModel {
   readonly statusLabel: string;
   /** Tầng hệ thống đang xử lý ngay bây giờ — không phải tầng người dùng chọn xem. */
   readonly isActive: boolean;
+  /** Số mục đang được đọc: chip giữ chỗ cho nó. */
+  readonly isCounting?: boolean;
   /** Đã định dạng sẵn — ví dụ `"48 đối tượng"`. `undefined` khi chưa có gì để đếm. */
   readonly objectCountLabel?: string;
   /** `"Cần xem lại"` khi N16 `readiness.state` là `needsReview` (FIX-P0-15); vắng khi không. */

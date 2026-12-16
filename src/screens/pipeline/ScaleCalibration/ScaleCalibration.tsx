@@ -205,7 +205,7 @@ export function ScaleCalibration({ actions, floorNav, model }: ScaleCalibrationP
     return (
       <QcScreenFrame label={SCREEN_ARIA_LABEL}>
         {floorNav !== undefined && <QcFloorNav {...floorNav} layer="scale" />}
-        <FloorLayerReadFailureScreen failure={model.readFailure} />
+        <FloorLayerReadFailureScreen failure={model.readFailure} hasScreenHeading />
       </QcScreenFrame>
     );
   }
@@ -225,7 +225,7 @@ export function ScaleCalibration({ actions, floorNav, model }: ScaleCalibrationP
           <InlineAlert
             level={isWarped ? 'attention' : noticeLevel}
             message={
-              isError && model.errorCode !== null
+              isError && model.errorCode !== null && model.errorCode !== 'INTERNAL'
                 ? `${noticeMessage} ${ERROR_CODE_PREFIX}${model.errorCode}`
                 : noticeMessage
             }

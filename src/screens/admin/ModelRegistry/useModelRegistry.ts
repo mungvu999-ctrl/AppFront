@@ -134,7 +134,7 @@ export const MODEL_REGISTRY_TEXT = {
   emptyBase: 'Họ này chưa có phiên bản nào. Tải trọng số bằng công cụ dòng lệnh, hoặc chờ một lượt huấn luyện xong.',
   emptyClassic: 'Đang dùng đường cổ điển.',
   dialogBody:
-    'Lượt xử lý mới dùng bản này ngay; lượt đang chạy giữ model đã ghim. Thay đổi áp dụng cho mọi người dùng trong hệ thống.',
+    'Lượt xử lý mới dùng bản này ngay; lượt đang chạy giữ mô hình đã ghim. Thay đổi áp dụng cho mọi người dùng trong hệ thống.',
   revertBody:
     'Chuỗi xử lý sẽ tách tường bằng thuật toán cổ điển, không dùng mô hình AI nào. Áp dụng cho mọi lượt xử lý mới của mọi người dùng trong hệ thống; bật lại bằng Kích hoạt một phiên bản.',
   dialogWarning: 'Bản đang dùng chưa đánh giá xong nên sau khi đổi sẽ chưa kích hoạt lại được.',
@@ -144,9 +144,9 @@ export const MODEL_REGISTRY_TEXT = {
   revertedDescription: 'Chuỗi xử lý tách tường bằng thuật toán cổ điển.',
   noUndoDescription: 'Bản trước chưa đánh giá xong nên lượt đổi này không hoàn tác được.',
   noUndoEmptyDescription: 'Họ này trước đó chưa có bản nào nên lượt đổi này không hoàn tác được.',
-  undoDescription: 'Hoàn tác lượt đổi model',
-  undoneTitle: 'Đã hoàn tác lượt đổi model',
-  undoFailedTitle: 'Chưa hoàn tác được lượt đổi model',
+  undoDescription: 'Hoàn tác lượt đổi mô hình',
+  undoneTitle: 'Đã hoàn tác lượt đổi mô hình',
+  undoFailedTitle: 'Chưa hoàn tác được lượt đổi mô hình',
 } as const;
 
 const EVALUATION_VARIANT: Readonly<Record<ModelVersion['evaluationStatus'], EvaluationBadgeVariant>> = {
@@ -262,7 +262,7 @@ export function betterVersionNote(
   }
   return best === undefined
     ? null
-    : `Bản ${best.label} có ${metricLabel(best)}, cao hơn bản đang dùng; kiểm tra kỹ trước khi kích hoạt.`;
+    : `Bản ${best.label} có ${metricLabel(best).replace('Độ chính xác', 'độ chính xác')}, cao hơn bản đang dùng; kiểm tra kỹ trước khi kích hoạt.`;
 }
 
 /**

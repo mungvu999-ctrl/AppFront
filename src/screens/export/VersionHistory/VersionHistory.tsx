@@ -111,7 +111,7 @@ export function VersionHistory({ model, actions, breadcrumb }: VersionHistoryPro
     // Khổ hẹp: trang tự cao theo nội dung và khung cuộn của app cuộn nó (V1b vòng 1). Khổ rộng giữ
     // khung cố định, hai khung `Section` tự cuộn bên trong để nút phục hồi luôn trên màn.
     <div className={model.isNarrow ? 'flex min-h-full flex-col' : 'flex h-full flex-col'}>
-      <div className={cn('mx-auto flex min-h-0 w-full max-w-[1344px] flex-1 flex-col px-4 pb-6 pt-6 xl:px-8', model.isNarrow && 'flex-none')}>
+      <div className={cn('mx-auto flex min-h-0 w-full max-w-[1344px] flex-1 flex-col px-4 pb-6 pt-6 lg:px-8', model.isNarrow && 'flex-none')}>
         {/* Inside the content frame, same left edge as the title, like the other project screens (BUG-64). */}
         {breadcrumb === undefined ? null : (
           <div className="mb-6">

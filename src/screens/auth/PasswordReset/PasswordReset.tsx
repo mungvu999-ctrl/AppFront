@@ -17,6 +17,7 @@ import { auth as AUTH_MESSAGES } from '@/i18n/vi.json';
 import { PasswordField } from '../PasswordField';
 import {
   FIELD_ERROR_SLOT,
+  FIELD_HINT_SLOT,
   RecoveryDeadEnd,
   RecoveryLink,
   RecoveryNoticeStrip,
@@ -100,7 +101,7 @@ export function PasswordResetView(props: PasswordResetViewProps) {
               label={AUTH_MESSAGES.fields.newPassword}
               hint={passwordTooShort()}
               autoComplete="new-password"
-              wrapperClassName={FIELD_ERROR_SLOT}
+              wrapperClassName={FIELD_HINT_SLOT}
               autoFocus
               value={values.newPassword}
               disabled={fieldsDisabled}

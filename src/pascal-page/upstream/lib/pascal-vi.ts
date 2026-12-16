@@ -243,5 +243,5 @@ export function translateDefinition(def: AnyNodeDefinition): void {
 export const CAMERA_HINT_VI: Readonly<Record<string, string>> = {
   Pan: 'Kéo khung',
   Rotate: 'Xoay',
-  Zoom: 'Phóng to/thu nhỏ',
+  Zoom: 'Phóng to / thu nhỏ',
 }

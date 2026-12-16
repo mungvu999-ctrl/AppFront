@@ -13,7 +13,7 @@ import { Tabs } from '@/components/ui/Tabs';
 import { formatFileSize } from '@/lib/format/bytes';
 import { formatNumber } from '@/lib/format/number';
 
-import { LIMITS_LINE } from './drawingSetText';
+import { LIMITS_LINE, PROGRESS_CLASS } from './drawingSetText';
 import type { UseDrawingSetPickResult } from './useDrawingSetPick';
 
 /** Mã cho test bắn `change` vào ô chọn tệp ẩn. */
@@ -61,7 +61,7 @@ export function DrawingSetPickView({ onOpenSet, pick, recentSets }: DrawingSetPi
     return (
       <section aria-label={TEXT.uploadingTitle} className="flex flex-col gap-3" role="region">
         <h2 className="text-[16px] font-semibold text-text-primary">{TEXT.uploadingTitle}</h2>
-        <progress aria-label={TEXT.uploadingTitle} className="h-2 w-full" max={100} value={uploading.percent} />
+        <progress aria-label={TEXT.uploadingTitle} className={PROGRESS_CLASS} max={100} value={uploading.percent} />
         <p aria-live="polite" className="text-[14px] text-text-secondary" role="status">
           {uploading.fileName === null ? `${String(uploading.percent)}%` : `${uploading.fileName} · ${String(uploading.percent)}%`}
         </p>

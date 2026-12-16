@@ -136,7 +136,7 @@ export function SpatialJsonViewer({ actions, model }: SpatialJsonViewerProps) {
 
   const withHeader = (content: ReactNode) => (
     <div className="flex h-full flex-col bg-bg-app">
-      <div className="mx-auto flex min-h-0 w-full max-w-[1344px] flex-1 flex-col px-4 pb-6 pt-6 xl:px-8">
+      <div className="mx-auto flex min-h-0 w-full max-w-[1344px] flex-1 flex-col px-4 pb-6 pt-6 lg:px-8">
         <PageHead next={next} status={status} title={PAGE_TITLE} />
         {content}
       </div>

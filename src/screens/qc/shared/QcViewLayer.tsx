@@ -38,7 +38,7 @@ export function QcViewLayer({ pins, selectedId, onPick, pinsInteractive = true }
               className={cn(
                 'absolute z-10 -ml-3 -mt-3 grid h-6 w-6 place-items-center rounded-full border-2 text-[12px] font-bold tabular-nums shadow-float',
                 'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-                pin.id === selectedId ? 'border-bg-surface bg-accent text-white' : 'border-state-attention bg-bg-surface text-state-attention-text',
+                pin.id === selectedId ? 'border-bg-surface bg-accent text-bg-surface' : 'border-state-attention bg-bg-surface text-state-attention-text',
                 !pinsInteractive && 'pointer-events-none',
               )}
               key={pin.id}

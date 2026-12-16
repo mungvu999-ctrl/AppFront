@@ -44,7 +44,7 @@ import type {
 } from './types';
 
 const SCREEN_CONTAINER_CLASS =
-  'mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-8 py-8 min-[120rem]:max-w-[1440px]';
+  'mx-auto flex w-full max-w-[1344px] flex-col gap-4 px-8 py-8';
 const PAGE_EYEBROW = 'Quản trị';
 const PAGE_TITLE = 'Phân vai người dùng';
 const BREADCRUMB_NAV_LABEL = 'Đường dẫn trang';
@@ -103,10 +103,12 @@ function UsersStatus({ model }: { readonly model: UserManagementViewModel }) {
   return (
     <>
       <Badge variant="neutral">
-        <span className="tabular-nums" data-testid="user-summary-pending">
-          {summary.pendingInviteCountLabel}
-        </span>{' '}
-        {PENDING_SUFFIX}
+        <span>
+          <span className="tabular-nums" data-testid="user-summary-pending">
+            {summary.pendingInviteCountLabel}
+          </span>{' '}
+          {PENDING_SUFFIX}
+        </span>
       </Badge>
       <span>
         <span className="tabular-nums" data-testid="user-summary-users">
@@ -129,6 +131,7 @@ function renderContent(model: UserManagementViewModel, actions: UserManagementAc
         <EmptyState
           action={{ label: INVITE_BUTTON_LABEL, onClick: actions.onOpenInvite, variant: 'secondary' }}
           description={model.emptyTeachingLabel}
+          headingLevel="h2"
           icon={<UserPlus aria-hidden="true" />}
           title={EMPTY_TITLE}
         />

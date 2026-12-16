@@ -67,9 +67,9 @@ function StepHeading({
       >
         {index}
       </span>
-      <h4 className={clsx('text-[13px] font-medium', isActive ? 'text-text-primary' : 'text-text-muted')}>
+      <h3 className={clsx('text-[13px] font-medium', isActive ? 'text-text-primary' : 'text-text-muted')}>
         {title}
-      </h4>
+      </h3>
     </div>
   );
 }
@@ -85,14 +85,14 @@ export function ScaleCalibrationMethodReference({ actions, reference }: ScaleCal
     <div className="flex flex-col gap-5">
       {reference.chips !== undefined && (
         <section aria-label={CHIPS_TITLE} className="flex flex-col gap-2">
-          <h4 className="text-[13px] font-medium text-text-secondary">{CHIPS_TITLE}</h4>
+          <h3 className="text-[13px] font-medium text-text-secondary">{CHIPS_TITLE}</h3>
           {reference.chips.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {reference.chips.map((chip) => (
                 <button
                   aria-pressed={chip.isSelected}
                   className={clsx(
-                    'rounded-full border px-2.5 py-1 font-mono text-[13px] tabular-nums text-text-primary outline-hidden transition-colors duration-standard',
+                    'touch-44 rounded-full border px-2.5 py-1 font-mono text-[13px] tabular-nums text-text-primary outline-hidden transition-colors duration-standard',
                     'hover:bg-bg-hover focus-visible:ring-2 focus-visible:ring-accent',
                     chip.isSelected ? 'border-accent bg-accent-wash' : 'border-border-default',
                   )}

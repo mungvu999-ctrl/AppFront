@@ -225,7 +225,11 @@ const PROPS_BY_STATE: Readonly<Record<SevenState, () => CreateProjectModalViewPr
 describe('CreateProjectModalView, seven states', () => {
   it('renders something for every one of the seven', () => {
     expectSevenStates(
-      (scenario) => render(<CreateProjectModalView {...PROPS_BY_STATE[scenario.state]()} />),
+      (scenario) => {
+        const view = render(<CreateProjectModalView {...PROPS_BY_STATE[scenario.state]()} />);
+        // Hộp thoại vẽ qua cổng ra `body`, không nằm trong `container` của lượt render.
+        return { ...view, container: screen.queryByRole('dialog') ?? view.container };
+      },
       SEVEN_STATES.map((state) => ({
         state,
         label: state,
@@ -241,7 +245,7 @@ describe('CreateProjectModalView, seven states', () => {
 
   it('speaks understandable Vietnamese in every state', () => {
     for (const state of SEVEN_STATES) {
-      const { container, unmount } = render(
+      const { baseElement: container, unmount } = render(
         <CreateProjectModalView {...PROPS_BY_STATE[state]()} />,
       );
 
@@ -254,7 +258,7 @@ describe('CreateProjectModalView, seven states', () => {
 
   it('stays usable by keyboard and at low vision in every state', () => {
     for (const state of SEVEN_STATES) {
-      const { container, unmount } = render(
+      const { baseElement: container, unmount } = render(
         <CreateProjectModalView {...PROPS_BY_STATE[state]()} />,
       );
 
