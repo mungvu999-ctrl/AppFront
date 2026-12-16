@@ -54,6 +54,7 @@ import { installSelectPriority } from './lib/select-priority-install'
 import { useEditorPreferencesPersistence } from './lib/editor-preferences'
 import { cameraKeyAction, ZOOM_STEP, zoomPose } from './lib/camera-keys'
 import { fitWhenControlsReady } from './lib/fit-on-ready'
+import { hasStackableLevels } from './lib/level-shown'
 import { translateDefinition } from './lib/pascal-vi'
 import { isMeasureActive } from './lib/select-exits-measure'
 import { useSelectExitsMeasure } from './lib/use-select-exits-measure'
@@ -146,10 +147,9 @@ function applyStartParams() {
   // AppFront edit (UX-R1 K19): open one floor at a time (product scope: one-floor apartments);
   // the stacked default built unrelated plans into a 46 m tower. `?view=exploded` still wins,
   // unless the project says its floors are separate units (UX-R2): then solo only.
-  const levelCount = Object.values(useScene.getState().nodes).filter((n) => n.type === 'level').length
   const wantsExploded = params.get('view') === 'exploded'
-  // AppFront edit (UX audit #29): one floor cannot be exploded; say why instead of opening a plain view.
-  if (wantsExploded && levelCount < 2) postPascalNotice('Cần ít nhất 2 tầng để xem tách tầng')
+  // AppFront edit (UX audit #29): one built floor cannot be exploded; say why instead of opening a plain view.
+  if (wantsExploded && !hasStackableLevels(useScene.getState().nodes)) postPascalNotice('Cần ít nhất 2 tầng để xem tách tầng')
   const exploded = wantsExploded && !isSeparateUnits()
   useViewer.getState().setLevelMode(exploded ? 'exploded' : 'solo')
   // AppFront edit (UX-R1): start solo on the first floor that has walls; missing-scale floors are

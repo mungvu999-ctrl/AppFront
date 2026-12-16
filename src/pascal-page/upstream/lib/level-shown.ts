@@ -29,6 +29,21 @@ export function isRoomLabelShown(input: LevelShownInput): boolean {
   return isLevelShown(input) && (input.levelMode !== 'stacked' || !input.hasSelectedLevel || input.isSelected);
 }
 
+/**
+ * "Tầng đã dựng": a level node the author has not hidden that holds something. A section row (PATCH #34 `isSection`),
+ * a floor whose pipeline produced no geometry, or one the bridge emptied (`appfrontNotBuilt`/`appfrontUndrawn`) is an
+ * empty level: nothing to stack or split. True once two built levels are seen (stops counting there).
+ */
+export function hasStackableLevels(nodes: Record<string, unknown>): boolean {
+  let count = 0;
+  for (const id in nodes) {
+    const node = nodes[id] as { type?: unknown; visible?: unknown; children?: unknown } | undefined;
+    const built = node?.type === 'level' && node.visible !== false && Array.isArray(node.children) && node.children.length > 0;
+    if (built && ++count > 1) return true;
+  }
+  return false;
+}
+
 /** A floor whose base sits this far (m) below ±0,00 is below grade. */
 const BELOW_GRADE_M = 0.1;
 

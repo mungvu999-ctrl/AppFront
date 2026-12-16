@@ -74,9 +74,10 @@ export function useLightingBake(
     if (result.ok) setBake(result.data);
   }, [loadClient, projectId]);
 
+  // N43 trả 404 khi chưa nướng lần nào (trình duyệt vẫn ghi lỗi mạng): máy chủ tắt nướng thì không hỏi.
   useEffect(() => {
-    void refresh().catch(() => undefined);
-  }, [refresh]);
+    if (available) void refresh().catch(() => undefined);
+  }, [available, refresh]);
 
   const active = isBakeActive(bake);
   useEffect(() => {
