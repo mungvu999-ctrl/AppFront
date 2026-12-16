@@ -101,6 +101,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-plan-draw :is(polygon, circle, line, path, rect), .auth-plan-draw text { animation: none; stroke-dashoffset: 0; }
-  .auth-plan-draw :is(polygon, circle, line, path, rect):not([stroke-dasharray]) { stroke-dasharray: none; }
+  .auth-plan-draw :is(polygon, circle, line, path, rect):not([stroke-dasharray]) { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
   .auth-plan-scan, .auth-plan-beam { display: none; }
 }

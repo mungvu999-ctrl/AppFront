@@ -9,6 +9,8 @@ import { InlineAlert } from '@/components/feedback/InlineAlert';
 import { Skeleton } from '@/components/feedback/Skeleton';
 import { Button } from '@/components/ui/Button';
 
+import { PROGRESS_CLASS } from './drawingSetText';
+
 const SKELETON_KEYS = ['a', 'b', 'c'] as const;
 
 export function DrawingSetLoading() {
@@ -61,7 +63,7 @@ export function DrawingSetAnalyzing({ onBack, percent }: DrawingSetProgressProps
   return (
     <section aria-busy="true" aria-label="Máy đang đọc bộ hồ sơ" className="flex flex-col gap-3">
       <h2 className="text-[16px] font-semibold text-text-primary">Máy đang đọc bộ hồ sơ…</h2>
-      <progress aria-label="Tiến độ đọc bộ hồ sơ" className="h-2 w-full" max={100} value={percent} />
+      <progress aria-label="Tiến độ đọc bộ hồ sơ" className={PROGRESS_CLASS} max={100} value={percent} />
       <p aria-live="polite" className="text-[14px] text-text-secondary" role="status">
         {`${String(percent)}%. Bạn có thể rời màn này, bộ hồ sơ vẫn nằm trong danh sách bộ đang dở.`}
       </p>

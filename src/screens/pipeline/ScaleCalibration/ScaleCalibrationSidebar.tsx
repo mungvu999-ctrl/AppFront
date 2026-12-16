@@ -10,6 +10,7 @@
 
 import { clsx } from 'clsx';
 
+import { Skeleton } from '@/components/feedback/Skeleton';
 import { PageHead } from '@/components/shell/PageHead';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -85,10 +86,15 @@ export function ScaleCalibrationSidebar({ actions, hideTitle = false, panel, sta
         <ScaleCalibrationSizeEntry entry={panel.sizeEntry} onChange={actions.onChangeFlatSize} />
       )}
 
+      {/* Giữ chỗ khối nhập cỡ căn khi đang tải — nó hiện sau sẽ đẩy "Cách đặt" xuống. */}
+      {isLoading && !isForbidden && (
+        <div aria-hidden="true" className="border-b border-border-default px-4 py-3"><Skeleton className="h-[168px]" preset="block" /></div>
+      )}
+
       {/* UX41 U46: người xem không sửa được — không bày ô nhập/nút đo mờ; dải trên bản vẽ đã nói nhờ ai. */}
       {!isForbidden && (
       <div className="flex flex-col gap-2 px-4 py-3">
-        <h3 className="text-[13px] font-medium text-text-secondary">{METHOD_TITLE}</h3>
+        <h2 className="text-[13px] font-medium text-text-secondary">{METHOD_TITLE}</h2>
         {!hasLockedMethod && (
           <SegmentedControl
             aria-label={METHOD_ARIA_LABEL}
@@ -129,7 +135,7 @@ export function ScaleCalibrationSidebar({ actions, hideTitle = false, panel, sta
                 {panel.shortcutHints.length > 0 && (
                   /* Dưới 640 px (màn chạm) không có bàn phím để bấm: ẩn danh sách phím (BUG-633). */
                   <details className="mt-3 max-sm:hidden">
-                    <summary className="cursor-pointer text-[13px] font-medium text-text-secondary">{SHORTCUTS_ARIA_LABEL}</summary>
+                    <summary className="cursor-pointer text-[13px] font-medium leading-6 text-text-secondary hover:text-text-primary">{SHORTCUTS_ARIA_LABEL}</summary>
                   <ul aria-label={SHORTCUTS_ARIA_LABEL} className="mt-2 flex flex-col gap-1.5">
                     {panel.shortcutHints.map((hint) => (
                       <li className="flex items-center gap-2 text-[13px] text-text-secondary" key={hint.id}>
@@ -152,7 +158,7 @@ export function ScaleCalibrationSidebar({ actions, hideTitle = false, panel, sta
       {/* D1: cách ít dùng (1:N, m² brochure) gập lại để ô rộng × dài và nút xác nhận vừa một màn. */}
       {(panel.ratioEntry !== undefined || panel.areaEntry !== undefined || panel.ratioPhotoNotice !== undefined) && !isLoading && !isForbidden && (
         <details className="border-t border-border-default">
-          <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium text-text-secondary">{OTHER_TITLE}</summary>
+          <summary className="cursor-pointer px-4 py-3 text-[13px] font-medium text-text-secondary hover:text-text-primary">{OTHER_TITLE}</summary>
       {/* UX41 U01: máy chủ biết DPI của ảnh — nhập thẳng tỷ lệ ghi trên bản vẽ, khỏi kéo đo. */}
       {panel.ratioEntry !== undefined && !isLoading && !isForbidden && (
         <section className="flex flex-col gap-2 px-4 py-3">

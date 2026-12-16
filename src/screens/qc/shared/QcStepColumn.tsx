@@ -133,7 +133,7 @@ function ColumnHead({ title, line, side }: ColumnHeadProps) {
             aria-expanded={open}
             aria-label={LINE_TOGGLE_LABEL}
             className={cn(
-              'flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent',
+              'touch-44 flex h-7 w-7 shrink-0 items-center justify-center rounded-md hover:bg-bg-hover hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent',
               open ? 'text-accent' : 'text-text-muted',
             )}
             onClick={() => setOpen(!open)}

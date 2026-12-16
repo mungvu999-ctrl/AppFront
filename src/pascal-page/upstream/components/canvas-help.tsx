@@ -172,14 +172,14 @@ const EDITOR_HINTS:Array<[string, string]> = [
   // UX41 U20: chuột trái cũng xoay (scripts/realism/u20-left-orbit.mjs); quét chọn cần Shift.
   ['Xoay', 'Kéo chuột trái hoặc chuột phải'],
   ['Kéo khung', 'Space + chuột trái, hoặc chuột giữa'],
-  ['Phóng to/thu nhỏ', 'Lăn chuột'],
+  ['Phóng to / thu nhỏ', 'Lăn chuột'],
   ['Chọn', 'Bấm chuột trái vào đối tượng'],
   ['Chọn nhiều', 'Shift + kéo chuột trái'],
 ]
 const PREVIEW_HINTS: Array<[string, string]> = [
   ['Xoay', 'Giữ chuột phải và kéo'],
   ['Kéo khung', 'Chuột trái'],
-  ['Phóng to/thu nhỏ', 'Lăn chuột'],
+  ['Phóng to / thu nhỏ', 'Lăn chuột'],
 ]
 /** 3D-28: phím tắt camera (`../lib/camera-keys.ts`), cùng ở chế độ dựng và Xem trước. */
 const KEY_HINTS: Array<[string, string]> = [

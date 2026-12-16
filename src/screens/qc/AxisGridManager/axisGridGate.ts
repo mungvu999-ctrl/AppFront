@@ -16,7 +16,7 @@ export interface AxisGridGate {
 
 export const AXIS_GATE_LABELS = {
   twoWay: 'Trục hai hướng',
-  origin: 'Gốc ±0.000',
+  origin: 'Gốc ±0,000',
   aligned: 'Tầng thẳng trục',
 } as const;
 
@@ -24,9 +24,9 @@ export const AXIS_GATE_LABELS = {
 export const AXIS_CARD_TEXT = {
   emptyTitle: 'Chưa có trục nào',
   missingHorizontalTitle: 'Chưa có trục ngang nên chưa đặt được gốc',
-  missingHorizontalBody: 'Gốc ±0.000 phải nằm ở một giao trục, cần ít nhất một trục ngang (A, B, C…).',
+  missingHorizontalBody: 'Gốc ±0,000 phải nằm ở một giao trục, cần ít nhất một trục ngang (A, B, C…).',
   missingVerticalTitle: 'Chưa có trục dọc nên chưa đặt được gốc',
-  missingVerticalBody: 'Gốc ±0.000 phải nằm ở một giao trục, cần ít nhất một trục dọc (1, 2, 3…).',
+  missingVerticalBody: 'Gốc ±0,000 phải nằm ở một giao trục, cần ít nhất một trục dọc (1, 2, 3…).',
   drawHorizontal: 'Vẽ trục ngang',
   drawVertical: 'Vẽ trục dọc',
   errorTitle: 'Không tính được trục',

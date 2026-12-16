@@ -150,3 +150,7 @@ export function batchIssueSentence(issue: DrawingSetBatchIssue): string {
 export const LIMITS_LINE = `PDF, PNG hoặc JPEG. Tối đa ${count(DRAWING_SET_LIMITS.maxFiles)} tệp, mỗi PDF ${count(
   DRAWING_SET_LIMITS.maxPagesPerPdf,
 )} trang, cả bộ ${count(DRAWING_SET_LIMITS.maxPages)} trang và ${formatFileSize(DRAWING_SET_LIMITS.maxBytes)}.`;
+
+/** `<progress>` theo bảng màu của app; mặc định của trình duyệt là lục/xám, mà lục chỉ dành cho "người đã duyệt" (A5). */
+export const PROGRESS_CLASS =
+  'h-1.5 w-full appearance-none overflow-hidden rounded-full bg-border-default [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-border-default [&::-webkit-progress-value]:bg-accent';

@@ -244,7 +244,7 @@ function CredentialForm({ model, actions, registerFirstField }: CredentialFormPr
             {/* Phím của nút chính, ẩn khỏi tên nút: trình đọc màn hình vẫn đọc đúng "Đăng nhập". */}
             {!isSubmitting && (
               <span aria-hidden="true" className="ml-2 inline-flex">
-                <Kbd className="border-transparent bg-transparent text-current opacity-80">Enter</Kbd>
+                <Kbd className="border-transparent bg-transparent text-current">Enter</Kbd>
               </span>
             )}
           </Button>

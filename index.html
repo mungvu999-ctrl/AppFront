@@ -6,6 +6,11 @@
     <!-- Không có thẻ này thì mọi trang xin /favicon.ico và nhận 404 (B-G-03). `data:,` là
          một biểu tượng rỗng: trình duyệt thôi xin, không tệp nào phải phục vụ. -->
     <link rel="icon" href="data:," />
+    <!-- Nạp trước phông dùng ở mọi màn (400/500, latin + dấu Việt): không có thì chữ đổi phông sau lượt vẽ đầu, cả header dịch chỗ. -->
+    <link rel="preload" href="/landing/fonts/BeVietnamPro-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/landing/fonts/BeVietnamPro-400-vietnamese.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/landing/fonts/BeVietnamPro-500-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/landing/fonts/BeVietnamPro-500-vietnamese.woff2" as="font" type="font/woff2" crossorigin />
     <title>AppFront · Chuyển bản vẽ mặt bằng sang mô hình 3D</title>
   </head>
   <body>

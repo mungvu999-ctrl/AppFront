@@ -164,7 +164,7 @@ function ProcessingErrorAlert({ errorAlert }: { readonly errorAlert: ProcessingE
         title={errorAlert.title}
       />
       <div className="flex flex-wrap items-center gap-3">
-        {errorAlert.technicalCode === 'INTERNAL' ? null : (
+        {errorAlert.technicalCode === 'INTERNAL' || errorAlert.technicalCode === 'NETWORK' ? null : (
           <span className="font-mono text-[12px] font-medium text-text-muted">{errorAlert.technicalCode}</span>
         )}
         <Button onClick={errorAlert.onGoToSupport} size="sm" variant="ghost">
@@ -195,6 +195,7 @@ export function ProcessingScreen(props: ProcessingScreenProps) {
       <EmptyState
         action={{ label: EMPTY_ACTION_LABEL, onClick: props.onUploadDrawings }}
         description={EMPTY_DESCRIPTION}
+        headingLevel="h2"
         icon={<ScanLine aria-hidden="true" />}
         title={EMPTY_TITLE}
       />
@@ -208,8 +209,9 @@ export function ProcessingScreen(props: ProcessingScreenProps) {
 
   return (
     <div className="min-h-screen bg-bg-app">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-4 p-8">
+      <div className="mx-auto flex max-w-[1344px] flex-col gap-4 px-8 pb-8 pt-6">
         {/* Đường dẫn chung: "Dự án" bấm được về danh sách (BUG-546). */}
+        <div className="mb-2">
         <Breadcrumb
           ariaLabel={BREADCRUMB_PIPELINE}
           items={[
@@ -222,6 +224,7 @@ export function ProcessingScreen(props: ProcessingScreenProps) {
             { id: 'current', label: BREADCRUMB_PIPELINE },
           ]}
         />
+        </div>
 
         <PageHead
           className="mb-2"
@@ -236,6 +239,8 @@ export function ProcessingScreen(props: ProcessingScreenProps) {
                   {props.remainingLine !== undefined ? ` · ${props.remainingLine}` : null}
                 </p>
               </>
+            ) : props.state === 'loading' ? (
+              <span aria-hidden="true" /> // giữ chỗ dòng trạng thái: nó hiện sau sẽ đẩy cả trang xuống
             ) : undefined
           }
           title={floorLabel === undefined ? TITLE_PREFIX : `${TITLE_PREFIX} ${floorLabel}`}
@@ -247,8 +252,8 @@ export function ProcessingScreen(props: ProcessingScreenProps) {
 
         {isProjectMissing ? null : (
           <>
-            {/* Dải chip tầng chỉ khi dự án có từ hai tầng (GHI-CHU S-10). */}
-            {props.floors.length > 1 ? <ProcessingFloorChips floors={props.floors} /> : null}
+            {/* Dải chip tầng chỉ khi dự án có từ hai tầng (GHI-CHU S-10). Đang tải thì chưa biết chip rộng bao nhiêu: chờ, kẻo đẩy trang. */}
+            {props.floors.length > 1 && props.state !== 'loading' ? <ProcessingFloorChips floors={props.floors} /> : null}
 
             {props.floorsWithoutDrawing !== undefined && props.floorsWithoutDrawing.length > 0 ? (
               <ul aria-label={NO_DRAWING_ARIA_LABEL} className="flex flex-col gap-1">

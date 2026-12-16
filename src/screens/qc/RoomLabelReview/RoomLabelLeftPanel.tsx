@@ -50,7 +50,7 @@ const gapsToggleLabel = (gaps: number): string => `${gaps} chỗ tường chưa 
 const NORMALIZE_LABEL = 'Chuẩn hoá tên…';
 
 const LINK_CLASS =
-  'inline-flex min-h-8 shrink-0 items-center gap-0.5 rounded-sm text-[13px] text-accent outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2';
+  'touch-44 inline-flex min-h-8 shrink-0 items-center gap-0.5 rounded-sm text-[13px] text-accent outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2';
 
 function RoomLabelGapRow({ gap, onNavigateToWalls }: { readonly gap: RoomLabelGapViewModel; readonly onNavigateToWalls: (wallId?: WallId) => void }) {
   return (
@@ -153,7 +153,7 @@ export function RoomLabelLeftPanel({ panel, list, emptyListNotice, oversizedRoom
         <button
           aria-pressed={showOnlyUnnamed}
           className={cn(
-            'flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-body-sm font-medium',
+            'touch-44 flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-body-sm font-medium',
             'transition-colors duration-120 outline-hidden',
             'focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
             showOnlyUnnamed ? 'bg-accent-wash text-accent' : 'text-text-primary hover:bg-bg-hover',

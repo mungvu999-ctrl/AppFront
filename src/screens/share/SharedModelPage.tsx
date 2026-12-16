@@ -67,7 +67,7 @@ export function SharedModelView({ model }: { model: SharedModel }) {
                 type="button"
                 role="tab"
                 aria-selected={view === tab.id}
-                className={`h-8 rounded px-3 text-sm ${view === tab.id ? 'bg-bg-app font-medium text-text-primary' : 'text-text-secondary'}`}
+                className={`touch-44 h-8 rounded px-3 text-sm ${view === tab.id ? 'bg-bg-app font-medium text-text-primary' : 'text-text-secondary hover:text-text-primary'}`}
                 onClick={() => { setView(tab.id); }}
               >
                 {tab.label}
@@ -78,7 +78,7 @@ export function SharedModelView({ model }: { model: SharedModel }) {
             <label className="flex items-center gap-2 text-sm text-text-secondary">
               Tầng
               <select
-                className="h-9 rounded-md border border-border-control bg-bg-surface px-2 text-text-primary"
+                className="h-11 fine:h-9 rounded-md border border-border-control bg-bg-surface px-2 text-text-primary"
                 value={levelId}
                 onChange={(event) => { setPicked(event.target.value); }}
               >
@@ -135,7 +135,7 @@ export function SharedModelPage({ client }: { client?: Pick<ApiClient, 'share'> 
 
   return (
     <main className="flex h-screen flex-col bg-bg-app p-6">
-      {query.isPending ? <p className="text-sm text-text-secondary">Đang mở liên kết…</p> : null}
+      {query.isPending ? <h1 className="text-sm font-normal text-text-secondary">Đang mở liên kết…</h1> : null}
       {query.isError ? <SharedModelError error={query.error} onRetry={() => void query.refetch()} retrying={query.isFetching} /> : null}
       {query.data === undefined ? null : <SharedModelView model={query.data} />}
     </main>

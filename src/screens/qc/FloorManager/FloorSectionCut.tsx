@@ -122,7 +122,7 @@ function SectionBand({ band, onSelectFloor, onHoverFloor }: SectionBandProps) {
       tabIndex={0}
     >
       <FloorPlanThumbnail />
-      <span className="truncate text-[13px] text-text-primary">{band.label}</span>
+      <span className="truncate text-[13px] text-text-primary" title={band.label}>{band.label}</span>
     </div>
   );
 }
@@ -139,7 +139,7 @@ export function FloorSectionCut({
   return (
     <section
       aria-label={SECTION_ARIA_LABEL}
-      className="flex h-full min-h-0 w-full flex-col gap-2 rounded-xl bg-bg-surface p-3"
+      className="flex h-full min-h-0 w-full flex-col gap-3 rounded-xl bg-bg-surface p-3"
     >
       <header className="flex shrink-0 items-start justify-between gap-2">
         <div>

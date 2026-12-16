@@ -865,7 +865,7 @@ describe('khung bảng có chiều cao xác định (BUG-520)', () => {
   it('vùng nội dung là cột flex lấp phần còn lại, nên khung bảng tự cuộn thay vì kéo dài trang', () => {
     renderWithProviders(<FloorManager {...scenarioArgsFor('partial')} />);
     const frame = screen.getByRole('table').parentElement?.closest('[class~="min-h-0"][class~="overflow-auto"]');
-    const content = frame?.closest('[class~="max-w-[1280px]"][class~="flex-1"]');
+    const content = frame?.closest('[class~="max-w-[1344px]"][class~="flex-1"]');
 
     // `min-h-0` + `overflow-auto`: co lại và tự cuộn khi nhiều tầng; không `flex-1`, nên một
     // tầng không để lại ~400 px khung trống bên dưới (K5).

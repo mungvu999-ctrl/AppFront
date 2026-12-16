@@ -10,7 +10,7 @@
  * ## Màn này không phải một trang
  *
  * Nó dựng NGAY TRONG khung của màn S-10 `ProcessingScreen`: cùng nền `--bg-app`,
- * cùng trần 1280px, cùng hàng đường dẫn, cùng dải tầng chạy ngang, và cùng cột
+ * cùng bề rộng 1280px, cùng hàng đường dẫn, cùng dải tầng chạy ngang, và cùng cột
  * trái 60%. Không đổi trang, không hộp thoại, không trang lỗi toàn màn — dải
  * cảnh báo chỉ chiếm chỗ PHẦN ĐẦU cột trái, đúng chỗ `ProcessingStepList` đứng ở
  * S-10. Cột phải 344px của khung đó không được dựng lại ở đây: nó là hai tấm
@@ -62,7 +62,7 @@ export function PipelineFailure(props: PipelineFailureProps & { readonly project
 
   return (
     <div className="min-h-screen bg-bg-app">
-      <div className="mx-auto flex max-w-[1280px] flex-col gap-6 p-8">
+      <div className="mx-auto flex max-w-[1344px] flex-col gap-6 p-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Đường dẫn chung: "Dự án" bấm được về danh sách, như ở các màn khác (BUG-546). */}
           <Breadcrumb

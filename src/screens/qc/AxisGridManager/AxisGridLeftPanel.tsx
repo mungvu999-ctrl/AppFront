@@ -72,7 +72,7 @@ const GHOST_TOGGLE_LABEL = 'Hiện mờ tầng dưới';
 const GHOST_TOGGLE_NO_FLOORS = 'Dự án chỉ có một tầng nên chưa có tầng nào để hiện mờ.';
 /** RV1-7: dự án nhiều tầng nhưng chưa tầng nào khác được tải (hoặc chưa có tường). */
 const GHOST_TOGGLE_NOT_LOADED = 'Chưa tải tầng khác hoặc tầng khác chưa có tường, nên chưa có mờ để hiện.';
-const SPACING_COLUMN_TITLE = 'Cách trục kế';
+const SPACING_COLUMN_TITLE = 'Cách trục kế, mm';
 
 /** Dấu gạch ngang chờ cho trục cuối nhóm (`spacingText === null`) — cùng khuôn `ScaleCalibrationMethodReference.tsx`. */
 const MISSING_DISTANCE = '—';
@@ -151,9 +151,9 @@ function AxisGridRow({
         role="option"
         type="button"
       >
-        <span className="w-8 shrink-0 font-mono font-semibold">{row.label}</span>
+        <span className="min-w-6 shrink-0 font-mono font-semibold">{row.label}</span>
         <span className="ml-auto shrink-0 whitespace-nowrap pr-1 font-mono tabular-nums text-text-secondary">
-          {row.spacingText ?? MISSING_DISTANCE}
+          {row.spacingText?.replace(/\s*mm$/u, '') ?? MISSING_DISTANCE}
         </span>
       </button>
       {/* Bút, mắt, xoá nằm trong một cụm không co, hiện rõ khi rê/chọn; xoá màu xám, đỏ khi rê. */}
@@ -270,7 +270,7 @@ function AxisGridGroup({
             Tên trục
             <input
               autoFocus
-              className="h-8 w-16 rounded-md border border-border-default bg-bg-surface px-2 text-[13px] text-text-primary"
+              className="h-8 w-16 rounded-md border border-border-control bg-bg-surface px-2 text-[13px] text-text-primary"
               maxLength={4}
               onChange={(event) => setNewLabel(event.target.value)}
               placeholder="Tự đặt"
@@ -280,7 +280,7 @@ function AxisGridGroup({
           <label className="flex flex-col gap-1 text-[12px] text-text-secondary">
             Cách trục cuối (mm)
             <input
-              className="h-8 w-24 rounded-md border border-border-default bg-bg-surface px-2 text-[13px] text-text-primary"
+              className="h-8 w-24 rounded-md border border-border-control bg-bg-surface px-2 text-[13px] text-text-primary"
               inputMode="decimal"
               onChange={(event) => setNewSpacing(event.target.value)}
               placeholder="Như cũ"

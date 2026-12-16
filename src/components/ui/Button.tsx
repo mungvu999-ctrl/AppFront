@@ -53,14 +53,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
           size,
           iconOnly,
           disabled: isDisabled,
-          className: `${fullWidth ? 'w-full' : ''} ${className ?? ''}`.trim(),
+          className: `${iconOnly ? 'touch-44' : ''} ${fullWidth ? 'w-full' : ''} ${className ?? ''}`.trim(),
         })}
         title={hint}
         {...props}
       >
         {iconOnly ? (
           loading ? (
-            <Loader2 className="h-[18px] w-[18px] shrink-0 animate-spin" />
+            <Loader2 className="h-[18px] w-[18px] shrink-0 animate-spin motion-reduce:animate-none" />
           ) : (
             <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">
               {leadIcon}
@@ -85,7 +85,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
             {/* Visible content */}
             <span className="absolute inset-0 flex items-center justify-center gap-2">
               {loading ? (
-                <Loader2 className="h-[18px] w-[18px] shrink-0 animate-spin" />
+                <Loader2 className="h-[18px] w-[18px] shrink-0 animate-spin motion-reduce:animate-none" />
               ) : (
                 leadIcon && (
                   <span className="flex h-[18px] w-[18px] shrink-0 items-center justify-center">

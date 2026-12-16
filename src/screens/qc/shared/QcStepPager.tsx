@@ -59,7 +59,7 @@ export function QcStepPager({ projectId, floorId, activeStep, stepDone, remainin
   return (
     <div className="flex flex-col gap-1.5" data-testid={compact ? 'qc-step-pager-compact' : 'qc-step-pager'}>
       {compact ? null : (
-        <p className={cn('text-caption', target.reason === null ? 'text-text-secondary' : 'text-state-violation-text')} role="status">
+        <p className={cn('text-caption wrap-anywhere', target.reason === null ? 'text-text-secondary' : 'text-state-violation-text')} role="status">
           {line}
         </p>
       )}

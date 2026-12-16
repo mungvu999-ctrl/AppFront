@@ -13,7 +13,7 @@ export function QcQueueNumber({ n, current = false }: { readonly n: number; read
       aria-hidden="true"
       className={cn(
         'grid h-5 w-5 shrink-0 place-items-center rounded-full text-[12px] font-medium tabular-nums',
-        current ? 'bg-accent text-white' : 'text-text-muted',
+        current ? 'bg-accent text-bg-surface' : 'text-text-muted',
       )}
       data-queue-number={n}
     >

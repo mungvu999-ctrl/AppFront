@@ -139,7 +139,7 @@ export function WallLayerLeftPanel({ panel, extras, queue, queueNumbers, thickne
         ) : (
           <input
             aria-label={CODE_SEARCH_LABEL}
-            className="h-8 min-w-0 flex-1 rounded-md border border-border-default bg-bg-surface px-2 text-body-sm text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
+            className="h-8 min-w-0 flex-1 rounded-md border border-border-control bg-bg-surface px-2 text-body-sm text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
             onChange={(event) => extras.onChangeCodeQuery?.(event.target.value)}
             placeholder={CODE_SEARCH_PLACEHOLDER}
             type="search"

@@ -182,7 +182,7 @@ describe('Quyền — không lùi về vai dự án, không gọi mạng khi kh�
     const { container } = renderScreen(client);
 
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-    expect(screen.queryByText('Chỉ quản trị viên hệ thống xem được model AI.')).toBeNull();
+    expect(screen.queryByText('Chỉ quản trị viên hệ thống xem được mô hình AI.')).toBeNull();
     expect(client.listFamilies).not.toHaveBeenCalled();
   });
 
@@ -191,7 +191,7 @@ describe('Quyền — không lùi về vai dự án, không gọi mạng khi kh�
     const client = makeClient();
     renderScreen(client);
 
-    expect(screen.getByText('Chỉ quản trị viên hệ thống xem được model AI.')).toBeInTheDocument();
+    expect(screen.getByText('Chỉ quản trị viên hệ thống xem được mô hình AI.')).toBeInTheDocument();
     expect(client.listFamilies).not.toHaveBeenCalled();
     expect(client.listVersions).not.toHaveBeenCalled();
   });
@@ -199,7 +199,7 @@ describe('Quyền — không lùi về vai dự án, không gọi mạng khi kh�
   it('403 từ máy chủ → forbidden', async () => {
     renderScreen(makeClient({ listFamilies: async () => wireError(403, 'FORBIDDEN') }));
 
-    expect(await screen.findByText('Chỉ quản trị viên hệ thống xem được model AI.')).toBeInTheDocument();
+    expect(await screen.findByText('Chỉ quản trị viên hệ thống xem được mô hình AI.')).toBeInTheDocument();
   });
 
   it('canManageModels chỉ nhận vai admin', () => {
@@ -356,7 +356,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
       });
     });
     await waitFor(() => {
-      expect(published.at(-1)?.title).toBe('Đã hoàn tác lượt đổi model');
+      expect(published.at(-1)?.title).toBe('Đã hoàn tác lượt đổi mô hình');
     });
     // P2-1: câu nói đúng bản vừa được kích hoạt lại, không phải "quay về đường cổ điển".
     expect(published.at(-1)?.description).toBe('Đã kích hoạt gốc cho nhận diện cửa và đồ nội thất');
@@ -555,7 +555,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
     await chooseFamily('Nhận diện cửa và đồ nội thất');
     fireEvent.click(confirmButton(await openActivateDialog('Huấn luyện lượt 3')));
 
-    expect(await screen.findByText('Chỉ quản trị viên hệ thống xem được model AI.')).toBeInTheDocument();
+    expect(await screen.findByText('Chỉ quản trị viên hệ thống xem được mô hình AI.')).toBeInTheDocument();
   });
 
   it('hoàn tác hỏng → toast báo, không mở lại hộp thoại', async () => {
@@ -581,7 +581,7 @@ describe('Kích hoạt — hộp thoại A9, baseVersion, quay về', () => {
     await waitFor(() => {
       expect(published.at(-1)).toMatchObject({
         description: MODEL_REGISTRY_ERROR_TEXT.busy,
-        title: 'Chưa hoàn tác được lượt đổi model',
+        title: 'Chưa hoàn tác được lượt đổi mô hình',
       });
     });
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -682,7 +682,7 @@ describe('Bảng mã lỗi [2]', () => {
     expect(describeWriteError(error)).toBe(sentence);
   });
 
-  it('đọc: mã lạ → "Không đọc được danh sách model.", không in mã', () => {
+  it('đọc: mã lạ → câu dự phòng, không in mã', () => {
     expect(describeReadError(http(500, 'INTERNAL'))).toBe(MODEL_REGISTRY_ERROR_TEXT.readFallback);
     expect(describeReadError(http(404, 'NOT_FOUND', 'modelVersion'))).toBe(MODEL_REGISTRY_ERROR_TEXT.versionNotFound);
   });

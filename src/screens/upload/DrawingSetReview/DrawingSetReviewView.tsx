@@ -113,8 +113,8 @@ export function DrawingSetReviewView(props: DrawingSetReviewViewProps) {
           <dl className="grid grid-cols-1 gap-x-6 gap-y-1 text-[14px] sm:grid-cols-2">
             {infoRows.map((row) => (
               <div className="flex gap-2" key={row.key}>
-                <dt className="text-text-secondary">{row.label}:</dt>
-                <dd className="min-w-0 text-text-primary">{row.value}</dd>
+                <dt className="shrink-0 text-text-secondary">{row.label}:</dt>
+                <dd className="min-w-0 wrap-anywhere text-text-primary">{row.value}</dd>
               </div>
             ))}
           </dl>

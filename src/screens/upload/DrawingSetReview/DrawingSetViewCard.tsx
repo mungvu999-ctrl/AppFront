@@ -51,7 +51,7 @@ const TEXT = {
 } as const;
 
 const SELECT_CLASS =
-  'h-9 w-full min-w-0 rounded-md border border-border-default bg-bg-surface px-2 text-[14px] text-text-primary ' +
+  'h-11 fine:h-9 w-full min-w-0 rounded-md border border-border-control bg-bg-surface px-2 text-[14px] text-text-primary ' +
   'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ' +
   'disabled:cursor-not-allowed disabled:opacity-60';
 
@@ -92,15 +92,16 @@ export function DrawingSetViewCard({ actions, draft, floors, problem, sourceLabe
     <article
       aria-label={sourceLabel}
       className={cn(
-        'flex h-full flex-col gap-3 rounded-lg border bg-bg-surface p-3',
+        'flex h-full flex-col gap-3 rounded-lg border bg-bg-surface p-3 wrap-anywhere',
         problem === null ? 'border-border-default' : 'border-state-violation',
-        draft.excluded && 'opacity-70',
       )}
     >
       {draft.imageUrl === undefined ? (
         <div className="flex h-40 items-center justify-center rounded-md bg-bg-sunken text-[13px] text-text-secondary">{TEXT.noPreview}</div>
       ) : (
-        <ViewImage alt={`Hình cắt từ ${sourceLabel}`} crop={draft.crop} roof={vm.roof} src={draft.imageUrl} />
+        <div className={cn(draft.excluded && 'opacity-50')}>
+          <ViewImage alt={`Hình cắt từ ${sourceLabel}`} crop={draft.crop} roof={vm.roof} src={draft.imageUrl} />
+        </div>
       )}
       {vm.roof === null ? null : <RoofLinesText roof={vm.roof} />}
       {vm.cropNote === null ? null : <p className="text-[13px] text-text-secondary">{vm.cropNote}</p>}

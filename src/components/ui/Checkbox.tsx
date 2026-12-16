@@ -86,14 +86,14 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
           )}
         >
           {indeterminate ? (
-            <div className="w-2.5 h-0.5 bg-white rounded-full" />
+            <div className="w-2.5 h-0.5 bg-bg-surface rounded-full" />
           ) : (
             <svg
               width="14"
               height="14"
               viewBox="0 0 14 14"
               fill="none"
-              className={cn('text-white transition-opacity duration-120', checked ? 'opacity-100' : 'opacity-0')}
+              className={cn('text-bg-surface transition-opacity duration-120', checked ? 'opacity-100' : 'opacity-0')}
             >
               <motion.path
                 d="M3 7L6 10L11 4"
@@ -113,7 +113,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       {label && (
         <span
           className={cn(
-            'ml-2 min-w-0 select-none',
+            'ml-2 min-w-0 select-none wrap-break-word',
             size === 'sm' ? 'text-[13px] leading-5' : 'text-[15px] leading-6',
             disabled ? 'text-text-muted' : 'text-text-primary'
           )}

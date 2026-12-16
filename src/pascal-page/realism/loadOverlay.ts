@@ -88,7 +88,7 @@ export const PILL_STYLE: Partial<CSSStyleDeclaration> = {
   background: 'var(--pa-surface)',
   boxShadow: 'var(--pa-shadow-float)',
   color: 'var(--pa-text-3)',
-  font: '500 13px/1.4 system-ui, sans-serif',
+  font: '500 13px/1.4 var(--font-barlow)',
   whiteSpace: 'nowrap',
   pointerEvents: 'none',
 };

@@ -21,7 +21,7 @@ export function PageHead({ eyebrow, title, status, next, className, ...props }: 
       <div className="min-w-0">
         <h1 className="text-title text-text-primary">{title}</h1>
         {status && (
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-body text-text-secondary">
+          <div className="mt-2 flex min-h-[22px] flex-wrap items-center gap-x-3 gap-y-2 text-body text-text-secondary">
             {status}
           </div>
         )}

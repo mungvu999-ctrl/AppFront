@@ -256,7 +256,8 @@ function WiredDrawingSet(props: DrawingSetContainerProps) {
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-4 px-8 pb-8 pt-8">
+    <div className="mx-auto flex w-full max-w-[1344px] flex-col gap-4 px-8 pb-8 pt-6">
+      <div className="mb-2">
       <Breadcrumb
         items={[
           { id: 'projects', label: 'Dự án', onClick: () => navigate(ROUTES.dashboard) },
@@ -264,6 +265,7 @@ function WiredDrawingSet(props: DrawingSetContainerProps) {
           { id: 'drawing-sets', label: TITLE },
         ]}
       />
+      </div>
       <PageHead className="mb-0" eyebrow={TITLE} title="Tải cả bộ hồ sơ bản vẽ" />
       <DrawingSetBody flow={flow} gateway={gateway} navigate={navigate} projectId={props.projectId} />
     </div>

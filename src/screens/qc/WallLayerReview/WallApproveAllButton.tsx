@@ -28,7 +28,7 @@ export function WallApproveAllButton({ label, confirmText, onApproveAll }: WallA
       </Button>
       <Modal.Root isOpen={isAsking} onClose={() => setAsking(false)} titleId={TITLE_ID} width={480}>
         <Modal.Header>
-          <span id={TITLE_ID}>Duyệt hết tường?</span>
+          Duyệt hết tường?
         </Modal.Header>
         <Modal.Body className="pb-6">
           <p className="text-sm text-text-primary">{confirmText}</p>

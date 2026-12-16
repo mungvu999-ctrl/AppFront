@@ -2,7 +2,7 @@
  * The dashboard's "Bảng" view: one row per project. Split out of `ProjectDashboard.tsx` once that
  * file crossed R-22's 400-line cap again (mục D), the way the card and the sidebar were.
  *
- * The name column takes what the others leave (`w-full`) but never less than 16rem: at 1024 px it was
+ * The name column takes what the others leave (`w-full`) but never less than 11rem (16rem made the table scroll sideways at 1024–1440): at 1024 px it was
  * squeezed to ~70 px and names broke mid-word (A1 P1). It is one line with an ellipsis and the full name in
  * `title`; "Chi tiết" only shows from `xl` (1280 px). If the columns still need more room, `Table.Root`
  * scrolls sideways with its edge shadow, so the actions column is never cut off.
@@ -82,7 +82,7 @@ export function ProjectTable({ rows, renamingId, renameDraft, renameError, onOpe
               onMenu(project, event.clientX, event.clientY);
             }}
           >
-            <Table.Cell className={`w-full min-w-[16rem] max-w-0 font-medium max-sm:min-w-0 max-sm:max-w-full max-sm:basis-full ${CELL_STACKED}`}>
+            <Table.Cell className={`w-full min-w-44 max-w-0 font-medium max-sm:min-w-0 max-sm:max-w-full max-sm:basis-full ${CELL_STACKED}`}>
               <div className="relative">
                 <h3
                   aria-hidden={renamingId === project.id || undefined}
@@ -120,7 +120,9 @@ export function ProjectTable({ rows, renamingId, renameDraft, renameError, onOpe
               <StackedLabel>Trạng thái</StackedLabel>
               <Badge variant={project.statusVariant}>{project.statusLabel}</Badge>
             </Table.Cell>
-            <Table.Cell className="hidden text-text-secondary xl:table-cell">{project.statsLabel}</Table.Cell>
+            <Table.Cell title={project.statsLabel} className="hidden max-w-44 truncate text-text-secondary xl:table-cell">
+              {project.statsLabel}
+            </Table.Cell>
             <Table.Cell className={`whitespace-nowrap text-text-secondary ${CELL_STACKED}`}>
               <StackedLabel>Tiến độ duyệt</StackedLabel>
               {project.progressLabel}

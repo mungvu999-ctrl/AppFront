@@ -36,7 +36,7 @@ export function ExportPanelHistory({ files, isLoading, canPersistHistory, onDown
         ? {}
         : { actions: <span className="text-[13px] text-text-secondary">{HISTORY_CAPTION}</span> })}
     >
-      <Table.Root>
+      <Table.Root inSection>
         <Table.Header>
           <Table.Row>
             <Table.Head>Tệp</Table.Head>

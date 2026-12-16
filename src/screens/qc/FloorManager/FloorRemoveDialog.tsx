@@ -22,7 +22,7 @@ export function FloorRemoveDialog({ row, onCancel, onConfirm }: FloorRemoveDialo
   return (
     <Modal.Root isOpen={row !== null} onClose={onCancel} titleId={TITLE_ID} width={480}>
       <Modal.Header>
-        <span id={TITLE_ID}>Xoá tầng?</span>
+        Xoá tầng?
       </Modal.Header>
       <Modal.Body className="pb-6">
         <p className="text-sm text-text-primary">

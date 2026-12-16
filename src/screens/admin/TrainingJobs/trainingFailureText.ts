@@ -7,7 +7,7 @@
 const JOB_TEXT = {
   busy: 'Máy huấn luyện bận hoặc mất liên lạc. Tạo lại lượt sau.',
   timeout: 'Chạy quá thời gian cho phép. Thử ít vòng hơn.',
-  lossNotFinite: 'Mất mát không hội tụ. Thử model nền khác hoặc ít vòng hơn.',
+  lossNotFinite: 'Mất mát không hội tụ. Thử mô hình nền khác hoặc ít vòng hơn.',
   datasetBroken: 'Bộ dữ liệu thiếu mẫu hoặc có mẫu hỏng. Chọn phiên bản khác.',
   trainerMissing: 'Máy huấn luyện chưa cài bộ huấn luyện.',
   diskFull: 'Máy huấn luyện hết dung lượng đĩa.',

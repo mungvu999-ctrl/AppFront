@@ -42,7 +42,7 @@ export function CustomThicknessField({
           aria-describedby={isInvalid ? errorId : undefined}
           aria-invalid={isInvalid}
           aria-label={CUSTOM_INPUT_LABEL}
-          className="h-9 min-w-0 flex-1 rounded-md border border-border-default bg-bg-surface px-2 text-[14px] tabular-nums text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="h-9 min-w-0 flex-1 rounded-md border border-border-control bg-bg-surface px-2 text-[14px] tabular-nums text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           inputMode="numeric"
           max={CUSTOM_MAX_MM}
           min={CUSTOM_MIN_MM}
@@ -113,7 +113,7 @@ export function LengthField({
           aria-describedby={error === null ? undefined : errorId}
           aria-invalid={error !== null}
           aria-label={label}
-          className="h-9 min-w-0 flex-1 rounded-md border border-border-default bg-bg-surface px-2 text-[14px] tabular-nums text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="h-9 min-w-0 flex-1 rounded-md border border-border-control bg-bg-surface px-2 text-[14px] tabular-nums text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           inputMode="decimal"
           onBlur={commit}
           onChange={(event) => setText(event.target.value)}

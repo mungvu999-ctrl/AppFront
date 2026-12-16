@@ -53,10 +53,10 @@ export function UnitsTab(props: UnitsTabProps) {
       </div>
 
       <details
-        className="flex flex-col gap-4 rounded-md border border-border-default px-4 py-3"
+        className="rounded-md border border-border-default px-4 py-3"
         open={Boolean(problems.snapToleranceMm || problems.confidenceThreshold || problems.scaleMmPerPx) || undefined}
       >
-        <summary className="cursor-pointer text-[14px] font-medium text-text-secondary">Nâng cao</summary>
+        <summary className="touch-44 cursor-pointer text-[14px] font-medium leading-6 text-text-secondary hover:text-text-primary">Nâng cao</summary>
         <p className="mt-2 text-[13px] text-text-secondary">Chỉ đổi khi máy đọc sai nhiều.</p>
         <div className="mt-3 flex flex-col gap-4">
       {/* G3-10: không truyền min/max cho ô — ô tự chặn thì giá trị sai không tới hook, nên viên lưu vẫn

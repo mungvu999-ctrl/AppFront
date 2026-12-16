@@ -78,7 +78,7 @@ interface AccountBlockProps {
 function AccountBlock({ id, title, description, isLoading, tone, children }: AccountBlockProps) {
   return (
     <Section flush aria-labelledby={id} aria-busy={isLoading ? true : undefined} className="scroll-mt-6">
-      <div className="flex min-h-14 items-center gap-3 border-b border-border-default px-5 py-4">
+      <div className="flex min-h-14 items-center gap-3 border-b border-border-default px-5 py-2">
         <h2
           id={id}
           className={cn(
@@ -102,7 +102,7 @@ function AccountToc({ entries, danger }: { readonly entries: readonly TocEntry[]
       key={id}
       href={`#${id}`}
       className={cn(
-        'flex h-10 items-center gap-2 rounded-md px-3 text-[14px] text-text-primary hover:bg-bg-hover',
+        'flex h-11 fine:h-10 items-center gap-2 rounded-md px-3 text-[14px] text-text-primary hover:bg-bg-hover',
         FOCUS_RING,
       )}
     >
@@ -165,7 +165,7 @@ export function AccountSettings({ vm }: AccountSettingsProps) {
             vm.errorMessage === null ? (
               <>
                 {/* Một chỉ báo: chưa sửa gì thì "Tự lưu khi bạn sửa", có sửa thì trạng thái lưu. */}
-                {isLoading ? null : vm.saveState === 'idle' ? (
+                {isLoading ? <span aria-hidden="true" className="h-8" /> : vm.saveState === 'idle' ? (
                   <Badge variant="verified">Tự lưu khi bạn sửa</Badge>
                 ) : (
                   <SaveIndicator saveState={vm.saveState} label={vm.saveLabel} />

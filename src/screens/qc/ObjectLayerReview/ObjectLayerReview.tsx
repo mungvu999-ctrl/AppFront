@@ -330,7 +330,7 @@ export function ObjectLayerReview(model: ObjectLayerReviewViewProps) {
     return (
       <QcScreenFrame label={SCREEN_ARIA_LABEL}>
         <QcFloorNav {...nav} layer="objects" />
-        <FloorLayerReadFailureScreen failure={model.readFailure} />
+        <FloorLayerReadFailureScreen failure={model.readFailure} hasScreenHeading />
       </QcScreenFrame>
     );
   }

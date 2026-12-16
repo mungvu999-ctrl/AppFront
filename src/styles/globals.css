@@ -7,6 +7,23 @@
 @custom-variant fine (@media (pointer: fine));
 @custom-variant coarse (@media (pointer: coarse));
 
+/* Vùng chạm 44 px trên cảm ứng mà không đổi cỡ nhìn thấy (cùng kỹ thuật với IconButton). Không đặt lên phần tử
+   `absolute`/`fixed` (bị đổi thành `relative`) hay phần tử cắt tràn (`truncate`). */
+@utility touch-44 {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
+}
+
 /* Tailwind 4 đọc cấu hình JS cũ qua `@config`: bảng màu token, `duration-*` sinh từ
    `src/lib/motion/tokens.ts` và các bài test đọc thẳng `tailwind.config.ts` — tệp ấy vẫn là
    nguồn duy nhất, không chép sang `@theme`. `source(none)`: chỉ quét đúng `content` của
@@ -22,17 +39,24 @@
 @font-face { font-family: 'Be Vietnam Pro'; font-style: normal; font-weight: 500; font-display: swap; src: url('/landing/fonts/BeVietnamPro-500-latin.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 /* Ba mặc định v3 mà preflight v4 bỏ, giữ lại để giao diện không đổi: chữ gợi ý xám
-   (#9ca3af, v4 lấy màu chữ 50 %), con trỏ bàn tay trên nút, và đệm 1 px của ô bảng
-   (preflight v4 xoá `padding` của mọi phần tử; v3 để nguyên mặc định của trình duyệt). */
+   (v4 lấy màu chữ 50 %; `--text-muted` đạt 4,5:1, #9ca3af cũ chỉ 2,54:1), con trỏ bàn tay trên nút, và đệm 1 px trên dưới của ô bảng
+   (preflight v4 xoá `padding` của mọi phần tử; hai bên để 0 cho chữ thẳng lề khung). */
 @layer base {
   td,
   th {
-    padding: 1px;
+    padding: 1px 0;
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: #9ca3af;
+    color: var(--text-muted);
+  }
+
+  /* Nơi không tự vẽ vòng tiêu điểm thì theo quy chuẩn: nét mặc định của trình duyệt là màu đen, mất hẳn
+     trên nền tối (1,23:1). Lớp tiện ích `outline-hidden` + `ring-*` của từng component vẫn thắng. */
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 
   button:not(:disabled),
@@ -278,6 +302,7 @@
      thái — verified, attention, violation. Màu thứ tư là thứ A4 tồn tại để chặn.
      ------------------------------------------------------------------------ */
   html.dark {
+    color-scheme: dark; /* thanh cuộn và ô chọn gốc của trình duyệt theo chủ đề */
     /* Bóng đổ trên nền tối phải sâu hơn: một bóng nhạt trên bề mặt tối đọc ra
        là KHÔNG có độ cao, tức là mất hẳn tầng lớp mà bóng tồn tại để nói. */
     --shadow-color-rest: rgba(0, 0, 0, 0.5);
@@ -347,6 +372,7 @@
   }
 
   :root {
+    color-scheme: light;
     --white: #ffffff;
     --black: #000000;
 

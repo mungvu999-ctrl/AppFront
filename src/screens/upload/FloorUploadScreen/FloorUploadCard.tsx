@@ -266,7 +266,7 @@ export function FloorUploadCard({
         {/* Tên + trạng thái trên một dòng, thông số và nút xếp dưới: hàng không vỡ ở 1024/768. */}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex min-w-0 items-center gap-2">
-            <h3 className="truncate text-heading text-text-primary">{row.name}</h3>
+            <h3 className="truncate text-heading text-text-primary" title={row.name}>{row.name}</h3>
             <Badge className="shrink-0" variant={row.statusVariant}>
               {row.status === 'uploading' ? `${row.statusLabel} ${row.percentLabel}` : row.statusLabel}
             </Badge>
@@ -284,7 +284,7 @@ export function FloorUploadCard({
             </span>
           </p>
           {file !== null && (
-            <p className="truncate text-body-sm text-text-secondary">{file.summaryLine}</p>
+            <p className="truncate text-body-sm text-text-secondary" title={file.summaryLine}>{file.summaryLine}</p>
           )}
           {(file === null || isFileBroken) && !isReadOnly && actions.onFilesForFloor !== undefined && (
             <div className="pt-1">

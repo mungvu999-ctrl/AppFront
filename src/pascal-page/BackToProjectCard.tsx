@@ -75,7 +75,7 @@ const FOCUS_OUT = 'outline-2 outline-transparent focus-visible:outline-2 focus-v
 function BackLink({ href, projectName }: Omit<BackToProjectCardProps, 'save'>) {
   return (
     <a
-      {...(projectName !== undefined ? { 'aria-label': `Về dự án: ${projectName}` } : {})}
+      {...(projectName !== undefined ? { 'aria-label': `Về dự án: ${projectName}`, title: projectName } : {})}
       className={`${FOCUS_OUT} inline-flex h-8 max-w-56 shrink-[50] items-center gap-1.5 @min-[1500px]/appbar:max-w-80 rounded-xl border border-[var(--pa-border)] bg-[var(--pa-surface)] px-2.5 font-medium text-[13px] text-[var(--pa-text)] shadow-[var(--pa-shadow-float)] transition-colors duration-120 hover:bg-[var(--pa-sunken)] motion-reduce:transition-none @max-[1200px]/appbar:min-w-8! @max-[1200px]/appbar:px-2`}
       href={href}
     >

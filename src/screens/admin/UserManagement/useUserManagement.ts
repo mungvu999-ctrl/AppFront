@@ -158,7 +158,7 @@ export const COLLAPSE_BREAKPOINT_PX = 1024;
 export const USER_MANAGEMENT_TEXT = {
   breadcrumbAdmin: 'Quản trị',
   breadcrumbUsers: 'Người dùng',
-  backLabel: 'Về bảng điều khiển',
+  backLabel: 'Về trang Dự án',
   neverActive: 'Chưa hoạt động lần nào',
   selfRoleBlocked: 'Bạn không thể tự đổi vai của mình',
   selfDisableBlocked: 'Bạn không thể tự vô hiệu hoá tài khoản của mình',

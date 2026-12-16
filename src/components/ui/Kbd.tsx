@@ -19,7 +19,7 @@ export function Kbd({ children, className = '' }: KbdProps) {
         'rounded-md',
         'bg-bg-sunken',
         'border border-border-default',
-        'font-mono text-[13px] text-text-muted',
+        'font-mono text-[13px] text-text-secondary',
         'select-none',
         'leading-none',
         className,

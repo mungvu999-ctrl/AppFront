@@ -99,10 +99,11 @@ export const EDITOR_EXTRA2_VI = {
     ['{Number.parseFloat(scaledAreaSqM.toFixed(1))}', "{String(Number.parseFloat(scaledAreaSqM.toFixed(1))).replace('.', ',')}"],
   ],
   'nodes/src/shared/construction-length.ts': [
-    ['return `${sign}${rounded}m`', "return `${sign}${String(rounded).replace('.', ',')}m`"],
+    ['return `${sign}${rounded}m`', "return `${sign}${String(rounded).replace('.', ',')} m`"],
   ],
   [`${UI}controls/metric-control.tsx`]: [
     ['{Number(displayValue.toFixed(precision)).toFixed(precision)}', "{Number(displayValue.toFixed(precision)).toFixed(precision).replace('.', ',')}"],
+    ['<span className="ml-[1px] text-muted-foreground">{displayUnit}</span>', '<span className="text-muted-foreground">{"\\u00a0"}{displayUnit}</span>'],
     // QA-34/XS-11: ô đang sửa cũng dấu phẩy ("0,00", trước "0.00"); số gõ có dấu phẩy vẫn đọc đúng ở nhánh dự phòng.
     ['useState(displayValue.toFixed(precision))', "useState(displayValue.toFixed(precision).replace('.', ','))"],
     ['setInputValue(displayValue.toFixed(precision))', "setInputValue(displayValue.toFixed(precision).replace('.', ','))"],
@@ -113,6 +114,7 @@ export const EDITOR_EXTRA2_VI = {
     ['measurementHint(inputValue, spec, {', "measurementHint(inputValue.replace(',', '.'), spec, {"],
   ],
   [`${UI}controls/slider-control.tsx`]: [
+    ['<span className="ml-[1px] text-muted-foreground">{displayUnit}</span>', '<span className="text-muted-foreground">{"\\u00a0"}{displayUnit}</span>'],
     ['{Number(displayValue.toFixed(precision)).toFixed(precision)}', "{Number(displayValue.toFixed(precision)).toFixed(precision).replace('.', ',')}"],
   ],
   [`${UI}floating-level-selector.tsx`]: [

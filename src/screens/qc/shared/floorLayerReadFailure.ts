@@ -20,8 +20,8 @@ import { ROUTES } from '@/routes/paths';
 
 export const FLOOR_MISSING_TITLE = 'Không mở được tầng này';
 /** Câu đầu là `FLOOR_NOT_FOUND_MESSAGE` của `useFloorLayer` — một nguồn cho câu "không còn tồn tại". */
-export const FLOOR_MISSING_DESCRIPTION = `${FLOOR_NOT_FOUND_MESSAGE} Mở Quản lý tầng để chọn một tầng khác.`;
-export const BACK_TO_FLOORS_LABEL = 'Về quản lý tầng';
+export const FLOOR_MISSING_DESCRIPTION = `${FLOOR_NOT_FOUND_MESSAGE} Mở Duyệt tầng để chọn một tầng khác.`;
+export const BACK_TO_FLOORS_LABEL = 'Về Duyệt tầng';
 export const RETRY_READ_LABEL = 'Thử lại';
 
 export interface FloorLayerReadFailure {

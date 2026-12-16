@@ -117,6 +117,18 @@ const MENU_ITEM_CLASS = cn(
   FOCUS_RING,
 );
 
+/** Menu neo theo khung nhìn (bảng có khung cuộn riêng, `absolute` bị cắt ở dòng cuối); thiếu chỗ dưới thì mở lên. */
+function placeRowMenu(details: HTMLDetailsElement): void {
+  const menu = details.lastElementChild;
+  if (!details.open || !(menu instanceof HTMLElement)) return;
+  const at = details.getBoundingClientRect();
+  const opensUp = window.innerHeight - at.bottom < menu.offsetHeight + 8;
+  menu.style.right = `${String(document.documentElement.clientWidth - at.right)}px`;
+  menu.style.top = opensUp ? 'auto' : `${String(at.bottom + 4)}px`;
+  menu.style.bottom = opensUp ? `${String(window.innerHeight - at.top + 4)}px` : 'auto';
+  window.addEventListener('scroll', () => details.removeAttribute('open'), { capture: true, once: true });
+}
+
 function RowActions({ actions, row }: RowActionsProps) {
   if (row.isSelf && (row.removeBlockedReason !== null || row.disableBlockedReason !== null)) {
     return (
@@ -132,14 +144,16 @@ function RowActions({ actions, row }: RowActionsProps) {
 
   // Menu "⋯" gốc (<details>): bấm mục nào thì đóng menu rồi chạy hành động.
   const run = (fn: () => void) => (event: React.MouseEvent<HTMLButtonElement>) => {
-    event.currentTarget.closest('details')?.removeAttribute('open');
+    const details = event.currentTarget.closest('details');
+    details?.removeAttribute('open');
+    details?.querySelector('summary')?.focus(); // hộp thoại mở ra sẽ trả tiêu điểm về đây
     fn();
   };
 
   return (
     <div className="flex justify-end">
       <details
-        className="relative"
+        onToggle={(event) => placeRowMenu(event.currentTarget)}
         // Esc đóng menu và giữ tiêu điểm ở nút ⋯; chặn nổi bọt để không đóng luôn tấm chi tiết (A-01).
         onKeyDown={(event) => {
           if (event.key !== 'Escape' || !event.currentTarget.open) return;
@@ -157,7 +171,7 @@ function RowActions({ actions, row }: RowActionsProps) {
         >
           <span aria-hidden="true">⋯</span>
         </summary>
-        <div className="absolute right-0 z-20 mt-1 flex min-w-40 flex-col rounded-md border border-border-default bg-bg-surface p-1 shadow-lg">
+        <div className="fixed z-20 flex min-w-40 flex-col rounded-md border border-border-default bg-bg-surface p-1 shadow-float">
           {row.canResendInvite && (
             <button
               aria-label={`${RESEND_INVITE_LABEL} lời mời cho ${row.email}`}
@@ -318,7 +332,7 @@ export function UserManagementTable({
 
   if (state === 'loading') {
     return (
-      <Table.Root>
+      <Table.Root inSection>
         <TableHeaderRow withSecondary={withSecondary} />
         <Table.Body>
           <Table.Skeleton columns={withSecondary ? 6 : 3} rows={skeletonRowCount} />
@@ -336,7 +350,7 @@ export function UserManagementTable({
   }
 
   return (
-    <Table.Root>
+    <Table.Root inSection>
       <TableHeaderRow withSecondary={withSecondary} />
       <Table.Body>
         {rows.map((row) => (
@@ -356,7 +370,7 @@ export function UserManagementTable({
                 </span>
                 <div className="flex min-w-0 flex-col">
                   <button
-                    className={cn('min-h-6 text-left font-medium text-text-primary wrap-anywhere', FOCUS_RING)}
+                    className={cn('touch-44 min-h-6 text-left font-medium text-text-primary wrap-anywhere hover:underline', FOCUS_RING)}
                     onClick={() => actions.onSelectUser(row.id)}
                     type="button"
                   >

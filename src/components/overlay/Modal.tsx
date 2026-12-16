@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, forwardRef } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from '../motion';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { X } from 'lucide-react';
@@ -119,7 +120,8 @@ function ModalRoot({
         exit:    { opacity: 0, y: 8, pointerEvents: 'none' as const },
       };
 
-  return (
+  // Portal ra `body`: luật con cháu của khung chứa (vd `[&_button]:w-full` ở chân cột duyệt) không lọt vào hộp thoại.
+  return createPortal(
     <ModalContext.Provider value={{ onClose, titleId }}>
       <AnimatePresence>
         {isOpen && (
@@ -160,7 +162,8 @@ function ModalRoot({
           </div>
         )}
       </AnimatePresence>
-    </ModalContext.Provider>
+    </ModalContext.Provider>,
+    document.body,
   );
 }
 ModalRoot.displayName = 'Modal.Root';

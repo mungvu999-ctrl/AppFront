@@ -64,7 +64,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           {isLoading ? (
             <div className="h-[46px] fine:h-[38px] w-full rounded-lg bg-border-default animate-pulse motion-reduce:animate-none" />
           ) : isReadOnly ? (
-            <div className="flex h-[46px] fine:h-[38px] w-full items-center px-3 text-text-primary">
+            <div className="flex h-[46px] fine:h-[38px] w-full items-center px-[13px] text-base fine:text-sm text-text-primary">
               {prefix && <span className="mr-2 shrink-0 text-text-muted">{prefix}</span>}
               <span className="flex-1 truncate">{props.value as React.ReactNode}</span>
               {suffix && <span className="ml-2 shrink-0 text-caption text-text-secondary">{suffix}</span>}
@@ -93,7 +93,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
                 disabled={disabled}
                 aria-invalid={isError || undefined}
                 className={cn(
-                  'flex-1 h-full min-w-0 bg-transparent px-3 text-text-primary outline-hidden placeholder:text-text-muted',
+                  'flex-1 h-full min-w-0 bg-transparent px-3 text-base fine:text-sm text-text-primary outline-hidden placeholder:text-text-muted',
                   prefix && 'pl-1',
                   suffix && 'pr-1',
                   className

@@ -1230,7 +1230,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
           status,
           // Lượt người dùng huỷ vẫn là `failed` với máy chủ, nhưng chip nói đúng việc đã xảy ra (K-24).
           statusLabel: isCancelledProgress(records[index]?.progress) ? COPY.statusCancelled : STATUS_LABELS[status],
-          isActive: index === focusIndex,
+          isActive: index === focusIndex, isCounting: extractionQueries[index]?.isLoading === true,
           ...(sectionFloorIds.has(upload.floorId) ? { isSection: true as const } : {}),
           ...(objectCount?.scaleMissing === true
             ? { reviewLabel: SCALE_MISSING_LABEL, isScaleMissing: true }
@@ -1244,7 +1244,7 @@ export function useProcessingScreen(options: UseProcessingScreenOptions): Proces
             : {}),
         };
       }),
-    [extractions, floorStatuses, floorUploads, focusIndex, records, sectionFloorIds],
+    [extractionQueries, extractions, floorStatuses, floorUploads, focusIndex, records, sectionFloorIds],
   );
 
   /* ---------------------------------------------------------------------- */

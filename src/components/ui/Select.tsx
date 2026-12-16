@@ -169,6 +169,8 @@ SelectTrigger.displayName = 'Select.Trigger';
 
 /** Khe giữa trigger và menu, và giữa menu và mép khung nhìn. */
 const MENU_GAP_PX = 4;
+/** Trần bề rộng khi nhãn dài hơn nút mở. */
+const MENU_MAX_WIDTH_PX = 360;
 /** Trần chiều cao menu — cùng số với lớp `max-h-[300px]`. */
 const MENU_MAX_PX = 300;
 /** Dưới khoảng này (≈ ba mục) thì bên dưới coi như không đủ chỗ. */
@@ -240,8 +242,9 @@ const SelectContent = forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivEle
             )}
             style={{
               position: 'fixed',
-              left: rect.left,
-              width: rect.width,
+              ...(rect.left > window.innerWidth / 2 ? { right: document.documentElement.clientWidth - rect.right } : { left: rect.left }),
+              minWidth: rect.width,
+              maxWidth: Math.max(rect.width, MENU_MAX_WIDTH_PX),
               zIndex: 9999,
               ...placeMenu(rect),
             }}

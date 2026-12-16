@@ -30,16 +30,20 @@ export interface TableRootProps extends React.HTMLAttributes<HTMLDivElement> {
   sortKey?: string | undefined;
   sortDir?: 'asc' | 'desc' | null | undefined;
   onSort?: ((key: string) => void) | undefined;
+  /** The table fills a `Section` edge to edge: first/last column line up with its 20 px header padding. */
+  inSection?: boolean;
 }
 
-function TableRoot({ className, children, sortKey, sortDir, onSort, style, ...props }: TableRootProps) {
+const IN_SECTION = '[&_tr>:first-child]:pl-5 [&_tr>:last-child]:pr-5';
+
+function TableRoot({ className, children, sortKey, sortDir, onSort, inSection = false, style, ...props }: TableRootProps) {
   const ref = useRef<HTMLDivElement>(null);
   const boxShadow = useScrollEdgeShadow(ref);
 
   return (
     <TableContext.Provider value={{ sortKey, sortDir, onSort }}>
       <div
-        className={twMerge('w-full h-full overflow-auto relative', className)}
+        className={twMerge('w-full h-full overflow-auto relative', inSection && IN_SECTION, className)}
         ref={ref}
         style={boxShadow === undefined ? style : { boxShadow, ...style }}
         {...props}

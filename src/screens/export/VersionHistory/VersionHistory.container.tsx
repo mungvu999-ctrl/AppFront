@@ -209,7 +209,8 @@ function ProjectVersionHistory({ projectId }: { readonly projectId: string }) {
 
   if (project?.id !== projectId) {
     return (
-      <div className="p-6" role="status" aria-label={PROJECT_LOADING_LABEL}>
+      <div className="mx-auto w-full max-w-[1344px] px-4 pt-6 lg:px-8" role="status" aria-label={PROJECT_LOADING_LABEL}>
+        <h1 className="sr-only">Lịch sử phiên bản</h1>
         <Skeleton preset="property-panel" />
       </div>
     );
@@ -218,7 +219,7 @@ function ProjectVersionHistory({ projectId }: { readonly projectId: string }) {
   if (floorId === null) {
     return (
       <div className="p-6">
-        <EmptyState icon={<History aria-hidden="true" />} title={NO_FLOOR_TITLE} description={NO_FLOOR_MESSAGE} />
+        <EmptyState headingLevel="h1" icon={<History aria-hidden="true" />} title={NO_FLOOR_TITLE} description={NO_FLOOR_MESSAGE} />
       </div>
     );
   }

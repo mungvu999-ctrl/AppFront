@@ -697,7 +697,7 @@
     "emptyState": "Chưa có tầng nào có bản vẽ.",
     "noFloors": {
       "title": "Dự án chưa có tầng nào",
-      "description": "Bản vẽ được gán theo tầng. Thêm tầng ở màn Quản lý tầng rồi quay lại đây để tải bản vẽ.",
+      "description": "Bản vẽ được gán theo tầng. Thêm tầng ở màn Duyệt tầng rồi quay lại đây để tải bản vẽ.",
       "action": "Thêm tầng"
     },
     "offlineBanner": "Đang làm việc ngoại tuyến",
@@ -712,7 +712,7 @@
       "missingElevation": "Tầng {{floorName}} chưa nhập cao độ.",
       "duplicateElevation": "Hai tầng {{floor1}} và {{floor2}} có cùng cao độ {{elevation}}.",
       "uploading": "Tầng {{floorName}} đang tải lên bản vẽ.",
-      "noFloors": "Dự án chưa có tầng nào. Thêm tầng ở màn Quản lý tầng trước khi xử lý."
+      "noFloors": "Dự án chưa có tầng nào. Thêm tầng ở màn Duyệt tầng trước khi xử lý."
     },
     "removeAction": {
       "aria": "Xoá bản vẽ {{fileName}}",
@@ -3520,7 +3520,7 @@
       "admin": "Quản trị viên"
     },
     "blockedNotEvaluated": "Chỉ kích hoạt được bản đã đánh giá.",
-    "dialogBody": "Lượt xử lý mới dùng bản này ngay; lượt đang chạy giữ model đã ghim.",
+    "dialogBody": "Lượt xử lý mới dùng bản này ngay; lượt đang chạy giữ mô hình đã ghim.",
     "revertTitle": "Quay về đường cổ điển cho tách lớp tường?",
     "revertBody": "Chuỗi xử lý sẽ tách tường bằng thuật toán cổ điển, không dùng model nào.",
     "dialogWarning": "Bản đang dùng chưa đánh giá xong nên sau khi đổi sẽ chưa kích hoạt lại được.",
@@ -3528,15 +3528,15 @@
     "partial": "{{count}} phiên bản đang chờ hoặc đang đánh giá; chỉ kích hoạt được bản đã đánh giá.",
     "empty": "Họ này chưa có phiên bản nào. Tải trọng số bằng công cụ dòng lệnh, hoặc chờ một lượt huấn luyện xong.",
     "emptyClassic": "Đang dùng đường cổ điển.",
-    "forbidden": "Chỉ quản trị viên hệ thống xem được model AI.",
+    "forbidden": "Chỉ quản trị viên hệ thống xem được mô hình AI.",
     "seedNote": "Số đo trên tập kiểm tổng hợp cố định, không so thẳng với bản huấn luyện.",
     "errors": {
       "notEvaluated": "Bản này chưa đánh giá xong nên chưa kích hoạt được. Bản gốc chỉ được đánh giá khi dịch vụ học máy đã chạy.",
-      "familyMismatch": "Bản này không thuộc họ model đang chọn.",
+      "familyMismatch": "Bản này không thuộc họ mô hình đang chọn.",
       "versionNotFound": "Không tìm thấy phiên bản này.",
-      "familyNotFound": "Không tìm thấy họ model này.",
+      "familyNotFound": "Không tìm thấy họ mô hình này.",
       "busy": "Máy chủ đang bận. Thử lại sau ít phút.",
-      "readFallback": "Không đọc được danh sách model.",
+      "readFallback": "Máy chủ trả về lỗi. Thử lại sau ít phút.",
       "writeFallback": "Chưa kích hoạt được bản này. Thử lại sau."
     }
   },
@@ -3578,7 +3578,7 @@
     "forbidden": "Chỉ quản trị viên hệ thống xem được trang huấn luyện.",
     "errors": {
       "versionNotReady": "Phiên bản này chưa sẵn sàng.",
-      "versionFamilyMismatch": "Phiên bản này không cùng họ model.",
+      "versionFamilyMismatch": "Phiên bản này không cùng họ mô hình.",
       "versionNotFound": "Không tìm thấy phiên bản này.",
       "baseModelMismatch": "Model nền không thuộc họ đã chọn.",
       "epochsInvalid": "Số vòng phải từ 1 đến 300.",
@@ -3596,7 +3596,7 @@
       "navLabel": "Đường dẫn trang",
       "admin": "Quản trị",
       "users": "Người dùng",
-      "backLabel": "Về bảng điều khiển"
+      "backLabel": "Về trang Dự án"
     },
     "role": {
       "admin": "Quản trị",

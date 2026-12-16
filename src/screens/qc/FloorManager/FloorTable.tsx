@@ -93,7 +93,7 @@ const CAPTION_MANUAL = 'Cao độ đang nhập tay.';
 const CAPTION_OVERRIDE = 'Ô ghi "Ghi đè" khác cao độ tính từ các tầng dưới.';
 const COLUMN_WIDTH: Record<string, string> = {
   handle: 'w-10',
-  name: 'w-[22%]',
+  name: 'w-[24%]',
   elevation: 'w-24',
   height: 'w-28',
   progress: '',
@@ -264,6 +264,7 @@ export function FloorTable({
         {...(canEdit ? { action: { label: ADD_FLOOR_LABEL, onClick: onAddFloor } } : {})}
         className="h-full"
         description={emptyNotice ?? ''}
+        headingLevel="h2"
         icon={<div aria-hidden="true" className="h-8 w-8 rounded-full bg-bg-sunken" />}
         title={EMPTY_TITLE}
       />

@@ -192,11 +192,14 @@ export function ProjectCardTile({
         {(project.hasPlan || project.isProcessing === true) && <Badge variant={project.statusVariant}>{project.statusLabel}</Badge>}
         {project.hasPlan && (
           <div className="flex min-w-0 flex-1 items-center gap-2">
-            <div className="h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-bg-sunken">
+            <div className="h-1.5 min-w-6 flex-1 overflow-hidden rounded-full bg-bg-sunken">
               <div className="h-full rounded-full bg-accent" style={{ width: `${String(project.progressRatio * 100)}%` }} />
             </div>
             {/* One way to say it: the count, not the count and a percent too (aesthetic 2.2 #4). */}
-            <span className="shrink-0 text-caption tabular-nums text-text-secondary">{project.progressLabel}</span>
+            {/* Thẻ hẹp 338 px: bỏ "đã duyệt" (chip bên trái đã nói), câu đủ ở `title` — nguyên câu tràn khỏi thẻ 20 px. */}
+            <span title={project.progressLabel} className="shrink-0 text-caption tabular-nums text-text-secondary">
+              {project.progressLabel.replace(' đã duyệt', '')}
+            </span>
           </div>
         )}
       </div>

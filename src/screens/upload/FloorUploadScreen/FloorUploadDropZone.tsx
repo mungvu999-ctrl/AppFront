@@ -84,7 +84,7 @@ export function FloorUploadDropZone({
       </label>
       <input
         accept={model.acceptAttribute}
-        className="sr-only"
+        className="hidden"
         data-testid={FILE_INPUT_TEST_ID}
         id={inputId}
         ref={inputRef}

@@ -108,7 +108,7 @@ export function QcZoomMenu({
           aria-label={COMPARE_LABEL}
           aria-pressed={isComparing}
           className={cn(
-            'flex h-9 items-center gap-1.5 rounded-xl border px-3 text-body-sm font-medium shadow-float focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent',
+            'touch-44 flex h-9 items-center gap-1.5 rounded-xl border px-3 text-body-sm font-medium shadow-float focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent',
             isComparing ? 'border-accent bg-accent-wash text-accent' : 'border-border-default bg-bg-surface text-text-primary hover:bg-bg-hover',
           )}
           onClick={() => setQcCompare(!isComparing)}
@@ -123,7 +123,7 @@ export function QcZoomMenu({
         aria-expanded={open}
         aria-haspopup="true"
         aria-label={`Mức thu phóng ${label}: mở danh sách phóng${viewMode ? ` và chế độ nhìn (đang ${MODES.find((item) => item.key === mode)?.label ?? ''})` : ''}`}
-        className="flex h-9 items-center gap-1 rounded-xl border border-border-default bg-bg-surface px-3 font-mono text-sm text-text-primary shadow-float hover:bg-bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
+        className="touch-44 flex h-9 items-center gap-1 rounded-xl border border-border-default bg-bg-surface px-3 font-mono text-sm text-text-primary shadow-float hover:bg-bg-hover focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-accent"
         onClick={() => setOpen(!open)}
         type="button"
       >

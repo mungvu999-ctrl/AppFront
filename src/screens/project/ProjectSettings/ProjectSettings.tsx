@@ -104,7 +104,7 @@ function GroupBlock({ id, title, children }: GroupBlockProps) {
 
   return (
     <Section flush id={anchor} aria-labelledby={`${anchor}-title`} className="scroll-mt-6">
-      <div className="flex min-h-14 items-center gap-3 border-b border-border-default px-5 py-4">
+      <div className="flex min-h-14 items-center gap-3 border-b border-border-default px-5 py-2">
         <h2
           id={`${anchor}-title`}
           className={cn(
@@ -136,7 +136,7 @@ function SettingsToc(props: ProjectSettingsViewProps) {
         aria-current={isCurrent ? 'true' : undefined}
         onClick={() => props.setActiveTab(tab.id)}
         className={cn(
-          'flex h-10 items-center gap-2 rounded-md px-3 text-[14px] hover:bg-bg-hover',
+          'flex h-11 fine:h-10 items-center gap-2 rounded-md px-3 text-[14px] hover:bg-bg-hover',
           tab.id === 'danger' ? 'text-state-violation-text' : 'text-text-primary',
           isCurrent && 'bg-bg-hover',
           FOCUS_RING,
@@ -207,7 +207,7 @@ export function ProjectSettingsView(props: ProjectSettingsViewProps & { readonly
     <div className="min-h-screen bg-bg-app">
       <div className="mx-auto w-full max-w-[1344px] px-8 pb-12 pt-6">
         {/* N0-05: Dự án › <tên dự án> › Cài đặt dự án. */}
-        <div className="mb-4">
+        <div className="mb-6">
           <Breadcrumb
             items={[
               {
@@ -241,6 +241,8 @@ export function ProjectSettingsView(props: ProjectSettingsViewProps & { readonly
                   </>
                 )}
               </>
+            ) : state === 'loading' ? (
+              <span aria-hidden="true" className="h-8" /> // giữ chỗ chỉ báo lưu: form hiện ra không bị đẩy xuống
             ) : null
           }
         />

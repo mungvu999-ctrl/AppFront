@@ -16,7 +16,7 @@ export function Section({ title, actions, flush = false, className, children, ..
   return (
     <section className={cn('rounded-xl bg-bg-surface shadow-panel', className)} {...props}>
       {(title || actions) && (
-        <div className="flex min-h-14 items-center gap-4 border-b border-border-default px-5 py-4">
+        <div className="flex min-h-14 items-center gap-4 border-b border-border-default px-5 py-2">
           {title && <h2 className="text-heading text-text-primary">{title}</h2>}
           {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
         </div>

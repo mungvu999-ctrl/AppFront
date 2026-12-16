@@ -224,10 +224,11 @@ export function ExportPanel(props: ExportPanelProps) {
       onBackToProject !== undefined ? { action: { label: 'Về dự án', onClick: onBackToProject, variant: 'secondary' as const } } : {};
     return (
       <div className="flex h-full flex-col overflow-y-auto bg-bg-app">
-        <div className="mx-auto flex w-full max-w-[1344px] flex-col gap-6 px-4 pb-6 pt-6 xl:px-8">
+        <div className="mx-auto flex w-full max-w-[1344px] flex-col gap-6 px-4 pb-6 pt-6 lg:px-8">
           {head(false)}
           {status === 'forbidden' ? (
             <EmptyState
+              headingLevel="h2"
               icon={<Lock aria-hidden="true" />}
               title="Không có quyền xuất bản vẽ"
               description={permissionCaption ?? 'Chỉ một số vai trò trong dự án được xuất bản vẽ.'}
@@ -235,6 +236,7 @@ export function ExportPanel(props: ExportPanelProps) {
             />
           ) : (
             <EmptyState
+              headingLevel="h2"
               icon={<FolderOpen aria-hidden="true" />}
               title="Chưa có gì để xuất"
               description="Dự án chưa có bản vẽ nào được xử lý xong. Tải bản vẽ lên, chờ xử lý xong rồi quay lại đây để xuất."
@@ -248,7 +250,7 @@ export function ExportPanel(props: ExportPanelProps) {
 
   return (
     <div className="flex h-full flex-col overflow-y-auto bg-bg-app">
-      <div className="mx-auto flex w-full max-w-[1344px] flex-1 flex-col gap-6 px-4 pb-6 pt-6 xl:px-8">
+      <div className="mx-auto flex w-full max-w-[1344px] flex-1 flex-col gap-6 px-4 pb-6 pt-6 lg:px-8">
         {head(true)}
         <p aria-live="polite" className={announcement === '' ? 'sr-only' : 'text-body text-text-primary'} role="status">
           {announcement}
@@ -278,7 +280,7 @@ export function ExportPanel(props: ExportPanelProps) {
 
         {/* Lưới hai cột từ `lg`: trái = định dạng rồi khối kiểm tra (để cột trái không bỏ trống dưới hai thẻ),
             phải 344 px = phạm vi và tuỳ chọn. Hẹp hơn thì một cột, khối kiểm tra lên đầu (impeccable A4 export-768). */}
-        <div className={cn('grid grid-cols-1 gap-6', !isCollapsed && 'lg:grid-cols-[minmax(0,1fr)_344px] lg:items-start')}>
+        <div className={cn('grid grid-cols-1 gap-6', !isCollapsed && 'lg:grid-cols-[minmax(0,1fr)_344px] lg:grid-rows-[auto_1fr] lg:items-start')}>
           <Section title="Chọn định dạng" className={cn('min-w-0', !isCollapsed && 'lg:col-start-1 lg:row-start-1')}>
             <ExportPanelFormats
               formats={formats}

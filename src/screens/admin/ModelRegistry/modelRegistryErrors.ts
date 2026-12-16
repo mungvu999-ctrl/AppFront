@@ -13,11 +13,11 @@ export const MODEL_REGISTRY_ERROR_TEXT = {
   notEvaluated:
     'Bản này chưa đánh giá xong nên chưa kích hoạt được. Bản gốc chỉ được đánh giá khi dịch vụ học máy đã chạy.',
   formatUnsupported: 'Chỉ kích hoạt được bản định dạng onnx.',
-  familyMismatch: 'Bản này không thuộc họ model đang chọn.',
+  familyMismatch: 'Bản này không thuộc họ mô hình đang chọn.',
   versionNotFound: 'Không tìm thấy phiên bản này.',
-  familyNotFound: 'Không tìm thấy họ model này.',
+  familyNotFound: 'Không tìm thấy họ mô hình này.',
   busy: 'Máy chủ đang bận. Thử lại sau ít phút.',
-  readFallback: 'Không đọc được danh sách model.',
+  readFallback: 'Máy chủ trả về lỗi. Thử lại sau ít phút.',
   writeFallback: 'Chưa kích hoạt được bản này. Thử lại sau.',
 } as const;
 

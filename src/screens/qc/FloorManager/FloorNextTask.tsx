@@ -25,14 +25,15 @@ export function FloorNextTask({ task, onAction }: FloorNextTaskProps) {
       aria-label={EYEBROW}
       className="flex flex-wrap items-center gap-x-8 gap-y-4 rounded-xl bg-bg-surface px-5 py-4 shadow-panel"
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-60 flex-1">
         <p className="text-caption font-medium uppercase tracking-[0.06em] text-text-muted">{EYEBROW}</p>
         <h2 className="mt-1 text-heading text-text-primary">{task.title}</h2>
         <p className="mt-1 text-body text-text-secondary">{task.reason}</p>
       </div>
 
       {task.conditions.length > 0 && (
-        <div className="min-w-[200px]">
+        // Tên tầng dài không được ép cột "Việc tiếp" còn một chữ mỗi dòng.
+        <div className="min-w-[200px] max-w-full wrap-anywhere lg:max-w-[45%]">
           <p className="text-[12px] text-text-secondary">{CONDITIONS_TITLE}</p>
           <ul className="mt-1 flex flex-col gap-0.5 text-[13px] text-text-primary">
             {task.conditions.map((condition) => (

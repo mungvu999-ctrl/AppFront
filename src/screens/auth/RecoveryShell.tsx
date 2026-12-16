@@ -37,13 +37,16 @@ export function RecoveryShell({ title, subtitle, state, children }: RecoveryShel
  */
 // A1 P2 #5: chỗ chờ cố định 132 px làm biểu mẫu thưa. Giờ chỉ giữ chỗ cho MỘT dòng lỗi; câu dài hơn mới đẩy
 // phần dưới — chấp nhận, vì nó chỉ xảy ra sau khi người dùng đã rời ô (blur), không lúc đang gõ.
-export const FIELD_ERROR_SLOT = 'min-h-[96px] fine:min-h-[88px]';
+export const FIELD_ERROR_SLOT = 'min-h-[104px] fine:min-h-[96px]';
+
+/** Ô luôn có câu gợi ý (luật mật khẩu): 16 px dưới câu ấy, không để nó dính nhãn ô sau. */
+export const FIELD_HINT_SLOT = 'min-h-[104px] pb-4 fine:min-h-[96px]';
 
 /**
  * Như {@link FIELD_ERROR_SLOT} nhưng cho câu lỗi BA dòng: thêm một dòng 18. Dành cho ô họ tên của
  * lời mời — `fullNameInvalid` (109 ký tự) xuống ba dòng ở cột 375 px (QA-01c nợ #10).
  */
-export const FIELD_ERROR_SLOT_THREE_LINES = 'min-h-[96px] fine:min-h-[88px]';
+export const FIELD_ERROR_SLOT_THREE_LINES = 'min-h-[104px] fine:min-h-[96px]';
 
 export function RecoveryNoticeStrip({ notice }: { readonly notice: RecoveryNotice | null }) {
   if (notice === null) {

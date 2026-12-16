@@ -13,14 +13,15 @@ const TABS = [
 /** Thanh điều hướng chung cho bốn màn quản trị; liên kết thật nên bấm giữa/Tab đều dùng được. */
 export function AdminNav() {
   return (
-    <nav aria-label="Mục quản trị" className="mx-auto flex w-full max-w-[1280px] gap-1 border-b border-border-default px-8 pt-4 min-[120rem]:max-w-[1440px]">
+    <div className="mx-auto w-full max-w-[1344px] px-8 pt-4">
+      <nav aria-label="Mục quản trị" className="flex gap-1 border-b border-border-default">
       {TABS.map(({ to, label }) => (
         <NavLink
           key={to}
           to={to}
           className={({ isActive }) =>
             cn(
-              '-mb-px border-b-2 px-3 py-2 text-[14px] outline-hidden focus-visible:ring-2 focus-visible:ring-accent',
+              '-mb-px border-b-2 px-3 py-3 fine:py-2 text-[14px] outline-hidden focus-visible:ring-2 focus-visible:ring-accent',
               isActive
                 ? 'border-accent font-semibold text-text-primary'
                 : 'border-transparent text-text-secondary hover:text-text-primary',
@@ -30,6 +31,7 @@ export function AdminNav() {
           {label}
         </NavLink>
       ))}
-    </nav>
+      </nav>
+    </div>
   );
 }

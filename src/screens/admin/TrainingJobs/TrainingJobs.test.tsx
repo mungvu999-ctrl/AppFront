@@ -136,7 +136,7 @@ describe('A11 — bảy trạng thái', () => {
     renderView(TRAINING_JOBS_SCENARIO_COLLAPSED);
 
     expect(screen.getByRole('dialog', { name: 'Chi tiết lượt huấn luyện' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Xem model AI đã tạo' })).toHaveAttribute('href', ROUTES.adminTrainingModels);
+    expect(screen.getByRole('link', { name: 'Xem mô hình AI đã tạo' })).toHaveAttribute('href', ROUTES.adminTrainingModels);
   });
 });
 

@@ -77,7 +77,7 @@ export function StepMarker({ index, isCurrent, state }: { readonly index: number
       aria-hidden="true"
       className={cn(
         'relative flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold',
-        isCurrent ? 'bg-accent text-white' : state === 'done' ? 'bg-state-verified-tint text-state-verified-text' : 'bg-bg-sunken text-text-secondary',
+        isCurrent ? 'bg-accent text-bg-surface' : state === 'done' ? 'bg-state-verified-tint text-state-verified-text' : 'bg-bg-sunken text-text-secondary',
       )}
     >
       {state === 'done' && !isCurrent ? <Check size={12} strokeWidth={3} /> : index + 1}
@@ -232,7 +232,7 @@ export function AppHeader({ accountInitials, accountLabel, showAdmin, notificati
           >
             <summary
               aria-label={project.name === null ? 'Màn khác của dự án' : `${project.name}: màn khác của dự án`}
-              className="flex h-8 min-w-0 cursor-pointer list-none items-center gap-1 rounded-md px-2 text-[13px] hover:bg-bg-sunken [&::-webkit-details-marker]:hidden"
+              className="touch-44 flex h-8 min-w-0 cursor-pointer list-none items-center gap-1 rounded-md px-2 text-[13px] hover:bg-bg-sunken [&::-webkit-details-marker]:hidden"
             >
               {project.name === null ? (
                 <Skeleton preset="block" className="h-4 w-32" aria-label="Đang tải tên dự án" />

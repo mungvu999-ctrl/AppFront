@@ -76,7 +76,7 @@ export const UI_PATCHES = {
     ],
     [
       '<span className="truncate">{getLevelDisplayName(level)}</span>',
-      '<span className="truncate">{getLevelDisplayName(level)}</span>\n            {notBuilt && <span data-level-not-built-tag="" title="Tầng chưa có tỷ lệ nên chưa dựng trong 3D">Chưa dựng</span>}\n            {undrawn && <span data-level-not-built-tag="">Chưa có bản vẽ</span>}\n            {!notBuilt && !undrawn && <LevelReviewTag levelId={level.id} />}',
+      '<span className="truncate" title={getLevelDisplayName(level)}>{getLevelDisplayName(level)}</span>\n            {notBuilt && <span data-level-not-built-tag="" title="Tầng chưa có tỷ lệ nên chưa dựng trong 3D">Chưa dựng</span>}\n            {undrawn && <span data-level-not-built-tag="">Chưa có bản vẽ</span>}\n            {!notBuilt && !undrawn && <LevelReviewTag levelId={level.id} />}',
       1,
     ],
     // 3D-03 (nghiệm thu 02/12): nhãn duyệt của từng tầng (`src/pascal-page/LevelReviewTag.tsx`).
