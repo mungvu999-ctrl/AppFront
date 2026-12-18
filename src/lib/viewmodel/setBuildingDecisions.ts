@@ -20,10 +20,11 @@ export const EMPTY_DECISIONS: BuildingDecisions = { levels: [], roofs: [], picks
 
 export type LevelField = 'elevationMm' | 'heightMm';
 
-/** Tám thông số sửa được của một mái, theo thứ tự hiện trên thẻ mái. */
+/** Chín thông số sửa được của một mái, theo thứ tự hiện trên thẻ mái (dốc phần trên chỉ hiện ở mái Mansard). */
 export const ROOF_FIELDS = [
   'form',
   'pitchDeg',
+  'upperPitchDeg',
   'quarterTurns',
   'eaveElevationMm',
   'ridgeElevationMm',

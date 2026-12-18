@@ -220,6 +220,7 @@ const optionalCell = (
 const ROOF_WRITERS: Readonly<Record<RoofField, (value: number | string) => string>> = {
   form: lookup(ROOF_FORMS),
   pitchDeg: pitchText,
+  upperPitchDeg: pitchText,
   quarterTurns: turnsText,
   eaveElevationMm: elevationText,
   ridgeElevationMm: elevationText,
@@ -252,11 +253,17 @@ function roofRowOf(field: RoofField, measured: Measured | undefined, typed: numb
   return { field, label, lower: label.toLowerCase(), cell: optionalCell(shown, ROOF_WRITERS[field]), isTyped: typed !== undefined, edit };
 }
 
+/** Dạng mái đang hiệu lực (người duyệt chọn, không thì của máy) là Mansard: thẻ mái thêm dòng dốc phần trên. */
+const isMansard = (roof: RoofSpec, decision: RoofDecision | undefined): boolean =>
+  (decision?.form ?? roof.form.value) === 'mansard';
+
 function roofCardOf(roof: RoofSpec, nameOf: (ref: string) => string, decision: RoofDecision | undefined): HouseRoofCard {
   return {
     key: roof.levelRef,
     title: `Mái của ${nameOf(roof.levelRef)}`,
-    rows: ROOF_FIELDS.map((field) => roofRowOf(field, roof[field], decision?.[field])),
+    rows: ROOF_FIELDS.filter((field) => field !== 'upperPitchDeg' || isMansard(roof, decision)).map((field) =>
+      roofRowOf(field, roof[field], decision?.[field]),
+    ),
     isSkipped: decision?.skip === true,
   };
 }
