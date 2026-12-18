@@ -226,6 +226,11 @@ describe('BuildingDecisionsSchema — thân `building` của N59', () => {
     };
 
     expect(BuildingDecisionsSchema.safeParse(edges).success).toBe(true);
+    // NO-995 (AppBack): người duyệt chọn được mái Mansard; dạng lạ vẫn bị từ chối.
+    const mansard = { ...DECISIONS, roofs: [{ levelRef: 'dwv_1', skip: false, form: 'mansard', pitchDeg: 72 }] };
+    expect(BuildingDecisionsSchema.safeParse(mansard).success).toBe(true);
+    const dutch = { ...DECISIONS, roofs: [{ levelRef: 'dwv_1', skip: false, form: 'dutch' }] };
+    expect(BuildingDecisionsSchema.safeParse(dutch).success).toBe(false);
   });
 
   it.each([

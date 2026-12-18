@@ -14,6 +14,7 @@ import { readMmValue, type NumberRead, type RoofField } from './setBuildingDecis
 export const ROOF_FIELD_LABELS: Readonly<Record<RoofField, string>> = {
   form: 'Dạng mái',
   pitchDeg: 'Độ dốc',
+  upperPitchDeg: 'Độ dốc phần trên',
   quarterTurns: 'Hướng mái',
   eaveElevationMm: 'Cốt diềm',
   ridgeElevationMm: 'Cốt đỉnh',
@@ -24,10 +25,14 @@ export const ROOF_FIELD_LABELS: Readonly<Record<RoofField, string>> = {
 
 /** Trường nhập bằng ô số; ba trường còn lại là ô chọn (dạng, vật liệu) và nút xoay (hướng). */
 export type RoofNumberField = Exclude<RoofField, 'form' | 'material' | 'quarterTurns'>;
+type PitchField = 'pitchDeg' | 'upperPitchDeg';
+/** Hai ô độ dốc (sườn, và phần trên của Mansard) nhận độ, phần trăm, tỉ lệ; các ô số còn lại là mm. */
+export const isPitchField = (field: RoofField): field is PitchField =>
+  field === 'pitchDeg' || field === 'upperPitchDeg';
 
 const ROOF_LENGTH_RANGE_MM = { min: 0, max: BUILDING_LIMITS.maxRoofMm } as const;
 const MM_RANGES: Readonly<
-  Record<Exclude<RoofNumberField, 'pitchDeg'>, { readonly min: number; readonly max: number }>
+  Record<Exclude<RoofNumberField, PitchField>, { readonly min: number; readonly max: number }>
 > = {
   eaveElevationMm: HOUSE_ELEVATION_RANGE_MM,
   ridgeElevationMm: HOUSE_ELEVATION_RANGE_MM,
@@ -69,7 +74,7 @@ export function pitchFromText(text: string): number | undefined {
 
 /** Chữ gõ trong ô sửa → số gửi được, hoặc câu báo ngay dưới ô (BE từ chối 422 ngoài khoảng). */
 export function readRoofNumber(field: RoofNumberField, text: string): NumberRead {
-  if (field !== 'pitchDeg') return readMmValue(ROOF_FIELD_LABELS[field], MM_RANGES[field], text);
+  if (!isPitchField(field)) return readMmValue(ROOF_FIELD_LABELS[field], MM_RANGES[field], text);
   const degrees = pitchFromText(text);
 
   if (degrees === undefined) return { problem: PITCH_FORMAT };
@@ -78,10 +83,10 @@ export function readRoofNumber(field: RoofNumberField, text: string): NumberRead
 }
 
 export const isRoofNumberField = (field: RoofField): field is RoofNumberField =>
-  field === 'pitchDeg' || field in MM_RANGES;
+  isPitchField(field) || field in MM_RANGES;
 
 /** Chữ đặt sẵn vào ô sửa cho số đã nhập; `readRoofNumber` đọc lại ra đúng số đó. */
 export const roofTypedText = (field: RoofField, value: number): string =>
-  field === 'pitchDeg'
+  isPitchField(field)
     ? formatNumber(value, { maxFractionDigits: 1, grouping: false })
     : String(value);

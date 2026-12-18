@@ -28,7 +28,7 @@ export const BUILDING_SOURCES = [
 export type BuildingSource = (typeof BUILDING_SOURCES)[number];
 
 export const BUILDING_RULE_LEVELS = ['error', 'warning', 'hint'] as const;
-export const BUILDING_ROOF_FORMS = ['flat', 'shed', 'gable', 'hip'] as const;
+export const BUILDING_ROOF_FORMS = ['flat', 'shed', 'gable', 'hip', 'mansard'] as const;
 export const BUILDING_ROOF_MATERIALS = ['tile', 'metal', 'shingle'] as const;
 
 /** Giới hạn của thân `building` (BE `set_schemas.py`). Nguồn duy nhất phía FE. */
@@ -59,12 +59,13 @@ export const MeasuredSchema = z
   .strict();
 export type Measured = z.infer<typeof MeasuredSchema>;
 
-/** Mái đề xuất cho tầng có hình đại diện `levelRef`; cốt diềm vắng khi tầng chưa có cốt. */
+/** Mái đề xuất cho tầng có hình đại diện `levelRef`; cốt diềm vắng khi tầng chưa có cốt; dốc phần trên chỉ mái Mansard. */
 export const RoofSpecSchema = z
   .object({
     levelRef: idSchema,
     form: MeasuredSchema,
     pitchDeg: MeasuredSchema,
+    upperPitchDeg: MeasuredSchema.optional(),
     quarterTurns: MeasuredSchema,
     eaveElevationMm: MeasuredSchema.optional(),
     overhangMm: MeasuredSchema,
@@ -134,6 +135,7 @@ export const RoofDecisionSchema = z
     skip: z.boolean(),
     form: z.enum(BUILDING_ROOF_FORMS).optional(),
     pitchDeg: z.number().min(0).lt(BUILDING_LIMITS.maxPitchDeg).optional(),
+    upperPitchDeg: z.number().min(0).lt(BUILDING_LIMITS.maxPitchDeg).optional(),
     quarterTurns: z.number().int().min(0).max(BUILDING_LIMITS.maxQuarterTurns).optional(),
     eaveElevationMm: intIn(HOUSE_ELEVATION_RANGE_MM).optional(),
     ridgeElevationMm: intIn(HOUSE_ELEVATION_RANGE_MM).optional(),

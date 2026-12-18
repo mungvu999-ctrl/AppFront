@@ -13,7 +13,7 @@ import { Checkbox } from '@/components/ui/Checkbox';
 import { Radio } from '@/components/ui/Radio';
 import type { HouseRoofCard as HouseRoofCardVm, HouseRoofRow } from '@/lib/viewmodel/setBuilding';
 import type { HouseActions } from '@/lib/viewmodel/setBuildingDecisions';
-import { isRoofNumberField, readRoofNumber } from '@/lib/viewmodel/setBuildingRoofs';
+import { isPitchField, isRoofNumberField, readRoofNumber } from '@/lib/viewmodel/setBuildingRoofs';
 
 import { HouseNumberCell, HouseValue } from './HouseNumberCell';
 
@@ -66,8 +66,8 @@ function RoofRow({ actions, card, row }: RoofRowProps) {
             cell={row.cell}
             clearLabel={`Bỏ số đã nhập cho ${where}`}
             editLabel={`Sửa ${where}`}
-            inputLabel={`${row.label} — ${card.title} (${field === 'pitchDeg' ? TEXT.pitchUnits : TEXT.mm})`}
-            inputMode={field === 'pitchDeg' ? 'text' : 'numeric'}
+            inputLabel={`${row.label} — ${card.title} (${isPitchField(field) ? TEXT.pitchUnits : TEXT.mm})`}
+            inputMode={isPitchField(field) ? 'text' : 'numeric'}
             onSet={change}
             read={(text) => readRoofNumber(field, text)}
             typedText={edit.typedText}

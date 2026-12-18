@@ -201,6 +201,27 @@ describe('houseBlockOf — thẻ mái', () => {
     ]);
   });
 
+  it('AppBack NO-999 — mái Mansard có thêm dòng "Độ dốc phần trên"; người duyệt đổi sang dạng khác thì dòng đó ẩn', () => {
+    const mansard = {
+      levelRef: 'v1',
+      form: measured('mansard', 'section'),
+      pitchDeg: measured(72, 'roofPlan'),
+      upperPitchDeg: measured(0.6, 'roofPlan'),
+      quarterTurns: measured(0, 'convention', 0.6),
+      overhangMm: measured(0, 'convention', 0.4),
+    };
+    const rowsOf = (decisions = EMPTY_DECISIONS) =>
+      houseBlockOf(proposal({ roofs: [mansard] }), NAMES, decisions).roofs[0]?.rows.map((row) => [row.label, row.cell?.text]);
+
+    expect(rowsOf()?.slice(0, 3)).toEqual([
+      ['Dạng mái', 'Mái Mansard'],
+      ['Độ dốc', '72°'],
+      ['Độ dốc phần trên', '0,6°'],
+    ]);
+    const gable = { ...EMPTY_DECISIONS, roofs: [{ levelRef: 'v1', skip: false, form: 'gable' as const }] };
+    expect(rowsOf(gable)?.map(([label]) => label)).not.toContain('Độ dốc phần trên');
+  });
+
   const machineRoof = {
     levelRef: 'v2',
     form: measured('gable', 'roofPlan'),
@@ -229,6 +250,7 @@ describe('houseBlockOf — thẻ mái', () => {
           { value: 'shed', label: 'Mái một dốc' },
           { value: 'gable', label: 'Mái hai dốc' },
           { value: 'hip', label: 'Mái bốn dốc' },
+          { value: 'mansard', label: 'Mái Mansard' },
         ],
       },
     });
