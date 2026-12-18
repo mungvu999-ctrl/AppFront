@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import ReactDOM from 'react-dom/client';
-import { RouterProvider } from 'react-router-dom';
+import { RouterProvider, type RouteObject } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 
 import { MotionProvider } from './components/motion';
@@ -9,6 +9,7 @@ import { ThemeSync } from './hooks/useTheme';
 import { queryClient } from './lib/query/queryClient';
 import { installFeatureFlagDevPanel } from './lib/telemetry/flags';
 import { router } from './routes';
+import { preloadFirstScreen } from './routes/lazyScreens';
 import { NotificationHostLazy as NotificationHost } from './components/feedback/NotificationHost.lazy';
 import './styles/globals.css';
 
@@ -71,7 +72,7 @@ void import('./lib/telemetry/clientErrors').then(({ installClientErrorReporting 
  * development build. `/` is the real dashboard route, `ProjectDashboardRoute`
  * (`src/screens/dashboard/ProjectDashboard/ProjectDashboard.container.tsx`).
  */
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const renderApp = (): void => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <MotionProvider>
@@ -85,3 +86,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </QueryClientProvider>
   </React.StrictMode>,
 );
+
+// Màn công khai ở URL mở trang: chờ chunk của nó rồi mới vẽ, để không qua vỏ chờ + nhịp hãm 300 ms
+// của Suspense — xem `preloadFirstScreen` (`routes/lazyScreens.ts`).
+// `router` đã khớp sẵn URL lúc tạo; kiểu của `state.matches` là bản không-React nên phải ép về `RouteObject`.
+const firstScreen = router.state.matches.map((match) => (match.route as RouteObject).element);
+void preloadFirstScreen(firstScreen, window.location.pathname).then(renderApp);

@@ -25,7 +25,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { Navigate, matchPath, useLocation } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 
 import { AlertCircle, Loader2, WifiOff } from 'lucide-react';
 
@@ -45,7 +45,8 @@ import type { SessionStatus } from '@/lib/auth/types';
 import { cssDurationMs } from '@/lib/motion/tokens';
 
 import { ConnectionStrip } from './ConnectionStrip';
-import { DEV_PUBLIC_ROUTE_PATTERNS, PUBLIC_ROUTE_PATTERNS, ROUTES } from './paths';
+import { ROUTES } from './paths';
+import { matchesPublicRoute } from './publicRoutes';
 
 export interface SessionGateProps {
   /** Màn con. Chỉ được vẽ khi cổng mở. */
@@ -299,15 +300,6 @@ export function SessionGate({
       <OfflineBanner />
     </>
   );
-}
-
-/** Đường hiện tại có phải một màn ai cũng vào được không. */
-function matchesPublicRoute(pathname: string): boolean {
-  const patterns: readonly string[] = import.meta.env.DEV
-    ? [...PUBLIC_ROUTE_PATTERNS, ...DEV_PUBLIC_ROUTE_PATTERNS]
-    : PUBLIC_ROUTE_PATTERNS;
-
-  return patterns.some((path) => matchPath({ path, end: true }, pathname) !== null);
 }
 
 /**
