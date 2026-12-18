@@ -28,7 +28,7 @@ export const BUILDING_SOURCES = [
 export type BuildingSource = (typeof BUILDING_SOURCES)[number];
 
 export const BUILDING_RULE_LEVELS = ['error', 'warning', 'hint'] as const;
-export const BUILDING_ROOF_FORMS = ['flat', 'shed', 'gable', 'hip'] as const;
+export const BUILDING_ROOF_FORMS = ['flat', 'shed', 'gable', 'hip', 'mansard'] as const;
 export const BUILDING_ROOF_MATERIALS = ['tile', 'metal', 'shingle'] as const;
 
 /** Giới hạn của thân `building` (BE `set_schemas.py`). Nguồn duy nhất phía FE. */

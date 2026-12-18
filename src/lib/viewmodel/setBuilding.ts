@@ -175,6 +175,7 @@ const ROOF_FORMS: ReadonlyMap<string, string> = new Map([
   ['shed', 'Mái một dốc'],
   ['gable', 'Mái hai dốc'],
   ['hip', 'Mái bốn dốc'],
+  ['mansard', 'Mái Mansard'],
 ]);
 const UNIT_SYSTEMS: ReadonlyMap<string, string> = new Map([
   ['metric', 'Hệ mét'],

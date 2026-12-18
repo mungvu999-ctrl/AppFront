@@ -229,6 +229,7 @@ describe('houseBlockOf — thẻ mái', () => {
           { value: 'shed', label: 'Mái một dốc' },
           { value: 'gable', label: 'Mái hai dốc' },
           { value: 'hip', label: 'Mái bốn dốc' },
+          { value: 'mansard', label: 'Mái Mansard' },
         ],
       },
     });
