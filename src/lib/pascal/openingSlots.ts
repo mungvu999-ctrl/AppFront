@@ -13,7 +13,7 @@ export const WINDOW_SLOTS = { frame: 'library:preset-white', glass: 'scene:mat_a
 /**
  * Cánh gỗ, khuôn trắng cùng khung cửa sổ, tay nắm đồng. Không khai thì Pascal lấy `preset-softwhite` cho cả
  * cánh lẫn khuôn (`door-system.tsx`), gần trùng màu tường nên cửa đọc ra là một tấm tường hé (can01, 15/12).
- * shortcut: gỗ cố định cho mọi phong cách; cần cửa theo phong cách thì đưa vào `SceneStyle` như sàn.
+ * Đây là mặc định trước K19 (`DEFAULT_EXTERIOR`); phong cách khai cửa riêng ở `SceneStyle.exterior`.
  */
 export const DOOR_SLOTS = {
   panel: 'library:wood-woodfine1',

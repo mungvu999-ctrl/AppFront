@@ -96,7 +96,7 @@ export const RENDER_LOOK_PALETTE = {
   clayGlazing: '#c9d4d8',
 } as const;
 
-// Màu phẳng của 5 phong cách cảnh (`sceneStyles.ts`): sơn tường, tủ bếp, sứ, chậu cây, ánh đèn.
+// Màu phẳng của 6 phong cách cảnh (`sceneStyles.ts`): sơn tường, tủ bếp, sứ, chậu cây, ánh đèn.
 // Tường ngoài xám của ấm áp/tối giản sẫm hơn (than xám) để khối nhà kiểu dollhouse đọc rõ.
 export const STYLE_PALETTE = {
   // Dáng A (docs/blender-vs-editor/BAO-CAO.md §2): trắng ngà #f5f3ef chiếm ~65 % khung, ảnh nhạt và phẳng;
@@ -116,6 +116,12 @@ export const STYLE_PALETTE = {
   sangTrongWall: '#7d756c',
   sangTrongExterior: '#3a3735',
   sangTrongCabinet: '#26282b',
+  // Đông Dương (K19, ảnh bìa căn 04): vôi vàng đất ngoài, vôi kem trong, phào ngà, gỗ nâu sẫm, sắt rèn.
+  dongDuongWall: '#efe6d2',
+  dongDuongExterior: '#c9a45c',
+  dongDuongTrim: '#e9e0cb',
+  dongDuongWood: '#5a3a26',
+  dongDuongIron: '#2a2623',
   ceramicWhite: '#f3f3f1',
   ceramicIvory: '#ece4d6',
   potTerracotta: '#b0643f',
@@ -151,4 +157,6 @@ export const UPHOLSTERY_PALETTE = {
   toiGianBedding: '#ebe9e5',
   sangTrong: '#2f2d2c',
   sangTrongBedding: '#d8d3cc',
+  dongDuong: '#d6c7a6',
+  dongDuongBedding: '#eee6d6',
 } as const;

@@ -134,6 +134,8 @@ const KIND_OF_NODE_TYPE: Readonly<Record<PascalNodeType, EntityKind | null>> = {
   'stair-segment': 'furniture',
   roof: 'roof',
   'roof-segment': 'roof',
+  // Lan can phong cách sinh ra (K19, `fence_DRESS-…`): không phải đối tượng của bản vẽ.
+  fence: null,
 };
 
 /** Tên tiếng Việt của từng loại, cho câu mô tả trong nhật ký hoạt động. */

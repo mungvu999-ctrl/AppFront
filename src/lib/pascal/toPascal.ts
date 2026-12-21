@@ -45,6 +45,7 @@ import { applyBuildx } from '@/pascal-page/realism/buildx';
 import { EXTERIOR_SKIRTING, isDetailsEnabled } from '@/pascal-page/realism/details';
 
 import { designAdditionsOf } from './designStyles';
+import { ARCADE_COLUMN_MM, ARCADE_END_GAP_MM, arcadeArchOf, arcadeBaysOf, isArcadePier, isArcadeWall } from './arcade';
 import { applyFloorTransforms, floorDisplayTransformsOf, type StackShift } from './floorAlignment';
 import {
   CATALOG_MODELS,
@@ -59,7 +60,6 @@ import { libRoles2Apply, libRoles2LampOf } from './libraryRoles2';
 import { loggiaOpenSpansOf } from './loggiaRailing';
 import { isAutoFaced, orientDetectedFurniture } from './orientDetected';
 import { roofNodesOf } from './roofs';
-import { DOOR_SLOTS, WINDOW_SLOTS } from './openingSlots';
 import { insideOutline, swingDirectionOf } from './swingDirection';
 import {
   ceilingNodesOf,
@@ -83,7 +83,8 @@ import {
   UNCONFIRMED_MATERIAL_REF,
   wallDressingOf,
 } from './sceneDressing';
-import { SCENE_STYLE_MATERIALS, sceneStyleOf, type SceneStyle } from './sceneStyles';
+import { exteriorOf, SCENE_STYLE_MATERIALS, sceneStyleOf, type SceneStyle } from './sceneStyles';
+import { railingFenceOf, windowLookOf, withLoggiaFacade, withStyleTrim } from './styleExterior';
 import { stairLinksOf, stairNodesOf } from './stairs';
 import { dressingOf, hostTopMm } from './sceneDressingRules';
 import { furnishEmptyRooms } from './sceneFurnish';
@@ -144,6 +145,7 @@ import {
 import type {
   AppFrontOrigin,
   PascalDoorNode,
+  PascalFenceNode,
   PascalItemNode,
   PascalLevelNode,
   PascalNode,
@@ -511,6 +513,7 @@ const OPEN_RAILING_THICKNESS_MM = 100;
 /**
  * Lan can kính 1,4 m thay chỗ tường bao lô gia, chỉ ở hiển thị: node tường thật giữ nguyên số đo
  * (lượt về đọc `height` của tường) nhưng ẩn; lan can là đồ sinh ra `DRESS-`, chỉ lưu khi người dùng sửa (thành đồ thật) hoặc xoá (`dressingOff`).
+ * Phong cách khai `railing` (K19): lan can thanh đứng `fence` thay kính (`styleExterior.railingFenceOf`), `ground` = tầng thấp nhất.
  */
 const railingNodeOf = (
   {
@@ -523,7 +526,10 @@ const railingNodeOf = (
   levelNodeId: PascalNodeId,
   levelHeightMm: number,
   style: SceneStyle,
-): PascalItemNode => {
+  ground: boolean,
+): PascalItemNode | PascalFenceNode => {
+  const fence = railingFenceOf({ anchor, start, end }, levelNodeId, style, ground);
+  if (fence !== null) return fence;
   const length = Math.hypot(end.x - start.x, end.y - start.y);
   const half = { x: length / 2, y: thicknessMm / 2 };
   const node = itemNodeOf(
@@ -585,7 +591,7 @@ const wallNodeOf = (
   children: readonly PascalNodeId[],
   style: SceneStyle,
   rooms: readonly Room[],
-): PascalWallNode => ({
+): PascalWallNode => withStyleTrim(withLoggiaFacade({
   object: 'node',
   id: toPascalId('wall', wall.id),
   type: 'wall',
@@ -608,7 +614,7 @@ const wallNodeOf = (
       styleSlots: wallDressingOf({ kind: wall.kind, heightMm: wall.heightMm }, style).slots,
     }),
   },
-});
+}, wall, rooms, style), style);
 
 /**
  * Vị trí ô mở trong hệ toạ độ của tường.
@@ -710,6 +716,8 @@ export const openingNodeOf = (
   opening: Opening,
   wallNodeId: PascalNodeId,
   swingDirection: 'inward' | 'outward' = 'inward',
+  style: SceneStyle = sceneStyleOf(undefined),
+  facesOut = false,
 ): PascalDoorNode | PascalWindowNode => {
   const shared = {
     object: 'node',
@@ -725,8 +733,8 @@ export const openingNodeOf = (
   } as const;
 
   return opening.kind === 'door'
-    ? { ...shared, type: 'door', ...doorLeafOf(opening, swingDirection), slots: DOOR_SLOTS }
-    : { ...shared, type: 'window', ...windowStyleOf(opening), slots: WINDOW_SLOTS };
+    ? { ...shared, type: 'door', ...doorLeafOf(opening, swingDirection), slots: exteriorOf(style).doorSlots }
+    : { ...shared, type: 'window', ...windowStyleOf(opening), ...windowLookOf(opening, style, facesOut) };
 };
 
 /* -------------------------------------------------------------------------- */
@@ -1332,16 +1340,43 @@ export const toPascalScene = (
   /* Tường trôi ngoài nhà: node vẫn có (thiếu = lượt lưu đọc thành xoá) nhưng ẩn, và không vào
      `builtWalls` để không ảnh hưởng bày đồ, cửa, khung bóng. */
   const orphanWalls = orphanWallIds(graph);
+  const groundLevelId = [...graph.levels].sort((a, b) => a.elevationMm - b.elevationMm)[0]?.id;
   const addRailing = (
     span: Parameters<typeof railingNodeOf>[0],
     levelNodeId: PascalNodeId,
     levelHeightMm: number,
     hostId: string,
   ): void => {
-    const rail = railingNodeOf(span, levelNodeId, levelHeightMm, style);
+    const rail = railingNodeOf(span, levelNodeId, levelHeightMm, style, span.levelId === groundLevelId);
     if (offIds.has(bodyOfPascalId(rail.id))) return;
     nodes[rail.id] = withFields(rail, { [PROV_FIELD]: provenanceOf('railing', hostId) });
     adopt(levelNodeId, rail.id);
+  };
+  /* K19 L3 — hiên vòm (`arcade.ts`): tường gốc ẩn như tường lan can; tường dày 450 `DRESS-arcade-` mang các ô vòm
+     không cánh (cột = phần tường giữa hai vòm), lan can mỗi nhịp trừ nhịp lối đi. Dựng lại mỗi lần nạp, không lưu.
+     shortcut: dời/sơn hiên vòm trong Pascal không lưu, tải lại về như cũ; cần sửa được thì đưa hiên vào hợp đồng bản vẽ. */
+  const arcadeWalls = exteriorOf(style).arcade ? graph.walls.filter((w) => isArcadeWall(w, graph.walls, graph.rooms)) : [];
+  const addArcade = (wall: Wall, levelNodeId: PascalNodeId, levelHeightMm: number): void => {
+    const { start, end } = wall.centreline;
+    const length = Math.hypot(end.x - start.x, end.y - start.y);
+    const at = (mm: number) => ({ x: start.x + ((end.x - start.x) * mm) / length, y: start.y + ((end.y - start.y) * mm) / length });
+    const id = `${GENERATED_DRESS_PREFIX}arcade-${wall.id}`;
+    const bays = arcadeBaysOf(length, graph.openings.filter((o) => o.wallId === wall.id));
+    const arches = bays.map((bay, i): PascalDoorNode => {
+      const { heightMm, archHeightMm } = arcadeArchOf(bay.endMm - bay.startMm, wall.heightMm);
+      const arch = { id: `${id}-${i}`, kind: 'door', offsetMm: bay.startMm - ARCADE_END_GAP_MM, widthMm: bay.endMm - bay.startMm, heightMm, sillHeightMm: 0, swing: 'fixed', confidence: 1, source: 'human', reviewed: true };
+      return { ...openingNodeOf(arch as Opening, toPascalId('wall', id)), openingShape: 'arch', archHeight: metresOf(archHeightMm) } as PascalDoorNode;
+    });
+    const centreline = { start: at(ARCADE_END_GAP_MM), end: at(length - ARCADE_END_GAP_MM) };
+    const built = wallNodeOf({ ...wall, id: id as Wall['id'], thicknessMm: millimetres(ARCADE_COLUMN_MM), centreline }, 0, levelNodeId, arches.map((a) => a.id), style, graph.rooms);
+    nodes[built.id] = { ...built, name: 'Hiên vòm' };
+    adopt(levelNodeId, built.id);
+    for (const arch of arches) nodes[arch.id] = arch;
+    bays.forEach((bay, i) => {
+      if (bay.passage) return;
+      const span = { anchor: `arcade-${wall.id}-${i}`, levelId: wall.levelId, start: at(bay.startMm), end: at(bay.endMm), thicknessMm: OPEN_RAILING_THICKNESS_MM };
+      addRailing(span, levelNodeId, levelHeightMm, wall.id);
+    });
   };
 
   for (const wall of graph.walls) {
@@ -1413,16 +1448,17 @@ export const toPascalScene = (
     }
 
     builtWalls.push(wall);
-    const railing = isLoggiaRailing(
-      wall,
-      graph.rooms,
-      graph.openings.some((o) => o.wallId === wall.id),
-    );
-    nodes[node.id] = railing ? { ...node, visible: false } : node;
+    const arcade = arcadeWalls.includes(wall);
+    const railing =
+      !arcade &&
+      isLoggiaRailing(wall, graph.rooms, graph.openings.some((o) => o.wallId === wall.id)) &&
+      !isArcadePier(wall, arcadeWalls);
+    nodes[node.id] = railing || arcade ? { ...node, visible: false } : node;
     wallNodeIdOf.set(wall.id, node.id);
     adopt(levelNodeId, node.id);
     const levelHeightMm = levelHeightMmOf.get(wall.levelId);
-    if (railing && levelHeightMm !== undefined) {
+    if (arcade && levelHeightMm !== undefined) addArcade(welded ?? wall, levelNodeId, levelHeightMm);
+    else if (railing && levelHeightMm !== undefined) {
       const source = welded ?? wall;
       addRailing(
         {
@@ -1461,7 +1497,8 @@ export const toPascalScene = (
     }
 
     const wall = builtWallOf.get(opening.wallId);
-    const node = openingNodeOf(opening, wallNodeId, swingDirectionOf(opening, wall, graph.rooms));
+    const facesOut = wall !== undefined && wallSidesOf(wall, graph.rooms).frontSide !== undefined;
+    const node = openingNodeOf(opening, wallNodeId, swingDirectionOf(opening, wall, graph.rooms), style, facesOut);
 
     builtOpenings.push(opening);
     nodes[node.id] = node;
@@ -1532,6 +1569,12 @@ export const toPascalScene = (
     if (room.usage !== 'loggia' || levelNodeId === undefined || levelHeightMm === undefined)
       continue;
     for (const { key, start, end } of loggiaOpenSpansOf(room, builtWalls, graph.rooms)) {
+      // Mép hở đủ dài, hai đầu tựa tường: hiên vòm như mép có tường bao (`isArcadeWall` trên một tường ảo).
+      const edge = { id: `${room.id}-${key}`, levelId: room.levelId, kind: 'envelope', thicknessMm: OPEN_RAILING_THICKNESS_MM, heightMm: levelHeightMm, centreline: { start, end } } as unknown as Wall;
+      if (exteriorOf(style).arcade && isArcadeWall(edge, graph.walls, graph.rooms)) {
+        addArcade(edge, levelNodeId, levelHeightMm);
+        continue;
+      }
       addRailing(
         {
           anchor: `${room.id}-${key}`,
@@ -2106,7 +2149,7 @@ export const toPascalScene = (
       continue;
     }
 
-    const built = roofNodesOf(roof, levelNodeId);
+    const built = roofNodesOf(roof, levelNodeId, style);
 
     if (typeof built === 'string') {
       skipped.push(skip(roof.id, 'mái', built));

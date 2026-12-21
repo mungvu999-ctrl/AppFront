@@ -40,6 +40,10 @@
 
 import type { DataSource } from '@/domain/spatial/types';
 
+import type { PascalFenceNode, PascalWallTrim } from './typesExterior';
+
+export type { PascalFenceNode, PascalWallTrim, PascalWallTrimProfile } from './typesExterior';
+
 /** Id một node trong cảnh Pascal, ví dụ `wall_W-WALL0010`. */
 export type PascalNodeId = string;
 
@@ -86,7 +90,7 @@ export interface PascalMetadata {
 }
 
 /** Phần mọi node Pascal đều có (`schema/base.js`). */
-interface PascalNodeCommon {
+export interface PascalNodeCommon {
   readonly object: 'node';
   readonly id: PascalNodeId;
   readonly parentId: PascalNodeId | null;
@@ -166,20 +170,8 @@ export interface PascalWallNode extends PascalNodeCommon {
   readonly slots?: Readonly<Record<string, string>>;
   readonly skirting?: PascalWallTrim;
   readonly crown?: PascalWallTrim;
-}
-
-export type PascalWallTrimProfile = 'flat' | 'bevel' | 'triangle' | 'cove' | 'bullnose' | 'base-modern' | 'crown-cove';
-
-/** `WallTrimConfig` của Pascal (`core/src/schema/nodes/wall.ts`), mọi trường khai đủ. */
-export interface PascalWallTrim {
-  readonly enabled: boolean;
-  readonly sides: 'interior' | 'exterior' | 'both';
-  readonly height: number;
-  readonly proud: number;
-  /** `WallTrimProfile` của Pascal; mặc định trong nhà: len `base-modern`, phào trần `crown-cove` (vòng 4). */
-  readonly profile: PascalWallTrimProfile;
-  /** Cỡ riêng mặt ngoài (thêm bởi scripts/realism/r9u-skirt-sides.mjs); thiếu = như mặt trong. */
-  readonly exterior?: { readonly height: number; readonly proud: number; readonly profile: PascalWallTrimProfile };
+  /** Nẹp ngang; K19 làm đai tầng mặt ngoài (`styleExterior.withStyleTrim`), `offsetY` = cao độ đáy nẹp (m). */
+  readonly chairRail?: PascalWallTrim & { readonly offsetY: number };
 }
 
 /**
@@ -196,6 +188,9 @@ interface PascalOpeningBase extends PascalNodeCommon {
   readonly height: number;
   /** Vật liệu theo khe (cửa đi `panel`/`frame`/`hardware`, cửa sổ `frame`/`glass`), tham chiếu `library:`/`scene:`. */
   readonly slots?: Readonly<Record<string, string>>;
+  /** Dáng ô (K19): `arch` = đầu vòm cao `archHeight` (m); vắng = chữ nhật. */
+  readonly openingShape?: 'rectangle' | 'arch';
+  readonly archHeight?: number;
 }
 
 export interface PascalDoorNode extends PascalOpeningBase {
@@ -218,7 +213,8 @@ export interface PascalDoorNode extends PascalOpeningBase {
 export interface PascalWindowNode extends PascalOpeningBase {
   readonly type: 'window';
   readonly openingKind?: 'window' | 'opening';
-  readonly windowType?: 'fixed' | 'sliding' | 'casement';
+  /** `louvered` = cửa chớp lật (K19, phong cách có `shutters`); lượt về giữ `swing` đã lưu. */
+  readonly windowType?: 'fixed' | 'sliding' | 'casement' | 'louvered';
   readonly casementStyle?: 'single' | 'french';
   readonly hingesSide?: 'left' | 'right';
 }
@@ -426,7 +422,8 @@ export type PascalNode =
   | PascalStairNode
   | PascalStairSegmentNode
   | PascalRoofNode
-  | PascalRoofSegmentNode;
+  | PascalRoofSegmentNode
+  | PascalFenceNode;
 
 /** Loại node AppFront viết ra, đọc từ chính hợp trên. */
 export type PascalNodeType = PascalNode['type'];

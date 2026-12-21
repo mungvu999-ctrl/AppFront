@@ -31,7 +31,7 @@ export const PROJECT_BUILDING_TYPES = [
 export const PROJECT_LENGTH_UNITS = ['mm', 'm'] as const;
 
 /** FE3D-B2 — kiểu cảnh 3D của dự án; khớp `SCENE_STYLE_IDS` (`lib/pascal/sceneStyles.ts`). */
-export const PROJECT_SCENE_STYLES = ['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi'] as const;
+export const PROJECT_SCENE_STYLES = ['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi', 'dong-duong'] as const;
 
 /**
  * `notes` vắng nghĩa là rỗng — F-07 không gửi `''`, nên `.min(1)`.
