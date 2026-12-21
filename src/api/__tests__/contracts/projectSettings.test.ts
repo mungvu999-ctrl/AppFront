@@ -3,6 +3,7 @@ import type { z } from 'zod';
 
 import {
   PROJECT_BUILDING_TYPES,
+  PROJECT_HOUSE_TYPES,
   PROJECT_LENGTH_UNITS,
   PROJECT_SCENE_STYLES,
   ProjectSettingsBodySchema,
@@ -114,6 +115,17 @@ describe('ProjectSettingsBodySchema', () => {
     expect(ProjectSettingsBodySchema.parse({ ...fullBody, sceneStyle: 'go-am' })).toStrictEqual({ ...fullBody, sceneStyle: 'go-am' });
     expect(issuePaths(ProjectSettingsBodySchema, { ...fullBody, sceneStyle: null })).toStrictEqual([['sceneStyle']]);
     expect(issuePaths(ProjectSettingsBodySchema, { ...fullBody, sceneStyle: 'co-dien' })).toStrictEqual([['sceneStyle']]);
+  });
+
+  it('K19 L5 — houseType: 5 mã nhận; mã lạ và null (thân gửi) bị từ chối; bản nhận coi null như vắng', () => {
+    expect([...PROJECT_HOUSE_TYPES]).toStrictEqual(['nha-pho', 'biet-thu', 'nha-cap-4', 'can-ho', 'khac']);
+    for (const houseType of PROJECT_HOUSE_TYPES) {
+      expect(ProjectSettingsBodySchema.parse({ ...fullBody, houseType })).toStrictEqual({ ...fullBody, houseType });
+      expect(ProjectSettingsSchema.parse({ ...fullBody, revision: 1, houseType })).toStrictEqual({ ...fullBody, revision: 1, houseType });
+    }
+    expect(issuePaths(ProjectSettingsBodySchema, { ...fullBody, houseType: 'lau-dai' })).toStrictEqual([['houseType']]);
+    expect(issuePaths(ProjectSettingsBodySchema, { ...fullBody, houseType: null })).toStrictEqual([['houseType']]);
+    expect(ProjectSettingsSchema.parse({ ...fullBody, revision: 1, houseType: null })).toStrictEqual({ ...fullBody, revision: 1 });
   });
 
   it('từ chối null ở notes', () => {

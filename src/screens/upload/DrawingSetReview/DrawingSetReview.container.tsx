@@ -21,13 +21,17 @@ import { InlineAlert } from '@/components/feedback/InlineAlert';
 import { ScreenErrorBoundary, type ScreenErrorFallback } from '@/components/feedback/ScreenErrorBoundary';
 import { Breadcrumb } from '@/components/shell/Breadcrumb';
 import { PageHead } from '@/components/shell/PageHead';
+import type { SeparateUnitsApi } from '@/hooks/useSeparateUnitsFlag';
 import { useSession } from '@/hooks/useSession';
+import { useUploadPrerequisites } from '@/hooks/useUploadPrerequisites';
+import { can } from '@/lib/auth/permissions';
 import { formatCalendarDate } from '@/lib/format/datetime';
 import { confirmedLines } from '@/lib/viewmodel/drawingSetReview';
 import { houseBlockOf, houseLevelNames } from '@/lib/viewmodel/setBuilding';
 import { assemblyLinesOf, confirmedLevelNames } from '@/lib/viewmodel/setBuildingAssembly';
 import { EMPTY_DECISIONS, houseActionsOf, houseBlockers } from '@/lib/viewmodel/setBuildingDecisions';
 import { ROUTES } from '@/routes/paths';
+import { PreUploadChoice } from '@/screens/upload/PreUploadChoice';
 import type { ProjectRole } from '@/types/project';
 
 import { DrawingSetPickView, type RecentSetVm } from './DrawingSetPickView';
@@ -63,6 +67,8 @@ export interface DrawingSetContainerProps {
   /** Chu kỳ thăm dò và độ trễ tự lưu tiêm được, để test không ngủ thật. */
   readonly pollMs?: number;
   readonly saveDelayMs?: number;
+  /** Cửa đọc/ghi cài đặt dự án của thẻ "Trước khi tải bản vẽ" (K19 L5); vắng = client thật của ứng dụng. */
+  readonly settingsApi?: SeparateUnitsApi;
 }
 
 function DrawingSetCrashFallback({ report, retry }: ScreenErrorFallback) {
@@ -84,11 +90,26 @@ const recentLabel = (item: RecentSet): string => {
   return `${name} · ${item.status === 'analyzing' ? 'máy đang đọc' : 'đang duyệt'}`;
 };
 
-function PickStep({ flow, gateway, projectId }: { flow: UseDrawingSetFlowResult; gateway: DrawingSetGateway; projectId: string }) {
+interface PickStepProps {
+  readonly flow: UseDrawingSetFlowResult;
+  readonly gateway: DrawingSetGateway;
+  readonly projectId: string;
+  readonly canEditSettings: boolean;
+  readonly settingsApi?: SeparateUnitsApi | undefined;
+}
+
+/** K19 L5: chưa chọn phong cách và loại nhà thì chỉ hiện thẻ chọn, không có ô chọn tệp. */
+function PickStep({ canEditSettings, flow, gateway, projectId, settingsApi }: PickStepProps) {
+  const prerequisites = useUploadPrerequisites(projectId, { canEdit: canEditSettings, api: settingsApi });
   const pick = useDrawingSetPick({ gateway, projectId, onUploaded: flow.onUploaded, onDisabled: flow.onDisabled });
   const recent = useMemo<RecentSetVm[]>(() => flow.recentSets.map((item) => ({ id: item.id, label: recentLabel(item) })), [flow.recentSets]);
 
-  return <DrawingSetPickView onOpenSet={flow.openSet} pick={pick} recentSets={recent} />;
+  return (
+    <>
+      <PreUploadChoice model={prerequisites} />
+      {!prerequisites.isLocked && <DrawingSetPickView onOpenSet={flow.openSet} pick={pick} recentSets={recent} />}
+    </>
+  );
 }
 
 function ReviewStep({ flow, gateway, projectId }: { flow: UseDrawingSetFlowResult; gateway: DrawingSetGateway; projectId: string }) {
@@ -184,7 +205,7 @@ function ConfirmedStep({ gateway, onOpenFloors, onOpenPipeline, projectId, set }
   return <DrawingSetConfirmed houseLines={houseLines} lines={confirmedLines(set.views)} onOpenFloors={onOpenFloors} onOpenPipeline={onOpenPipeline} />;
 }
 
-function DrawingSetBody({ flow, gateway, navigate, projectId }: { flow: UseDrawingSetFlowResult; gateway: DrawingSetGateway; navigate: (path: string) => void; projectId: string }) {
+function DrawingSetBody({ canEditSettings, flow, gateway, navigate, projectId, settingsApi }: PickStepProps & { navigate: (path: string) => void }) {
   const toFloors = (): void => {
     navigate(ROUTES.project.floors(projectId));
   };
@@ -200,7 +221,7 @@ function DrawingSetBody({ flow, gateway, navigate, projectId }: { flow: UseDrawi
     case 'loadError':
       return <DrawingSetLoadError message={flow.errorSentence ?? ''} onRetry={flow.retry} />;
     case 'pick':
-      return <PickStep flow={flow} gateway={gateway} projectId={projectId} />;
+      return <PickStep canEditSettings={canEditSettings} flow={flow} gateway={gateway} projectId={projectId} settingsApi={settingsApi} />;
     case 'analyzing':
       return <DrawingSetAnalyzing onBack={flow.backToPick} percent={set?.progressPercent ?? 0} />;
     case 'review':
@@ -267,7 +288,14 @@ function WiredDrawingSet(props: DrawingSetContainerProps) {
       />
       </div>
       <PageHead className="mb-0" eyebrow={TITLE} title="Tải cả bộ hồ sơ bản vẽ" />
-      <DrawingSetBody flow={flow} gateway={gateway} navigate={navigate} projectId={props.projectId} />
+      <DrawingSetBody
+        canEditSettings={can('edit', 'project.settings', { roles: props.roles ?? ['engineer'] })}
+        flow={flow}
+        gateway={gateway}
+        navigate={navigate}
+        projectId={props.projectId}
+        settingsApi={props.settingsApi}
+      />
     </div>
   );
 }

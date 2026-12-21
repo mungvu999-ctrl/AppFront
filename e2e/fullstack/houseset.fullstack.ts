@@ -14,6 +14,7 @@ import type { Page } from '@playwright/test';
 import { ROUTES, editor3dHref } from '@/routes/paths';
 
 import { EMAIL_LABEL, PASSWORD_LABEL, SIGN_IN_LABEL } from '../fixtures/session';
+import { passPreUpload } from '../fixtures/preUpload';
 import { dismissTour } from '../fixtures/tour';
 import { waitForApi } from './apiWatch';
 import { AUTOSAVE_TIMEOUT_MS, PASCAL_RENDER_TIMEOUT_MS, readFullstackEnv } from './env';
@@ -85,6 +86,7 @@ async function createProject(page: Page, name: string): Promise<string> {
 /** Tải cả bộ, chờ máy đọc xong, duyệt tới khi "Xác nhận và dựng" bấm được rồi xác nhận. */
 async function uploadAndConfirm(page: Page, projectId: string): Promise<void> {
   await page.goto(ROUTES.project.drawingSets(projectId));
+  await passPreUpload(page);
   await page.getByTestId('drawing-set-file-input').setInputFiles(FILES);
   await page.getByRole('button', { name: 'Tải lên', exact: true }).click();
 

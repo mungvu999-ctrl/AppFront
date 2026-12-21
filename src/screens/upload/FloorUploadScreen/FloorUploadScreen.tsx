@@ -235,7 +235,7 @@ export function FloorUploadScreenView(props: FloorUploadScreenProps) {
       }}
       onDrop={(event) => {
         event.preventDefault();
-        props.onFilesDropped([...event.dataTransfer.files]);
+        if (props.isUploadLocked !== true) props.onFilesDropped([...event.dataTransfer.files]);
       }}
     >
       <div className="mx-auto flex max-w-[1344px] flex-col gap-6 px-6 py-6 lg:px-8">
@@ -286,6 +286,8 @@ export function FloorUploadScreenView(props: FloorUploadScreenProps) {
           <p className="text-body-sm text-text-secondary">{props.readOnlyNotice}</p>
         )}
 
+        {state !== 'error' && props.preUploadChoice}
+
         {props.detectFurniture !== undefined && state !== 'error' && (
           <Toggle
             checked={props.detectFurniture.detectFurniture}
@@ -296,7 +298,7 @@ export function FloorUploadScreenView(props: FloorUploadScreenProps) {
           />
         )}
 
-        {state === 'error' ? (
+        {props.isUploadLocked === true && state !== 'error' ? null : state === 'error' ? (
           // Một dải lỗi, một lối ra; vùng thả và nút chính ẩn vì chưa có tầng nào để gán (BUG-311).
           <InlineAlert
             {...(props.isProjectMissing && props.onBackToProjects

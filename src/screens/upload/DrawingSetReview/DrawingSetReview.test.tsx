@@ -3,7 +3,7 @@
  * dự án) và `createMockDrawingSetClient()` (N54–N61), đúng phép ánh xạ mà bản sản phẩm dùng (R-70).
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,6 +12,7 @@ import { createMockApiClient, MOCK_HOUSE_PROPOSAL_DISABLED_PROJECT_ID } from '@/
 import { __resetMockDrawingSets, createMockDrawingSetClient, type MockDrawingSetOptions } from '@/api/__mocks__/drawingSetClient';
 import type { DrawingSetClient } from '@/api/drawingSetClient';
 import { expectVietnamese } from '@/lib/testing/expectVietnamese';
+import { renderWithProviders } from '@/lib/testing/render';
 
 import { DrawingSetContainer } from './DrawingSetReview.container';
 import { createDrawingSetGateway, type DrawingSetGateway } from './drawingSetGateway';
@@ -59,10 +60,18 @@ async function seeAllWarnings(ui: ReturnType<typeof userEvent.setup>): Promise<v
   }
 }
 
+// K19 L5: ô chọn tệp chỉ hiện khi dự án đã có phong cách và loại nhà — dự án mẫu của client giả đã chọn đủ.
 const renderScreen = (props: Partial<Parameters<typeof DrawingSetContainer>[0]> & { gateway: DrawingSetGateway }) =>
-  render(
+  renderWithProviders(
     <MemoryRouter>
-      <DrawingSetContainer pollMs={10} projectId={PROJECT} roles={['engineer']} saveDelayMs={10} {...props} />
+      <DrawingSetContainer
+        pollMs={10}
+        projectId={PROJECT}
+        roles={['engineer']}
+        saveDelayMs={10}
+        settingsApi={createMockApiClient()}
+        {...props}
+      />
     </MemoryRouter>,
   );
 

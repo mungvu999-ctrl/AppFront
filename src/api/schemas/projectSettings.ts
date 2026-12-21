@@ -34,6 +34,14 @@ export const PROJECT_LENGTH_UNITS = ['mm', 'm'] as const;
 export const PROJECT_SCENE_STYLES = ['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi', 'dong-duong'] as const;
 
 /**
+ * K19 L5 — loại nhà, người dùng chọn trước khi tải bản vẽ. Tách khỏi `buildingType` (loại công trình, dùng cho
+ * bộ luật quy chuẩn). Chưa đổi cách dựng 3D, chỉ lưu và hiện ra. Khớp CHECK `project_settings.house_type` của BE.
+ */
+export const PROJECT_HOUSE_TYPES = ['nha-pho', 'biet-thu', 'nha-cap-4', 'can-ho', 'khac'] as const;
+
+export type ProjectHouseType = (typeof PROJECT_HOUSE_TYPES)[number];
+
+/**
  * `notes` vắng nghĩa là rỗng — F-07 không gửi `''`, nên `.min(1)`.
  * `confidenceThreshold` chỉ để hiển thị; BE không bao giờ dùng nó để đặt
  * `reviewed` (A5).
@@ -49,6 +57,8 @@ export const ProjectSettingsBodySchema = z
        gửi đủ thân mà không mang trường này vẫn không xoá nó. BE nhận cả `null` = xoá, nhưng FE
        chưa có lối xoá nên thân gửi không nhận `null`. */
     sceneStyle: z.enum(PROJECT_SCENE_STYLES).optional(),
+    /* K19 L5 — loại nhà; vắng ở thân gửi = giữ nguyên, như `sceneStyle`. */
+    houseType: z.enum(PROJECT_HOUSE_TYPES).optional(),
     /* UX-R2 K34 — "Các tầng là các căn hộ riêng": bật thì các tầng không chồng thành một nhà.
        BE mặc định `false`; vắng ở thân gửi = giữ nguyên (như `sceneStyle`). */
     separateUnits: z.boolean().optional(),
@@ -64,11 +74,12 @@ export type ProjectSettingsBody = z.infer<typeof ProjectSettingsBodySchema>;
 /**
  * N5. Chưa lưu lần nào → `revision: 0` cùng mặc định của FE.
  *
- * `sceneStyle`: BE bỏ trường khi NULL, nhưng vẫn nhận `null` cho chắc; `null` ra như vắng.
+ * `sceneStyle`, `houseType`: BE bỏ trường khi NULL, nhưng vẫn nhận `null` cho chắc; `null` ra như vắng.
  */
 export const ProjectSettingsSchema = ProjectSettingsBodySchema.extend({
   revision: z.number().int().nonnegative(),
   sceneStyle: z.enum(PROJECT_SCENE_STYLES).nullable().optional(),
+  houseType: z.enum(PROJECT_HOUSE_TYPES).nullable().optional(),
 })
   .strict()
   /* Kiểu ra nhận `sceneStyle: undefined` để thân gửi (zod `.optional()`) trải thẳng vào được, như
@@ -78,6 +89,7 @@ export const ProjectSettingsSchema = ProjectSettingsBodySchema.extend({
     confidenceThreshold: wireSettings.confidenceThreshold,
     defaultScaleMmPerPx: wireSettings.defaultScaleMmPerPx,
     ...(wireSettings.detectFurniture !== undefined ? { detectFurniture: wireSettings.detectFurniture } : {}),
+    ...(wireSettings.houseType != null ? { houseType: wireSettings.houseType } : {}),
     lengthUnit: wireSettings.lengthUnit,
     ...(wireSettings.notes !== undefined ? { notes: wireSettings.notes } : {}),
     revision: wireSettings.revision,

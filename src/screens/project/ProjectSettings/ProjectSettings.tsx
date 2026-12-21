@@ -178,7 +178,10 @@ function scrollToGroup(id: ProjectSettingsTabId): void {
 }
 
 /** Màn cài đặt như một hàm của props — test và story dựng thẳng cái này. */
-export function ProjectSettingsView(props: ProjectSettingsViewProps & { readonly onChangeAccess?: ChangeMemberAccess }) {
+export function ProjectSettingsView(
+  // K19 L5 — `designChoice`: thẻ phong cách + loại nhà (cùng thẻ màn tải bản vẽ), container dựng.
+  props: ProjectSettingsViewProps & { readonly onChangeAccess?: ChangeMemberAccess; readonly designChoice?: ReactNode },
+) {
   const { state } = props;
   const isCollapsed = state === 'collapsed';
   const showForm = state !== 'error' && state !== 'loading';
@@ -293,6 +296,7 @@ export function ProjectSettingsView(props: ProjectSettingsViewProps & { readonly
               <div className="flex min-w-0 flex-col gap-4">
                 <GroupBlock id="general" title={titleOf('general')}>
                   <GeneralTab {...props} />
+                  {props.designChoice}
                 </GroupBlock>
                 <GroupBlock id="units" title={titleOf('units')}>
                   <UnitsTab {...props} />

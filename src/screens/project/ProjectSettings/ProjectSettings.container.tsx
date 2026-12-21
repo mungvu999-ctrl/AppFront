@@ -27,7 +27,9 @@ import { ScreenErrorBoundary, type ScreenErrorFallback } from '@/components/feed
 import { Toast, useToast } from '@/components/feedback/Toast';
 import { appNotificationBus } from '@/hooks/useNotifications';
 import { useSession } from '@/hooks/useSession';
+import { useUploadPrerequisites } from '@/hooks/useUploadPrerequisites';
 import { ROUTES } from '@/routes/paths';
+import { PreUploadChoice } from '@/screens/upload/PreUploadChoice';
 import type { ProjectRole } from '@/types/project';
 
 import { useMemberAccess } from './memberAccess';
@@ -37,6 +39,8 @@ import { useProjectSettings, type ProjectSettingsTabId } from './useProjectSetti
 
 /** Tên màn này với ranh giới lỗi, và với bất cứ ai đọc báo cáo của nó. */
 const SCREEN_ID = 'project-settings';
+/** Tiêu đề thẻ phong cách + loại nhà ở màn cài đặt (K19 L5). */
+const DESIGN_CHOICE_TITLE = 'Phong cách và loại nhà';
 
 export interface ProjectSettingsContainerProps {
   readonly projectId: string;
@@ -98,7 +102,15 @@ function WiredProjectSettings(props: ProjectSettingsContainerProps) {
 
   const changeAccess = useMemberAccess({ projectId: props.projectId, onToast: props.onToast });
 
-  return <ProjectSettingsView {...model} onChangeAccess={changeAccess} />;
+  const designChoice = useUploadPrerequisites(props.projectId, { canEdit: model.canEdit });
+
+  return (
+    <ProjectSettingsView
+      {...model}
+      designChoice={<PreUploadChoice model={designChoice} title={DESIGN_CHOICE_TITLE} />}
+      onChangeAccess={changeAccess}
+    />
+  );
 }
 
 /** `<ProjectSettingsContainer projectId={...} />` — màn cài đặt thật, đã nối. */

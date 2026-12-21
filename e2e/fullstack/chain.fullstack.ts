@@ -14,6 +14,7 @@ import {
   ModelVersionSchema,
 } from '@/api/schemas/adminMl';
 import { ProgressSchema } from '@/api/schemas/index';
+import { passPreUpload } from '../fixtures/preUpload';
 import { FloorLayerWriteResultSchema } from '@/api/schemas/spatialLayer';
 import { ROUTES, editor3dHref } from '@/routes/paths';
 
@@ -294,6 +295,7 @@ async function runChain(
 
   await test.step('5. tải bản vẽ', async () => {
     await page.goto(ROUTES.project.upload(projectId));
+    await passPreUpload(page);
     await expectScreenAlive(page, page.getByTestId('floor-upload-dropzone'));
     const init = waitForApi(
       page,

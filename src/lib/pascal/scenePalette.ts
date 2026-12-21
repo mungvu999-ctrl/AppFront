@@ -132,6 +132,20 @@ export const STYLE_PALETTE = {
   lampAmber: '#ffc98a',
 } as const;
 
+/**
+ * Ô màu xem trước phong cách ở thẻ "Trước khi tải bản vẽ" (K19 L5, `styleSwatches.ts`): màu trung bình ảnh vân
+ * (đo bằng PIL trên `vendor/pascal/assets/material/**`) của mái và gỗ mà phong cách dùng. Tường ngoài lấy `STYLE_PALETTE`.
+ */
+export const STYLE_SWATCH_PALETTE = {
+  // `roof-terracottatiles`, mái mặc định của Pascal: ảnh vân thật ra xám than.
+  roofDefault: '#484a4c',
+  roofWeatheredShingles: '#a15d48',
+  woodFinewood27: '#a77440',
+  woodFloorplank1: '#bf8552',
+  woodHungarianParquet2: '#663020',
+  woodWoodenParquet11: '#59382c',
+} as const;
+
 // Realism (`src/pascal-page/realism`): nền trơn, cỏ, màu trung bình đất xa, vật liệu theo khe.
 export const REALISM_PALETTE = {
   plainGround: '#d6d9db',

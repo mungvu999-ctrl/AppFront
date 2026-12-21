@@ -9,6 +9,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { ROUTES, editor3dHref } from '@/routes/paths';
 
 import { dismissTour } from '../../fixtures/tour';
+import { passPreUpload } from '../../fixtures/preUpload';
 import { PASCAL_RENDER_TIMEOUT_MS } from '../env';
 
 /** The machine reads the whole set with real OCR: tens of seconds per A3 page on CPU. */
@@ -73,6 +74,7 @@ export async function readSet(
   files: readonly string[],
 ): Promise<void> {
   await page.goto(ROUTES.project.drawingSets(projectId));
+  await passPreUpload(page);
   await page.getByTestId('drawing-set-file-input').setInputFiles([...files]);
   await page.getByRole('button', { name: 'Tải lên', exact: true }).click();
   const failed = page.getByText('Bộ hồ sơ chưa dùng được', { exact: true });

@@ -1277,8 +1277,11 @@ const MOCK_SETTINGS_INITIAL: ProjectSettings = {
   buildingType: 'residential',
   confidenceThreshold: 0.75,
   defaultScaleMmPerPx: 1,
+  // K19 L5: dự án mẫu đã chọn phong cách và loại nhà, nên màn tải bản vẽ của bản mock không bị khoá.
+  houseType: 'nha-pho',
   lengthUnit: 'mm',
   revision: 3,
+  sceneStyle: 'am-ap',
   snapToleranceMm: 50,
 };
 

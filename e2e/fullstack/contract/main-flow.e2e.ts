@@ -15,6 +15,7 @@ import { ROUTES } from '@/routes/paths';
 
 import { createProject, envDrawingPng, listFloors } from '../../../qa/tests/support/phase03Seed';
 import { dismissTour } from '../../fixtures/tour';
+import { passPreUpload } from '../../fixtures/preUpload';
 import { waitForApi } from '../apiWatch';
 import { AUTOSAVE_TIMEOUT_MS, PIPELINE_TIMEOUT_MS } from '../env';
 import {
@@ -302,6 +303,7 @@ test.describe('End to end from one drawing @J-INTAKE', () => {
 
       await test.step('upload drawing.png and assign it to the floor', async () => {
         await adminPage.goto(ROUTES.project.upload(projectId));
+        await passPreUpload(adminPage);
         const complete = waitForApi(adminPage, 'POST', /\/drawings\/uploads\/[^/]+\/complete$/u, [
           200,
         ]);

@@ -26,6 +26,7 @@ import {
   rotatedPng,
   SKEW_DEG,
 } from '../../../qa/tests/support/phase03Seed';
+import { passPreUpload } from '../../fixtures/preUpload';
 import { dismissTour } from '../../fixtures/tour';
 import { PIPELINE_TIMEOUT_MS } from '../env';
 import { HOLD, expect, holdsFor, test, uniqueSlug } from './fixtures';
@@ -95,6 +96,7 @@ test.describe('Intake: upload, quality, processing @J-INTAKE', () => {
 
       await test.step('precondition: every floor has no drawing; the first card on screen is not the target floor', async () => {
         await page.goto(ROUTES.project.upload(seeded.projectId));
+        await passPreUpload(page);
         for (const name of names)
           await expect(floorCard(page, name)).toContainText('Chưa có bản vẽ');
         // Screen order of the cards, read from the screen (DOM order of their headings), not assumed.
@@ -185,6 +187,7 @@ test.describe('Intake: upload, quality, processing @J-INTAKE', () => {
 
       await test.step('precondition: one floor has a drawing attached, the other none', async () => {
         await page.goto(ROUTES.project.upload(seeded.projectId));
+        await passPreUpload(page);
         await page
           .getByLabel(`Tải bản vẽ cho tầng này ${drawnFloor.name}`, { exact: true })
           .setInputFiles(drawingPng());
