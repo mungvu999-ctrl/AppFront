@@ -1,6 +1,8 @@
 // K19: GLB đầy đủ như bản xem — đế studio vào tệp, đĩa đất/tấm hứng bóng vẫn là phông; sàn mang màu đích.
 const { it: test } = globalThis.describe ? globalThis : await import('node:test');
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import process from 'node:process';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -54,3 +56,67 @@ test('export-manager: tệp tải về qua compactGlb, lượt không tải (nư
   assert.equal(count(m, 'options.download === false ? buffer : await compactGlb(buffer, (warning) => warnings.push(warning))'), 1);
   assert.equal(count(m, "new Blob([compacted], { type: 'model/gltf-binary' })"), 1);
 });
+
+test('?panel=export: firstOpen gọi modelExport("glb") có tải về (không download:false) → đi qua compactGlb trước khi tải', () => {
+  const firstOpen = readFileSync(path.resolve('src/pascal-page/firstOpen.ts'), 'utf8');
+  assert.ok(firstOpen.includes("exportGlb: async () => (await useEditor.getState().modelExport?.('glb')) ?? null,"));
+  const m = patched('editor/src/components/editor/export-manager.tsx');
+  const glbBranch = m.slice(m.indexOf("if (format === 'glb') {"));
+  assert.ok(glbBranch.indexOf('await compactGlb(') < glbBranch.indexOf('finishArtifact('));
+  assert.ok(glbBranch.indexOf('new Blob([compacted]') < glbBranch.indexOf('finishArtifact('));
+});
+
+test('trang 3D: gói ảnh của gltf-transform (new Function lúc nạp, CSP chặn) đi qua ndarrayStub', () => {
+  const aliases = readFileSync(path.resolve('vite.pascal.aliases.ts'), 'utf8');
+  assert.ok(aliases.includes('find: /^(ndarray|ndarray-pixels|ndarray-lanczos)$/'));
+  const config = readFileSync(path.resolve('vite.pascal.config.ts'), 'utf8');
+  assert.ok(config.includes('      NDARRAY_STUB_ALIAS,\n'));
+});
+
+/**
+ * Dựng lại đúng lỗi f14 (21/12): CSP editor3d.html cấm sinh mã từ chuỗi; `ndarray-ops` (gói ảnh của
+ * `@gltf-transform/functions`) gọi `new Function` lúc nạp → `compactGlb` ném EvalError, tải bản 151 MB.
+ * Node với `--disallow-code-generation-from-strings` chặn y như CSP. Có stub (như alias trang 3D): thu gọn chạy được.
+ */
+const CSP_PROBE = `
+import { registerHooks } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import path from 'node:path';
+const stub = pathToFileURL(path.resolve('src/pascal-page/ndarrayStub.ts')).href;
+registerHooks({ resolve: (spec, ctx, next) => {
+  if (process.env.STUB === '1' && /^(ndarray|ndarray-pixels|ndarray-lanczos)$/.test(spec)) return { url: stub, shortCircuit: true };
+  if (ctx.parentURL?.includes('/src/pascal-page/') && /^\\.\\.?\\//.test(spec) && !/\\.[cm]?[jt]s$/.test(spec)) return next(spec + '.ts', ctx);
+  return next(spec, ctx);
+} });
+const { Document, WebIO } = await import('@gltf-transform/core');
+const { compactGlb } = await import(pathToFileURL(path.resolve('src/pascal-page/glbCompact.ts')).href);
+const doc = new Document(); doc.createBuffer();
+const position = doc.createAccessor().setType('VEC3').setArray(new Float32Array([0,0,0, 1,0,0, 0,1,0]));
+doc.createScene().addChild(doc.createNode('n').setMesh(doc.createMesh().addPrimitive(doc.createPrimitive().setAttribute('POSITION', position))));
+const glb = await new WebIO().writeBinary(doc);
+const warnings = [];
+const origWarn = console.warn; console.warn = () => {};
+const out = await compactGlb(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), (w) => warnings.push(w));
+console.warn = origWarn;
+const json = JSON.parse(new TextDecoder().decode(new Uint8Array(out, 20, new DataView(out).getUint32(12, true))));
+console.log(JSON.stringify({ generator: json.asset.generator, warnings }));
+`;
+const probe = (stub) => {
+  const run = spawnSync(process.execPath, ['--disallow-code-generation-from-strings', '--input-type=module', '-e', CSP_PROBE], {
+    env: { ...process.env, STUB: stub ? '1' : '0', NODE_OPTIONS: '' },
+    encoding: 'utf8',
+  });
+  const line = run.stdout.trim().split('\n').pop() ?? '';
+  assert.ok(line.startsWith('{'), run.stderr.slice(0, 400));
+  return JSON.parse(line);
+};
+
+test('CSP không cho eval: không stub thì thu gọn rơi về bản gốc kèm lý do; có stub thì thu gọn chạy', () => {
+  const blocked = probe(false);
+  assert.match(blocked.generator, /THREE|glTF-Transform/);
+  assert.equal(blocked.warnings.length, 1);
+  assert.match(blocked.warnings[0], /Không thu gọn được tệp GLB.*Lý do: .*(EvalError|Code generation)/);
+  const ok = probe(true);
+  assert.match(ok.generator, /^glTF-Transform/);
+  assert.deepEqual(ok.warnings, []);
+}, 60_000);

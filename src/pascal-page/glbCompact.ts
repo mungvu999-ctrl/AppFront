@@ -32,7 +32,10 @@ export async function compactGlb(
     const io = new WebIO().registerExtensions(ALL_EXTENSIONS);
     const doc = await io.readBinary(new Uint8Array(buffer));
     doc.setLogger(new Logger(Logger.Verbosity.ERROR));
-    await bakeFloorTints(doc, codec).catch(() => onWarning?.(FLOOR_BAKE_FAILED));
+    await bakeFloorTints(doc, codec).catch((error: unknown) => {
+      console.warn('[glb] nhuộm vân sàn hỏng, sàn giữ màu đã cắt:', error);
+      onWarning?.(FLOOR_BAKE_FAILED);
+    });
     const root = doc.getRoot();
     const hasWebp = root.listExtensionsUsed().some((extension) => extension.extensionName === EXTTextureWebP.EXTENSION_NAME);
     if (!hasWebp && root.listTextures().some((texture) => texture.getMimeType() === 'image/webp')) doc.createExtension(EXTTextureWebP);
@@ -45,8 +48,9 @@ export async function compactGlb(
     );
     const out = await io.writeBinary(doc);
     return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) as ArrayBuffer;
-  } catch {
-    onWarning?.(COMPACT_FAILED);
+  } catch (error) {
+    console.warn('[glb] thu gọn hỏng, tải bản chưa thu gọn:', error);
+    onWarning?.(`${COMPACT_FAILED} Lý do: ${error instanceof Error ? error.message : String(error)}`);
     return buffer;
   }
 }

@@ -8,8 +8,10 @@ import {
   EXPORT_READY_POLL_MS,
   EXPORT_READY_TIMEOUT_MS,
   EXPORT_TIMEOUT,
+  exportDoneMessage,
   runFullGlbExport,
 } from '../exportFullGlb';
+import { COMPACT_FAILED, FLOOR_BAKE_FAILED } from '../glbCompact';
 
 const setup = (ready: () => boolean, exportGlb: () => Promise<unknown> = vi.fn(() => Promise.resolve({}))) => {
   const deps = { isReady: vi.fn(ready), exportGlb: vi.fn(exportGlb), openSettings: vi.fn(), notify: vi.fn() };
@@ -67,5 +69,16 @@ describe('runFullGlbExport — GLB đầy đủ qua modelExport của editor', (
     cancel();
     await vi.advanceTimersByTimeAsync(EXPORT_READY_TIMEOUT_MS * 2);
     expect(deps.notify).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('K19: thu gọn rơi về bản gốc thì lời báo xong nói ra', () => {
+  it('cảnh báo thu gọn/nhuộm sàn đi kèm lời báo; cảnh báo khác thì không', () => {
+    const reason = `${COMPACT_FAILED} Lý do: EvalError`;
+    expect(exportDoneMessage({ warnings: [reason, FLOOR_BAKE_FAILED, 'Some colors were clipped'] })).toBe(
+      `${EXPORT_DONE} ${reason} ${FLOOR_BAKE_FAILED}`,
+    );
+    expect(exportDoneMessage({ warnings: [] })).toBe(EXPORT_DONE);
+    expect(exportDoneMessage({})).toBe(EXPORT_DONE);
   });
 });

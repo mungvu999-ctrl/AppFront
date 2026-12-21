@@ -11,3 +11,9 @@ export const PASCAL_REALISM_ALIASES: Alias[] = [
   { find: /^@pascal-realism\/(.*)$/, replacement: `${REALISM_DIR}/$1` },
   { find: /^@pascal-camera-feel$/, replacement: path.resolve(REALISM_DIR, '../cameraFeel.ts').split(path.sep).join('/') },
 ];
+
+/** K19: gói ảnh của `@gltf-transform/functions` dùng `new Function` lúc nạp → CSP editor3d.html chặn; xem `ndarrayStub.ts`. */
+export const NDARRAY_STUB_ALIAS: Alias = {
+  find: /^(ndarray|ndarray-pixels|ndarray-lanczos)$/,
+  replacement: path.resolve(REALISM_DIR, '../ndarrayStub.ts').split(path.sep).join('/'),
+};

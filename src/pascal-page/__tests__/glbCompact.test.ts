@@ -47,10 +47,13 @@ describe('compactGlb', () => {
     expect(a?.getAttribute('POSITION')?.getComponentType()).toBe(Accessor.ComponentType.FLOAT);
   });
 
-  it('tệp hỏng: trả nguyên tệp gốc kèm cảnh báo', async () => {
+  it('tệp hỏng: trả nguyên tệp gốc, cảnh báo kèm lý do và console.warn', async () => {
     const onWarning = vi.fn();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const junk = new Uint8Array([1, 2, 3, 4]).buffer;
     expect(await compactGlb(junk, onWarning)).toBe(junk);
-    expect(onWarning).toHaveBeenCalledWith(COMPACT_FAILED);
+    expect(onWarning).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^${COMPACT_FAILED} Lý do: .+`, 'u')));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('thu gọn hỏng'), expect.anything());
+    warn.mockRestore();
   });
 });

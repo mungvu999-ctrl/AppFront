@@ -7,6 +7,8 @@
  * Chờ cảnh dựng xong (hai lượt kiểm liên tiếp đều sẵn sàng) để tệp không thiếu node đang dựng;
  * quá hạn thì dừng, báo bằng câu tiếng Việt, và tab Cài đặt đã mở sẵn để người dùng bấm tay.
  */
+import { COMPACT_FAILED, FLOOR_BAKE_FAILED } from './glbCompact';
+
 export const EXPORT_READY_POLL_MS = 400;
 export const EXPORT_READY_TIMEOUT_MS = 90_000;
 
@@ -14,6 +16,13 @@ export const EXPORT_PREPARING = 'Đang chuẩn bị tệp GLB đầy đủ…';
 export const EXPORT_DONE = 'Đã xuất GLB đầy đủ. Tệp nằm trong thư mục tải về của trình duyệt.';
 export const EXPORT_TIMEOUT = 'Cảnh chưa dựng xong nên chưa tự xuất được. Hãy bấm GLB trong Cài đặt khi cảnh đã hiện đủ.';
 export const EXPORT_FAILED = 'Không xuất được GLB đầy đủ. Hãy thử lại trong Cài đặt, hoặc dùng GLB nhẹ ở màn Xuất.';
+
+/** K19: thu gọn/nhuộm sàn rơi về bản gốc thì nói ra cùng lời báo xong (lý do nằm trong cảnh báo của bộ xuất). */
+export function exportDoneMessage(artifact: unknown): string {
+  const warnings = (artifact as { warnings?: readonly string[] }).warnings ?? [];
+  const fallbacks = warnings.filter((w) => w.startsWith(COMPACT_FAILED) || w === FLOOR_BAKE_FAILED);
+  return [EXPORT_DONE, ...fallbacks].join(' ');
+}
 
 export interface FullGlbDeps {
   /** Bộ xuất của editor đã gắn, cảnh có tường, mọi đồ đã tải xong hoặc hỏng hẳn. */
@@ -37,7 +46,7 @@ export function runFullGlbExport(deps: FullGlbDeps): () => void {
   const start = () => {
     deps
       .exportGlb()
-      .then((artifact) => deps.notify(artifact ? EXPORT_DONE : EXPORT_FAILED))
+      .then((artifact) => deps.notify(artifact ? exportDoneMessage(artifact) : EXPORT_FAILED))
       .catch(() => deps.notify(EXPORT_FAILED));
   };
   const tick = () => {
