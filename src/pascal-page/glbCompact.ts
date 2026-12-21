@@ -8,15 +8,23 @@
  * - normal/tangent float → 8 bit (`KHR_mesh_quantization`, three.js đọc sẵn). Vị trí không lượng tử: đổi biến đổi node
  *   sẽ lệch các node có hoạt ảnh cửa.
  * Còn 39,8 MB (cùng tệp). Lỗi thì trả nguyên tệp gốc kèm cảnh báo — không làm hỏng lượt xuất.
+ * Trước khi thu gọn: nướng màu sàn có hệ số vượt 1 vào ảnh vân (`./glbFloorBake`); hỏng thì sàn giữ màu đã cắt.
  * Thư viện nạp muộn (chunk riêng), chỉ khi xuất.
  */
+import { bakeFloorTints, browserCodec, type ImageCodec } from './glbFloorBake';
+
 const NORMAL_BITS = 8;
 
 export const COMPACT_FAILED = 'Không thu gọn được tệp GLB; tải về bản chưa thu gọn.';
+export const FLOOR_BAKE_FAILED = 'Không nhuộm được ảnh vân sàn; sàn trong tệp có thể tối hơn bản xem.';
 
-export async function compactGlb(buffer: ArrayBuffer, onWarning?: (warning: string) => void): Promise<ArrayBuffer> {
+export async function compactGlb(
+  buffer: ArrayBuffer,
+  onWarning?: (warning: string) => void,
+  codec: ImageCodec = browserCodec,
+): Promise<ArrayBuffer> {
   try {
-    const [{ Logger, WebIO }, { ALL_EXTENSIONS }, { dedup, prune, quantize, weld }] = await Promise.all([
+    const [{ Logger, WebIO }, { ALL_EXTENSIONS, EXTTextureWebP }, { dedup, prune, quantize, weld }] = await Promise.all([
       import('@gltf-transform/core'),
       import('@gltf-transform/extensions'),
       import('@gltf-transform/functions'),
@@ -24,6 +32,10 @@ export async function compactGlb(buffer: ArrayBuffer, onWarning?: (warning: stri
     const io = new WebIO().registerExtensions(ALL_EXTENSIONS);
     const doc = await io.readBinary(new Uint8Array(buffer));
     doc.setLogger(new Logger(Logger.Verbosity.ERROR));
+    await bakeFloorTints(doc, codec).catch(() => onWarning?.(FLOOR_BAKE_FAILED));
+    const root = doc.getRoot();
+    const hasWebp = root.listExtensionsUsed().some((extension) => extension.extensionName === EXTTextureWebP.EXTENSION_NAME);
+    if (!hasWebp && root.listTextures().some((texture) => texture.getMimeType() === 'image/webp')) doc.createExtension(EXTTextureWebP);
     await doc.transform(
       dedup({ keepUniqueNames: true }),
       weld(),

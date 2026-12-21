@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { SCENE_PALETTE } from '@/lib/pascal/scenePalette';
 
-import { applyExportFloorTint, EXPORT_BASE_COLOR, floorTintFactor } from './exportTint';
+import { applyExportFloorTint, clampFactor, EXPORT_BASE_COLOR, FLOOR_TINT_EXTRAS, floorTintFactor, needsBake } from './exportTint';
 import { FLOOR_FINISHES, linearMean, tuneFloorFinish } from './floorFinish';
 import { DEFAULT_REALISM_FLAGS, useRealism } from './store';
 
@@ -45,8 +45,27 @@ describe('màu sàn trong GLB', () => {
     factor.forEach((c, i) => expect(c * linearMean(finish)).toBeCloseTo(target[i]!, 6));
   });
 
-  it('vượt trần 1: chia cả ba kênh cho kênh lớn nhất, giữ sắc độ', () => {
-    expect(floorTintFactor([0.5, 0.25, 0.1], 0.25)).toEqual([1, 0.5, 0.2]);
+  it('vượt trần 1: màu tạm cắt về ≤ 1 giữ sắc độ, kèm khoá nướng mang hệ số gốc', () => {
+    const factor = floorTintFactor([0.5, 0.25, 0.1], 0.25);
+    expect(factor).toEqual([2, 1, 0.4]);
+    expect(needsBake(factor)).toBe(true);
+    expect(clampFactor(factor)).toEqual([1, 0.5, 0.2]);
+
+    const source = new MeshStandardMaterial();
+    source.userData[EXPORT_BASE_COLOR] = [...factor];
+    const target = new MeshStandardMaterial();
+    applyExportFloorTint(target, source);
+    expect(target.color.toArray()).toEqual([1, 0.5, 0.2]);
+    expect(target.userData[FLOOR_TINT_EXTRAS]).toEqual([2, 1, 0.4]);
+  });
+
+  it('dưới trần: chỉ có màu, không nướng', () => {
+    const source = new MeshStandardMaterial();
+    source.userData[EXPORT_BASE_COLOR] = [0.8, 0.5, 0.25];
+    const target = new MeshStandardMaterial();
+    applyExportFloorTint(target, source);
+    expect(target.color.toArray()).toEqual([0.8, 0.5, 0.25]);
+    expect(target.userData[FLOOR_TINT_EXTRAS]).toBeUndefined();
   });
 
   it('sàn không có màu đích, cờ materials tắt, vật liệu thường: không đổi', () => {
