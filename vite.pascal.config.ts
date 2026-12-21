@@ -35,7 +35,7 @@ import { pascalCssScope } from './scripts/pascal-css-scope.mjs';
 import { pascalNoEval } from './scripts/pascal-no-eval.mjs';
 import { pascalRealism } from './scripts/pascal-realism.mjs';
 import { pascalRender } from './scripts/pascal-render.mjs';
-import { PASCAL_REALISM_ALIASES } from './vite.pascal.aliases';
+import { NDARRAY_STUB_ALIAS, PASCAL_REALISM_ALIASES } from './vite.pascal.aliases';
 import { pascalSelfHost, WORKER_SELF_HOST_RULES } from './scripts/pascal-self-host.mjs';
 import { pascalVi } from './scripts/pascal-vi.mjs';
 import { pascalUiPatch } from './scripts/pascal-ui-patch.mjs';
@@ -230,6 +230,7 @@ export default defineConfig(({ command }) => ({
       ...pascalSourceAliases(),
       ...EDITOR_DEP_ALIASES,
       ...PASCAL_REALISM_ALIASES,
+      NDARRAY_STUB_ALIAS,
       { find: '@', replacement: path.resolve(__dirname, './src') },
       { find: 'next/image', replacement: path.resolve(__dirname, './vendor/pascal/shims/next-image.tsx') },
       { find: 'next/link', replacement: path.resolve(__dirname, './vendor/pascal/shims/next-link.tsx') },

@@ -18,6 +18,15 @@ importers:
 
   .:
     dependencies:
+      '@gltf-transform/core':
+        specifier: ^4.4.2
+        version: 4.4.2
+      '@gltf-transform/extensions':
+        specifier: ^4.4.2
+        version: 4.4.2
+      '@gltf-transform/functions':
+        specifier: ^4.4.2
+        version: 4.4.2(@types/node@20.14.11)
       '@pascal-app/core':
         specifier: workspace:*
         version: link:vendor/pascal/packages/core
@@ -85,15 +94,6 @@ importers:
         specifier: 4.5.4
         version: 4.5.4(@types/react@19.2.18)(react@19.2.7)
     devDependencies:
-      '@gltf-transform/core':
-        specifier: ^4.4.2
-        version: 4.4.2
-      '@gltf-transform/extensions':
-        specifier: ^4.4.2
-        version: 4.4.2
-      '@gltf-transform/functions':
-        specifier: ^4.4.2
-        version: 4.4.2(@types/node@20.14.11)
       '@playwright/test':
         specifier: 1.45.2
         version: 1.45.2

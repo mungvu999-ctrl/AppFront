@@ -289,6 +289,11 @@ export interface ExportPanelProps {
   readonly onChangeOptions: (next: ExportOptionsView) => void;
   readonly onToggleOptionsExpanded: () => void;
   readonly onExport: () => void;
+  /**
+   * K19: GLB nhẹ (worker, không vật liệu, đồ là hộp) — lựa chọn phụ khi nút chính xuất GLB đầy đủ ở trang 3D.
+   * Chỉ có khi đang chọn `.glb` và có đường đầy đủ; vắng thì không có nút.
+   */
+  readonly onExportLite?: () => void;
   /** U36: khác `null` khi bấm Xuất mà có tầng chưa duyệt — câu hỏi lại "Vẫn xuất?". */
   readonly unreviewedConfirm?: string | null;
   /** "Vẫn xuất": xuất luôn dù tầng chưa duyệt. */

@@ -287,6 +287,7 @@ export function ExportPanel(props: ExportPanelProps) {
               capabilities={capabilities}
               isLoading={isLoading}
               onSelectFormat={onSelectFormat}
+              {...(props.onExportLite !== undefined ? { onExportLite: props.onExportLite } : {})}
               {...(onOpenData !== undefined ? { onOpenData } : {})}
               {...(onOpenEditor !== undefined ? { onOpenEditor } : {})}
             />

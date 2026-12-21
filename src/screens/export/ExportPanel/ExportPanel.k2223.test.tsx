@@ -1,4 +1,4 @@
-/** K-22 — thẻ GLB ở màn Xuất là bản rút gọn, kèm lối sang editor để xuất bản đầy đủ. */
+/** K19 — nút Xuất .glb ra bản đầy đủ ở trang 3D; thẻ GLB kèm lựa chọn phụ "GLB nhẹ". K-23: lối sang trình xem. */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,18 +8,19 @@ import { buildExportPanelProps, formatsSelecting } from './exportPanelFixtures';
 
 afterEach(cleanup);
 
-describe('K-22 — GLB: bản rút gọn và lối sang editor', () => {
-  it('thẻ GLB có nút mở editor và bấm thì gọi onOpenEditorExport', () => {
-    const onOpenEditor = vi.fn();
-    render(<ExportPanel {...buildExportPanelProps('success', { formats: formatsSelecting('glb'), onOpenEditor })} />);
+describe('K19 — GLB: lựa chọn phụ GLB nhẹ', () => {
+  it('thẻ GLB có nút GLB nhẹ và bấm thì gọi onExportLite', () => {
+    const onExportLite = vi.fn();
+    render(<ExportPanel {...buildExportPanelProps('success', { formats: formatsSelecting('glb'), onExportLite })} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Mở editor để xuất bản đầy đủ' }));
-    expect(onOpenEditor).toHaveBeenCalledWith('export');
+    fireEvent.click(screen.getByRole('button', { name: 'Tải GLB nhẹ (không vật liệu)' }));
+    expect(onExportLite).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Mở editor để xuất bản đầy đủ' })).toBeNull();
   });
 
-  it('không truyền onOpenEditorExport thì nút rời khỏi DOM', () => {
-    render(<ExportPanel {...buildExportPanelProps('success', { formats: formatsSelecting('glb') })} />);
-    expect(screen.queryByRole('button', { name: 'Mở editor để xuất bản đầy đủ' })).toBeNull();
+  it('không truyền onExportLite thì nút rời khỏi DOM', () => {
+    render(<ExportPanel {...buildExportPanelProps('success', { formats: formatsSelecting('glb'), onOpenEditor: vi.fn() })} />);
+    expect(screen.queryByRole('button', { name: 'Tải GLB nhẹ (không vật liệu)' })).toBeNull();
   });
 
   it('K-23: có lối sang trình xem cho Ảnh và OBJ, và nói thật IFC/DXF chưa có', () => {

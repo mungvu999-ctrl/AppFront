@@ -31,6 +31,9 @@
     "pascal": "node scripts/pascal-cached.mjs"
   },
   "dependencies": {
+    "@gltf-transform/core": "^4.4.2",
+    "@gltf-transform/extensions": "^4.4.2",
+    "@gltf-transform/functions": "^4.4.2",
     "@pascal-app/core": "workspace:*",
     "@pascal-app/editor": "workspace:*",
     "@pascal-app/nodes": "workspace:*",
@@ -55,9 +58,6 @@
     "zustand": "4.5.4"
   },
   "devDependencies": {
-    "@gltf-transform/core": "^4.4.2",
-    "@gltf-transform/extensions": "^4.4.2",
-    "@gltf-transform/functions": "^4.4.2",
     "@playwright/test": "1.45.2",
     "@storybook/addon-a11y": "8.2.5",
     "@storybook/addon-essentials": "8.2.5",

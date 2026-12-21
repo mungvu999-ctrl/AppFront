@@ -31,6 +31,8 @@ export const PLINTH_BEVEL_SEGMENTS = 2;
 export const PLINTH_TOP_Y = -0.02;
 /** Mặt đất studio hạ xuống chân đế. */
 export const STUDIO_GROUND_Y = PLINTH_TOP_Y - PLINTH_HEIGHT_M;
+/** K19: mặt đất khu đất (vào tệp GLB) nhấc khỏi đĩa một chút, dưới tấm hứng bóng. */
+export const STUDIO_GROUND_PLATE_LIFT_M = 0.001;
 /** Tấm hứng bóng nhấc khỏi đĩa đất một chút để không z-fight. */
 export const STUDIO_SHADOW_LIFT_M = 0.002;
 /** Độ đậm bóng trên đất studio (0 = không bóng, 1 = đen hẳn). */

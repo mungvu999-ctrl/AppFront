@@ -19,5 +19,6 @@ export const RULES = {
     ['{!immersiveXR && horizonGeometry && horizonMaterial && fadeBounds && (', '{!belowGradeU81 && !immersiveXR && horizonGeometry && horizonMaterial && fadeBounds && ('],
     ['{studio && !immersiveXR && horizonGeometry && studioShadow && fadeBounds && (', '{studio && !belowGradeU81 && !immersiveXR && horizonGeometry && studioShadow && fadeBounds && ('],
     ['{studioPlinth && studioPlinthMat && (', '{studioPlinth && studioPlinthMat && !belowGradeU81 && ('],
+    ['{studio && showSiteSurfaces && groundGeometry && studioGroundMat && (', '{studio && !belowGradeU81 && showSiteSurfaces && groundGeometry && studioGroundMat && ('],
   ],
 };

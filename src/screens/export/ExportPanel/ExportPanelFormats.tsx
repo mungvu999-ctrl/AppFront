@@ -147,8 +147,10 @@ export interface ExportPanelFormatsProps {
   readonly onSelectFormat: (id: ExportFormatId) => void;
   /** Mở màn Dữ liệu (xem trước nội dung .json). */
   readonly onOpenData?: () => void;
-  /** K-22/K-23: dẫn sang editor (GLB đầy đủ, chụp ảnh, OBJ). */
+  /** K-23: dẫn sang editor (chụp ảnh, OBJ). GLB đầy đủ nay là nút Xuất chính (K19). */
   readonly onOpenEditor?: (target: EditorExportTarget) => void;
+  /** K19: lựa chọn phụ GLB nhẹ (không vật liệu) dưới thẻ `.glb`. */
+  readonly onExportLite?: () => void;
 }
 
 /**
@@ -163,6 +165,7 @@ export function ExportPanelFormats({
   onSelectFormat,
   onOpenData,
   onOpenEditor,
+  onExportLite,
 }: ExportPanelFormatsProps) {
   const offered = formats.filter((format) => blockedCaptionOf(format.id, capabilities) === null);
   // Roving tabindex cần đúng một điểm dừng, kể cả khi định dạng đang chọn không nằm trong danh sách.
@@ -202,15 +205,14 @@ export function ExportPanelFormats({
               isTabStop={format.id === tabStopId}
               onSelect={onSelectFormat}
             />
-            {format.id === 'glb' && onOpenEditor !== undefined && (
+            {format.id === 'glb' && onExportLite !== undefined && (
               <button
                 type="button"
-                onClick={() => {
-                  onOpenEditor('export');
-                }}
+                disabled={isLoading}
+                onClick={onExportLite}
                 className={cn('self-start rounded-sm px-4 min-h-6 coarse:min-h-11 text-[13px] font-medium text-accent hover:underline', FOCUS_RING)}
               >
-                Mở editor để xuất bản đầy đủ
+                Tải GLB nhẹ (không vật liệu)
               </button>
             )}
             {format.id === 'spatial-json' && onOpenData !== undefined && (
