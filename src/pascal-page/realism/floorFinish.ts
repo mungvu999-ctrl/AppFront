@@ -18,6 +18,7 @@ import type { Node } from 'three/webgpu';
 
 import { SCENE_PALETTE } from '@/lib/pascal/scenePalette';
 
+import { EXPORT_BASE_COLOR } from './exportTint';
 import { FLOOR_GLOSS, FLOOR_ROUGH_BAND, type FloorBandKind, type FloorKind, matOn, matxOn } from './matx';
 import { useRealism } from './store';
 import { applySurfaceNoise, surfaceNoiseNode } from './surfaceNoise';
@@ -240,6 +241,8 @@ export function tuneFloorFinish<T extends Material | null>(ref: string | undefin
   if (!finish && !band) return mat;
   if (finish) {
     m.colorNode = finishColorNode(finish);
+    // K19: colorNode không đi vào GLB; màu đích theo userData sang bộ xuất (`./exportTint`). Xem trên màn không đổi.
+    if (finish.target) m.userData[EXPORT_BASE_COLOR] = finish.target;
     if (!(matxOn('floor') && glossFloor(m, finish))) applySurfaceNoise(m);
   }
   if (band) roughFloor(m, band);

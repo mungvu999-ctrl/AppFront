@@ -3,6 +3,7 @@
  * `site/renderer.tsx` vẽ đĩa chân trời KHÔNG chiếu sáng (xám trung tính, hết ngả nâu dưới đèn ấm)
  * + một tấm hứng bóng trong suốt, ẩn tấm site, hạ đất xuống chân một đế vát cạnh dựng dưới sàn
  * tầng thấp nhất. Logic ở `src/pascal-page/realism/studio.ts` + `horizon.ts`.
+ * Xuất GLB (K19): đĩa đất và tấm hứng bóng là phông trình bày (`pascalExport: 'strip'`), đế thì vào tệp.
  * Sỏi/cỏ/địa hình: giữ nguyên đĩa cũ. Chạy TRƯỚC r9-daylight/r9h-horizon (thứ tự tên tệp):
  * mọi chuỗi gốc ở đây là mã gốc vendor mà không luật nào khác viết lại, và không chạm chuỗi gốc của chúng.
  */
@@ -45,15 +46,15 @@ const STUDIO_MESHES = `
         />
       )}
 
-      {/* Studio: đế vát cạnh dưới sàn tầng thấp nhất */}
+      {/* Studio: đế vát cạnh dưới sàn tầng thấp nhất. K19: KHÔNG strip — tệp GLB mang đế như bản xem */}
       {studioPlinth && studioPlinthMat && (
         <mesh
           castShadow
           geometry={studioPlinth}
           material={studioPlinthMat}
+          name="studio-plinth"
           raycast={noopRaycast}
           receiveShadow
-          userData={{ pascalExport: 'strip' }}
         />
       )}
 `;

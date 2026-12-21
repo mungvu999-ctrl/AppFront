@@ -102,6 +102,20 @@ import type {
   ExportProgressView,
   PreflightRow,
 } from './types';
+import {
+  AUDIENCE_SENTENCE,
+  DESTINATION_CAPTION,
+  ERROR_FALLBACK,
+  ERROR_HINT,
+  EXTENSION_LABEL,
+  FULL_GLB_AUDIENCE,
+  FULL_GLB_EXTENSION_LABEL,
+  IMAGE_NOTICE_CAPTION,
+  PDF_DESTINATION_CAPTION,
+  PDF_NOTICE_CAPTION,
+  PHASE_COUNT_UNIT,
+  PHASE_STEP_LABEL,
+} from './exportPanelText';
 import { EXPORT_FORMAT_IDS } from './types';
 
 /* -------------------------------------------------------------------------- */
@@ -128,6 +142,11 @@ export interface UseExportPanelOptions {
   /** Mở hộp thoại chia sẻ (`ShareDialogContainer`). Container quyết định mở gì (R-73). */
   readonly onShare?: () => void;
   readonly onExported?: (fileName: string) => void;
+  /**
+   * K19: sang trang 3D xuất GLB đầy đủ như bản xem (vật liệu, mái, cầu thang, đồ thật, đế — `pascal-page/exportFullGlb`).
+   * Có thì nút "Xuất .glb" đi đường này, bản rút gọn trong worker thành lựa chọn phụ `onExportLite`.
+   */
+  readonly onOpenFullGlb?: () => void;
 }
 
 /**
@@ -141,71 +160,8 @@ export interface UseExportPanelOptions {
 export const exportRunQueryKey = (projectId: string) =>
   [...queryKeys.project.detail(projectId), 'exportRun'] as const;
 
-/* -------------------------------------------------------------------------- */
-/* Nhãn và câu — thứ duy nhất màn này tự viết                                  */
-/* -------------------------------------------------------------------------- */
-
-/** Đuôi tệp của từng định dạng, hiện bằng chữ đều. */
-const EXTENSION_LABEL: Readonly<Record<ExportFormatId, string>> = Object.freeze({
-  glb: 'Mô hình 3D, bản rút gọn (.glb)',
-  pdf: 'Hồ sơ PDF (.pdf)',
-  image: 'Ảnh mặt bằng (.png)',
-  'spatial-json': 'Dữ liệu dự án (.json)',
-});
-
-/**
- * Mỗi định dạng dành cho ai, bằng tiếng thường.
- *
- * Một câu, nói về NGƯỜI nhận tệp chứ không nói về công nghệ: người đọc màn này
- * đang chọn gửi cho ai, không đang chọn một phần mở rộng.
- */
-const AUDIENCE_SENTENCE: Readonly<Record<ExportFormatId, string>> = Object.freeze({
-  glb: 'Mô hình ba chiều không vật liệu, đồ nội thất là hộp. Cần mô hình đầy đủ thì xuất ở bước Mô hình 3D.',
-  pdf: 'Hồ sơ in cho người duyệt hồ sơ và người mang bản vẽ ra công trường.',
-  image: 'Ảnh mặt bằng cho người làm bản trình bày và người gửi kèm thư.',
-  'spatial-json': 'Toàn bộ dữ liệu của dự án, cho người viết công cụ và người nối sang hệ khác.',
-});
-
-/** Tên bước, dịch từ pha thật của worker. Hai pha, đúng hai. */
-const PHASE_STEP_LABEL: Readonly<Record<'build' | 'encode', string>> = Object.freeze({
-  build: 'Đang dựng hình',
-  encode: 'Đang mã hoá',
-});
-
-/**
- * Đơn vị của số đếm, theo từng pha.
- *
- * Đặc tả ví dụ "12/40 phòng", nhưng worker **không** đếm phòng: pha dựng hình
- * đếm tường + phòng + nội thất, pha mã hoá đếm từng phần lưới. Viết "phòng" là
- * nói sai một con số đúng, nên đơn vị ở đây theo đúng thứ worker đếm.
- */
-const PHASE_COUNT_UNIT: Readonly<Record<'build' | 'encode', string>> = Object.freeze({
-  build: 'đối tượng',
-  encode: 'phần',
-});
-
-/**
- * Nơi tệp xuất hiện sau khi xuất xong. Không nhắc "danh sách dưới đây": trước lượt xuất đầu
- * tiên chưa có danh sách nào (BUG-446); giới hạn phiên làm việc do chính khối "Tệp đã xuất" nói.
- */
-const DESTINATION_CAPTION = 'Tệp tải về thư mục tải xuống của trình duyệt.';
-
-/** UX-05: hồ sơ PDF là tệp .pdf thật, tải về như GLB và JSON. */
-export const PDF_DESTINATION_CAPTION = DESTINATION_CAPTION;
-
-/** Vì sao hồ sơ PDF mới đếm được trang mà chưa tải về được. */
-const PDF_NOTICE_CAPTION =
-  'Chưa xuất được PDF lúc này. Hãy chọn mô hình 3D hoặc dữ liệu dự án.';
-
-/** Vì sao chưa chụp được ảnh. */
-const IMAGE_NOTICE_CAPTION =
-  'Chưa xuất được ảnh từ màn này. Mở mô hình 3D để chụp ảnh, hoặc chọn mô hình 3D hoặc dữ liệu dự án.';
-
-/** Gợi ý duy nhất có thật khi một lượt xuất hỏng: hạ mức chi tiết rồi thử lại. */
-const ERROR_HINT = 'Thử hạ mức chi tiết xuống mức gọn hơn rồi xuất lại.';
-
-/** Câu thay cho một lỗi không có mô tả riêng. */
-const ERROR_FALLBACK = 'Không xuất được tệp lần này.';
+/** Nhãn và câu ở `./exportPanelText`; hằng này giữ đường nhập cũ (UX-05). */
+export { PDF_DESTINATION_CAPTION };
 
 const EMPTY_SNAPSHOT: ExportRunSnapshot = Object.freeze({
   runningFormatId: null,
@@ -664,23 +620,26 @@ export function useExportPanel(options: UseExportPanelOptions): ExportPanelProps
     return sizes;
   }, [snapshot.files]);
 
+  const hasFullGlb = options.onOpenFullGlb !== undefined;
   const formats = useMemo<readonly ExportFormatCard[]>(
     () =>
       EXPORT_FORMAT_IDS.map((id) => {
-        const sizeBytes = lastSizeByFormat[id];
+        const isFullGlb = id === 'glb' && hasFullGlb;
+        // Sổ tệp chỉ có bản rút gọn: dung lượng của nó không phải của bản đầy đủ.
+        const sizeBytes = isFullGlb ? undefined : lastSizeByFormat[id];
         const isKnown = sizeBytes !== undefined;
 
         return {
           id,
-          extensionLabel: EXTENSION_LABEL[id],
-          audienceSentence: AUDIENCE_SENTENCE[id],
+          extensionLabel: isFullGlb ? FULL_GLB_EXTENSION_LABEL : EXTENSION_LABEL[id],
+          audienceSentence: isFullGlb ? FULL_GLB_AUDIENCE : AUDIENCE_SENTENCE[id],
           sizeLabel: isKnown ? formatFileSize(sizeBytes) : null,
           sizeState: isKnown ? 'known' : 'unavailable',
           pageCountLabel: id === 'pdf' ? `${formatNumber(pdfPageCount)} trang` : null,
           isSelected: id === selectedFormatId,
         };
       }),
-    [lastSizeByFormat, pdfPageCount, selectedFormatId],
+    [hasFullGlb, lastSizeByFormat, pdfPageCount, selectedFormatId],
   );
 
   const floorChoices = useMemo<readonly ExportFloorChoice[]>(
@@ -844,6 +803,10 @@ export function useExportPanel(options: UseExportPanelOptions): ExportPanelProps
   // UX-25: đã bấm "Vẫn xuất" một lần thì không hỏi lại ở định dạng sau.
   const unreviewedAcceptedRef = useRef(options.exportAlreadyConfirmed === true);
 
+  // K19: lượt đang hỏi "Vẫn xuất?" là GLB nhẹ hay đường chính — "Vẫn xuất" phải chạy đúng lượt đó.
+  const liteRef = useRef(false);
+  const { onOpenFullGlb } = options;
+
   const runExport = useCallback((askUnreviewed: boolean): void => {
     // Ba cửa chặn, mỗi cửa một lý do thật. Cửa thứ ba chỉ áp cho `.glb`: bộ
     // xuất đó dựng hình theo TẦNG và ném `RangeError` khi không có tầng nào,
@@ -870,11 +833,21 @@ export function useExportPanel(options: UseExportPanelOptions): ExportPanelProps
       unreviewedAcceptedRef.current = true;
     }
     setUnreviewedConfirm(null);
+    if (selectedFormatId === 'glb' && !liteRef.current && onOpenFullGlb !== undefined) {
+      onOpenFullGlb();
+      return;
+    }
     exportLockRef.current = true;
     exportMutation.mutate(selectedFormatId);
-  }, [canExport, canExportSelected, exportMutation, floorMeta, graph, selectedFormatId, selectedLevels, spatialLoading]);
+  }, [canExport, canExportSelected, exportMutation, floorMeta, graph, onOpenFullGlb, selectedFormatId, selectedLevels, spatialLoading]);
 
   const startExport = useCallback((): void => {
+    liteRef.current = false;
+    runExport(true);
+  }, [runExport]);
+
+  const onExportLite = useCallback((): void => {
+    liteRef.current = true;
     runExport(true);
   }, [runExport]);
 
@@ -961,6 +934,7 @@ export function useExportPanel(options: UseExportPanelOptions): ExportPanelProps
     onChangeOptions,
     onToggleOptionsExpanded,
     onExport: startExport,
+    ...(hasFullGlb && selectedFormatId === 'glb' ? { onExportLite } : {}),
     unreviewedConfirm,
     onConfirmExport,
     onReviewFirst,

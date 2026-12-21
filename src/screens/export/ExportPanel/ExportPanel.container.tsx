@@ -160,6 +160,8 @@ function WiredExportPanel(props: WiredExportPanelProps) {
     onShare: () => setShareOpen(true),
     // UX-03: xuất xong (tệp đã giao cho trình duyệt) thì có lời báo trên trang, không chỉ tải lặng lẽ.
     onExported: (fileName) => props.onToast?.({ message: `Đã xuất ${fileName}; tệp đã về thư mục tải xuống` }),
+    // K19: "Xuất .glb" ra bản đầy đủ như bản xem — bộ xuất của editor ở trang 3D (`?panel=export`, `pascal-page/exportFullGlb`).
+    onOpenFullGlb: () => window.location.assign(editor3dHref(props.projectId, '?panel=export')),
     projectId: props.projectId,
     ...(props.isCompact !== undefined ? { isCompact: props.isCompact } : {}),
   });
