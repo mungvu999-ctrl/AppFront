@@ -995,10 +995,9 @@ const collectLevelChildren = (
      * báo "bỏ qua" (toast đỏ) mỗi lần đo thì người dùng tưởng lưu hỏng. `PascalNode` không liệt kê
      * loại này nên so trên chuỗi.
      * ponytail: vạch đo không được lưu, tải lại trang là mất; cần giữ thì thêm chỗ chứa ở máy chủ.
+     * K19 — lan can phong cách sinh ra (`fence_DRESS-…`) dựng lại mỗi lần nạp: cũng bỏ qua im lặng.
      */
-    if ((child.type as string) === 'measurement') {
-      continue;
-    }
+    if ((child.type as string) === 'measurement' || (child.type === 'fence' && isGeneratedNodeId(child.id))) continue;
 
     switch (child.type) {
       case 'wall': {

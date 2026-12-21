@@ -37,6 +37,7 @@ export const STYLE_UPHOLSTERY: Readonly<Record<SceneStyleId, { upholstery: strin
   'go-am': { upholstery: UPHOLSTERY_PALETTE.goAm, bedding: UPHOLSTERY_PALETTE.goAmBedding },
   'toi-gian': { upholstery: UPHOLSTERY_PALETTE.toiGian, bedding: UPHOLSTERY_PALETTE.toiGianBedding },
   'sang-trong-toi': { upholstery: UPHOLSTERY_PALETTE.sangTrong, bedding: UPHOLSTERY_PALETTE.sangTrongBedding },
+  'dong-duong': { upholstery: UPHOLSTERY_PALETTE.dongDuong, bedding: UPHOLSTERY_PALETTE.dongDuongBedding },
 };
 
 export interface UpholsteryTag {

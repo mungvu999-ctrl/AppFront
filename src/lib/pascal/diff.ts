@@ -78,6 +78,7 @@ const DEPTH_OF_TYPE: Readonly<Record<PascalNodeType, number>> = {
   'stair-segment': 4,
   roof: 3,
   'roof-segment': 4,
+  fence: 3,
 };
 
 /** Phần chênh rỗng — không có gì để áp. */

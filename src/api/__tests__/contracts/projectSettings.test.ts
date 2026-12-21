@@ -181,7 +181,7 @@ describe('ProjectSettingsSchema', () => {
   });
 
   it('PROJECT_SCENE_STYLES khớp CONTRACT J-v3', () => {
-    expect([...PROJECT_SCENE_STYLES]).toStrictEqual(['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi']);
+    expect([...PROJECT_SCENE_STYLES]).toStrictEqual(['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi', 'dong-duong']);
   });
 
   it.each(PROJECT_SCENE_STYLES)('giữ sceneStyle %s', (sceneStyle) => {

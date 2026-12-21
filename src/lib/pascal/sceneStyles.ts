@@ -1,6 +1,7 @@
 /**
- * Năm phong cách cảnh Pascal (J6): mỗi phong cách là một bộ DỮ LIỆU — vật liệu sàn theo
- * `finish`, sơn tường, họ vật liệu đồ nội thất, thư mục mô hình ưu tiên theo vai trò, ánh đèn.
+ * Sáu phong cách cảnh Pascal (J6, K19): mỗi phong cách là một bộ DỮ LIỆU — vật liệu sàn theo
+ * `finish`, sơn tường, họ vật liệu đồ nội thất, thư mục mô hình ưu tiên theo vai trò, ánh đèn,
+ * và (K19) mặt ngoài: phào, mái, cửa, lan can (`SceneExterior`).
  *
  * Chỉ là dữ liệu thuần, chưa nối vào `toPascal.ts`. Tham chiếu `library:<id>` chỉ dùng
  * những vật liệu đã có tệp (14 vân gỗ/gạch của J2 + concrete/fabric/leather/metal);
@@ -9,15 +10,50 @@
 
 import type { RoomFinish } from '@/domain/spatial/types';
 
+import { DOOR_SLOTS, WINDOW_SLOTS } from './openingSlots';
 import { STYLE_PALETTE } from './scenePalette';
 import type { FurnitureRole } from './sceneVariety';
 import type { PascalSceneMaterial } from './types';
 
-export type SceneStyleId = 'am-ap' | 'hien-dai-sang' | 'go-am' | 'toi-gian' | 'sang-trong-toi';
+export type SceneStyleId = 'am-ap' | 'hien-dai-sang' | 'go-am' | 'toi-gian' | 'sang-trong-toi' | 'dong-duong';
 
-export const SCENE_STYLE_IDS: readonly SceneStyleId[] = ['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi'];
+export const SCENE_STYLE_IDS: readonly SceneStyleId[] = [
+  'am-ap',
+  'hien-dai-sang',
+  'go-am',
+  'toi-gian',
+  'sang-trong-toi',
+  'dong-duong',
+];
 
 export const DEFAULT_SCENE_STYLE: SceneStyleId = 'am-ap';
+
+/**
+ * Mặt ngoài của một phong cách (K19). Phong cách không khai `exterior` dùng `DEFAULT_EXTERIOR`, tức đúng
+ * cảnh trước K19 (`sceneStyles.test.ts` ghim): thêm khe ở đây không được đổi ảnh của năm phong cách cũ.
+ */
+export interface SceneExterior {
+  /** Đai tầng, chân tường ngoài (khe `chairRailExterior`/`skirtingExterior`); `null` = không đai, phào mặc định Pascal. */
+  readonly trim: string | null;
+  /** `topMaterialPreset` của mặt mái chưa sơn (`roofs.ts`); `null` = mặc định Pascal. */
+  readonly roofTop: string | null;
+  readonly windowSlots: Readonly<Record<string, string>>;
+  readonly doorSlots: Readonly<Record<string, string>>;
+  /** Cửa sổ tường ngoài thành cửa chớp lật (`louvered`), đầu vòm khi ô cao hơn rộng. */
+  readonly shutters: boolean;
+  /** Lan can lô gia thanh đứng (`fence` kiểu guard): khe tầng trệt / tầng trên; `null` = kính 1,4 m như cũ. */
+  readonly railing: { readonly ground: string; readonly upper: string } | null;
+}
+
+/** Mặt ngoài trước K19: khung trắng kính sáng, cửa gỗ sáng, mái mặc định, lan can kính. */
+export const DEFAULT_EXTERIOR: SceneExterior = {
+  trim: null,
+  roofTop: null,
+  windowSlots: WINDOW_SLOTS,
+  doorSlots: DOOR_SLOTS,
+  shutters: false,
+  railing: null,
+};
 
 export type SlotFamily = 'fabric' | 'wood' | 'metal' | 'cabinetry' | 'countertop' | 'ceramic' | 'rug' | 'pot';
 
@@ -39,6 +75,8 @@ export interface SceneStyle {
   readonly libraryStyles?: readonly string[];
   readonly lampColour: string;
   readonly lampIntensity: number;
+  /** Mặt ngoài (K19); vắng = `DEFAULT_EXTERIOR`. Đọc qua `exteriorOf`. */
+  readonly exterior?: SceneExterior;
 }
 
 const flat = (name: string, label: string, color: string, roughness: number): PascalSceneMaterial => ({
@@ -67,6 +105,11 @@ export const SCENE_STYLE_MATERIALS: readonly PascalSceneMaterial[] = [
   flat('sang_trong_wall', 'Sơn nâu xám', STYLE_PALETTE.sangTrongWall, 0.8),
   flat('sang_trong_exterior', 'Tường ngoài than', STYLE_PALETTE.sangTrongExterior, 0.9),
   flat('sang_trong_cabinet', 'Tủ đen mờ', STYLE_PALETTE.sangTrongCabinet, 0.5),
+  flat('dong_duong_wall', 'Vôi kem', STYLE_PALETTE.dongDuongWall, 0.95),
+  flat('dong_duong_exterior', 'Vôi vàng đất', STYLE_PALETTE.dongDuongExterior, 0.95),
+  flat('dong_duong_trim', 'Phào vữa ngà', STYLE_PALETTE.dongDuongTrim, 0.9),
+  flat('dong_duong_wood', 'Gỗ nâu sẫm', STYLE_PALETTE.dongDuongWood, 0.55),
+  flat('dong_duong_iron', 'Sắt rèn', STYLE_PALETTE.dongDuongIron, 0.6),
   flat('ceramic_white', 'Sứ trắng', STYLE_PALETTE.ceramicWhite, 0.15),
   flat('ceramic_ivory', 'Sứ ngà', STYLE_PALETTE.ceramicIvory, 0.2),
   flat('pot_terracotta', 'Chậu đất nung', STYLE_PALETTE.potTerracotta, 0.85),
@@ -214,7 +257,48 @@ export const SCENE_STYLES: Readonly<Record<SceneStyleId, SceneStyle>> = {
     lampColour: STYLE_PALETTE.lampAmber,
     lampIntensity: 9,
   },
+  // Biệt thự Pháp Đông Dương (K19, căn 04): vôi vàng đất, phào ngà, ngói đỏ vảy cá, cửa chớp gỗ nâu sẫm,
+  // lan can sắt rèn tầng trên và con tiện vữa tầng trệt; trong nhà gạch hoa văn khu chung, gỗ tối phòng ngủ.
+  'dong-duong': {
+    id: 'dong-duong',
+    label: 'Đông Dương',
+    floor: {
+      wood: lib('wood-woodenparquet11'),
+      // Gạch đen trắng đan rổ thay gạch bông: `flooring-tiles3` hợp hơn nhưng chưa có cỡ thật ở `realism/floorFinish.ts`.
+      tile: lib('flooring-tiles4'),
+      mosaic: lib('flooring-tile20'),
+      decking: lib('wood-woodplank48'),
+      concrete: lib('concrete-raw'),
+    },
+    wall: { interior: scene('dong_duong_wall'), exterior: scene('dong_duong_exterior') },
+    families: {
+      fabric: lib('fabric-linen'),
+      wood: lib('wood-hungarianparquet2'),
+      metal: lib('metal-brass'),
+      cabinetry: scene('dong_duong_wood'),
+      countertop: lib('flooring-statuarettowhite'),
+      ceramic: scene('ceramic_ivory'),
+      rug: lib('fabric-wool'),
+      pot: scene('pot_terracotta'),
+    },
+    libraryStyles: ['indochine', 'neoclassic', 'rustic'],
+    prefer: { plant: ['indoor-plant'], rug: ['rectangular-carpet'], desk: ['office-table'] },
+    lampColour: STYLE_PALETTE.lampAmber,
+    lampIntensity: 6,
+    exterior: {
+      trim: scene('dong_duong_trim'),
+      // `roof-terracottatiles` của thư viện có ảnh màu xám than; `weatheredshingles` mới là ngói vảy cá đỏ cam.
+      roofTop: lib('roof-weatheredshingles'),
+      windowSlots: { frame: scene('dong_duong_wood'), glass: WINDOW_SLOTS.glass },
+      doorSlots: { panel: scene('dong_duong_wood'), frame: scene('dong_duong_wood'), hardware: lib('metal-brass') },
+      shutters: true,
+      railing: { ground: scene('dong_duong_trim'), upper: scene('dong_duong_iron') },
+    },
+  },
 };
+
+/** Mặt ngoài của phong cách, mặc định trước K19 khi phong cách không khai. */
+export const exteriorOf = (style: Pick<SceneStyle, 'exterior'>): SceneExterior => style.exterior ?? DEFAULT_EXTERIOR;
 
 const isSceneStyleId = (id: unknown): id is SceneStyleId => SCENE_STYLE_IDS.includes(id as SceneStyleId);
 

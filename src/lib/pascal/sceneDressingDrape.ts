@@ -47,6 +47,7 @@ const DRAPE_COLOUR: Readonly<Record<SceneStyleId, string>> = {
   'go-am': UPHOLSTERY_PALETTE.goAmBedding,
   'toi-gian': UPHOLSTERY_PALETTE.toiGianBedding,
   'sang-trong-toi': UPHOLSTERY_PALETTE.sangTrongBedding,
+  'dong-duong': UPHOLSTERY_PALETTE.dongDuongBedding,
 };
 export const drapeColourOf = (styleId: SceneStyleId): string => DRAPE_COLOUR[styleId];
 

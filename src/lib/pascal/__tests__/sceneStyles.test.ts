@@ -11,6 +11,7 @@ import { CATALOG_MODELS } from '../furnitureCatalog';
 import { SCENE_MATERIALS } from '../sceneDressing';
 import {
   DEFAULT_SCENE_STYLE,
+  exteriorOf,
   readSceneStyle,
   sceneStylePreviewKey,
   SCENE_STYLE_IDS,
@@ -25,6 +26,8 @@ const WEBP_IDS = [
   'wood-woodplank48', 'wood-floorplank1', 'wood-hungarianparquet10', 'wood-woodplank19', 'wood-finewood27',
   'wood-hungarianparquet2', 'wood-woodenparquet11', 'flooring-woodparquet76', 'flooring-tile79', 'flooring-tiles4',
   'flooring-lightceramic24', 'flooring-statuarettowhite', 'flooring-tile20', 'flooring-ceramic53',
+  // K19: ngói vảy cá, gỗ cửa mặc định (`DOOR_SLOTS`) — đều có webp tự dựng (`materialFiles.test.ts`).
+  'roof-weatheredshingles', 'wood-woodfine1',
 ];
 const LIBRARY_OK = /^(concrete-(plaster|stucco|polished|raw|drywall)|preset-.+|fabric-(linen|cotton|velvet|wool|suede|boucle)|leather-(black|calf)|metal-(brass|chrome|polished|steel|copper))$/;
 const SCENE_IDS = new Set([...SCENE_STYLE_MATERIALS, ...SCENE_MATERIALS].map((m) => m.id));
@@ -37,15 +40,25 @@ const resolves = (ref: string): boolean => {
 };
 
 describe('sceneStyles (J6)', () => {
-  it('5 phong cách, am-ap đứng đầu và là mặc định', () => {
-    expect(SCENE_STYLE_IDS).toEqual(['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi']);
+  it('6 phong cách, am-ap đứng đầu và là mặc định', () => {
+    expect(SCENE_STYLE_IDS).toEqual(['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi', 'dong-duong']);
     expect(DEFAULT_SCENE_STYLE).toBe('am-ap');
     for (const id of SCENE_STYLE_IDS) expect(SCENE_STYLES[id].id).toBe(id);
   });
 
   it('mọi tham chiếu vật liệu đều trỏ tới vật liệu có thật', () => {
     for (const style of Object.values(SCENE_STYLES)) {
-      const refs = [...Object.values(style.floor), style.wall.interior, style.wall.exterior, ...Object.values(style.families)];
+      const { trim, roofTop, windowSlots, doorSlots, railing } = exteriorOf(style);
+      const exterior = [trim, roofTop, railing?.ground, railing?.upper].filter((ref): ref is string => ref != null);
+      const refs = [
+        ...Object.values(style.floor),
+        style.wall.interior,
+        style.wall.exterior,
+        ...Object.values(style.families),
+        ...exterior,
+        ...Object.values(windowSlots),
+        ...Object.values(doorSlots),
+      ];
       for (const ref of refs) expect(resolves(ref), `${style.id}: ${ref}`).toBe(true);
     }
   });

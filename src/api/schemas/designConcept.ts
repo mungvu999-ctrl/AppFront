@@ -57,7 +57,7 @@ export const DESIGN_MODEL_ROLES = [
 ] as const;
 
 const FLOOR_FINISHES = ['wood', 'tile', 'mosaic', 'decking', 'concrete'] as const;
-const BASE_STYLES = ['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi'] as const;
+const BASE_STYLES = ['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi', 'dong-duong'] as const;
 const FURNITURE_KINDS = [
   'table',
   'chair',
