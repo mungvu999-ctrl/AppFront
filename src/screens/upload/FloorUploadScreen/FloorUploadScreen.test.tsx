@@ -686,7 +686,7 @@ describe('FloorUploadScreen — tốc độ cập nhật tiến trình (tiêu ch
           commits += 1;
         }}
       >
-        <FloorUploadScreenContainer gateway={createChunkyGateway()} projectId={PROJECT_ID} />
+        <FloorUploadScreenContainer settingsApi={createMockApiClient()} gateway={createChunkyGateway()} projectId={PROJECT_ID} />
       </Profiler>,
     );
 
@@ -785,7 +785,7 @@ describe('FloorUploadScreen — tệp chọn trước lượt kiểm mạng đ�
       networkMonitor: createNetworkMonitor({ ping: () => new Promise<boolean>(() => undefined) }),
     });
 
-    renderWithProviders(<FloorUploadScreenContainer gateway={gateway} projectId={PROJECT_ID} />);
+    renderWithProviders(<FloorUploadScreenContainer settingsApi={createMockApiClient()} gateway={gateway} projectId={PROJECT_ID} />);
 
     await act(async () => {
       await clock.advance(SETTLE_STEP_MS);
@@ -818,7 +818,7 @@ describe('FloorUploadScreen — tệp chọn trước lượt kiểm mạng đ�
       networkMonitor: createNetworkMonitor({ ping: () => new Promise<boolean>(() => undefined) }),
     });
 
-    renderWithProviders(<FloorUploadScreenContainer gateway={gateway} projectId={PROJECT_ID} />);
+    renderWithProviders(<FloorUploadScreenContainer settingsApi={createMockApiClient()} gateway={gateway} projectId={PROJECT_ID} />);
 
     await act(async () => {
       await clock.advance(SETTLE_STEP_MS);
@@ -862,7 +862,7 @@ describe('FloorUploadScreen — tệp chọn trước lượt kiểm mạng đ�
     });
     const gateway = createFloorUploadGateway(createMockApiClient(), { networkMonitor: monitor });
 
-    renderWithProviders(<FloorUploadScreenContainer gateway={gateway} projectId={PROJECT_ID} />);
+    renderWithProviders(<FloorUploadScreenContainer settingsApi={createMockApiClient()} gateway={gateway} projectId={PROJECT_ID} />);
 
     await act(async () => {
       await clock.advance(SETTLE_STEP_MS);

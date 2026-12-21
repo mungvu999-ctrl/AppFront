@@ -11,6 +11,8 @@ const mounts: string[] = [];
 vi.mock('./projectSettingsGateway', () => ({ createAppProjectSettingsGateway: () => ({}) }));
 vi.mock('./ProjectSettings', () => ({ ProjectSettingsView: () => null }));
 vi.mock('./memberAccess', () => ({ useMemberAccess: () => () => undefined }));
+// K19 L5: thẻ phong cách + loại nhà đọc cài đặt qua react-query; bài này không dựng QueryClient.
+vi.mock('@/hooks/useUploadPrerequisites', () => ({ useUploadPrerequisites: () => ({}) }));
 vi.mock('./useProjectSettings', async () => {
   const { useEffect } = await import('react');
   return {

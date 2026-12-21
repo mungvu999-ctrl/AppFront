@@ -63,6 +63,7 @@ import {
 } from '@/components/feedback/ScreenErrorBoundary';
 import { useSeparateUnits, type SeparateUnitsState } from '@/hooks/useSeparateUnits';
 import { useSession } from '@/hooks/useSession';
+import { useUploadPrerequisites } from '@/hooks/useUploadPrerequisites';
 import type { Announcer } from '@/lib/input/announcer';
 import type { ShortcutRegistry } from '@/lib/input/shortcutRegistry';
 import type { NotificationBus } from '@/lib/mutations/notificationBus';
@@ -187,6 +188,8 @@ function WiredFloorManager(props: FloorManagerContainerProps) {
     notifications: props.notifications,
   });
 
+  // K19 L5: lối vào bộ hồ sơ nhắc chọn phong cách và loại nhà trước (màn bộ hồ sơ mới là chỗ chặn).
+  const prerequisites = useUploadPrerequisites(props.projectId, { canEdit: result.canEdit });
   const showDrawingSetEntry = useDrawingSetEntry(props.projectId, {
     canEdit: result.canEdit && props.onNavigateToDrawingSets !== undefined,
     api: props.proposalApi ?? (props.gateway === undefined ? undefined : null),
@@ -196,7 +199,11 @@ function WiredFloorManager(props: FloorManagerContainerProps) {
     <FloorManager
       {...(proposals.hidden ? {} : { proposalPanel: <FloorProposalPanel {...proposals.panel} onUploadDrawing={result.onUploadDrawing} /> })}
       {...(showDrawingSetEntry && props.onNavigateToDrawingSets !== undefined
-        ? { drawingSetEntry: <FloorDrawingSetEntry onOpen={props.onNavigateToDrawingSets} /> }
+        ? {
+            drawingSetEntry: (
+              <FloorDrawingSetEntry needsChoice={prerequisites.status === 'missing'} onOpen={props.onNavigateToDrawingSets} />
+            ),
+          }
         : {})}
       bands={result.bands}
       canEdit={result.canEdit}

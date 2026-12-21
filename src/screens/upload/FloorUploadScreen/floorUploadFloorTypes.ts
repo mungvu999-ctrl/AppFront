@@ -31,6 +31,10 @@ export interface FloorUploadFloorExtras {
   readonly replaceConfirm?: FloorUploadReplaceConfirmModel | null;
   /** Khe lối vào "Tải cả bộ hồ sơ" (BUN-01); container dựng khi công tắc bật và có quyền. */
   readonly drawingSetEntry?: ReactNode;
+  /** K19 L5 — thẻ "Trước khi tải bản vẽ" (chọn phong cách và loại nhà); container dựng. */
+  readonly preUploadChoice?: ReactNode;
+  /** K19 L5 — chưa chọn đủ phong cách và loại nhà: ẩn vùng tải, thả tệp không làm gì. */
+  readonly isUploadLocked?: boolean;
   /** Gõ vào ô thêm tầng tại chỗ (QA-05). */
   readonly onAddFloorChange?: ((field: 'name' | 'elevation', value: string) => void) | undefined;
   readonly onConfirmAddFloor?: (() => void) | undefined;

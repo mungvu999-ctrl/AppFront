@@ -35,10 +35,14 @@ import {
 } from '@/components/feedback/ScreenErrorBoundary';
 import { Toast, useToast } from '@/components/feedback/Toast';
 import { useDetectFurniture } from '@/hooks/useDetectFurniture';
+import type { SeparateUnitsApi } from '@/hooks/useSeparateUnitsFlag';
+import { useUploadPrerequisites } from '@/hooks/useUploadPrerequisites';
 import { useSession } from '@/hooks/useSession';
+import { can } from '@/lib/auth/permissions';
 import { ROUTES } from '@/routes/paths';
 import { FloorDrawingSetEntry } from '@/screens/qc/FloorManager/FloorDrawingSetEntry';
 import { useDrawingSetEntry } from '@/screens/qc/FloorManager/useDrawingSetEntry';
+import { PreUploadChoice } from '@/screens/upload/PreUploadChoice';
 import type { ProjectRole } from '@/types/project';
 
 import { FloorUploadScreenView } from './FloorUploadScreen';
@@ -66,6 +70,8 @@ export interface FloorUploadScreenContainerProps {
   readonly now?: () => number;
   /** Seam dữ liệu. Mặc định là cổng chạy trên client thật của ứng dụng. */
   readonly gateway?: FloorUploadGateway;
+  /** Cửa đọc/ghi cài đặt dự án của thẻ "Trước khi tải bản vẽ" (K19 L5); vắng = client thật của ứng dụng. */
+  readonly settingsApi?: SeparateUnitsApi;
 }
 
 /** Cùng khuôn với `ProjectSettingsCrashFallback` — R-62. */
@@ -99,6 +105,9 @@ function WiredFloorUpload(props: FloorUploadScreenContainerProps) {
     ...(props.now !== undefined ? { now: props.now } : {}),
   });
   const furniture = useDetectFurniture(props.projectId);
+  // K19 L5: phong cách + loại nhà trước khi tải; người tải được cũng là người sửa được cài đặt (`permissions.ts`).
+  const canEditSettings = can('edit', 'project.settings', { roles: props.roles ?? ['engineer'] });
+  const prerequisites = useUploadPrerequisites(props.projectId, { canEdit: canEditSettings, api: props.settingsApi });
   // BUN-01: "Tải cả bộ hồ sơ" mở được từ đây như từ Duyệt tầng — cùng công tắc, cùng quyền, cùng lượt đọc N52.
   const showDrawingSetEntry = useDrawingSetEntry(props.projectId, { canEdit: model.canEdit });
   const onNavigate = props.onNavigate;
@@ -107,6 +116,8 @@ function WiredFloorUpload(props: FloorUploadScreenContainerProps) {
     <FloorUploadScreenView
       {...model}
       detectFurniture={furniture}
+      isUploadLocked={prerequisites.isLocked}
+      preUploadChoice={<PreUploadChoice model={prerequisites} />}
       drawingSetEntry={
         showDrawingSetEntry && onNavigate !== undefined ? (
           <FloorDrawingSetEntry

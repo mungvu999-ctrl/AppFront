@@ -13,6 +13,8 @@ import type { Page } from '@playwright/test';
 
 import { ROUTES, editor3dHref } from '@/routes/paths';
 
+import { passPreUpload } from '../fixtures/preUpload';
+
 import { EMAIL_LABEL, PASSWORD_LABEL, SIGN_IN_LABEL } from '../fixtures/session';
 import { dismissTour } from '../fixtures/tour';
 import { expectNoApiErrors, waitForApi, watchApi } from './apiWatch';
@@ -67,6 +69,7 @@ async function addFloor(page: Page, projectId: string): Promise<{ id: string; na
 
 async function upload(page: Page, projectId: string, floor: { id: string; name: string }, file: string): Promise<void> {
   await page.goto(ROUTES.project.upload(projectId));
+  await passPreUpload(page);
   const complete = waitForApi(page, 'POST', /\/drawings\/uploads\/[^/]+\/complete$/u, [200]);
 
   // Thẻ của chính tầng: ô chung đưa tệp tên không đoán được tầng vào tầng trống đầu tiên (U28), không phải `floor`.
