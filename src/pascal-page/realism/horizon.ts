@@ -100,6 +100,17 @@ export function studioDisc(fade: Node<'float'>, backdrop: Node<'vec3'>): MeshBas
   return material;
 }
 
+/**
+ * K19: mặt đất khu đất của studio, để tệp GLB có đất như bản xem (đĩa chân trời là phông, bị bỏ khi xuất). Trên màn
+ * cùng màu với đĩa (uniform chủ đề, không chiếu sáng) nên không thấy khác; `color` mang màu ấy sang tệp vì bộ xuất bỏ
+ * `colorNode`.
+ */
+export function studioGroundPlate(): MeshBasicNodeMaterial {
+  const material = new MeshBasicNodeMaterial({ color: STUDIO_PALETTE.ground });
+  material.colorNode = studioGround;
+  return material;
+}
+
 /** Tấm hứng bóng: chỉ vẽ phần bị che nắng (giống ShadowMaterial của Blender/three). */
 export function studioShadowCatcher(): ShadowNodeMaterial {
   const material = new ShadowNodeMaterial({ color: STUDIO_PALETTE.shadow, opacity: STUDIO_SHADOW_OPACITY });

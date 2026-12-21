@@ -1,12 +1,12 @@
-/** K19: sàn mang màu đích sang tệp GLB (bộ xuất bỏ `colorNode`), màn xem không đổi. */
+/** K19: sàn mang hệ số màu sang tệp GLB (bộ xuất bỏ `colorNode`), giữ ảnh vân; màn xem không đổi. */
 import { Color, MeshStandardMaterial, Texture } from 'three';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SCENE_PALETTE } from '@/lib/pascal/scenePalette';
 
-import { applyExportFloorTint, EXPORT_BASE_COLOR } from './exportTint';
-import { tuneFloorFinish } from './floorFinish';
+import { applyExportFloorTint, EXPORT_BASE_COLOR, floorTintFactor } from './exportTint';
+import { FLOOR_FINISHES, linearMean, tuneFloorFinish } from './floorFinish';
 import { DEFAULT_REALISM_FLAGS, useRealism } from './store';
 
 const setMaterials = (materials: boolean) => useRealism.setState({ flags: { ...DEFAULT_REALISM_FLAGS, materials } });
@@ -21,21 +21,32 @@ function exported(source: MeshStandardNodeMaterial): MeshStandardMaterial {
   return target;
 }
 
+const linear = (hex: string): [number, number, number] => new Color(hex).toArray() as [number, number, number];
+
 describe('màu sàn trong GLB', () => {
   afterEach(() => setMaterials(DEFAULT_REALISM_FLAGS.materials));
 
-  it('sàn có màu đích: tệp GLB mang màu đích, bỏ ảnh màu; vật liệu trên màn giữ màu trắng × ảnh', () => {
+  it('sàn có màu đích: tệp giữ ảnh vân, màu là hệ số khác trắng; vật liệu trên màn giữ trắng × ảnh', () => {
     setMaterials(true);
     const map = new Texture();
     const mat = new MeshStandardNodeMaterial({ roughness: 0.5, map });
     tuneFloorFinish('library:flooring-woodparquet76', mat);
-    expect(mat.userData[EXPORT_BASE_COLOR]).toBe(SCENE_PALETTE.floorOak);
     expect(mat.color.getHex()).toBe(0xffffff);
-    expect(mat.map).toBe(map);
 
     const out = exported(mat);
-    expect(out.color.equals(new Color(SCENE_PALETTE.floorOak))).toBe(true);
-    expect(out.map).toBeNull();
+    expect(out.map).toBe(map);
+    expect(out.color.getHex()).not.toBe(0xffffff);
+  });
+
+  it('hệ số × độ sáng TB của ảnh = màu đích khi chưa chạm trần 1 (gạch bông)', () => {
+    const finish = FLOOR_FINISHES['flooring-tiles4']!;
+    const target = linear(SCENE_PALETTE.mosaic);
+    const factor = floorTintFactor(target, linearMean(finish));
+    factor.forEach((c, i) => expect(c * linearMean(finish)).toBeCloseTo(target[i]!, 6));
+  });
+
+  it('vượt trần 1: chia cả ba kênh cho kênh lớn nhất, giữ sắc độ', () => {
+    expect(floorTintFactor([0.5, 0.25, 0.1], 0.25)).toEqual([1, 0.5, 0.2]);
   });
 
   it('sàn không có màu đích, cờ materials tắt, vật liệu thường: không đổi', () => {
@@ -49,11 +60,9 @@ describe('màu sàn trong GLB', () => {
     tuneFloorFinish('library:flooring-woodparquet76', off);
     expect(off.userData[EXPORT_BASE_COLOR]).toBeUndefined();
 
-    const map = new Texture();
-    const plain = new MeshStandardMaterial({ color: 0x336699, map });
-    const target = new MeshStandardMaterial({ color: 0x336699, map });
+    const plain = new MeshStandardMaterial({ color: 0x336699 });
+    const target = new MeshStandardMaterial({ color: 0x336699 });
     applyExportFloorTint(target, plain);
     expect(target.color.getHex()).toBe(0x336699);
-    expect(target.map).toBe(map);
   });
 });

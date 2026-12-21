@@ -12,13 +12,13 @@
  * Cờ `materials` tắt → y cũ.
  */
 import { getCatalogMaterialById } from '@pascal-app/core/material-library';
-import type { Material } from 'three';
+import { Color, type Material } from 'three';
 import { clamp, color, float, fract, fwidth, luminance, materialColor, materialRoughness, max, min, mix, smoothstep, uv, vec3, vec4 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 
 import { SCENE_PALETTE } from '@/lib/pascal/scenePalette';
 
-import { EXPORT_BASE_COLOR } from './exportTint';
+import { EXPORT_BASE_COLOR, floorTintFactor } from './exportTint';
 import { FLOOR_GLOSS, FLOOR_ROUGH_BAND, type FloorBandKind, type FloorKind, matOn, matxOn } from './matx';
 import { useRealism } from './store';
 import { applySurfaceNoise, surfaceNoiseNode } from './surfaceNoise';
@@ -241,8 +241,8 @@ export function tuneFloorFinish<T extends Material | null>(ref: string | undefin
   if (!finish && !band) return mat;
   if (finish) {
     m.colorNode = finishColorNode(finish);
-    // K19: colorNode không đi vào GLB; màu đích theo userData sang bộ xuất (`./exportTint`). Xem trên màn không đổi.
-    if (finish.target) m.userData[EXPORT_BASE_COLOR] = finish.target;
+    // K19: colorNode không đi vào GLB; hệ số màu (giữ ảnh vân) theo userData sang bộ xuất (`./exportTint`). Màn xem không đổi.
+    if (finish.target) m.userData[EXPORT_BASE_COLOR] = floorTintFactor(new Color(finish.target).toArray() as [number, number, number], linearMean(finish));
     if (!(matxOn('floor') && glossFloor(m, finish))) applySurfaceNoise(m);
   }
   if (band) roughFloor(m, band);

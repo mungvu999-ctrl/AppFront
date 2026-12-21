@@ -16,12 +16,24 @@ const patched = (file) => {
 };
 const count = (s, sub) => s.split(sub).length - 1;
 
-test('site: đế studio không strip, đĩa đất và tấm hứng bóng vẫn strip', () => {
+/** Đoạn JSX của một mesh, từ điều kiện hiện tới `/>`. */
+const meshAt = (src, guard) => {
+  const at = src.indexOf(guard);
+  assert.ok(at >= 0, guard);
+  return src.slice(at, src.indexOf('/>', at));
+};
+
+test('site: đế và mặt đất studio vào tệp; đĩa chân trời và tấm hứng bóng vẫn strip; tấm site (sỏi/cỏ) vào tệp', () => {
   const site = patched('nodes/src/site/renderer.tsx');
-  const plinth = site.slice(site.indexOf('{studioPlinth && studioPlinthMat'));
-  const plinthMesh = plinth.slice(0, plinth.indexOf('/>'));
+  const plinthMesh = meshAt(site, '{studioPlinth && studioPlinthMat');
   assert.ok(plinthMesh.includes('name="studio-plinth"'));
   assert.ok(!plinthMesh.includes('pascalExport'));
+  const ground = meshAt(site, '{studio && !belowGradeU81 && showSiteSurfaces && groundGeometry && studioGroundMat && (');
+  assert.ok(ground.includes('name="studio-ground"'));
+  assert.ok(ground.includes('position={[0, STUDIO_GROUND_Y + STUDIO_GROUND_PLATE_LIFT_M, 0]}'));
+  assert.ok(!ground.includes('pascalExport'));
+  const siteFill = meshAt(site, '{showSiteSurfaces && !belowGradeU81 && groundGeometry && !showTerrain && !studio && (');
+  assert.ok(!siteFill.includes('pascalExport'));
   const shadow = site.slice(site.indexOf('{studio && !belowGradeU81 && !immersiveXR && horizonGeometry && studioShadow'));
   assert.ok(shadow.slice(0, shadow.indexOf('/>')).includes("pascalExport: 'strip'"));
   const disc = site.slice(site.indexOf('{!belowGradeU81 && !immersiveXR && horizonGeometry && horizonMaterial'));

@@ -1,8 +1,8 @@
 /**
  * K19 — GLB đầy đủ như bản xem: `convertMaterial` (bộ xuất GLB của editor) đổi NodeMaterial sang
  * MeshStandardMaterial bằng `color` + ảnh, bỏ `colorNode` → sàn đã đổi tông (`tuneFloorFinish`) ra màu ảnh thô.
- * Vật liệu sàn có màu đích mang nó trong `userData`; `applyExportFloorTint` (`src/pascal-page/realism/exportTint.ts`)
- * ghi màu đó vào vật liệu xuất. Vật liệu khác không đổi.
+ * Vật liệu sàn có màu đích mang hệ số màu trong `userData`; `applyExportFloorTint` (`src/pascal-page/realism/exportTint.ts`)
+ * ghi nó vào `color` của vật liệu xuất, ảnh vân giữ nguyên. Vật liệu khác không đổi.
  * Tệp tải về (`download` khác false) qua `compactGlb` (`src/pascal-page/glbCompact.ts`): gộp dữ liệu trùng, đánh chỉ số
  * đỉnh, normal 8 bit — căn 4 từ 150,9 MB còn 39,8 MB. Lượt không tải (nướng ánh sáng gửi máy chủ) giữ nguyên tệp.
  */
