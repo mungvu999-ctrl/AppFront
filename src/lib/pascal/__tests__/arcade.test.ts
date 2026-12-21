@@ -167,6 +167,15 @@ describe('toPascalScene: hiên vòm dựng ra cảnh, lượt về không đổi
     expect(Object.keys(amAp.nodes).some((id) => id.includes('arcade'))).toBe(false);
   });
 
+  it('vách giữa phòng khách và lô gia: mặt phía lô gia vàng đất như mặt tiền (ấm áp giữ nguyên)', () => {
+    expect(dongDuong.nodes['wall_W-WALL0000014']).toMatchObject({
+      frontSide: 'interior',
+      backSide: 'exterior',
+      slots: { exterior: 'scene:mat_style_dong_duong_exterior', interior: 'scene:mat_style_dong_duong_wall' },
+    });
+    expect(amAp.nodes['wall_W-WALL0000014']).not.toHaveProperty('backSide');
+  });
+
   it('lượt về: tường, ô mở, phòng như ấm áp, không báo bỏ qua', () => {
     const [a, d] = [toSpatialGraph(amAp), toSpatialGraph(dongDuong)];
     expect(d.skipped).toEqual(a.skipped);

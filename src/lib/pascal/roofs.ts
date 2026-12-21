@@ -7,8 +7,9 @@
  *
  * GĐ6: cờ realism details bật mà mặt mái thiếu `fascia` / `metadata.autoGutter` thì lượt đi
  * bật chúng, và ghi tên khoá đã bật vào `metadata.appfrontDefaults` để lượt về gỡ đúng các
- * khoá còn giữ giá trị mặc định ấy: nạp rồi đọc ngược ra vẫn 0 lệnh. K19: phong cách khai `roofTop` thì mặt mái
- * chưa sơn nhận `topMaterialPreset` ấy theo cùng cách (khoá `topMaterialPreset`).
+ * khoá còn giữ giá trị mặc định ấy: nạp rồi đọc ngược ra vẫn 0 lệnh. K19: phong cách khai `roofTop` thì node MÁI
+ * chưa sơn nhận `topMaterialPreset` ấy theo cùng cách (khoá `topMaterialPreset`). Không đặt lên mặt mái: Pascal coi mặt
+ * mái có vật liệu riêng là "đã sơn", bỏ nó khỏi vỏ mái gộp (`hasSegmentMaterialOverride`) và mái biến mất (K19, f14).
  * ponytail: ống máng (gutter) và phụ kiện con của mặt mái không lưu; Pascal chỉ sinh lại máng
  * khi mặt mái được sửa. Cần giữ thì nới hợp đồng cho node cháu.
  */
@@ -45,14 +46,14 @@ const STYLE_ROOF_TOPS: ReadonlySet<unknown> = new Set(Object.values(SCENE_STYLES
 const paintsTop = (node: Blob): boolean =>
   ['material', 'materialPreset', 'topMaterial', 'topMaterialPreset'].some((key) => node[key] !== undefined);
 
-/** Mặt mái chưa sơn (cả nó lẫn mái cha) nhận ngói `roofTop` của phong cách, ghi tên khoá vào `appfrontDefaults`. */
-const withStyleRoof = (segment: Blob, roofTop: string | null): Blob => {
-  if (roofTop === null || paintsTop(segment)) return segment;
-  const metadata = recordOf(segment.metadata);
+/** Node mái chưa sơn nhận ngói `roofTop` của phong cách, ghi tên khoá vào `appfrontDefaults`. */
+const withStyleRoof = (roof: Blob, roofTop: string | null): Blob => {
+  if (roofTop === null || paintsTop(roof)) return roof;
+  const metadata = recordOf(roof.metadata);
   const defaulted = Array.isArray(metadata[DEFAULTED_KEY]) ? (metadata[DEFAULTED_KEY] as unknown[]) : [];
 
   return {
-    ...segment,
+    ...roof,
     topMaterialPreset: roofTop,
     metadata: { ...metadata, [DEFAULTED_KEY]: [...defaulted, 'topMaterialPreset'] },
   };
@@ -96,25 +97,25 @@ export const roofNodesOf = (
   if (!rest.every(isSegmentBlob)) return 'Mái có phần tử không phải một mặt mái ("roof-segment") hợp lệ.';
 
   const roofNodeId = roofNodeIdOf(roof.id);
-  const roofTop = paintsTop(head) ? null : exteriorOf(style).roofTop;
   const segments = rest.map(
     (segment) =>
       ({
-        ...withStyleRoof(withDetailDefaults(segment), roofTop),
+        ...withDetailDefaults(segment),
         object: 'node',
         parentId: roofNodeId,
         children: [],
       }) as unknown as PascalRoofSegmentNode,
   );
+  const styled = withStyleRoof(head, exteriorOf(style).roofTop);
   const roofNode = {
-    ...head,
+    ...styled,
     object: 'node',
     id: roofNodeId,
     type: 'roof',
     parentId: levelNodeId,
     children: segments.map((segment) => segment.id),
     metadata: {
-      ...recordOf(head.metadata),
+      ...recordOf(styled.metadata),
       appfront: { confidence: roof.confidence, source: roof.source, reviewed: roof.reviewed },
     },
   } as unknown as PascalRoofNode;
@@ -128,6 +129,8 @@ const storedNodeOf = (node: PascalNode): Blob => {
 
   delete rest.parentId;
   delete rest.children;
+  // Pascal nạp mái có `topMaterialPreset` thì thêm các khoá vai còn lại bằng `undefined` (`migrateRoofSurfaceMaterials`).
+  for (const key of Object.keys(rest)) if (rest[key] === undefined) delete rest[key];
   const metadata = recordOf(rest.metadata);
   const defaulted = metadata[DEFAULTED_KEY];
 

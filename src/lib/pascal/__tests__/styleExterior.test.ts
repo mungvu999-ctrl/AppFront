@@ -9,7 +9,7 @@ import type { LevelId, Roof, RoofId } from '@/domain/spatial/types';
 import { fixtureF2 } from '../__fixtures__';
 import { roofNodesOf, roofOf } from '../roofs';
 import { DEFAULT_EXTERIOR, exteriorOf, SCENE_STYLE_IDS, SCENE_STYLES } from '../sceneStyles';
-import { railingFenceOf, windowLookOf, withStyleTrim } from '../styleExterior';
+import { railingFenceOf, windowLookOf, withLoggiaFacade, withStyleTrim } from '../styleExterior';
 import { toPascalScene } from '../toPascal';
 import { toSpatialGraph } from '../toSpatial';
 import type { PascalNode, PascalRoofNode, PascalScene, PascalWallNode } from '../types';
@@ -103,6 +103,34 @@ describe('withStyleTrim', () => {
   });
 });
 
+describe('withLoggiaFacade', () => {
+  const box = (usage: string, y0: number, y1: number) =>
+    ({ id: `R-${usage}`, levelId: 'L-1', usage, outline: [{ x: 0, y: y0 }, { x: 4000, y: y0 }, { x: 4000, y: y1 }, { x: 0, y: y1 }] }) as never;
+  const rooms = [box('loggia', -2000, 0), box('livingRoom', 0, 4000)];
+  const geometry = { levelId: 'L-1', thicknessMm: 200, centreline: { start: { x: 0, y: 0 }, end: { x: 4000, y: 0 } } } as never;
+  const node = (exterior: string) =>
+    ({
+      type: 'wall',
+      slots: { interior: 'in', exterior },
+      crown: { enabled: true },
+      metadata: { appfront: { confidence: 1, source: 'ai', reviewed: false, fields: { styleSlots: { interior: 'in', exterior: 'in' } } } },
+    }) as unknown as PascalWallNode;
+  const OCHRE = 'scene:mat_style_dong_duong_exterior';
+
+  it('mặt phía lô gia thành mặt ngoài vàng đất, `styleSlots` theo cùng (lượt về không ra sơn)', () => {
+    const out = withLoggiaFacade(node('in'), geometry, rooms, DONG_DUONG);
+    expect(out).toMatchObject({ frontSide: 'interior', backSide: 'exterior', slots: { exterior: OCHRE } });
+    expect(out.metadata?.appfront?.fields?.['styleSlots']).toEqual({ interior: 'in', exterior: OCHRE });
+  });
+
+  it('người dùng đã sơn mặt ấy thì giữ; phong cách cũ, hay hai phía đều phòng thường: nguyên node', () => {
+    expect(withLoggiaFacade(node('library:preset-sage'), geometry, rooms, DONG_DUONG).slots?.['exterior']).toBe('library:preset-sage');
+    const plain = node('in');
+    expect(withLoggiaFacade(plain, geometry, rooms, AM_AP)).toBe(plain);
+    expect(withLoggiaFacade(plain, geometry, [box('bedroom', -2000, 0), box('livingRoom', 0, 4000)], DONG_DUONG)).toBe(plain);
+  });
+});
+
 describe('railingFenceOf', () => {
   const span = { anchor: 'W-9', start: { x: 0, y: 0 }, end: { x: 3000, y: 0 } };
 
@@ -131,18 +159,21 @@ describe('mái theo phong cách (roofs.ts)', () => {
     return typeof out === 'string' ? out : out.nodes;
   };
 
-  it('mặt mái chưa sơn nhận ngói, lượt về gỡ đúng khoá ấy', () => {
+  it('node MÁI chưa sơn nhận ngói, mặt mái không (mặt mái có vật liệu riêng bị Pascal bỏ khỏi vỏ gộp → mất mái)', () => {
     const nodes = build(roof({}, segment()));
-    expect(nodes[1]).toMatchObject({ topMaterialPreset: 'library:roof-weatheredshingles', metadata: { appfrontDefaults: ['topMaterialPreset'] } });
-    expect(saved(nodes)[1]).not.toHaveProperty('topMaterialPreset');
+    expect(nodes[0]).toMatchObject({ topMaterialPreset: 'library:roof-weatheredshingles', metadata: { appfrontDefaults: ['topMaterialPreset'] } });
+    expect(nodes[1]).not.toHaveProperty('topMaterialPreset');
+    expect(saved(nodes)[0]).not.toHaveProperty('topMaterialPreset');
+    expect(saved(nodes)[0]).not.toHaveProperty('metadata.appfrontDefaults');
   });
 
-  it('người dùng sơn ngói khác thì giữ; mái hay mặt mái đã sơn thì phong cách không đè', () => {
+  it('khoá `undefined` Pascal thêm lúc nạp không thành sửa; người dùng sơn khác thì giữ; mái đã sơn thì không đè', () => {
     const nodes = build(roof({}, segment()));
-    const repainted = [nodes[0]!, { ...nodes[1]!, topMaterialPreset: 'library:roof-claytiles' } as unknown as PascalNode];
-    expect(saved(repainted)[1]).toMatchObject({ topMaterialPreset: 'library:roof-claytiles' });
-    expect(build(roof({ materialPreset: 'library:preset-white' }, segment()))[1]).not.toHaveProperty('topMaterialPreset');
-    expect(build(roof({}, segment({ material: { preset: 'tile' } })))[1]).not.toHaveProperty('topMaterialPreset');
+    const migrated = { ...nodes[0]!, edgeMaterial: undefined, edgeMaterialPreset: undefined } as unknown as PascalNode;
+    expect(saved([migrated, nodes[1]!])).toEqual(saved(build(roof({}, segment()))));
+    const repainted = [{ ...nodes[0]!, topMaterialPreset: 'library:roof-claytiles' } as unknown as PascalNode, nodes[1]!];
+    expect(saved(repainted)[0]).toMatchObject({ topMaterialPreset: 'library:roof-claytiles' });
+    expect(build(roof({ materialPreset: 'library:preset-white' }, segment()))[0]).not.toHaveProperty('topMaterialPreset');
     expect(roofNodesOf(roof({}, segment()), 'level_L-1')).toEqual(roofNodesOf(roof({}, segment()), 'level_L-1', AM_AP));
   });
 });

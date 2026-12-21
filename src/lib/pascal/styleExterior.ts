@@ -3,16 +3,17 @@
  *
  * `toPascal.ts` đã ở trần độ dài, nên luật mặt ngoài nằm ở đây và `toPascal` chỉ gọi. Mọi hàm đọc
  * `exteriorOf(style)`: phong cách không khai `exterior` (năm phong cách trước K19) ra đúng node như cũ.
- * Không chạm `slots.interior`/`slots.exterior` của tường: lượt về so hai khe ấy với `styleSlots` để biết
- * người dùng có sơn không (`toSpatial.paintOf`).
+ * Khe `slots.exterior` của tường chỉ đổi ở `withLoggiaFacade`, và đổi cùng `styleSlots` của nó: lượt về so khe
+ * với `styleSlots` để biết người dùng có sơn không (`toSpatial.paintOf`).
  */
 
-import type { Opening } from '@/domain/spatial/types';
+import type { Opening, Room, Wall } from '@/domain/spatial/types';
 import { millimetres, millimetresToMetres } from '@/domain/units/types';
 
 import { toPascalId } from './ids';
 import { GENERATED_DRESS_PREFIX } from './sceneDressing';
 import { exteriorOf, type SceneStyle } from './sceneStyles';
+import { insideOutline } from './swingDirection';
 import type { PascalFenceNode, PascalNodeId, PascalPoint2, PascalWallNode, PascalWindowNode } from './types';
 
 const metresOf = (valueMm: number): number => millimetresToMetres(millimetres(valueMm));
@@ -35,6 +36,51 @@ export const windowLookOf = (
     slots: { ...windowSlots, glass: windowSlots['frame'] ?? windowSlots['glass'] ?? '' },
     windowType: 'louvered',
     ...(opening.heightMm >= opening.widthMm ? { openingShape: 'arch', archHeight: metresOf(opening.widthMm / 2) } : {}),
+  };
+};
+
+/**
+ * Mặt tường nhìn ra lô gia (vách giữa phòng và lô gia) sơn như tường ngoài: dưới hiên vẫn là mặt tiền vôi vàng.
+ * `wallSidesOf` coi lô gia là trong nhà nên tường ấy không có mặt ngoài; ở đây đặt mặt phía lô gia là `exterior`
+ * (Pascal tô khe `exterior` lên mặt ấy, đai tầng cũng theo). Chỉ phong cách khai `exterior`; người dùng đã sơn
+ * mặt ấy (khe khác `styleSlots`) thì giữ màu của họ.
+ */
+export const withLoggiaFacade = (
+  node: PascalWallNode,
+  wall: Pick<Wall, 'levelId' | 'centreline' | 'thicknessMm'>,
+  rooms: readonly Room[],
+  style: SceneStyle,
+): PascalWallNode => {
+  const { start, end } = wall.centreline;
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+
+  if (style.exterior === undefined || node.crown === undefined || node.frontSide !== undefined || !(length > 0)) return node;
+  const reach = wall.thicknessMm / 2 + 80;
+  const usagesAt = (sign: number): Room['usage'][] => {
+    const p = {
+      x: (start.x + end.x) / 2 - ((end.y - start.y) / length) * reach * sign,
+      y: (start.y + end.y) / 2 + ((end.x - start.x) / length) * reach * sign,
+    };
+    return rooms.filter((room) => room.levelId === wall.levelId && insideOutline(p, room.outline)).map((room) => room.usage);
+  };
+  const [front, back] = [usagesAt(1), usagesAt(-1)];
+  const facing = (a: Room['usage'][], b: Room['usage'][]): boolean => a.includes('loggia') && b.length > 0 && !b.includes('loggia');
+
+  if (!facing(front, back) && !facing(back, front)) return node;
+  const origin = node.metadata?.appfront;
+  const styleSlots = (origin?.fields?.['styleSlots'] ?? {}) as Readonly<Record<string, string>>;
+  const painted = node.slots?.['exterior'] !== styleSlots['exterior'];
+  const exterior = style.wall.exterior;
+
+  return {
+    ...node,
+    frontSide: facing(front, back) ? 'exterior' : 'interior',
+    backSide: facing(front, back) ? 'interior' : 'exterior',
+    slots: { ...node.slots, exterior: painted ? (node.slots?.['exterior'] ?? exterior) : exterior },
+    metadata: {
+      ...node.metadata,
+      ...(origin === undefined ? {} : { appfront: { ...origin, fields: { ...origin.fields, styleSlots: { ...styleSlots, exterior } } } }),
+    },
   };
 };
 

@@ -4,12 +4,20 @@
  * hiên vòm) phải qua đúng lược đồ zod của Pascal: Pascal parse cửa lúc nạp, node sai lược đồ thì bị bỏ im lặng.
  */
 
-import { AnyNode } from '@pascal-app/core';
+import {
+  AnyNode,
+  getEffectiveRoofSurfaceMaterial,
+  getMaterialPresetByRef,
+  hasSegmentMaterialOverride,
+  type RoofNode,
+  type RoofSegmentNode,
+} from '@pascal-app/core';
 import { describe, expect, it } from 'vitest';
 
 import { createSampleBuilding, sampleLevelId } from '@/domain/spatial/__fixtures__/sampleBuilding';
-import type { Opening, Point, Room, SpatialGraph, Wall } from '@/domain/spatial/types';
-import { SCENE_STYLES } from '@/lib/pascal/sceneStyles';
+import type { Opening, Point, Roof, Room, SpatialGraph, Wall } from '@/domain/spatial/types';
+import { roofNodesOf } from '@/lib/pascal/roofs';
+import { exteriorOf, SCENE_STYLE_IDS, SCENE_STYLES } from '@/lib/pascal/sceneStyles';
 import { toPascalScene } from '@/lib/pascal/toPascal';
 
 const LEVEL = sampleLevelId(0);
@@ -58,5 +66,32 @@ describe('K19 — node mặt ngoài qua lược đồ Pascal', () => {
   it.each(nodes.map((node) => [node.id, node] as const))('%s', (_id, node) => {
     const parsed = AnyNode.safeParse(node);
     expect(parsed.success, parsed.success ? '' : JSON.stringify(parsed.error.issues.slice(0, 3))).toBe(true);
+  });
+});
+
+/**
+ * K19 (f14, 21/12): ngói của phong cách đặt lên MẶT mái làm mái biến mất — Pascal coi mặt mái có vật liệu riêng là
+ * "đã sơn", bỏ nó khỏi vỏ mái gộp (`updateMergedRoofGeometry` lọc `hasSegmentMaterialOverride`), vỏ còn 1 tam giác.
+ */
+describe.each(SCENE_STYLE_IDS)('mái theo phong cách %s vẫn vào vỏ mái gộp', (id) => {
+  const roof = {
+    id: 'RF-1',
+    levelId: LEVEL,
+    confidence: 1,
+    source: 'ai',
+    reviewed: false,
+    nodes: [
+      { object: 'node', id: 'roof_x', type: 'roof', metadata: {} },
+      { object: 'node', id: 'rseg_A', type: 'roof-segment', roofType: 'hip', width: 8, depth: 6, pitch: 30, metadata: {} },
+    ],
+  } as unknown as Roof;
+  const [head, ...segments] = roofNodesOf(roof, `level_${LEVEL}`, SCENE_STYLES[id]) as unknown as [RoofNode, ...RoofSegmentNode[]];
+
+  it('không mặt mái nào mang vật liệu riêng; ngói nằm trên node mái và là vật liệu thư viện có thật', () => {
+    expect(segments.length).toBeGreaterThan(0);
+    for (const segment of segments) expect(hasSegmentMaterialOverride(segment)).toBe(false);
+    const roofTop = exteriorOf(SCENE_STYLES[id]).roofTop;
+    expect(getEffectiveRoofSurfaceMaterial(head, 'top').materialPreset).toBe(roofTop ?? undefined);
+    if (roofTop !== null) expect(getMaterialPresetByRef(roofTop)).not.toBeNull();
   });
 });

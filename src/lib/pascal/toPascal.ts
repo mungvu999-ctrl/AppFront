@@ -84,7 +84,7 @@ import {
   wallDressingOf,
 } from './sceneDressing';
 import { exteriorOf, SCENE_STYLE_MATERIALS, sceneStyleOf, type SceneStyle } from './sceneStyles';
-import { railingFenceOf, windowLookOf, withStyleTrim } from './styleExterior';
+import { railingFenceOf, windowLookOf, withLoggiaFacade, withStyleTrim } from './styleExterior';
 import { stairLinksOf, stairNodesOf } from './stairs';
 import { dressingOf, hostTopMm } from './sceneDressingRules';
 import { furnishEmptyRooms } from './sceneFurnish';
@@ -591,7 +591,7 @@ const wallNodeOf = (
   children: readonly PascalNodeId[],
   style: SceneStyle,
   rooms: readonly Room[],
-): PascalWallNode => withStyleTrim({
+): PascalWallNode => withStyleTrim(withLoggiaFacade({
   object: 'node',
   id: toPascalId('wall', wall.id),
   type: 'wall',
@@ -614,7 +614,7 @@ const wallNodeOf = (
       styleSlots: wallDressingOf({ kind: wall.kind, heightMm: wall.heightMm }, style).slots,
     }),
   },
-}, style);
+}, wall, rooms, style), style);
 
 /**
  * Vị trí ô mở trong hệ toạ độ của tường.
