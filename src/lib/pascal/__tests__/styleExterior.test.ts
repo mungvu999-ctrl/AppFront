@@ -28,6 +28,7 @@ describe('SceneExterior — năm phong cách cũ giữ đúng giá trị trướ
       doorSlots: { panel: 'library:wood-woodfine1', frame: 'library:preset-white', hardware: 'library:metal-brass' },
       shutters: false,
       railing: null,
+      arcade: false,
     });
   });
 
@@ -44,6 +45,7 @@ describe('SceneExterior — năm phong cách cũ giữ đúng giá trị trướ
       doorSlots: { panel: WOOD, frame: WOOD },
       shutters: true,
       railing: { ground: TRIM, upper: 'scene:mat_style_dong_duong_iron' },
+      arcade: true,
     });
   });
 });

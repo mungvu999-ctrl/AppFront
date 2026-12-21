@@ -43,6 +43,8 @@ export interface SceneExterior {
   readonly shutters: boolean;
   /** Lan can lô gia thanh đứng (`fence` kiểu guard): khe tầng trệt / tầng trên; `null` = kính 1,4 m như cũ. */
   readonly railing: { readonly ground: string; readonly upper: string } | null;
+  /** Tường bao mép ngoài lô gia thành hiên vòm: cột vuông + vòm bán nguyệt + lan can mỗi nhịp (`arcade.ts`). */
+  readonly arcade: boolean;
 }
 
 /** Mặt ngoài trước K19: khung trắng kính sáng, cửa gỗ sáng, mái mặc định, lan can kính. */
@@ -53,6 +55,7 @@ export const DEFAULT_EXTERIOR: SceneExterior = {
   doorSlots: DOOR_SLOTS,
   shutters: false,
   railing: null,
+  arcade: false,
 };
 
 export type SlotFamily = 'fabric' | 'wood' | 'metal' | 'cabinetry' | 'countertop' | 'ceramic' | 'rug' | 'pot';
@@ -293,6 +296,7 @@ export const SCENE_STYLES: Readonly<Record<SceneStyleId, SceneStyle>> = {
       doorSlots: { panel: scene('dong_duong_wood'), frame: scene('dong_duong_wood'), hardware: lib('metal-brass') },
       shutters: true,
       railing: { ground: scene('dong_duong_trim'), upper: scene('dong_duong_iron') },
+      arcade: true,
     },
   },
 };
