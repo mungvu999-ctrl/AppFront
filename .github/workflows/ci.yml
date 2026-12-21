@@ -216,5 +216,9 @@ jobs:
           node-version: '20'
           cache: 'pnpm'
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          # Ghim: với bun 1.5.0 (21/12), 5 bài "duplicate kind in production" của core hỏng ở mọi nhánh (cả PR #175);
+          # 1.4.5 là bản của lượt xanh cuối (18/12). Nâng lại khi đã rõ vì sao.
+          bun-version: 1.4.5
       - run: pnpm install --frozen-lockfile
       - run: pnpm test:pascal

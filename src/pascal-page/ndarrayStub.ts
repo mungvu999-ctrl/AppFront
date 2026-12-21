@@ -6,7 +6,7 @@
  * Thu gọn chỉ dùng dedup/weld/quantize/prune, không đụng ảnh; gọi tới các hàm dưới đây là lỗi nói rõ lý do.
  */
 const unavailable = (): never => {
-  throw new Error('ndarray không có trên trang 3D (CSP cấm new Function)');
+  throw new Error('ndarray không có trên trang 3D (gói này sinh mã từ chuỗi, CSP chặn)');
 };
 
 export default unavailable;

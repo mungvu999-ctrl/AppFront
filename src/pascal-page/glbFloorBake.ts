@@ -30,13 +30,13 @@ export interface ImageCodec {
 
 const WEBP_QUALITY = 0.9;
 
-const toLinear = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const toSrgb = (v: number): number => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+const decodeGamma = (v: number): number => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const encodeGamma = (v: number): number => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 
 /** Bảng 256 mức cho một kênh: sRGB 8 bit → × hệ số trong không gian tuyến tính → sRGB 8 bit (cắt 1). */
 function channelTable(factor: number): Uint8ClampedArray {
   const table = new Uint8ClampedArray(256);
-  for (let v = 0; v < 256; v++) table[v] = Math.round(toSrgb(Math.min(1, toLinear(v / 255) * factor)) * 255);
+  for (let v = 0; v < 256; v++) table[v] = Math.round(encodeGamma(Math.min(1, decodeGamma(v / 255) * factor)) * 255);
   return table;
 }
 
