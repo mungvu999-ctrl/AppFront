@@ -10,7 +10,7 @@
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import type { ProjectSettingsBody } from '@/api/schemas/projectSettings';
+import { settingsForWrite, type ProjectSettingsBody } from '@/api/schemas/projectSettings';
 import { queryKeys } from '@/lib/query/queryKeys';
 
 import {
@@ -39,7 +39,7 @@ export function useSeparateUnits(projectId: string, api?: SeparateUnitsApi): Sep
       const client = await loadSeparateUnitsClient(api);
       const current = await client.projectSettings.read({ projectId });
       if (!current.ok) throw new Error('project settings unavailable');
-      const { revision, ...settings } = current.data;
+      const { revision, body: settings } = settingsForWrite(current.data);
       const body: ProjectSettingsBody = { ...settings, separateUnits: next };
       const saved = await client.projectSettings.replace({ projectId, baseVersion: revision, body });
       if (!saved.ok) throw new Error('project settings not saved');

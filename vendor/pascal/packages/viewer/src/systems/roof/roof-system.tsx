@@ -404,6 +404,19 @@ function subtractAccessoryCuts(
   // A throwing `buildCut` must not leave `brushes` on geometries already disposed here while the
   // live CSG results go unowned: write back in `finally`, so the caller can dispose them.
   try {
+    for (const { center, size } of workingWall ? (segment.shellHoles ?? []) : []) {
+      const box = new THREE.BoxGeometry(...size).translate(...center)
+      ensureRenderableGeometryAttributes(box)
+      computeGeometryBoundsTree(box)
+      const cut = new Brush(box, dummyMats[0])
+      cut.updateMatrixWorld()
+      const nextWall = csgEvaluator.evaluate(workingWall!, cut, SUBTRACTION) as Brush
+      workingWall!.geometry.dispose()
+      box.dispose()
+      prepareBrushForCSG(nextWall)
+      workingWall = nextWall
+    }
+
     for (const childElemId of segment.children ?? []) {
       const storedChild = nodes[childElemId as AnyNodeId]
       if (!storedChild) continue

@@ -8,7 +8,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { ProjectSettingsBody } from '@/api/schemas/projectSettings';
+import { settingsForWrite, type ProjectSettingsBody } from '@/api/schemas/projectSettings';
 import { queryKeys } from '@/lib/query/queryKeys';
 
 import { loadSeparateUnitsClient, type SeparateUnitsApi } from './useSeparateUnitsFlag';
@@ -42,7 +42,7 @@ export function useDetectFurniture(projectId: string, api?: SeparateUnitsApi): D
       const client = await loadSeparateUnitsClient(api);
       const current = await client.projectSettings.read({ projectId });
       if (!current.ok) throw new Error('project settings unavailable');
-      const { revision, ...settings } = current.data;
+      const { revision, body: settings } = settingsForWrite(current.data);
       const body: ProjectSettingsBody = { ...settings, detectFurniture: next };
       const saved = await client.projectSettings.replace({ projectId, baseVersion: revision, body });
       if (!saved.ok) throw new Error('project settings not saved');

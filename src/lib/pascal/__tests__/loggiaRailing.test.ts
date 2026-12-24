@@ -2,9 +2,13 @@
 
 import { describe, expect, it } from 'vitest';
 
+import type { DocumentLook } from '@/api/schemas/documentLook';
 import type { Room, Wall } from '@/domain/spatial/types';
 
+import { styleWithDocumentLook } from '../documentLook';
 import { loggiaOpenSpansOf } from '../loggiaRailing';
+import { sceneStyleOf } from '../sceneStyles';
+import { isLoggiaRailing } from '../toPascal';
 
 type Xy = readonly [number, number];
 
@@ -68,5 +72,22 @@ describe('loggiaOpenSpansOf', () => {
       [3000, 1000, 1000, 1000],
       [1000, 1000, 1000, 3000],
     ]);
+  });
+});
+
+describe('tường lan can thấp theo loại lan can hồ sơ ghi', () => {
+  const low = (patch: object = {}): Wall => ({ ...wall([0, -110], [3000, -110]), kind: 'partition', heightMm: 1100, ...patch }) as unknown as Wall;
+
+  it('chỉ thành lan can khi hồ sơ ghi loại, tường đủ thấp và một phía ngoài nhà', () => {
+    expect(isLoggiaRailing(low(), [LOGGIA], false, true)).toBe(true);
+    expect(isLoggiaRailing(low(), [LOGGIA], false)).toBe(false);
+    expect(isLoggiaRailing(low({ heightMm: 1800 }), [LOGGIA], false, true)).toBe(false);
+    expect(isLoggiaRailing(low(), [LOGGIA, box('bedroom', 0, -3000, 3000, -220)], false, true)).toBe(false);
+  });
+
+  it('`railingRead` chỉ bật khi hồ sơ ghi loại lan can', () => {
+    const base = sceneStyleOf(undefined);
+    expect(styleWithDocumentLook(base, { railing: 'glass' } as DocumentLook).exterior?.railingRead).toBe(true);
+    expect(styleWithDocumentLook(base, {} as DocumentLook).exterior?.railingRead).toBe(false);
   });
 });

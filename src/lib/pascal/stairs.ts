@@ -36,6 +36,15 @@ const U_MIN_SHORT_M = 1.6;
 const FOOT_PROBE_M = 0.6;
 /** Hai hộp thang ở hai tầng liền nhau chồng nhau từ chừng này (phần của hộp nhỏ hơn) là một thang. */
 const PAIR_MIN_OVERLAP = 0.5;
+/**
+ * Không chồng đủ thì cách nhau tới chừng này (mm) vẫn là một thang: tầng dưới chỉ vẽ vế đi tới nét cắt, nằm cạnh hộp
+ * tầng trên. Đo 43 nhà: cặp thật cách ≤ 540, hộp dò nhầm gần nhất cách 970.
+ */
+const PAIR_MAX_GAP_MM = 600;
+/** Hộp nằm cạnh phải rộng cỡ một vế thang (mm); hẹp hơn là ký hiệu dò nhầm. */
+const PAIR_MIN_SHORT_MM = 600;
+/** Nan pergola, lam gỗ, gạch lát dốc hay bị dò thành thang; thang nhà không nằm trong các phòng này. */
+const NO_STAIR_USAGES: ReadonlySet<Room['usage']> = new Set(['bathroom', 'loggia']);
 
 /** Cách nối một thang với tầng trên (`stairLinksOf`). */
 export interface StairLink {
@@ -49,6 +58,8 @@ export interface StairLink {
 
 const areaOf = (b: Box): number => (b.max.x - b.min.x) * (b.max.y - b.min.y);
 
+const shortSideOf = (b: Box): number => Math.min(b.max.x - b.min.x, b.max.y - b.min.y);
+
 /** Phần của hộp NHỎ hơn nằm trong hộp kia, [0, 1]. */
 const overlapShare = (a: Box, b: Box): number => {
   const w = Math.min(a.max.x, b.max.x) - Math.max(a.min.x, b.min.x);
@@ -57,34 +68,67 @@ const overlapShare = (a: Box, b: Box): number => {
   return w <= 0 || h <= 0 || smaller <= 0 ? 0 : (w * h) / smaller;
 };
 
+/** Khoảng hở giữa hai hộp (mm); chạm hay chồng nhau → 0. */
+const gapOf = (a: Box, b: Box): number =>
+  Math.hypot(
+    Math.max(0, a.min.x - b.max.x, b.min.x - a.max.x),
+    Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y),
+  );
+
+/** Hộp máy dò mà chưa ai duyệt: được phép coi là dò nhầm. */
+const isUnreviewed = (f: Furniture): boolean => f.source === 'ai' && !f.reviewed;
+
+/**
+ * Thang máy dò không nối được đi đâu (tầng trên cùng, trong WC, dưới pergola) thì không dựng: nó chọc lên mái. Nhà một
+ * tầng, thang người dùng đặt hay đã duyệt thì vẫn dựng.
+ */
+export const isStrayStair = (stair: Furniture, link: StairLink | undefined, graph: SpatialGraph): boolean =>
+  link === undefined && graph.levels.length > 1 && isUnreviewed(stair);
+
 /**
  * Thang nào nối lên tầng nào. Mỗi thang thật (không phải gợi ý, đủ cỡ) của một tầng có tầng trên thì nối lên tầng kế;
- * hộp thang cùng góc quay chồng lên nó ở tầng kế là cùng một thang. "Đủ cỡ" (V5) xét trên hộp đầy đủ nhất: vế đi vẽ
- * tới nét cắt ở tầng dưới (can01: 0,89 × 1,35 m) ngắn hơn cỡ thang nhưng ô thang tầng trên của nó thì đủ.
+ * hộp thang cùng góc quay chồng lên hay sát nó ở tầng kế là cùng một thang. "Đủ cỡ" (V5) xét trên hộp đầy đủ nhất: vế
+ * đi vẽ tới nét cắt ở tầng dưới (can01: 0,89 × 1,35 m) ngắn hơn cỡ thang nhưng ô thang tầng trên của nó thì đủ. Duyệt
+ * từ trên xuống để hộp đầy đủ của tầng trên cùng truyền cho mọi tầng dưới (nhà 5 tầng: tầng nào cũng vẽ tới nét cắt).
+ * Tầng đã có thang ghép được thì hộp máy dò không ghép được là dò nhầm.
  * shortcut: so hộp theo toạ độ riêng của từng tầng, bỏ qua độ dời chồng tầng (cỡ 0,2 m) — lỗ sàn lệch chừng ấy;
  * đổi sang toạ độ chung khi có căn dời tầng lớn hơn nửa bề rộng vế.
  */
 export const stairLinksOf = (graph: SpatialGraph): ReadonlyMap<string, StairLink> => {
   const levels = [...graph.levels].sort((a, b) => a.elevationMm - b.elevationMm);
+  const usageOf = new Map<string, Room['usage']>(graph.rooms.map((room) => [room.id, room.usage]));
   const stairsOf = (levelId: string): Furniture[] =>
-    graph.furniture.filter((f) => f.kind === 'stair' && f.levelId === levelId && f.suggested !== true);
+    graph.furniture.filter((f) => {
+      if (f.kind !== 'stair' || f.levelId !== levelId || f.suggested === true) return false;
+      const usage = f.roomId === undefined ? undefined : usageOf.get(f.roomId);
+      return !isUnreviewed(f) || usage === undefined || !NO_STAIR_USAGES.has(usage);
+    });
   const links = new Map<string, StairLink>();
-  levels.forEach((level, index) => {
-    const next = levels[index + 1];
-    if (next === undefined) return;
-    const above = stairsOf(next.id).filter(isPlausibleStair);
+  for (let index = levels.length - 2; index >= 0; index -= 1) {
+    const [level, next] = [levels[index], levels[index + 1]];
+    if (level === undefined || next === undefined) continue;
+    const above = stairsOf(next.id)
+      .map((stair) => ({ stair, box: links.get(stair.id)?.box ?? stair.boundingBox }))
+      .filter(({ box }) => isPlausibleStair({ boundingBox: box }));
     const climb = next.elevationMm - level.elevationMm;
     const riseMm = Number.isFinite(climb) && climb > 0 ? climb : level.heightMm;
-    for (const stair of stairsOf(level.id)) {
-      const same = above.find(
-        (u) => u.rotationDeg === stair.rotationDeg && overlapShare(stair.boundingBox, u.boundingBox) >= PAIR_MIN_OVERLAP,
-      );
-      const fuller = same !== undefined && areaOf(same.boundingBox) > areaOf(stair.boundingBox);
-      if (!isPlausibleStair({ boundingBox: fuller ? same.boundingBox : stair.boundingBox })) continue;
-      links.set(stair.id, { to: { levelId: next.id, riseMm }, ...(fuller ? { box: same.boundingBox } : {}) });
-      if (same !== undefined && levels[index + 2] === undefined) links.set(same.id, { arrival: true });
+    const pairs = stairsOf(level.id).map((stair) => {
+      const [same] = above
+        .filter((u) => u.stair.rotationDeg === stair.rotationDeg)
+        .map((u) => ({ ...u, share: overlapShare(stair.boundingBox, u.stair.boundingBox), gap: gapOf(stair.boundingBox, u.stair.boundingBox) }))
+        .filter(({ share, gap }) => share >= PAIR_MIN_OVERLAP || (gap <= PAIR_MAX_GAP_MM && shortSideOf(stair.boundingBox) >= PAIR_MIN_SHORT_MM))
+        .sort((a, b) => b.share - a.share || a.gap - b.gap);
+      return { stair, same };
+    });
+    const paired = pairs.some(({ same }) => same !== undefined);
+    for (const { stair, same } of pairs) {
+      if (same === undefined && paired && isUnreviewed(stair)) continue;
+      const fuller = same !== undefined && areaOf(same.box) > areaOf(stair.boundingBox);
+      if (!isPlausibleStair({ boundingBox: fuller ? same.box : stair.boundingBox })) continue;
+      links.set(stair.id, { to: { levelId: next.id, riseMm }, ...(fuller ? { box: same.box } : {}) });
+      if (same !== undefined && levels[index + 2] === undefined) links.set(same.stair.id, { arrival: true });
     }
-  });
+  }
   return links;
 };
 

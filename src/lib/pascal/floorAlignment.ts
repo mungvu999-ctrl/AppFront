@@ -13,6 +13,9 @@ import { detectAxes } from '@/domain/axes/detect';
 import type { SpatialGraph } from '@/domain/spatial/types';
 import { millimetres } from '@/domain/units/types';
 
+import { unfittedOpening } from './atticOpenings';
+import type { PascalNode } from './types';
+
 /** Độ dời chồng tầng tin được của máy chủ (NHA-11b): toạ độ tầng trên + `shiftMm` = toạ độ tầng `lowerId`. */
 export interface StackShift {
   readonly lowerId: string;
@@ -285,9 +288,15 @@ export const applyFloorTransforms = <N>(
 
 /**
  * Lượt về: gỡ phép biến đổi để dữ liệu ghi lại đúng toạ độ đã lưu. Con mới thêm
- * dưới tầng đã căn cũng được gỡ (người dùng vẽ nó trên toạ độ đã căn).
+ * dưới tầng đã căn cũng được gỡ (người dùng vẽ nó trên toạ độ đã căn). Ô cửa thu nhỏ dưới mái dốc
+ * (`atticOpenings.ts`) cũng chỉ để hiển thị nên trả lại số đo gốc ở đây.
  */
-export const undoFloorTransforms = <S extends { readonly nodes: Record<string, unknown> }>(scene: S): S => {
+export const undoFloorTransforms = <S extends { readonly nodes: Record<string, unknown> }>(shown: S): S => {
+  const fitted = Object.entries(shown.nodes).flatMap(([id, node]) => {
+    const stored = unfittedOpening(node as PascalNode);
+    return stored === node ? [] : [[id, stored] as const];
+  });
+  const scene = fitted.length === 0 ? shown : { ...shown, nodes: { ...shown.nodes, ...Object.fromEntries(fitted) } };
   const levels = Object.values(scene.nodes).filter(
     (node): node is AnyNode => (node as AnyNode | undefined)?.type === 'level' && readRigid(node as AnyNode) !== null,
   );

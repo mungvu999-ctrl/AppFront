@@ -20,7 +20,8 @@ export const wallBelowOpening = (
     const entity = change.after;
 
     if (entity === null || entity === undefined) continue;
-    if (change.kind === 'wall') touched.add(entity.id);
+    // Cổng cao hơn tường rào có sẵn từ bản vẽ: sơn hay dời tường ấy không bị từ chối, chỉ đổi chiều cao mới soát.
+    if (change.kind === 'wall' && change.after?.heightMm !== change.before?.heightMm) touched.add(entity.id);
     if (change.kind === 'opening' && 'wallId' in entity) touched.add(entity.wallId);
   }
 

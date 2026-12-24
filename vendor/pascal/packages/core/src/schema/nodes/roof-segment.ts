@@ -172,6 +172,16 @@ export const RoofSegmentNode = BaseNode.extend({
   shedJointScopeId: z.string().optional(),
   managedByParent: z.boolean().default(false),
   wallShell: z.enum(['auto', 'include', 'omit']).default('auto'),
+  // AppFront: boxes (segment space, metres) carved out of the wall shell where an
+  // attic wall behind it has a door or window; derived on load, never saved.
+  shellHoles: z
+    .array(
+      z.object({
+        center: z.tuple([z.number(), z.number(), z.number()]),
+        size: z.tuple([z.number(), z.number(), z.number()]),
+      }),
+    )
+    .optional(),
   shedInsetEndPanels: z.boolean().default(false),
   // Plumb 1x8 fascia and rake boards on the eaves and rakes (gable, hip,
   // shed, flat), built from the segment itself so they follow its pitch,

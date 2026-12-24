@@ -13,6 +13,7 @@
 import type { Furniture, FurnitureId, Room, RoomFinish, RoomUsage, Wall } from '@/domain/spatial/types';
 import { millimetres, millimetresToMetres } from '@/domain/units/types';
 import { GLASS_MATERIAL_REF, isGlassWall } from '@/domain/walls/glass';
+import { LOW_WALL_MAX_MM } from '@/domain/walls/parapet';
 import { INTERIOR_SKIRTING } from '@/pascal-page/realism/details';
 
 import { CATALOG_MODELS, modelHasSlots, modelSrcOf, thumbnailOf } from './furnitureCatalog';
@@ -116,8 +117,6 @@ export const floorMaterialOf = (
   style: SceneStyle = DEFAULT_STYLE,
 ): string => room.floorMaterial ?? style.floor[room.finish ?? USAGE_FINISH[room.usage]];
 
-/** Tường thấp hơn mức này là lan can/vách kính, không phải tường phòng. */
-const LOW_WALL_MAX_MM = 1200;
 /** Lan can lô gia (QCVN 04:2021/BXD, nhà cao tầng): cao 1,4 m, kính như tường thấp (`toPascal.railingNodeOf`). */
 export const LOGGIA_RAILING_MM = 1400;
 

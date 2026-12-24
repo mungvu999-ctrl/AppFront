@@ -150,6 +150,7 @@ export function SceneStyleCard({ saveNow, flushAutosaves, reload, source = curre
   const [saving, setSaving] = useState(false);
   /** Phong cách vừa lưu hỏng (để nút "Thử lại" chọn lại đúng nó); null = không lỗi. */
   const [failed, setFailed] = useState<SceneStyleId | null>(null);
+  const [lookFailed, setLookFailed] = useState(false);
 
   const choose = async (id: SceneStyleId) => {
     if (saving || id === current) return;
@@ -182,6 +183,23 @@ export function SceneStyleCard({ saveNow, flushAutosaves, reload, source = curre
     }
   };
 
+  const look = source?.documentLook;
+  /** Bật/tắt màu theo hồ sơ: cùng lối lưu → xả → nạp lại như đổi phong cách. */
+  const toggleLook = async () => {
+    if (saving || look?.save === undefined) return;
+    setSaving(true);
+    setLookFailed(false);
+    try {
+      await look.save(!look.on);
+      await saveNow();
+      await flushAutosaves();
+      reload();
+    } catch {
+      setSaving(false);
+      setLookFailed(true);
+    }
+  };
+
   const list = (
       <ul
         aria-label="Danh sách phong cách"
@@ -189,6 +207,25 @@ export function SceneStyleCard({ saveNow, flushAutosaves, reload, source = curre
       >
         {/* A2-09/L1-11: chọn phong cách là dựng lại cả mô hình — báo trước. */}
         <li className="px-2 pt-1 pb-1 text-[12px] text-[var(--pa-text-3)]">Mô hình sẽ dựng lại vài giây</li>
+        {look !== undefined ? (
+          <li>
+            <button
+              aria-pressed={look.on}
+              className={ITEM_CLASS}
+              disabled={saving || look.save === undefined}
+              onClick={() => void toggleLook()}
+              title="Tường ngoài, mái, gỗ và lan can lấy màu đọc từ hồ sơ. Nội thất vẫn theo phong cách bên dưới."
+              type="button"
+            >
+              {look.on ? 'Mặt ngoài theo hồ sơ: bật' : 'Mặt ngoài theo hồ sơ: tắt'}
+            </button>
+          </li>
+        ) : null}
+        {lookFailed ? (
+          <li className="px-2 py-1 text-[12px] text-[var(--pa-danger)]" role="alert">
+            Chưa lưu được lựa chọn, cảnh giữ nguyên.
+          </li>
+        ) : null}
         {concept !== undefined ? (
           <DesignConceptList concept={concept} flushAutosaves={flushAutosaves} reload={reload} saveNow={saveNow} />
         ) : (
@@ -202,6 +239,7 @@ export function SceneStyleCard({ saveNow, flushAutosaves, reload, source = curre
               type="button"
             >
               {SCENE_STYLES[id].label}
+              {id === look?.suggested ? ' (gợi ý từ hồ sơ)' : ''}
             </button>
           </li>
           ))

@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { SCENE_STYLE_STORAGE_KEY, SCENE_STYLES, sceneStylePreviewKey } from '@/lib/pascal/sceneStyles';
 
-import type { ProjectDesignConcept } from '../bridge';
+import type { ProjectDesignConcept, ProjectSceneStyle } from '../bridge';
 import { CONCEPT_FAILED, CONCEPT_POLL_MS, CONCEPT_WORKING, SceneStyleCard } from '../SceneStyleCard';
 
 const read = (path: string) => readFileSync(fileURLToPath(new URL(path, import.meta.url)), 'utf8');
@@ -58,6 +58,43 @@ describe('SceneStyleCard', () => {
 
     await waitFor(() => expect(calls).toEqual(['put:sang-trong-toi', 'save', 'flush', 'reload']));
     expect(localStorage.getItem(sceneStylePreviewKey('p1'))).toBeNull();
+  });
+
+  describe('MAU-01 — mặt ngoài theo hồ sơ', () => {
+    const show = (documentLook: ProjectSceneStyle['documentLook'], calls: string[] = []) =>
+      render(
+        <SceneStyleCard
+          flushAutosaves={() => (calls.push('flush'), Promise.resolve())}
+          reload={() => calls.push('reload')}
+          saveNow={() => (calls.push('save'), Promise.resolve())}
+          source={{ projectId: 'p1', id: 'am-ap', ...(documentLook === undefined ? {} : { documentLook }) }}
+        />,
+      );
+
+    it('hồ sơ không có màu: không có công tắc', () => {
+      show(undefined);
+      expect(screen.queryByRole('button', { name: /theo hồ sơ/ })).toBeNull();
+    });
+
+    it('đang bật: bấm thì ghi tắt, rồi lưu → xả → nạp lại; phong cách gợi ý được đánh dấu', async () => {
+      const calls: string[] = [];
+      show({ on: true, suggested: 'go-am', save: (on) => (calls.push(`put:${String(on)}`), Promise.resolve()) }, calls);
+      expect(screen.getByRole('button', { name: `${SCENE_STYLES['go-am'].label} (gợi ý từ hồ sơ)` })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Mặt ngoài theo hồ sơ: bật' }));
+      await waitFor(() => expect(calls).toEqual(['put:false', 'save', 'flush', 'reload']));
+    });
+
+    it('ghi hỏng: báo lỗi, không nạp lại; không có quyền: nút tắt', async () => {
+      const calls: string[] = [];
+      const { unmount } = show({ on: false, save: () => Promise.reject(new Error('409')) }, calls);
+      fireEvent.click(screen.getByRole('button', { name: 'Mặt ngoài theo hồ sơ: tắt' }));
+      expect((await screen.findByRole('alert')).textContent).toContain('Chưa lưu được');
+      expect(calls).toEqual([]);
+      unmount();
+
+      show({ on: true });
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Mặt ngoài theo hồ sơ: bật' }).disabled).toBe(true);
+    });
   });
 
   it('W4a — PUT hỏng (vd. 409): không lưu, không nạp lại, báo lỗi', async () => {

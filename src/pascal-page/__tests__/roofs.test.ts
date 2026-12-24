@@ -286,6 +286,16 @@ describe('GĐ6 — diềm + máng mặc định cho mái đã lưu', () => {
     });
   });
 
+  it('mái máy dựng có diềm, không máng: ống xả không rơi trước cửa sổ', () => {
+    setDetailsEnabled(true);
+
+    const graph = savedRoofGraph();
+    const nodes = toPascalScene({ ...graph, roofs: [{ ...roofOf(graph), source: 'ai' }] }).scene.nodes as unknown as Record<string, Record<string, unknown>>;
+
+    expect(nodes.rseg_a1b2c3d4e5f6).toMatchObject({ fascia: true });
+    expect(nodes.rseg_a1b2c3d4e5f6?.metadata).not.toHaveProperty('autoGutter');
+  });
+
   it('cờ details tắt → không thêm gì', () => {
     setDetailsEnabled(false);
 

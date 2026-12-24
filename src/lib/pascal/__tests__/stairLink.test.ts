@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { createSampleBuilding } from '@/domain/spatial/__fixtures__/sampleBuilding';
 import type { Furniture, Room, SpatialGraph } from '@/domain/spatial/types';
 
-import { stairLinksOf, stairNodesOf } from '../stairs';
+import { isStrayStair, stairLinksOf, stairNodesOf } from '../stairs';
 import { toPascalScene } from '../toPascal';
 import { toSpatialGraph } from '../toSpatial';
 import type { PascalStairNode, PascalStairSegmentNode } from '../types';
@@ -169,5 +169,52 @@ describe('thang nối tầng (STAIR-U)', () => {
 
     const guessed = { ...graph, furniture: graph.furniture.map((f) => (f.id === lower.id ? { ...f, suggested: true } : f)) };
     expect(stairLinksOf(guessed).size).toBe(0);
+  });
+});
+
+describe('chuỗi thang xuyên tầng, hộp dò nhầm', () => {
+  const at = (id: string, levelId: string, box: Furniture['boundingBox'], patch: Partial<Furniture> = {}): Furniture =>
+    ({ id, levelId, kind: 'stair', source: 'ai', reviewed: false, rotationDeg: 0, boundingBox: box, ...patch }) as unknown as Furniture;
+  const houseOf = (levels: number, furniture: Furniture[], usage?: Room['usage']): SpatialGraph =>
+    ({
+      levels: Array.from({ length: levels }, (_, i) => ({ id: `L${i}`, elevationMm: i * 3300, heightMm: 3300 })),
+      rooms: usage === undefined ? [] : [{ id: 'R', usage }],
+      furniture,
+    }) as unknown as SpatialGraph;
+  const FULL = boxOf(0, 0, 2200, 2200);
+  const CUT = boxOf(0, 0, 1000, 1100);
+
+  it('tầng nào cũng vẽ tới nét cắt: hộp đầy đủ ở tầng trên cùng dựng thang cho mọi tầng', () => {
+    const links = stairLinksOf(houseOf(4, [at('a', 'L0', CUT), at('b', 'L1', CUT), at('c', 'L2', CUT), at('d', 'L3', FULL)]));
+    expect(['a', 'b', 'c'].map((id) => [links.get(id)?.to?.levelId, links.get(id)?.box])).toEqual([['L1', FULL], ['L2', FULL], ['L3', FULL]]);
+    expect(links.get('d')).toEqual({ arrival: true });
+  });
+
+  it.each([
+    [540, true],
+    [970, false],
+  ])('vế đi nằm cạnh hộp tầng trên, cách %i mm: cùng một thang = %s', (gap, same) => {
+    const links = stairLinksOf(houseOf(2, [at('a', 'L0', boxOf(2200 + gap, 0, 3200 + gap, 1100)), at('b', 'L1', FULL)]));
+    expect(links.get('a')?.box).toEqual(same ? FULL : undefined);
+    expect(links.has('b')).toBe(same);
+  });
+
+  it.each(['bathroom', 'loggia'] as const)('hộp máy dò trong phòng %s không thành thang; người đã duyệt thì giữ', (usage) => {
+    const pair = (reviewed: boolean) => houseOf(2, [at('a', 'L0', FULL, { roomId: 'R' as Furniture['roomId'], reviewed } as Partial<Furniture>)], usage);
+    expect(stairLinksOf(pair(false)).has('a')).toBe(false);
+    expect(stairLinksOf(pair(true)).get('a')?.to?.levelId).toBe('L1');
+  });
+
+  it('tầng đã ghép được thang thật: hộp máy dò lẻ là dò nhầm', () => {
+    const links = stairLinksOf(houseOf(2, [at('a', 'L0', CUT), at('lam', 'L0', boxOf(9000, 0, 11000, 2000)), at('b', 'L1', FULL)]));
+    expect([links.has('a'), links.has('lam')]).toEqual([true, false]);
+  });
+
+  it('thang lẻ ở tầng trên cùng không chọc lên mái; nhà một tầng và thang đã duyệt vẫn dựng', () => {
+    const lone = at('a', 'L1', FULL);
+    expect(isStrayStair(lone, undefined, houseOf(2, [lone]))).toBe(true);
+    expect(isStrayStair(lone, undefined, houseOf(1, [lone]))).toBe(false);
+    expect(isStrayStair({ ...lone, reviewed: true }, undefined, houseOf(2, [lone]))).toBe(false);
+    expect(isStrayStair(lone, { arrival: true }, houseOf(2, [lone]))).toBe(false);
   });
 });

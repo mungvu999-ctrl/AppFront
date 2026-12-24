@@ -69,6 +69,14 @@ describe('buildingRules — câu tiếng Việt theo mã luật', () => {
     );
   });
 
+  it('M-21 kể từng điều chưa chắc của mái, điều lạ ra nguyên mã', () => {
+    expect(ruleSentence({ code: 'M-21', values: ['level', 'pitch'] })).toBe(
+      'Mái đọc từ hình mặt bằng mái có chỗ chưa chắc: cao độ của ít nhất một khối mái chưa có số nào khác xác nhận; độ dốc của ít nhất một khối mái chưa có số nào khác xác nhận. Hãy so mái với bản vẽ.',
+    );
+    expect(ruleSentence({ code: 'M-21', values: ['eave', 'later'] })).toMatch(/cách xa đỉnh tường.*; later\. Hãy so/u);
+    expect(ruleSentence({ code: 'M-21', values: ['shape'] })).not.toBe(ruleSentence({ code: 'M-21', values: ['unread'] }));
+  });
+
   it('cùng mã mà số liệu khác thì câu khác', () => {
     const assumed = ['elevationMm', 'heightMm', 'roofForm', 'roofPitchDeg'].map((field) => ruleSentence({ code: 'T-07', values: [field, 'default'] }));
 
