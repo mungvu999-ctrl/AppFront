@@ -19,11 +19,11 @@ import { can } from '@/lib/auth/permissions';
 import { getSessionSnapshot } from '@/lib/auth/state';
 import { readWireError } from '@/lib/errors/wireError';
 import type { ApiClient } from '@/api/client';
-import type { DesignAddition, DesignConcept, DesignConceptState, DesignStyleId } from '@/api/schemas/designConcept';
+import type { DesignAddition } from '@/api/schemas/designConcept';
 import { CATALOG_MODELS, isServerModel } from '@/lib/pascal/furnitureCatalog';
 import { CONCEPT_FALLBACK_NOTICE, readConcept, sceneConceptOf } from '@/lib/pascal/sceneConcept';
 import { LIBRARY_FALLBACK_NOTICE, libraryReadFailed, type LibrarySource } from '@/lib/pascal/serverLibrary';
-import { readSceneStyle, type SceneStyle, type SceneStyleId } from '@/lib/pascal/sceneStyles';
+import { readSceneStyle, type SceneStyle } from '@/lib/pascal/sceneStyles';
 import { toPascalId } from '@/lib/pascal/ids';
 import { createRepairSession, sessionRepairs } from '@/lib/pascal/sceneRepair';
 import { beginSpan, endSpan, timeSpan } from '@pascal-app/viewer';
@@ -43,6 +43,7 @@ import { resolveBackHref } from './backHref';
 import { createDerivedHistory, recordDerived, restoreDerived, touchedTargetFor } from './derivedHistory';
 import { type FloorPatch, queueFloorPatches } from './floorPatches';
 import { markNotBuilt, markSections, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
+import { projectStyleOf, type ProjectSceneStyle } from './projectStyle';
 import { loadStackShifts, type StackShifts } from './stackShifts';
 import type { PascalBridge, PascalConfirm, PascalNotice, PascalSaveStatus, PascalSceneGraph } from './types';
 import { BRIDGE_EMPTY_ERROR, BRIDGE_LOAD_ERROR, BRIDGE_NOT_FOUND_ERROR, BRIDGE_OFFLINE, BRIDGE_SAVE_BLOCKED, BRIDGE_SAVE_FAILED, BRIDGE_SESSION_ERROR, MASS_DELETE_TITLE, RELOAD_CONFIRM_BODY, RELOAD_CONFIRM_TITLE, SESSION_LOST, SESSION_LOST_UNSAVED, loginHrefOf, massDeleteBodyOf, unsavedNoticeOf } from './messages';
@@ -57,24 +58,7 @@ export { CONCEPT_FALLBACK_NOTICE } from '@/lib/pascal/sceneConcept';
 class BridgeLoadError extends Error {}
 
 export { NOT_BUILT_KEY, SECTION_KEY, UNDRAWN_KEY, drawnFloorIds, markNotBuilt, markSections, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
-/** Phong cách cảnh của lượt mở trang (W4a) — thẻ "Phong cách" đọc nó. */
-export interface ProjectSceneStyle {
-  readonly projectId: string;
-  readonly id: SceneStyleId;
-  /** Ghi phong cách vào dự án (PUT N6, ném khi hỏng); vắng khi không có quyền sửa cài đặt hoặc chưa đọc được cài đặt. */
-  readonly saveToProject?: (id: SceneStyleId) => Promise<void>;
-  /** AID-01 — có khi N47 báo bật và người dùng sửa được cài đặt (quyền của N48); vắng = thẻ năm kiểu cũ. */
-  readonly designConcept?: ProjectDesignConcept;
-}
-
-/** Concept AI của dự án lúc mở trang + hai lối gọi (ném khi hỏng). */
-export interface ProjectDesignConcept {
-  readonly state: DesignConceptState;
-  /** N48; `undefined` = quay về đề xuất AI. */
-  readonly select: (styleId: DesignStyleId | undefined) => Promise<DesignConcept>;
-  /** N47. */
-  readonly read: () => Promise<DesignConceptState>;
-}
+export type { ProjectDesignConcept, ProjectSceneStyle } from './projectStyle';
 
 let projectSceneStyle: ProjectSceneStyle | null = null;
 
@@ -192,46 +176,11 @@ async function loadProject(projectId: string, signal?: AbortSignal): Promise<{
   await import('@/lib/pascal/sceneLibrary').then((m) => m.ensureSceneLibraryFor(document.graph.furniture, undefined, signal)).catch(() => undefined);
   // Concept đã xong thắng mọi phong cách khác (kể cả bản xem thử trên máy); chưa xong/hỏng → phong cách cũ.
   const concept = sceneConceptOf(conceptLoaded);
-  const style = concept.style ?? readSceneStyle(() => localStorage, { id: projectId, style: settings?.sceneStyle });
   // Cùng cổng vai như hook: vai theo dự án vừa nạp trước, phiên dự phòng.
   const storeRoles = useStore.getState().userRoles;
-  const canEditSettings = can('edit', 'project.settings', { roles: storeRoles.length > 0 ? storeRoles : session.roles });
-
-  projectSceneStyle = {
-    projectId,
-    id: style.id,
-    ...(settings !== null && canEditSettings
-      ? {
-          // Gửi đủ thân như màn Cài đặt, đúng `revision` vừa đọc; 409 thì ném, thẻ báo lỗi.
-          saveToProject: async (id: SceneStyleId) => {
-            const { revision, ...body } = settings;
-            const result = await client.projectSettings.replace({
-              projectId,
-              baseVersion: revision,
-              body: { ...body, sceneStyle: id },
-            });
-            if (!result.ok) throw result.error;
-          },
-        }
-      : {}),
-    ...(conceptState?.enabled === true && canEditSettings
-      ? {
-          designConcept: {
-            state: conceptState,
-            select: async (styleId: DesignStyleId | undefined) => {
-              const result = await client.designConcept.select({ projectId, ...(styleId === undefined ? {} : { styleId }) });
-              if (!result.ok) throw result.error;
-              return result.data;
-            },
-            read: async () => {
-              const result = await client.designConcept.read({ projectId });
-              if (!result.ok) throw result.error;
-              return result.data;
-            },
-          },
-        }
-      : {}),
-  };
+  const canEdit = can('edit', 'project.settings', { roles: storeRoles.length > 0 ? storeRoles : session.roles });
+  const { style, source } = projectStyleOf({ client, projectId, settings, conceptStyle: concept.style, conceptState, canEdit });
+  projectSceneStyle = source;
 
   sceneTrace.source('concept', concept.source);
   return {

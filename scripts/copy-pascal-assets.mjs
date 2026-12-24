@@ -42,6 +42,7 @@ import { join, dirname } from 'node:path';
 import sharp from 'sharp';
 
 import { LIBRARY_MATERIALS, WEBP_MATERIAL_IDS, roleOf, sourceFor, webpPathOf } from './pascal-material-webp.mjs';
+import { TINT_TEXTURES, writeTintTextures } from './tint-textures.mjs';
 import { R5_MATERIALS, ROLES as R5_ROLES, mapPath as r5MapPath, sourceOf as r5SourceOf, thumbPath as r5ThumbPath } from './realism/r5-materials.mjs';
 
 // `packages/` là upstream nguyên vẹn (không fork, không vá — xem `vendor/pascal/NGUON.md`):
@@ -183,6 +184,7 @@ const r5Jobs = R5_MATERIALS.flatMap(({ id }) => [
 ]);
 
 const webpTargets = new Set([
+  ...Object.keys(TINT_TEXTURES),
   ...r5Jobs.map((job) => job.rel),
   ...webpMaps.map((map) => webpPathOf(map).replace('/material/', '')),
   ...thumbJobs.filter((job) => !job.copy).map((job) => job.rel),
@@ -242,6 +244,8 @@ for (const { rel, source, size, cover, normal } of r5Jobs) {
   await sharp(source).resize(size, size, { fit: cover ? 'cover' : 'fill' }).webp({ quality: normal ? 90 : 80 }).toFile(target);
   r5Made += 1;
 }
+
+const tintMade = await writeTintTextures(MATERIAL_TARGET);
 
 const thumbPresent = thumbJobs.filter(({ rel }) => existsSync(join(MATERIAL_TARGET, rel))).length;
 
@@ -313,6 +317,7 @@ console.log(
     `(chép ${String(thumbCopied)}, sinh mới ${String(thumbMade)})`,
 );
 console.log(`Vật liệu R5: ${String(R5_MATERIALS.length)} mục, ${String(r5Jobs.length)} tệp .webp (sinh mới ${String(r5Made)})`);
+console.log(`Ảnh vân nhân màu hồ sơ: ${String(Object.keys(TINT_TEXTURES).length)} tệp .webp (sinh mới ${String(tintMade)})`);
 console.log(`Đã chép ${String(countFiles(ITEMS_TARGET))} tệp thư viện đồ đạc vào ${ITEMS_TARGET}/`);
 
 if (missing.length > 0) {

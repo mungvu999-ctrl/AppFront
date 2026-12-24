@@ -12,6 +12,7 @@
 
 import { outlineContains } from '@/domain/rooms/area';
 import type { Furniture, FurnitureId, Room, RoomUsage, SpatialGraph, Wall } from '@/domain/spatial/types';
+import { isFenceHighWall } from '@/domain/walls/parapet';
 import { toPointMm } from '@/lib/commands/business/shared';
 
 import { worldBoxOf } from './orientDetected';
@@ -236,6 +237,7 @@ const pointToSegmentMm = (p: Xy, a: Xy, b: Xy): number => {
  * 25 % chu vi phòng (mẫu mock chỉ có mẩu 1 m) thì đồ thị tường không đáng tin → bỏ qua.
  * Cụm có tường nằm TRONG một phòng (tâm trong outline) luôn giữ: mẩu vách trong nhà thường là vách
  * thật của phòng dò sót/gộp (cn-16: vách phòng học trong "bếp 43,7 m²"), không phải rác ngoài nhà.
+ * Tường rào (`isFenceHighWall`) đứng rời nhà là đúng, không ẩn.
  */
 // ponytail: O(n²) cặp tường mỗi tầng, như weldWallEnds.
 export const orphanWallIds = (graph: Pick<SpatialGraph, 'walls' | 'rooms'>): ReadonlySet<string> => {
@@ -279,7 +281,7 @@ export const orphanWallIds = (graph: Pick<SpatialGraph, 'walls' | 'rooms'>): Rea
     if (anchoredMm < ORPHAN_MIN_DESCRIBED * roomsMm) continue;
     for (const ws of groups.values()) {
       if (anchored.includes(ws) || total(ws) >= ORPHAN_MAX_FRACTION * anchoredMm || ws.some(insideRoom)) continue;
-      for (const w of ws) out.add(w.id);
+      for (const w of ws) if (!isFenceHighWall(w)) out.add(w.id);
     }
   }
   return out;

@@ -40,9 +40,9 @@
 
 import type { DataSource } from '@/domain/spatial/types';
 
-import type { PascalFenceNode, PascalWallTrim } from './typesExterior';
+import type { PascalDormerNode, PascalFenceNode, PascalRoofSegmentNode, PascalWallTrim } from './typesExterior';
 
-export type { PascalFenceNode, PascalWallTrim, PascalWallTrimProfile } from './typesExterior';
+export type { PascalDormerNode, PascalFenceNode, PascalRoofSegmentNode, PascalWallTrim, PascalWallTrimProfile, RoofShellHole } from './typesExterior';
 
 /** Id một node trong cảnh Pascal, ví dụ `wall_W-WALL0010`. */
 export type PascalNodeId = string;
@@ -172,6 +172,8 @@ export interface PascalWallNode extends PascalNodeCommon {
   readonly crown?: PascalWallTrim;
   /** Nẹp ngang; K19 làm đai tầng mặt ngoài (`styleExterior.withStyleTrim`), `offsetY` = cao độ đáy nẹp (m). */
   readonly chairRail?: PascalWallTrim & { readonly offsetY: number };
+  /** Phần thân tường bị mái cắt bỏ (`atticWalls.ts`): mỗi đa giác lồi là một mảng mặt dưới mái, hệ tầng (m). */
+  readonly roofCut?: readonly (readonly PascalVec3[])[];
 }
 
 /**
@@ -217,6 +219,9 @@ export interface PascalWindowNode extends PascalOpeningBase {
   readonly windowType?: 'fixed' | 'sliding' | 'casement' | 'louvered';
   readonly casementStyle?: 'single' | 'french';
   readonly hingesSide?: 'left' | 'right';
+  /** Cửa sổ nằm trên mái cửa sổ, không trên tường (`atticOpenings.ts`). */
+  readonly dormerId?: PascalNodeId;
+  readonly dormerFace?: 'front';
 }
 
 /**
@@ -401,12 +406,6 @@ export interface PascalRoofNode extends PascalNodeCommon {
   readonly children: readonly PascalNodeId[];
 }
 
-/** Một mặt mái (`core/schema/nodes/roof-segment.ts`), id `rseg_…`; con của `roof`. */
-export interface PascalRoofSegmentNode extends PascalNodeCommon {
-  readonly type: 'roof-segment';
-  readonly children: readonly PascalNodeId[];
-}
-
 export type PascalNode =
   | PascalSiteNode
   | PascalBuildingNode
@@ -423,6 +422,7 @@ export type PascalNode =
   | PascalStairSegmentNode
   | PascalRoofNode
   | PascalRoofSegmentNode
+  | PascalDormerNode
   | PascalFenceNode;
 
 /** Loại node AppFront viết ra, đọc từ chính hợp trên. */
@@ -441,7 +441,7 @@ export interface PascalScene {
   readonly materials?: Readonly<Record<string, PascalSceneMaterial>>;
 }
 
-/** `SceneMaterial` của Pascal (`core/src/schema/scene-material.ts`): màu phẳng, không texture. */
+/** `SceneMaterial` của Pascal (`core/src/schema/scene-material.ts`): màu phẳng, hoặc màu nhân ảnh vân (`texture`). */
 export interface PascalSceneMaterial {
   readonly id: `mat_${string}`;
   readonly name: string;
@@ -455,6 +455,7 @@ export interface PascalSceneMaterial {
       readonly transparent: boolean;
       readonly side: 'front' | 'back' | 'double';
     };
+    readonly texture?: { readonly url: string; readonly repeat: readonly [number, number] };
   };
 }
 

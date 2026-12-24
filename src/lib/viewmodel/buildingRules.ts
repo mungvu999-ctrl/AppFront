@@ -1,7 +1,7 @@
 /**
  * Câu tiếng Việt cho vi phạm luật ghép của đề xuất ngôi nhà (NHA-06c). Thuần, không React.
  *
- * BE chỉ gửi mã (`T-01`…`T-07` cho tầng, `M-02`…`M-20` cho mái, `X-01`…`X-06` chồng tầng) kèm số liệu thô; câu và
+ * BE chỉ gửi mã (`T-01`…`T-07` cho tầng, `M-02`…`M-21` cho mái, `X-01`…`X-06` chồng tầng) kèm số liệu thô; câu và
  * định dạng số là việc của viewmodel (A15: dấu thập phân là dấu phẩy). Mã chưa có câu ra câu chung kèm mã, không ném lỗi: BE thêm
  * luật trước FE thì màn vẫn hiện được.
  */
@@ -30,6 +30,7 @@ export const BUILDING_RULE_CODES = [
   'M-18',
   'M-19',
   'M-20',
+  'M-21',
   'X-01',
   'X-02',
   'X-03',
@@ -75,6 +76,15 @@ const ROOF_FAULTS: ReadonlyMap<string, string> = new Map([
   ['ridgeBelowEave', 'đỉnh mái không cao hơn diềm'],
   ['pitchTooLow', 'mái dốc nhưng độ dốc dưới 5%'],
   ['pitchTooHigh', `độ dốc từ ${deg(ROOF_PITCH_MAX_DEG)} trở lên`],
+]);
+
+/** Điều máy chưa chắc ở các khối đọc trên hình mặt bằng mái (luật M-21, BE `rules.py`). */
+const ROOF_DOUBTS: ReadonlyMap<string, string> = new Map([
+  ['level', 'cao độ của ít nhất một khối mái chưa có số nào khác xác nhận'],
+  ['pitch', 'độ dốc của ít nhất một khối mái chưa có số nào khác xác nhận'],
+  ['shape', 'khối mái dựng lại không khớp nét vẽ'],
+  ['unread', 'bản vẽ ghi mái dốc nhưng máy không dựng được khối mái từ hình này'],
+  ['eave', 'mép mái chính cách xa đỉnh tường của mọi tầng'],
 ]);
 
 /** Tên trường `RoofSpec` của BE (`eave_elevation_mm`) → nhãn trên thẻ mái ("Cốt diềm"), viết thường để đặt giữa câu. */
@@ -125,6 +135,8 @@ const SENTENCES: Record<BuildingRuleCode, (values: Values) => string> = {
   'M-19': ([text]) => `Độ dốc ghi “${String(text)}” có hai cách đọc. Hãy chọn cách đọc đúng.`,
   'M-20': (values) =>
     `Mái không còn được đề xuất cho tầng này nên số mái đã nhập bị bỏ${values.length > 0 ? `: ${values.map(roofFieldName).join(', ')}` : ''}. Nếu cần, hãy nhập lại trên thẻ mái đang hiện.`,
+  'M-21': (values) =>
+    `Mái đọc từ hình mặt bằng mái có chỗ chưa chắc: ${values.map((doubt) => ROOF_DOUBTS.get(String(doubt)) ?? String(doubt)).join('; ') || 'cần xem lại'}. Hãy so mái với bản vẽ.`,
   'X-01': () => `Tầng trên nhô ra ngoài tầng dưới hơn ${mm(STACK_OVERHANG_MAX_MM)}.`,
   'X-02': () => 'Tường chịu lực của tầng trên phần lớn không có tường đỡ bên dưới.',
   'X-03': () => 'Ô thang của hai tầng không trùng nhau.',

@@ -1535,6 +1535,7 @@ export function generateExtrudedWall(
 
   const cutoutBrushes = [
     ...baseProfileCutouts,
+    ...roofCutBrushes(wallNode, worldToLocal, slabElevation, topElevation),
     ...collectCutoutBrushes(wallNode, childrenNodes, thickness),
   ]
   if (cutoutBrushes.length === 0) {
@@ -1611,6 +1612,47 @@ export function generateExtrudedWall(
     boundaryEdges,
     effectiveWallHeight,
   )
+}
+
+/**
+ * AppFront: one prism per roof patch in `wall.roofCut`, from the roof underside
+ * up past the wall top, so an attic wall stops under its roof.
+ */
+function roofCutBrushes(
+  wallNode: WallNode,
+  worldToLocal: (point: Point2D) => { x: number; z: number },
+  slabElevation: number,
+  topElevation: number,
+): Brush[] {
+  return (wallNode.roofCut ?? []).map((patch) => {
+    const base = patch.map(([x, y, z]) => {
+      const local = worldToLocal({ x, y: z })
+      return new THREE.Vector3(local.x, y - slabElevation, local.z)
+    })
+    const top = Math.max(topElevation, ...patch.map(([, y]) => y)) - slabElevation + 1
+    // The outline must run counter-clockwise seen from above for outward faces.
+    const area = base.reduce((sum, a, index) => {
+      const b = base[(index + 1) % base.length]!
+      return sum + a.z * b.x - a.x * b.z
+    }, 0)
+    if (area < 0) base.reverse()
+    const lid = base.map((point) => new THREE.Vector3(point.x, top, point.z))
+    const triangles: THREE.Vector3[] = []
+    for (let index = 0; index < base.length; index++) {
+      const next = (index + 1) % base.length
+      triangles.push(base[index]!, base[next]!, lid[next]!, base[index]!, lid[next]!, lid[index]!)
+      if (index > 0 && next > 0) {
+        triangles.push(lid[0]!, lid[index]!, lid[next]!, base[0]!, base[next]!, base[index]!)
+      }
+    }
+    const geometry = new THREE.BufferGeometry().setFromPoints(triangles)
+    geometry.computeVertexNormals()
+    ensureRenderableGeometryAttributes(geometry)
+    computeGeometryBoundsTree(geometry)
+    const brush = new Brush(geometry)
+    brush.updateMatrixWorld()
+    return brush
+  })
 }
 
 /**

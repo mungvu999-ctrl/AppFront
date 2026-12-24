@@ -122,14 +122,15 @@ describe('sceneDressing (I3) — sàn, tường, vật liệu cảnh', () => {
     expect(surfaces).toEqual(expect.arrayContaining([DEFAULT.floor.mosaic, DEFAULT.floor.tile, DEFAULT.floor.decking]));
   });
 
-  it('tường có đủ hai khe + len + phào; tường thấp là kính, không len phào', () => {
+  it('tường có đủ hai khe + len + phào; tường thấp là kính (vách thấp ngoài nhà: màu mặt tiền), không len phào', () => {
     for (const fixture of [fixtureF2(), fixtureF1({ ext: true })]) {
       const { graph, wallOf } = run(fixture);
       for (const wall of graph.walls) {
         const node = wallOf(wall.id);
         expect(Object.keys(node.slots ?? {}).sort()).toEqual(['exterior', 'interior']);
         if (wall.heightMm <= 1200) {
-          expect(node.slots).toEqual({ interior: GLASS, exterior: GLASS });
+          const low = wall.kind === 'partition' ? DEFAULT.wall.exterior : GLASS;
+          expect(node.slots).toEqual({ interior: low, exterior: low });
           expect(node.skirting).toBeUndefined();
           expect(node.crown).toBeUndefined();
           continue;

@@ -43,8 +43,16 @@ export interface SceneExterior {
   readonly shutters: boolean;
   /** Lan can lô gia thanh đứng (`fence` kiểu guard): khe tầng trệt / tầng trên; `null` = kính 1,4 m như cũ. */
   readonly railing: { readonly ground: string; readonly upper: string } | null;
+  /** Hồ sơ ghi loại lan can (kính, sắt…): tường lan can thấp ở tầng trên vẽ theo loại ấy, không phải tường xây. */
+  readonly railingRead?: boolean;
   /** Tường bao mép ngoài lô gia thành hiên vòm: cột vuông + vòm bán nguyệt + lan can mỗi nhịp (`arcade.ts`). */
   readonly arcade: boolean;
+  /** MAU-01, chỉ do hồ sơ đặt (`documentLook.ts`, dựng ở `facade.ts`): ốp mặt ngoài tầng trệt; ốp tường sau lô gia
+   * tầng trên; tấm nan gỗ hai bên cửa sổ tầng trên; cánh cửa lùa, cửa hai cánh rộng ở tường ngoài. */
+  readonly groundWall?: string;
+  readonly recessWall?: string;
+  readonly sidePanels?: string;
+  readonly wideDoorPanel?: string;
 }
 
 /** Mặt ngoài trước K19: khung trắng kính sáng, cửa gỗ sáng, mái mặc định, lan can kính. */
@@ -80,6 +88,8 @@ export interface SceneStyle {
   readonly lampIntensity: number;
   /** Mặt ngoài (K19); vắng = `DEFAULT_EXTERIOR`. Đọc qua `exteriorOf`. */
   readonly exterior?: SceneExterior;
+  /** Vật liệu riêng của dự án (màu theo hồ sơ, MAU-01), vào cảnh cùng `SCENE_STYLE_MATERIALS`. */
+  readonly materials?: readonly PascalSceneMaterial[];
 }
 
 const flat = (name: string, label: string, color: string, roughness: number): PascalSceneMaterial => ({
@@ -94,7 +104,7 @@ const flat = (name: string, label: string, color: string, roughness: number): Pa
 /** Vật liệu phẳng mà các phong cách trỏ tới (`scene:mat_style_<name>`). */
 export const SCENE_STYLE_MATERIALS: readonly PascalSceneMaterial[] = [
   flat('am_ap_wall', 'Sơn be sáng', STYLE_PALETTE.amApWall, 0.9),
-  flat('am_ap_exterior', 'Tường ngoài xám', STYLE_PALETTE.amApExterior, 0.9),
+  flat('am_ap_exterior', 'Tường ngoài kem', STYLE_PALETTE.amApExterior, 0.9),
   flat('am_ap_cabinet', 'Tủ trắng ấm', STYLE_PALETTE.amApCabinet, 0.6),
   flat('hien_dai_wall', 'Sơn trắng lạnh', STYLE_PALETTE.hienDaiWall, 0.85),
   flat('hien_dai_exterior', 'Tường ngoài xám sáng', STYLE_PALETTE.hienDaiExterior, 0.9),

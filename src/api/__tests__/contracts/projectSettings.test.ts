@@ -8,6 +8,7 @@ import {
   PROJECT_SCENE_STYLES,
   ProjectSettingsBodySchema,
   ProjectSettingsSchema,
+  settingsForWrite,
   UpdateProjectSettingsSchema,
 } from '../../schemas/projectSettings';
 
@@ -214,6 +215,24 @@ describe('ProjectSettingsSchema', () => {
     expect(ProjectSettingsSchema.parse({ ...fullSettings, separateUnits: true })).toStrictEqual({ ...fullSettings, separateUnits: true });
     expect(ProjectSettingsSchema.parse(fullSettings)).not.toHaveProperty('separateUnits');
     expect(issuePaths(ProjectSettingsBodySchema, { ...fullBody, separateUnits: 'yes' })).toStrictEqual([['separateUnits']]);
+  });
+});
+
+describe('MAU-01 — màu nhà đọc từ hồ sơ', () => {
+  const documentLook = { source: 'both', wallColor: '#e3c9ac', wallMaterial: 'plaster', woodSlats: true, shutters: false };
+  const settings = { ...defaultBody, revision: 3, useDocumentLook: true, documentLook };
+
+  it('đọc đủ; `null` hay vắng như không có; màu sai dạng, khoá lạ thì từ chối', () => {
+    expect(ProjectSettingsSchema.parse(settings)).toMatchObject({ useDocumentLook: true, documentLook });
+    expect(ProjectSettingsSchema.parse({ ...settings, documentLook: null })).not.toHaveProperty('documentLook');
+    expect(issuePaths(ProjectSettingsSchema, { ...settings, documentLook: { ...documentLook, wallColor: 'red' } })).toStrictEqual([['documentLook', 'wallColor']]);
+    expect(issuePaths(ProjectSettingsSchema, { ...settings, documentLook: { ...documentLook, glow: 1 } })).toStrictEqual([['documentLook']]);
+  });
+
+  it('settingsForWrite bỏ trường chỉ đọc, thân qua được schema gửi', () => {
+    const { revision, body } = settingsForWrite(ProjectSettingsSchema.parse(settings));
+    expect(revision).toBe(3);
+    expect(UpdateProjectSettingsSchema.parse({ baseVersion: revision, body }).body).toStrictEqual({ ...defaultBody, useDocumentLook: true });
   });
 });
 

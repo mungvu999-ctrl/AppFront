@@ -35,6 +35,10 @@ const COLOUR_FIXTURE_FILES: readonly string[] = [
   'src/lib/three/present/__tests__/palette.test.ts',
   // Pins the Pascal scene theme background that `renderLook.ts` overrides: scene data, not a token.
   'src/pascal-page/__tests__/renderLook.test.ts',
+  // MAU-01: `documentLook` carries colours read off the drawing set, so its fixtures must hold some.
+  'src/api/__tests__/contracts/projectSettings.test.ts',
+  'src/lib/pascal/__tests__/documentLook.test.ts',
+  'src/pascal-page/bridge/__tests__/bridge.test.ts',
 ];
 
 /**

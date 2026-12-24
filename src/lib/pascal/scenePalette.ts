@@ -97,12 +97,12 @@ export const RENDER_LOOK_PALETTE = {
 } as const;
 
 // Màu phẳng của 6 phong cách cảnh (`sceneStyles.ts`): sơn tường, tủ bếp, sứ, chậu cây, ánh đèn.
-// Tường ngoài xám của ấm áp/tối giản sẫm hơn (than xám) để khối nhà kiểu dollhouse đọc rõ.
+// Tường ngoài ấm áp (phong cách mặc định) là kem: than xám cũ ra gần đen dưới nắng (MAU-01). Tối giản giữ than xám.
 export const STYLE_PALETTE = {
   // Dáng A (docs/blender-vs-editor/BAO-CAO.md §2): trắng ngà #f5f3ef chiếm ~65 % khung, ảnh nhạt và phẳng;
   // be ấm sáng giữ phòng sáng mà vẫn có bậc tông với sàn và đồ.
   amApWall: '#ebe2d4',
-  amApExterior: '#5f5d5a',
+  amApExterior: '#e6dccb',
   amApCabinet: '#ebe7e0',
   hienDaiWall: '#f7f8f8',
   hienDaiExterior: '#b9bcbf',
@@ -130,6 +130,13 @@ export const STYLE_PALETTE = {
   lampWarm: '#ffd9a3',
   lampNeutral: '#fff1de',
   lampAmber: '#ffc98a',
+} as const;
+
+/** Màu gọi theo loại khi hồ sơ chỉ nêu loại, không nêu màu (MAU-01, `documentLook.ts`): khung cửa, sắt, gỗ. */
+export const DOCUMENT_LOOK_PALETTE = {
+  dark: '#2d2d2f',
+  white: '#f0efeb',
+  wood: '#7f5535',
 } as const;
 
 /**

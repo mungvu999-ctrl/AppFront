@@ -8,7 +8,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { ProjectHouseType, ProjectSettingsBody } from '@/api/schemas/projectSettings';
+import { settingsForWrite, type ProjectHouseType, type ProjectSettingsBody } from '@/api/schemas/projectSettings';
 import { toAppError } from '@/lib/errors';
 import type { SceneStyleId } from '@/lib/pascal/sceneStyles';
 import { queryKeys } from '@/lib/query/queryKeys';
@@ -72,7 +72,7 @@ export function useUploadPrerequisites(
     queryFn: async (): Promise<Loaded> => {
       const result = await (await loadSeparateUnitsClient(api)).projectSettings.read({ projectId });
       if (!result.ok) throw new Error('project settings unavailable');
-      const { revision, ...body } = result.data;
+      const { revision, body } = settingsForWrite(result.data);
       return {
         revision,
         body,

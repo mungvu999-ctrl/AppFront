@@ -32,6 +32,7 @@ import { coversScreen, screenSize } from './build-order';
 import { holdBvh } from './bvhHold';
 import { markDirty } from './idle';
 import { installLoadOverlay, LOAD_CAP_MS } from './loadOverlay';
+import { installMaterialRefRefresh } from './materialRefs';
 import { hasPendingTextures, whenTexturesReady } from './texturePreload';
 
 interface RenderObjectLike {
@@ -268,6 +269,7 @@ export function installAsyncNodeBuilds(renderer: unknown, off = URL_OFF || NODE_
   const objects = r._objects;
   if (off || !nodes || !objects || r.__asyncW2) return;
   r.__asyncW2 = true;
+  installMaterialRefRefresh();
   // Hệ gộp vẽ (vendor `node-batch/system.tsx`) chỉ ẩn vật gốc khi lưới gộp đã vẽ được (`userData.drawReady`).
   (globalThis as { __pascalDrawReady?: boolean }).__pascalDrawReady = true;
   const create = nodes._createNodeBuilder.bind(nodes);

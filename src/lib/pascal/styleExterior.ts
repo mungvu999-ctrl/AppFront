@@ -9,8 +9,10 @@
 
 import type { Opening, Room, Wall } from '@/domain/spatial/types';
 import { millimetres, millimetresToMetres } from '@/domain/units/types';
+import { isFenceHighWall, isParapetWall } from '@/domain/walls/parapet';
 
 import { toPascalId } from './ids';
+import { loggiaOpenSpansOf } from './loggiaRailing';
 import { GENERATED_DRESS_PREFIX } from './sceneDressing';
 import { exteriorOf, type SceneStyle } from './sceneStyles';
 import { insideOutline } from './swingDirection';
@@ -39,48 +41,88 @@ export const windowLookOf = (
   };
 };
 
+/** Đổi khe các mặt `sides` sang `ref` cùng `styleSlots` của chúng; mặt người dùng đã sơn (khe khác `styleSlots`) thì giữ. */
+const repaint = (node: PascalWallNode, sides: readonly ('interior' | 'exterior')[], ref: string): PascalWallNode => {
+  const origin = node.metadata?.appfront;
+  const styleSlots = (origin?.fields?.['styleSlots'] ?? {}) as Readonly<Record<string, string>>;
+  const changed = Object.fromEntries(sides.map((side) => [side, ref]));
+  const kept = Object.fromEntries(sides.flatMap((side) => {
+    const own = node.slots?.[side];
+    return own === undefined || own === styleSlots[side] ? [] : [[side, own]];
+  }));
+
+  return {
+    ...node,
+    slots: { ...node.slots, ...changed, ...kept },
+    metadata: {
+      ...node.metadata,
+      ...(origin === undefined ? {} : { appfront: { ...origin, fields: { ...origin.fields, styleSlots: { ...styleSlots, ...changed } } } }),
+    },
+  };
+};
+
+/** Mép hở từ mức này (mm) mới là hiên, nhà xe; hẹp hơn là khe máy đọc sót. */
+const OPEN_BAY_MM = 1500;
+
+/**
+ * Phòng dùng để sơn mặt ngoài: phòng không rõ công năng có mép hở ra ngoài nhà (nhà xe, hiên) tính như lô gia, nên
+ * tường quay ra nó mang màu mặt tiền. Chỉ `other`: phòng ở thiếu một đoạn tường là máy đọc sót, không phải hiên.
+ */
+export const facadeRoomsOf = (walls: readonly Wall[], rooms: readonly Room[]): readonly Room[] =>
+  rooms.map((room) =>
+    room.usage === 'other' &&
+    loggiaOpenSpansOf(room, walls, rooms).some(({ start, end }) => Math.hypot(end.x - start.x, end.y - start.y) >= OPEN_BAY_MM)
+      ? { ...room, usage: 'loggia' }
+      : room,
+  );
+
 /**
  * Mặt tường nhìn ra lô gia (vách giữa phòng và lô gia) sơn như tường ngoài: dưới hiên vẫn là mặt tiền vôi vàng.
  * `wallSidesOf` coi lô gia là trong nhà nên tường ấy không có mặt ngoài; ở đây đặt mặt phía lô gia là `exterior`
  * (Pascal tô khe `exterior` lên mặt ấy, đai tầng cũng theo). Chỉ phong cách khai `exterior`; người dùng đã sơn
- * mặt ấy (khe khác `styleSlots`) thì giữ màu của họ.
+ * mặt ấy (khe khác `styleSlots`) thì giữ màu của họ. Tường không giáp phòng trong nhà ở phía nào (trụ, vách đầu
+ * lô gia, tường sân) thì cả hai mặt là mặt ngoài. Tường rào, tường lan can (`isParapetWall`) có một phía ngoài nhà
+ * thì ở phong cách nào cũng vậy: tường xây màu mặt tiền, không phải kính hay màu tường trong nhà. Rào sân cao tới 2 m
+ * (`isFenceHighWall`) cũng thế khi cả hai phía ngoài nhà, và bỏ phào, len chân của tường nhà.
  */
 export const withLoggiaFacade = (
   node: PascalWallNode,
-  wall: Pick<Wall, 'levelId' | 'centreline' | 'thicknessMm'>,
+  wall: Pick<Wall, 'levelId' | 'centreline' | 'thicknessMm' | 'kind' | 'heightMm' | 'paint'>,
   rooms: readonly Room[],
   style: SceneStyle,
 ): PascalWallNode => {
   const { start, end } = wall.centreline;
   const length = Math.hypot(end.x - start.x, end.y - start.y);
+  const parapet = isParapetWall(wall);
+  const fence = isFenceHighWall(wall);
 
-  if (style.exterior === undefined || node.crown === undefined || node.frontSide !== undefined || !(length > 0)) return node;
+  if (!(length > 0) || (!fence && (style.exterior === undefined || node.crown === undefined))) return node;
   const reach = wall.thicknessMm / 2 + 80;
-  const usagesAt = (sign: number): Room['usage'][] => {
+  const usagesAt = (sign: number): (Room['usage'] | 'yard')[] => {
     const p = {
       x: (start.x + end.x) / 2 - ((end.y - start.y) / length) * reach * sign,
       y: (start.y + end.y) / 2 + ((end.x - start.x) / length) * reach * sign,
     };
-    return rooms.filter((room) => room.levelId === wall.levelId && insideOutline(p, room.outline)).map((room) => room.usage);
+    return rooms.filter((room) => room.levelId === wall.levelId && insideOutline(p, room.outline)).map((room) => (room.finish === 'decking' ? 'yard' : room.usage));
   };
   const [front, back] = [usagesAt(1), usagesAt(-1)];
-  const facing = (a: Room['usage'][], b: Room['usage'][]): boolean => a.includes('loggia') && b.length > 0 && !b.includes('loggia');
+  const indoor = (usages: typeof front): boolean => usages.some((usage) => usage !== 'loggia' && usage !== 'yard');
+  if (fence && !indoor(front) && !indoor(back)) {
+    const bare: { -readonly [K in keyof PascalWallNode]: PascalWallNode[K] } = repaint(node, ['interior', 'exterior'], style.wall.exterior);
+    delete bare.crown;
+    delete bare.skirting;
+    return bare;
+  }
+  if (!parapet && (style.exterior === undefined || node.crown === undefined)) return node;
+  if ((!indoor(front) && !indoor(back)) || (parapet && !(indoor(front) && indoor(back)))) return repaint(node, ['interior', 'exterior'], style.wall.exterior);
 
+  const facing = (a: typeof front, b: typeof front): boolean => a.includes('loggia') && b.length > 0 && !b.includes('loggia');
+  if (parapet || node.frontSide !== undefined) return node;
   if (!facing(front, back) && !facing(back, front)) return node;
-  const origin = node.metadata?.appfront;
-  const styleSlots = (origin?.fields?.['styleSlots'] ?? {}) as Readonly<Record<string, string>>;
-  const painted = node.slots?.['exterior'] !== styleSlots['exterior'];
-  const exterior = style.wall.exterior;
-
   return {
-    ...node,
+    ...repaint(node, ['exterior'], exteriorOf(style).recessWall ?? style.wall.exterior),
     frontSide: facing(front, back) ? 'exterior' : 'interior',
     backSide: facing(front, back) ? 'interior' : 'exterior',
-    slots: { ...node.slots, exterior: painted ? (node.slots?.['exterior'] ?? exterior) : exterior },
-    metadata: {
-      ...node.metadata,
-      ...(origin === undefined ? {} : { appfront: { ...origin, fields: { ...origin.fields, styleSlots: { ...styleSlots, exterior } } } }),
-    },
   };
 };
 

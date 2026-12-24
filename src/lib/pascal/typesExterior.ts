@@ -3,7 +3,7 @@
  * trần độ dài); `types.ts` tái xuất nên nơi gọi vẫn nhập từ đó.
  */
 
-import type { PascalNodeCommon, PascalPoint2 } from './types';
+import type { PascalNodeCommon, PascalNodeId, PascalPoint2, PascalVec3 } from './types';
 
 export type PascalWallTrimProfile = 'flat' | 'bevel' | 'triangle' | 'cove' | 'bullnose' | 'base-modern' | 'crown-cove';
 
@@ -40,8 +40,44 @@ export interface PascalFenceNode extends PascalNodeCommon {
   readonly postCap: 'none' | 'flat' | 'pyramid';
   readonly baseStyle: 'floating' | 'grounded' | 'raised';
   readonly showInfill: boolean;
-  readonly style: 'guard';
-  readonly guardInfill: 'balusters';
+  /** Nâng cả rào khỏi mặt đỡ (m): tấm lam bên cửa sổ đặt ở cao bậu (MAU-01). */
+  readonly supportOffset?: number;
+  readonly style: 'guard' | 'slat';
+  readonly guardInfill?: 'balusters';
   /** Khe `posts`/`infill`/`base`/`rail`. */
   readonly slots: Readonly<Record<string, string>>;
+}
+
+/**
+ * Mái cửa sổ (`core/schema/nodes/dormer.ts`), con của mặt mái: cửa sổ tường áp mái nhô ra khỏi dốc (`atticOpenings.ts`).
+ * Id `dormer_DRESS-…`, không bao giờ được lưu. Khai đủ trường hình học vì Pascal không áp mặc định lúc nạp.
+ */
+export interface PascalDormerNode extends PascalNodeCommon {
+  readonly type: 'dormer';
+  readonly children: readonly PascalNodeId[];
+  readonly roofSegmentId: PascalNodeId;
+  readonly position: PascalVec3;
+  readonly rotation: number;
+  readonly width: number;
+  readonly depth: number;
+  readonly height: number;
+  readonly roofType: 'gable';
+  readonly roofHeight: number;
+  readonly shedHighSide: 'back';
+  readonly wallSkirtHeight: number;
+  readonly windowOffsetY: number;
+}
+
+/** Một mặt mái (`core/schema/nodes/roof-segment.ts`), id `rseg_…`; con của `roof`. */
+export interface PascalRoofSegmentNode extends PascalNodeCommon {
+  readonly type: 'roof-segment';
+  readonly children: readonly PascalNodeId[];
+  /** Chỗ khoét ở mảng tường hồi của mái, hệ của mặt mái (`atticOpenings.ts`); chỉ để hiển thị. */
+  readonly shellHoles?: readonly RoofShellHole[];
+}
+
+/** Hộp khoét mảng tường hồi của mái ở chỗ có cửa. */
+export interface RoofShellHole {
+  readonly center: PascalVec3;
+  readonly size: PascalVec3;
 }

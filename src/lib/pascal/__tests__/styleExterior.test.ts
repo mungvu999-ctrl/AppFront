@@ -9,7 +9,7 @@ import type { LevelId, Roof, RoofId } from '@/domain/spatial/types';
 import { fixtureF2 } from '../__fixtures__';
 import { roofNodesOf, roofOf } from '../roofs';
 import { DEFAULT_EXTERIOR, exteriorOf, SCENE_STYLE_IDS, SCENE_STYLES } from '../sceneStyles';
-import { railingFenceOf, windowLookOf, withLoggiaFacade, withStyleTrim } from '../styleExterior';
+import { facadeRoomsOf, railingFenceOf, windowLookOf, withLoggiaFacade, withStyleTrim } from '../styleExterior';
 import { toPascalScene } from '../toPascal';
 import { toSpatialGraph } from '../toSpatial';
 import type { PascalNode, PascalRoofNode, PascalScene, PascalWallNode } from '../types';
@@ -123,11 +123,37 @@ describe('withLoggiaFacade', () => {
     expect(out.metadata?.appfront?.fields?.['styleSlots']).toEqual({ interior: 'in', exterior: OCHRE });
   });
 
+  it('không giáp phòng trong nhà ở phía nào (đầu lô gia, tường sân): cả hai mặt là mặt ngoài, mặt người dùng sơn thì giữ', () => {
+    const yard = { ...(box('other', -2000, 0) as Record<string, unknown>), finish: 'decking' } as never;
+    for (const around of [[], [box('loggia', -2000, 0)], [yard]]) {
+      const out = withLoggiaFacade(node('in'), geometry, around, DONG_DUONG);
+      expect(out.slots).toEqual({ interior: OCHRE, exterior: OCHRE });
+      expect(out.metadata?.appfront?.fields?.['styleSlots']).toEqual({ interior: OCHRE, exterior: OCHRE });
+    }
+    expect(withLoggiaFacade(node('library:preset-sage'), geometry, [], DONG_DUONG).slots).toEqual({ interior: OCHRE, exterior: 'library:preset-sage' });
+  });
+
   it('người dùng đã sơn mặt ấy thì giữ; phong cách cũ, hay hai phía đều phòng thường: nguyên node', () => {
     expect(withLoggiaFacade(node('library:preset-sage'), geometry, rooms, DONG_DUONG).slots?.['exterior']).toBe('library:preset-sage');
     const plain = node('in');
     expect(withLoggiaFacade(plain, geometry, rooms, AM_AP)).toBe(plain);
     expect(withLoggiaFacade(plain, geometry, [box('bedroom', -2000, 0), box('livingRoom', 0, 4000)], DONG_DUONG)).toBe(plain);
+  });
+});
+
+describe('facadeRoomsOf', () => {
+  const room = (usage: string) =>
+    ({ id: 'R-1', levelId: 'L-1', usage, outline: [{ x: 0, y: 0 }, { x: 4000, y: 0 }, { x: 4000, y: 3000 }, { x: 0, y: 3000 }] }) as never;
+  const wall = (x0: number, y0: number, x1: number, y1: number) =>
+    ({ id: `W-${x0}-${y0}`, levelId: 'L-1', thicknessMm: 200, centreline: { start: { x: x0, y: y0 }, end: { x: x1, y: y1 } } }) as never;
+  const three = [wall(0, 0, 4000, 0), wall(4000, 0, 4000, 3000), wall(0, 0, 0, 3000)];
+  const usageOf = (usage: string, walls: never[]) => facadeRoomsOf(walls, [room(usage)])[0]?.usage;
+
+  it('nhà xe hở một mép tính như lô gia; đủ tường, khe hẹp hay phòng ở thì giữ nguyên', () => {
+    expect(usageOf('other', three)).toBe('loggia');
+    expect(usageOf('other', [...three, wall(0, 3000, 4000, 3000)])).toBe('other');
+    expect(usageOf('other', [...three, wall(0, 3000, 3200, 3000)])).toBe('other');
+    expect(usageOf('livingRoom', three)).toBe('livingRoom');
   });
 });
 

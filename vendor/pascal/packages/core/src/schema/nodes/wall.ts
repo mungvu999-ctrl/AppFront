@@ -290,6 +290,9 @@ export const WallNode = BaseNode.extend({
   fillToTerrain: z.boolean().optional(),
   // The finish and the foundation carried below the base — see WallUnderpinning.
   underpinning: WallUnderpinning.optional(),
+  // AppFront: convex patches of the roof underside over this wall (level space, metres).
+  // The wall body above each patch is cut away; derived on load, never saved.
+  roofCut: z.array(z.array(z.tuple([z.number(), z.number(), z.number()]))).optional(),
   faceBands: WallFaceBandConfig.optional(),
   skirting: WallTrimConfig.optional(),
   crown: WallTrimConfig.optional(),

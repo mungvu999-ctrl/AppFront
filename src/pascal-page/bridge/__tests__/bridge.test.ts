@@ -509,6 +509,36 @@ describe('usePascalProjectBridge', () => {
     });
   });
 
+  it('MAU-01 — màu theo hồ sơ: chưa chọn phong cách thì theo gợi ý, mặt ngoài theo hồ sơ; công tắc PUT không mang `documentLook`', async () => {
+    const documentLook = { source: 'both', style: 'go-am', wallColor: '#e3c9ac', woodSlats: true, shutters: false };
+    settingsApi.read = { ok: true, data: { ...wireSettings, documentLook } };
+    const { result } = renderHook(() => usePascalProjectBridge('p1'));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    vi.mocked(standardSceneOf).mockClear();
+    await act(() => result.current.onLoad());
+
+    const style = vi.mocked(standardSceneOf).mock.calls[0]?.[1]?.style;
+    expect(style).toMatchObject({ id: 'go-am', wall: { exterior: 'scene:mat_document_wall' }, families: SCENE_STYLES['go-am'].families });
+    const source = currentProjectSceneStyle();
+    expect(source?.documentLook).toMatchObject({ on: true, suggested: 'go-am' });
+
+    await source?.documentLook?.save?.(false);
+    const { body } = settingsApi.puts[0] as { body: Record<string, unknown> };
+    expect(body).toMatchObject({ useDocumentLook: false, snapToleranceMm: 20 });
+    expect(body).not.toHaveProperty('documentLook');
+  });
+
+  it('MAU-01 — đã tắt: đúng phong cách của dự án, không vật liệu hồ sơ', async () => {
+    const documentLook = { source: 'text', style: 'go-am', woodSlats: false, shutters: false };
+    settingsApi.read = { ok: true, data: { ...wireSettings, sceneStyle: 'toi-gian', useDocumentLook: false, documentLook } };
+    const { result } = renderHook(() => usePascalProjectBridge('p1'));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    vi.mocked(standardSceneOf).mockClear();
+    await act(() => result.current.onLoad());
+    expect(standardSceneOf).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ style: SCENE_STYLES['toi-gian'] }));
+    expect(currentProjectSceneStyle()?.documentLook?.on).toBe(false);
+  });
+
   it('savePascalNow: Ctrl+S cho Pascal rồi đợi đúng lượt onSave ấy (ném khi bị từ chối)', async () => {
     const { result } = renderHook(() => usePascalProjectBridge('p1'));
     await waitFor(() => expect(result.current.status).toBe('ready'));

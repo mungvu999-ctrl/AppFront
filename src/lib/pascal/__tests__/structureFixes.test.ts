@@ -48,7 +48,7 @@ describe('V5 — thang quá nhỏ là ký hiệu dò nhầm', () => {
     const [first, second] = graph.furniture;
     if (first === undefined || second === undefined) throw new Error('mẫu chuẩn phải có đồ nội thất');
     const tiny: Furniture = { ...first, kind: 'stair', boundingBox: boxOf(first.centre.x, first.centre.y, 250, 840) };
-    const real: Furniture = { ...second, kind: 'stair', boundingBox: boxOf(second.centre.x, second.centre.y, 1000, 3000) };
+    const real: Furniture = { ...second, kind: 'stair', reviewed: true, boundingBox: boxOf(second.centre.x, second.centre.y, 1000, 3000) };
     graph.furniture = [tiny, real, ...graph.furniture.slice(2)];
 
     const { scene } = toPascalScene(graph);
