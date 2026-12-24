@@ -47,7 +47,9 @@ import { EXTERIOR_SKIRTING, isDetailsEnabled } from '@/pascal-page/realism/detai
 
 import { designAdditionsOf } from './designStyles';
 import { ARCADE_COLUMN_MM, ARCADE_END_GAP_MM, arcadeArchOf, arcadeBaysOf, isArcadePier, isArcadeWall } from './arcade';
+import { openTerraceCeilings } from './atticCeilings';
 import { cutAtticWalls } from './atticWalls';
+import { isVoidRoom, openVoidFloors } from './voidFloors';
 import { dressFacade } from './facade';
 import { applyFloorTransforms, floorDisplayTransformsOf, type StackShift } from './floorAlignment';
 import {
@@ -1568,16 +1570,19 @@ export const toPascalScene = (
     }
   }
 
-  /* Mép lô gia máy chủ cố ý để hở (không có tường): cùng kiểu lan can với tường bao lô gia ở trên. */
+  /* Mép lô gia máy chủ cố ý để hở (không có tường): cùng kiểu lan can với tường bao lô gia ở trên. Ô thông tầng trên tầng
+     thấp nhất không có sàn (`openVoidFloors`): mép hở nào cũng có lan can, kể cả mép giáp lối đi. */
+  const lowestMm = Math.min(...graph.levels.map((level) => level.elevationMm));
   for (const room of builtRooms) {
     const levelNodeId = levelNodeIdOf.get(room.levelId);
     const levelHeightMm = levelHeightMmOf.get(room.levelId);
-    if (room.usage !== 'loggia' || levelNodeId === undefined || levelHeightMm === undefined)
+    const isVoid = isVoidRoom(room) && graph.levels.some((level) => level.id === room.levelId && level.elevationMm > lowestMm);
+    if ((room.usage !== 'loggia' && !isVoid) || levelNodeId === undefined || levelHeightMm === undefined)
       continue;
-    for (const { key, start, end } of loggiaOpenSpansOf(room, builtWalls, graph.rooms)) {
+    for (const { key, start, end } of loggiaOpenSpansOf(room, builtWalls, isVoid ? [room] : graph.rooms)) {
       // Mép hở đủ dài, hai đầu tựa tường: hiên vòm như mép có tường bao (`isArcadeWall` trên một tường ảo).
       const edge = { id: `${room.id}-${key}`, levelId: room.levelId, kind: 'envelope', thicknessMm: OPEN_RAILING_THICKNESS_MM, heightMm: levelHeightMm, centreline: { start, end } } as unknown as Wall;
-      if (exteriorOf(style).arcade && isArcadeWall(edge, graph.walls, graph.rooms)) {
+      if (!isVoid && exteriorOf(style).arcade && isArcadeWall(edge, graph.walls, graph.rooms)) {
         addArcade(edge, levelNodeId, levelHeightMm);
         continue;
       }
@@ -2221,6 +2226,8 @@ export const toPascalScene = (
   /* Báo cáo 2.8.2: tầng căn được theo lưới trục chung thì xoay + dời khi HIỂN THỊ; lượt về gỡ ra. */
   applyFloorTransforms(nodes, floorDisplayTransformsOf(graph, stackShifts), (levelId) => toPascalId('level', levelId));
   cutAtticWalls(nodes, style);
+  openTerraceCeilings(nodes);
+  openVoidFloors(nodes);
   dressFacade(nodes, style, groundLevelId && levelNodeIdOf.get(groundLevelId), adopt);
   applyBuildx(nodes); // M5 làn 3c — thử nghiệm `?buildx=trim|win` (mặc định không đổi gì)
 

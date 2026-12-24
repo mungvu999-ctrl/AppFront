@@ -3,9 +3,10 @@
  * thì từ dưới đường nhìn lên thấy mép trần trắng thò ra ngoài mái, và đèn trần treo ngoài trời rọi lên mặt ngói.
  */
 
-import { clip, insideOf, undersideAt, yOn, type RoofPatch } from './roofUnderside';
+import { clip, insideOf, rawPatchesOf, undersideAt, yOn, type RoofPatch } from './roofUnderside';
 import { interiorPointOf } from './sceneDressing';
-import type { PascalLevelNode, PascalNode, PascalPoint2 } from './types';
+import { insideOutline } from './swingDirection';
+import type { PascalLevelNode, PascalNode, PascalPoint2, PascalZoneNode } from './types';
 
 /** Trần còn lại nhỏ hơn mức này (m²) thì bỏ hẳn. */
 const MIN_CEILING_M2 = 0.3;
@@ -14,6 +15,33 @@ const COVERED = 0.98;
 
 const areaOf = (outline: readonly PascalPoint2[]): number =>
   Math.abs(outline.reduce((sum, [x, z], i) => sum + x * outline[(i + 1) % outline.length]![1] - outline[(i + 1) % outline.length]![0] * z, 0)) / 2;
+
+/**
+ * KHUNG-01 — sân thượng, sân phơi lộ thiên không có trần: phòng `loggia` mà ngay trên nó không có phòng tầng cao hơn, cũng
+ * không có mái, thì ẩn trần và đèn. Ban công, lô gia nằm dưới tầng trên hay dưới mái giữ trần như cũ.
+ * shortcut: chỉ xét một điểm giữa phòng; sân bị che một phần cần trần đúng phần che thì cắt đa giác theo phòng tầng trên.
+ */
+export const openTerraceCeilings = (nodes: Record<string, PascalNode>): void => {
+  const levels = Object.values(nodes).filter((node) => node.type === 'level');
+  const zones = Object.values(nodes).filter((node): node is PascalZoneNode => node.type === 'zone');
+
+  for (const level of levels) {
+    const terraces = zones.filter((zone) => zone.parentId === level.id && zone.metadata?.appfront?.fields?.['usage'] === 'loggia');
+    if (terraces.length === 0) continue;
+    const above = new Set(levels.filter((other) => other.level > level.level).map((other) => other.id));
+    const upper = zones.filter((zone) => above.has(zone.parentId ?? ''));
+    const patches = [level.id, ...above].flatMap((id) => rawPatchesOf(nodes, id));
+
+    for (const zone of terraces) {
+      const id = zone.id.replace(/^zone_/, 'ceiling_');
+      const ceiling = nodes[id];
+      if (ceiling?.type !== 'ceiling') continue;
+      const [x, y] = interiorPointOf(ceiling.polygon);
+      if (undersideAt(patches, [x, y]) < Infinity || upper.some(({ polygon }) => insideOutline({ x, y }, polygon.map(([px, py]) => ({ x: px, y: py }))))) continue;
+      for (const hidden of [id, ...ceiling.children]) nodes[hidden] = { ...nodes[hidden]!, visible: false };
+    }
+  }
+};
 
 /** Cắt trần của một tầng áp mái tại chỗ trên `nodes`; đèn rơi ra ngoài thì về giữa phần trần còn lại. */
 export const trimAtticCeilings = (nodes: Record<string, PascalNode>, level: PascalLevelNode, patches: readonly RoofPatch[]): void => {

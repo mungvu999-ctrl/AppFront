@@ -41,6 +41,7 @@ import {
 } from './placement';
 import type { SceneStyle } from './sceneStyles';
 import { roleOf } from './sceneVariety';
+import { isVoidRoom } from './voidFloors';
 
 /** Lùi khỏi outline phòng. */
 const INSET_MM = 100;
@@ -1058,6 +1059,7 @@ export const furnishEmptyRooms = (graph: SpatialGraph, _style: SceneStyle): read
   // Lượt 0: giường, sofa, bàn ăn trong bếp, phòng 'other'; lượt 1: bàn ăn phòng khách rồi bù
   // mật độ — để bàn của bếp (bất kể thứ tự id phòng) chặn được bàn thứ hai cùng tầng (V5 D10).
   for (const pass of [0, 1]) for (const room of rooms) {
+    if (isVoidRoom(room)) continue; // ô thông tầng, giếng trời không có sàn để đặt đồ
     const real = graph.furniture.filter((f) => inRoom(f, room));
     const areaM2 = areaOf(room);
     const outdoor = isOutdoor(room);
