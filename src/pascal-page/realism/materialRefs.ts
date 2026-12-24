@@ -23,7 +23,9 @@ export function installMaterialRefRefresh(): void {
   const proto = MaterialReferenceNode.prototype as unknown as Refreshable;
   const build = proto.build;
   proto.build = function (this: Refreshable, builder, output) {
-    if (this.node !== null && builder.getBuildStage() !== 'setup') {
+    // @types/three thiếu `setup` trong danh sách bước dựng của three 0.186.
+    const stage: string = builder.getBuildStage();
+    if (this.node !== null && stage !== 'setup') {
       this.updateReference(builder);
       this.updateValue();
     }
