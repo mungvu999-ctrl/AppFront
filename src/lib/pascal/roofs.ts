@@ -19,7 +19,7 @@ import { isDetailsEnabled } from '@/pascal-page/realism/details';
 
 import { toPascalId } from './ids';
 import { DOCUMENT_MATERIAL_PREFIX } from './documentLook';
-import { exteriorOf, SCENE_STYLES, sceneStyleOf, type SceneStyle } from './sceneStyles';
+import { exteriorOf, SCENE_STYLE_MATERIALS, SCENE_STYLES, sceneStyleOf, type SceneStyle } from './sceneStyles';
 import type { PascalNode, PascalNodeId, PascalRoofNode, PascalRoofSegmentNode, PascalScene } from './types';
 
 /** Node mái + tối đa 32 mặt mái (roof-contract.md). */
@@ -43,22 +43,28 @@ const isSegmentBlob = (node: Blob): boolean =>
 /** `topMaterialPreset` mà một phong cách có thể đặt: lượt về gỡ đúng các giá trị này (người dùng sơn khác thì giữ). */
 const STYLE_ROOF_TOPS: ReadonlySet<unknown> = new Set(Object.values(SCENE_STYLES).flatMap((style) => exteriorOf(style).roofTop ?? []));
 
+const STYLE_MATERIAL_IDS: ReadonlySet<string> = new Set(SCENE_STYLE_MATERIALS.map((material) => material.id));
+/** Ván diềm khi phong cách không có màu phào: đúng màu Pascal tự lấy, khai ra để nó không chép màu đầu hồi sang. */
+const PLAIN_FASCIA = 'library:preset-softwhite';
+
 /** Node mái đã khai vật liệu cho mặt trên hay tường hồi (riêng hay chung) — Pascal lấy nó trước mặc định. */
-const paints = (node: Blob, role: 'top' | 'wall'): boolean =>
+const paints = (node: Blob, role: 'top' | 'edge' | 'wall'): boolean =>
   ['material', 'materialPreset', `${role}Material`, `${role}MaterialPreset`].some((key) => node[key] !== undefined);
 
 /**
- * Node mái chưa sơn nhận ngói `roofTop` của phong cách, ghi tên khoá vào `appfrontDefaults`. Vật liệu theo hồ sơ
- * (`style.materials`, MAU-01) đi vào nguyên khối vì `*MaterialPreset` của Pascal chỉ tra thư viện: ngói vào
- * `topMaterial`, tường ngoài vào `wallMaterial` (tam giác đầu hồi).
+ * Node mái chưa sơn nhận ngói `roofTop` của phong cách, ghi tên khoá vào `appfrontDefaults`. Vật liệu của cảnh (của
+ * phong cách, hay theo hồ sơ: `style.materials`, MAU-01) đi vào nguyên khối vì `*MaterialPreset` của Pascal chỉ tra
+ * thư viện. Ô của Pascal: `edge` là tam giác đầu hồi (màu tường ngoài), `wall` là ván diềm và mặt dưới mái (màu phào).
  */
 const withStyleRoof = (roof: Blob, style: SceneStyle): Blob => {
-  const { roofTop } = exteriorOf(style);
-  const own = (ref: string | null) => style.materials?.find((material) => `scene:${material.id}` === ref);
-  const [top, wall] = [own(roofTop), own(style.wall.exterior)];
+  const { roofTop, trim } = exteriorOf(style);
+  const own = (ref: string | null) => [...SCENE_STYLE_MATERIALS, ...(style.materials ?? [])].find((material) => `scene:${material.id}` === ref);
+  const [top, wall, fascia] = [own(roofTop), own(style.wall.exterior), own(trim)];
   const paint: Blob = {
     ...(roofTop === null || paints(roof, 'top') ? {} : top === undefined ? { topMaterialPreset: roofTop } : { topMaterial: { id: top.id, ...top.material } }),
-    ...(wall === undefined || paints(roof, 'wall') ? {} : { wallMaterial: { id: wall.id, ...wall.material } }),
+    ...(wall === undefined || paints(roof, 'edge') || paints(roof, 'wall')
+      ? {}
+      : { edgeMaterial: { id: wall.id, ...wall.material }, ...(fascia === undefined ? { wallMaterialPreset: PLAIN_FASCIA } : { wallMaterial: { id: fascia.id, ...fascia.material } }) }),
   };
   if (Object.keys(paint).length === 0) return roof;
   const metadata = recordOf(roof.metadata);
@@ -154,8 +160,10 @@ const storedNodeOf = (node: PascalNode): Blob => {
     if (defaulted.includes('fascia') && rest.fascia === true) delete rest.fascia;
     if (defaulted.includes('autoGutter') && metadata.autoGutter === true) delete metadata.autoGutter;
     if (defaulted.includes('topMaterialPreset') && STYLE_ROOF_TOPS.has(rest.topMaterialPreset)) delete rest.topMaterialPreset;
-    for (const key of ['topMaterial', 'wallMaterial']) {
-      if (defaulted.includes(key) && String(recordOf(rest[key]).id).startsWith(DOCUMENT_MATERIAL_PREFIX)) delete rest[key];
+    if (defaulted.includes('wallMaterialPreset') && rest.wallMaterialPreset === PLAIN_FASCIA) delete rest.wallMaterialPreset;
+    for (const key of ['topMaterial', 'edgeMaterial', 'wallMaterial']) {
+      const id = String(recordOf(rest[key]).id);
+      if (defaulted.includes(key) && (id.startsWith(DOCUMENT_MATERIAL_PREFIX) || STYLE_MATERIAL_IDS.has(id))) delete rest[key];
     }
   }
 

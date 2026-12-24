@@ -187,10 +187,9 @@ describe('mái theo phong cách (roofs.ts)', () => {
 
   it('node MÁI chưa sơn nhận ngói, mặt mái không (mặt mái có vật liệu riêng bị Pascal bỏ khỏi vỏ gộp → mất mái)', () => {
     const nodes = build(roof({}, segment()));
-    expect(nodes[0]).toMatchObject({ topMaterialPreset: 'library:roof-weatheredshingles', metadata: { appfrontDefaults: ['topMaterialPreset'] } });
+    expect(nodes[0]).toMatchObject({ topMaterialPreset: 'library:roof-weatheredshingles', edgeMaterial: { id: 'mat_style_dong_duong_exterior' }, wallMaterial: { id: 'mat_style_dong_duong_trim' }, metadata: { appfrontDefaults: ['topMaterialPreset', 'edgeMaterial', 'wallMaterial'] } });
     expect(nodes[1]).not.toHaveProperty('topMaterialPreset');
-    expect(saved(nodes)[0]).not.toHaveProperty('topMaterialPreset');
-    expect(saved(nodes)[0]).not.toHaveProperty('metadata.appfrontDefaults');
+    expect(saved(nodes)[0]).toEqual({ object: 'node', id: 'roof_RF-1', type: 'roof', metadata: {} });
   });
 
   it('khoá `undefined` Pascal thêm lúc nạp không thành sửa; người dùng sơn khác thì giữ; mái đã sơn thì không đè', () => {
