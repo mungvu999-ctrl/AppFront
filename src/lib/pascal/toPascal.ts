@@ -1900,7 +1900,7 @@ export const toPascalScene = (
      để gối/đèn không bày lên một cái giường đã xoá. Twin thì giữ tới lúc dựng (`notOff`). */
   const notOff = (furniture: Furniture): boolean => !offIds.has(furniture.id);
   const inLayer = (furniture: Furniture): boolean => notOff(furniture) || twinIds.has(furniture.id);
-  const furnishedAll = furnish === 'on' ? furnishEmptyRooms(usable, style) : [];
+  const furnishedAll = furnish === 'on' ? furnishEmptyRooms({ ...usable, rooms: usable.rooms.filter((r) => !isVoidRoom(r)) }, style) : [];
   const builtById = new Map<string, Furniture>(builtFurniture.map((f) => [f.id, f]));
   /* Twin đứng ở chỗ/góc của đồ thật (giữ cỡ gốc: chữ ký bộ không đổi) → chăn, thảm, đèn trên mặt đi theo món đã dời/xoay. */
   const atAdopted = (f: Furniture): Furniture => {

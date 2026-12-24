@@ -32,6 +32,18 @@ it('chỉ nhận tên ô, không nhận phòng có khoảng thông bên trên', 
   expect([...said, isVoidRoom({})]).toEqual([true, true, true, false, false, false]);
 });
 
+it('không bày đồ vào ô thông tầng, phòng cùng cỡ thì có', () => {
+  const placed = (name: string): number => {
+    const sample = createSampleBuilding();
+    const levels = sample.levels.filter((level) => level.id === LOWER || level.id === UPPER);
+    const rooms = [HALL, { ...voidAt(box(0, 0, 6000, 5000), UPPER, name), usage: 'livingRoom' }];
+    const { scene } = toPascalScene({ ...sample, levels, walls: [], openings: [], furniture: [], roofs: [], rooms } as unknown as SpatialGraph, { furnish: 'on' });
+    return Object.values(scene.nodes).filter(({ id }) => /^item_DRESS-(?!railing).*R-ROOM0000021/.test(id)).length;
+  };
+  expect(placed('phòng sinh hoạt')).toBeGreaterThan(0);
+  expect(placed('thông tầng')).toBe(0);
+});
+
 describe('ô thông tầng', () => {
   it('bỏ sàn, khoét lỗ nằm hẳn trong trần tầng dưới', () => {
     const { nodes } = sceneOf(HALL, voidAt(box(0, 0, 4000, 3000)));
