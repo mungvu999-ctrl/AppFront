@@ -16,14 +16,18 @@ const COVERED = 0.98;
 const areaOf = (outline: readonly PascalPoint2[]): number =>
   Math.abs(outline.reduce((sum, [x, z], i) => sum + x * outline[(i + 1) % outline.length]![1] - outline[(i + 1) % outline.length]![0] * z, 0)) / 2;
 
-/** Trên một điểm mặt bằng (m, hệ cảnh đã khớp tầng) của tầng `level` không có phòng tầng cao hơn, cũng không có mái. */
-export const openSkyOf = (nodes: Readonly<Record<string, PascalNode>>, level: PascalLevelNode): ((point: PascalPoint2) => boolean) => {
+/**
+ * Trên một điểm mặt bằng (m, hệ cảnh đã khớp tầng) của tầng `level` không có phòng tầng cao hơn, cũng không có mái. Mái của
+ * chính tầng ấy thấp hơn `fromM` tại điểm xét (mái phụ sát chân cột) không tính là che.
+ */
+export const openSkyOf = (nodes: Readonly<Record<string, PascalNode>>, level: PascalLevelNode, fromM = -Infinity): ((point: PascalPoint2) => boolean) => {
   const all = Object.values(nodes);
   const above = new Set(all.filter((other) => other.type === 'level' && other.level > level.level).map((other) => other.id));
   const upper = all.filter((node): node is PascalZoneNode => node.type === 'zone' && above.has(node.parentId ?? ''));
-  const patches = [level.id, ...above].flatMap((id) => rawPatchesOf(nodes, id));
+  const own = rawPatchesOf(nodes, level.id);
+  const patches = [...above].flatMap((id) => rawPatchesOf(nodes, id));
 
-  return ([x, y]) => undersideAt(patches, [x, y]) === Infinity && !upper.some(({ polygon }) => insideOutline({ x, y }, polygon.map(([px, py]) => ({ x: px, y: py }))));
+  return ([x, y]) => undersideAt([...patches, ...own.filter(({ plane }) => yOn(plane, [x, y]) >= fromM)], [x, y]) === Infinity && !upper.some(({ polygon }) => insideOutline({ x, y }, polygon.map(([px, py]) => ({ x: px, y: py }))));
 };
 
 /**

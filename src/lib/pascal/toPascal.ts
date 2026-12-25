@@ -50,6 +50,7 @@ import { ARCADE_COLUMN_MM, ARCADE_END_GAP_MM, arcadeArchOf, arcadeBaysOf, isArca
 import { openTerraceCeilings } from './atticCeilings';
 import { cutAtticWalls } from './atticWalls';
 import { isVoidRoom, openVoidFloors } from './voidFloors';
+import { addCanopies } from './canopy';
 import { COLUMN_FOOT_M, columnNodeOf, lowerRailColumns } from './columns';
 import { dressFacade } from './facade';
 import { applyFloorTransforms, floorDisplayTransformsOf, type StackShift } from './floorAlignment';
@@ -2253,6 +2254,7 @@ export const toPascalScene = (
   cutAtticWalls(nodes, style);
   openTerraceCeilings(nodes);
   lowerRailColumns(nodes, graph, facadeRooms);
+  addCanopies(nodes, style, adopt);
   openVoidFloors(nodes);
   dressFacade(nodes, style, groundLevelId && levelNodeIdOf.get(groundLevelId), adopt);
   applyBuildx(nodes); // M5 làn 3c — thử nghiệm `?buildx=trim|win` (mặc định không đổi gì)
