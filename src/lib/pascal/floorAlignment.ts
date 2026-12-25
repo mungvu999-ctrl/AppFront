@@ -217,6 +217,25 @@ const rigidOf = (transform: FloorTransform): Rigid => ({
   tz: transform.translationMm.y / 1000,
 });
 
+interface Corner {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** Hộp bao (mm) ở toạ độ riêng của tầng căn bằng `from`, đưa sang toạ độ riêng của tầng căn bằng `to`. */
+export const boxBetweenFloors = <T extends { readonly min: Corner; readonly max: Corner }>(
+  box: T,
+  from: FloorTransform = IDENTITY_TRANSFORM,
+  to: FloorTransform = IDENTITY_TRANSFORM,
+): T => {
+  if (from === to) return box;
+  const [a, b] = [box.min, box.max].map(({ x, y }) =>
+    inversePoint(forwardPoint([x / 1000, y / 1000], rigidOf(from)), rigidOf(to)).map((m) => Math.round(m * 1000)),
+  ) as [number[], number[]];
+  const [ax = 0, ay = 0, bx = 0, by = 0] = [...a, ...b];
+  return { ...box, min: { x: Math.min(ax, bx), y: Math.min(ay, by) }, max: { x: Math.max(ax, bx), y: Math.max(ay, by) } };
+};
+
 const readRigid = (level: AnyNode): Rigid | null => {
   const appfront = (level.metadata as { appfront?: Record<string, unknown> } | undefined)?.appfront;
   const value = appfront?.[FLOOR_TRANSFORM_KEY] as Rigid | undefined;
