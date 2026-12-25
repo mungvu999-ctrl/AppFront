@@ -8,7 +8,7 @@
  */
 
 import { outlineContains, signedAreaMm2 } from '@/domain/rooms/area';
-import type { Furniture, LevelId, Point, Room, SpatialGraph } from '@/domain/spatial/types';
+import { isStructuralFurniture, type Furniture, type LevelId, type Point, type Room, type SpatialGraph } from '@/domain/spatial/types';
 import { FURNITURE_KIND_LABELS, isFinitePoint, toPointMm } from '@/lib/commands/business/shared';
 
 import { insideOutline, swingDirectionOf } from './swingDirection';
@@ -418,15 +418,15 @@ export const cabinetRun = (
 
 /**
  * C7 — lỗi đặt đồ của cả đồ thị (chỉ báo, không dời): nằm ngoài nhà, chồng nhau > 30 % diện tích món nhỏ, chắn
- * vùng mở cửa đi, xuyên tường (dãy tủ chờm nhau ≤ 150 mm dọc tường không tính chồng). Ngoài nhà xét mọi món trừ thang (viền gợi ý, thảm vẫn hiện ngoài nhà); các lỗi còn
- * lại bỏ đồ gợi ý chưa nhận, thang, thảm và ghế kê dưới bàn/quầy.
+ * vùng mở cửa đi, xuyên tường (dãy tủ chờm nhau ≤ 150 mm dọc tường không tính chồng). Ngoài nhà xét mọi món trừ thang, cột (viền gợi ý, thảm vẫn hiện ngoài nhà); các lỗi còn
+ * lại bỏ đồ gợi ý chưa nhận, thang, cột, thảm và ghế kê dưới bàn/quầy.
  */
 export const scenePlacementIssues = (graph: SpatialGraph): PlacementIssue[] => {
   const issues: PlacementIssue[] = graph.furniture
-    .filter((f) => f.kind !== 'stair' && outsideAllRooms(f, graph.rooms))
+    .filter((f) => !isStructuralFurniture(f) && outsideAllRooms(f, graph.rooms))
     .map((f) => ({ kind: 'outside', furnitureIds: [f.id], message: `${capital(FURNITURE_KIND_LABELS[f.kind])} nằm ngoài nhà` }));
   const items = graph.furniture.filter(
-    (f) => f.suggested !== true && f.kind !== 'stair' && !(f.heightMm !== undefined && f.heightMm < FLAT_MAX_MM),
+    (f) => f.suggested !== true && !isStructuralFurniture(f) && !(f.heightMm !== undefined && f.heightMm < FLAT_MAX_MM),
   );
   const levels = new Set(items.map((f) => f.levelId));
   for (const levelId of levels) {

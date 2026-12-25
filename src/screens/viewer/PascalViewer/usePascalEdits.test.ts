@@ -165,6 +165,22 @@ describe('unsavedPascalEdits (v3 V3 + W3e — phần sửa máy chủ chưa nh�
     expect(unsavedPascalEdits(SCENE, patched(type, patch))).toEqual([label]);
   });
 
+  it('cột: kéo cỡ, tròn ↔ vuông, sơn ghi được thì không báo; đế/đầu cột/khung chống/nhiều cạnh thì báo và về như cũ', () => {
+    const [first, ...rest] = BUILDING.furniture;
+    const scene = toPascalScene({ ...BUILDING, furniture: [{ ...(first as Furniture), kind: 'column' }, ...rest] }).scene;
+    const id = `column_${first?.id ?? ''}`;
+    const node = scene.nodes[id] as PascalNode;
+    const edits = (patch: Record<string, unknown>) =>
+      unsavedEditsOf(scene, { ...scene, nodes: { ...scene.nodes, [id]: { ...node, ...patch } as PascalNode } });
+
+    expect(edits({ width: 0.5, height: 2, crossSection: 'round', slots: { shaft: SAVEABLE } }).labels).toEqual([]);
+    expect(edits({ slots: { shaft: FOREIGN } }).labels).toEqual(['màu cột']);
+    expect(edits({ crossSection: 'octagonal' }).labels).toEqual(['kiểu cột']);
+    const styled = edits({ width: 0.5, baseStyle: 'lotus', supportStyle: 'a-frame' });
+    expect(styled.labels).toEqual(['kiểu cột']);
+    expect(styled.restoredNodes[id]).toEqual({ ...node, width: 0.5 });
+  });
+
   it('đồ nội thất: mẫu /items/… lưu được, mẫu lạ thì báo; màu lạ trên đồ mới; xoá đồ bày sẵn', () => {
     const item = { id: 'item_new', type: 'item', asset: { src: '/items/sofa/model.glb' } } as unknown as PascalNode;
     const added: PascalScene = { nodes: { ...SCENE.nodes, item_new: item }, rootNodeIds: SCENE.rootNodeIds };

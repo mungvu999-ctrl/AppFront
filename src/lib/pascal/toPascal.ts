@@ -50,6 +50,7 @@ import { ARCADE_COLUMN_MM, ARCADE_END_GAP_MM, arcadeArchOf, arcadeBaysOf, isArca
 import { openTerraceCeilings } from './atticCeilings';
 import { cutAtticWalls } from './atticWalls';
 import { isVoidRoom, openVoidFloors } from './voidFloors';
+import { COLUMN_FOOT_M, columnNodeOf, lowerRailColumns } from './columns';
 import { dressFacade } from './facade';
 import { applyFloorTransforms, floorDisplayTransformsOf, type StackShift } from './floorAlignment';
 import {
@@ -198,7 +199,7 @@ const SITE_FALLBACK_HALF_SIZE_M = 15;
  */
 // ponytail: chiều cao danh nghĩa theo loại. Ngày nào `Furniture` có `heightMm`
 // thì bảng này biến mất và `heightOfFurniture` đọc thẳng trường ấy.
-const FURNITURE_HEIGHT_MM: Readonly<Record<Exclude<FurnitureKind, 'stair'>, number>> = {
+const FURNITURE_HEIGHT_MM: Readonly<Record<Exclude<FurnitureKind, 'stair' | 'column'>, number>> = {
   table: 750,
   chair: 850,
   bed: 500,
@@ -824,9 +825,9 @@ const gridNodeOf = (axis: Axis, levelNodeId: PascalNodeId): PascalStructuralGrid
   metadata: { appfront: originOf(axis, { direction: axis.direction, label: axis.label }) },
 });
 
-/** Chiều cao dựng hình của một món đồ, mét: thang lấy chiều cao tầng, còn lại lấy bảng. */
+/** Chiều cao dựng hình của một món đồ, mét: thang và cột lấy chiều cao tầng, còn lại lấy bảng. */
 const heightOfFurniture = (furniture: Furniture, levelHeightMm: number): number =>
-  furniture.kind === 'stair'
+  furniture.kind === 'stair' || furniture.kind === 'column'
     ? metresOf(levelHeightMm)
     : metresOf(furniture.heightMm ?? FURNITURE_HEIGHT_MM[furniture.kind]);
 
@@ -1346,7 +1347,10 @@ export const toPascalScene = (
   /* Tường trôi ngoài nhà: node vẫn có (thiếu = lượt lưu đọc thành xoá) nhưng ẩn, và không vào
      `builtWalls` để không ảnh hưởng bày đồ, cửa, khung bóng. */
   const orphanWalls = orphanWallIds(graph);
-  const groundLevelId = [...graph.levels].sort((a, b) => a.elevationMm - b.elevationMm)[0]?.id;
+  const levelsUp = [...graph.levels].sort((a, b) => a.elevationMm - b.elevationMm);
+  const groundLevelId = levelsUp[0]?.id;
+  /** Tầng ngang mặt đất: thấp nhất không kể tầng hầm (`groundLevelId` là tầng thấp nhất, kể cả hầm). */
+  const gradeLevelId = levelsUp.find((level) => level.elevationMm >= 0)?.id;
   const addRailing = (
     span: Parameters<typeof railingNodeOf>[0],
     levelNodeId: PascalNodeId,
@@ -1768,6 +1772,26 @@ export const toPascalScene = (
       nodes[stair.id] = shown ? stair : { ...stair, visible: false };
       for (const segment of segments) nodes[segment.id] = segment;
       adopt(levelNodeId, stair.id);
+      continue;
+    }
+
+    if (furniture.kind === 'column') {
+      // Chân cột chờm ra ngoài mọi phòng (phòng nào cũng có sàn) thì không có gì đỡ: kéo xuống tới mặt đất.
+      const { min, max } = furniture.boundingBox;
+      const onSlab = [min, max, { x: min.x, y: max.y }, { x: max.x, y: min.y }].every((corner) =>
+        builtRooms.some((r) => r.levelId === furniture.levelId && insideOutline(corner, r.outline)),
+      );
+      const column = columnNodeOf(
+        furniture,
+        levelNodeId,
+        levelHeightMm,
+        furniture.levelId === gradeLevelId && !onSlab ? COLUMN_FOOT_M : 0,
+        yawOf(furniture.rotationDeg),
+        (furniture.levelId === groundLevelId ? exteriorOf(style).groundWall : undefined) ?? style.wall.exterior,
+        (fields) => originOf(furniture, fields),
+      );
+      nodes[column.id] = column;
+      adopt(levelNodeId, column.id);
       continue;
     }
 
@@ -2228,6 +2252,7 @@ export const toPascalScene = (
   applyFloorTransforms(nodes, floorTransforms, (levelId) => toPascalId('level', levelId));
   cutAtticWalls(nodes, style);
   openTerraceCeilings(nodes);
+  lowerRailColumns(nodes, graph, facadeRooms);
   openVoidFloors(nodes);
   dressFacade(nodes, style, groundLevelId && levelNodeIdOf.get(groundLevelId), adopt);
   applyBuildx(nodes); // M5 làn 3c — thử nghiệm `?buildx=trim|win` (mặc định không đổi gì)

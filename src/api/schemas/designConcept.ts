@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { FURNITURE_VARIANTS } from '@/domain/spatial/types';
+import { FURNITURE_KINDS, FURNITURE_VARIANTS } from '@/domain/spatial/types';
 
 import { isoInstantSchema } from './common';
 import { materialRefSchema } from './spatial';
@@ -58,18 +58,6 @@ export const DESIGN_MODEL_ROLES = [
 
 const FLOOR_FINISHES = ['wood', 'tile', 'mosaic', 'decking', 'concrete'] as const;
 const BASE_STYLES = ['am-ap', 'hien-dai-sang', 'go-am', 'toi-gian', 'sang-trong-toi', 'dong-duong'] as const;
-const FURNITURE_KINDS = [
-  'table',
-  'chair',
-  'bed',
-  'wardrobe',
-  'kitchenCabinet',
-  'sanitaryFixture',
-  'washingMachine',
-  'shower',
-  'stair',
-  'other',
-] as const;
 
 const positiveMm = z.number().positive();
 

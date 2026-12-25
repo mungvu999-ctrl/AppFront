@@ -290,22 +290,9 @@ export const FURNITURE_KIND_LABELS: Readonly<Record<FurnitureKind, string>> = {
   washingMachine: 'máy giặt',
   shower: 'buồng tắm đứng',
   stair: 'thang',
+  column: 'cột',
   other: 'đồ nội thất khác',
 };
-
-/** Every furniture kind, in the order the interface lists them. */
-export const FURNITURE_KINDS: readonly FurnitureKind[] = [
-  'table',
-  'chair',
-  'bed',
-  'wardrobe',
-  'kitchenCabinet',
-  'sanitaryFixture',
-  'washingMachine',
-  'shower',
-  'stair',
-  'other',
-];
 
 /** "cửa đi #D-003", for the middle of a sentence. */
 export const nameOfOpening = (opening: GraphOpening, graph: NormalizedSpatial): string =>

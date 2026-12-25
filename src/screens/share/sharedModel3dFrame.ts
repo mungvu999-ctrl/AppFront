@@ -99,6 +99,7 @@ const FURNITURE_HEIGHT_MM: Readonly<Record<FurnitureKind, number>> = {
   washingMachine: 850,
   shower: 100,
   stair: 0,
+  column: 0, // cao bằng tầng, `furnitureBoxes` đọc thẳng
   other: 600,
 };
 
@@ -106,9 +107,10 @@ const FURNITURE_HEIGHT_MM: Readonly<Record<FurnitureKind, number>> = {
 export function furnitureBoxes(graph: SpatialGraph, levelId: string): readonly BuildableFurniture[] {
   // Gói chia sẻ cũ có thể thiếu mảng nội thất: coi như không có đồ.
   const pieces = (graph.furniture as readonly Furniture[] | undefined) ?? [];
+  const levelHeightMm = graph.levels.find((level) => level.id === levelId)?.heightMm ?? 0;
   return pieces.flatMap((piece) => {
     if (piece.levelId !== levelId || piece.suggested === true) return [];
-    const heightMm = piece.heightMm ?? FURNITURE_HEIGHT_MM[piece.kind];
+    const heightMm = piece.heightMm ?? (piece.kind === 'column' ? levelHeightMm : FURNITURE_HEIGHT_MM[piece.kind]);
     const halfW = (piece.boundingBox.max.x - piece.boundingBox.min.x) / 2;
     const halfD = (piece.boundingBox.max.y - piece.boundingBox.min.y) / 2;
     if (heightMm <= 0 || halfW <= 0 || halfD <= 0) return [];

@@ -1175,7 +1175,7 @@ export const checkRoomArea: FunctionCheck = (context) => {
  */
 export const checkFurnitureClash: FunctionCheck = (context) => {
   const minClashMm = context.thresholds?.['furniture.minClashMm'] ?? MIN_CLASH_MM;
-  const items = entitiesInScope(context, 'furniture');
+  const items = entitiesInScope(context, 'furniture').filter((item) => item.kind !== 'column'); // cột là kết cấu, không dời được
   const boxes = items.map((item) => boxAround(furnitureCorners(item)));
   // Tường cong đo từng dây cung; một tường chỉ ghi một lần dù nhiều dây chạm.
   const walls = chordWalls(entitiesInScope(context, 'wall'));

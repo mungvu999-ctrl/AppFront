@@ -40,6 +40,7 @@ import {
 import { createHistoryStack, NO_SELECTION, type HistoryStack } from '@/lib/commands/history';
 import type { Command, EntityChange } from '@/lib/commands/types';
 import { ok } from '@/lib/http/types';
+import { PLAIN_COLUMN } from '@/lib/pascal/columns';
 import { sameValue } from '@/lib/pascal/diff';
 import { undoFloorTransforms } from '@/lib/pascal/floorAlignment';
 import { createPascalEditCommand, PASCAL_COMMAND_TYPE, withRoomOfCentre, type PascalEditResult } from '@/lib/pascal/fromPascal';
@@ -478,6 +479,15 @@ const unsavedOfNode = (
     return [
       ...(painted && paintUnsaved(before, after) ? [['màu đồ nội thất', PAINT_FIELDS] as const] : []),
       ...(modelUnsaved ? [['mẫu đồ nội thất', ['asset']] as const] : []),
+    ];
+  }
+  if (type === 'column') {
+    // Bản vẽ chỉ chứa cột trơn tròn/vuông: đế, đầu cột, gân, khung chống và tiết diện nhiều cạnh về như cũ.
+    const styleFields = [...Object.keys(PLAIN_COLUMN), ...(['octagonal', 'sixteen-sided'].includes(String(after['crossSection'])) ? ['crossSection'] : [])];
+
+    return [
+      ...(painted && paintUnsaved(before, after) ? [['màu cột', PAINT_FIELDS] as const] : []),
+      ...(differs(before, after, styleFields) ? [['kiểu cột', styleFields] as const] : []),
     ];
   }
   if (type === 'door' || type === 'window') {

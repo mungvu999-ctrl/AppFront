@@ -29,7 +29,7 @@
 
 import { span } from '@/lib/perf/span';
 import { outlineContains } from '@/domain/rooms/area';
-import type { Furniture, FurnitureId, Point, Room, SpatialGraph } from '@/domain/spatial/types';
+import { isStructuralFurniture, type Furniture, type FurnitureId, type Point, type Room, type SpatialGraph } from '@/domain/spatial/types';
 import { degrees } from '@/domain/units/types';
 import type { PointMm } from '@/domain/units/compare';
 import { FURNITURE_KIND_LABELS, isFinitePoint, toPointMm } from '@/lib/commands/business/shared';
@@ -110,7 +110,7 @@ const RELOCATE_MAX_MM = 3000;
  * bị ẩn — không có chỗ hợp lệ thì giữ chỗ gốc và để lỗi trên chip. `hidden` chỉ dành cho thiết bị vệ sinh sai phòng
  * không còn chỗ ở WC, bồn cầu/bồn tắm thứ hai, và món nhỏ/`other` chồng lên đồ chính.
  */
-const MAIN_KINDS: ReadonlySet<Furniture['kind']> = new Set(['bed', 'wardrobe', 'kitchenCabinet', 'stair']);
+const MAIN_KINDS: ReadonlySet<Furniture['kind']> = new Set(['bed', 'wardrobe', 'kitchenCabinet', 'stair', 'column']);
 /** Bàn có cạnh dài từ mức này (mm) là bàn lớn (bàn ăn); món có cạnh dài dưới MINOR_LONG_MM là món nhỏ. */
 const BIG_TABLE_LONG_MM = 1200;
 const MINOR_LONG_MM = 900;
@@ -129,7 +129,7 @@ const isTable = (f: Furniture): boolean => f.kind === 'table' || f.kind === 'kit
 const tucked = tuckedSeat;
 const isFlat = (f: Furniture): boolean => f.heightMm !== undefined && f.heightMm < FLAT_MAX_MM;
 const repairable = (f: Furniture): boolean =>
-  classOf(f) === 'ai' && f.suggested !== true && f.kind !== 'stair' && !isFlat(f);
+  classOf(f) === 'ai' && f.suggested !== true && !isStructuralFurniture(f) && !isFlat(f);
 const isBath = (room: Room): boolean => furnishingUsageOf(room) === 'bathroom' || BATH_NAME.test(room.name);
 /** Vai hợp lệ của món trong phòng (luật `outside`): thiết bị vệ sinh vào phòng tắm/WC (lavabo cả bếp), phòng tắm chỉ
  * nhận thêm máy giặt; giường/tủ áo vào phòng ngủ, tủ bếp vào bếp; hành lang/cầu thang không nhận gì; phòng chưa rõ
@@ -384,9 +384,9 @@ const runRules = (graph: SpatialGraph, start: readonly Furniture[], off: Readonl
     return f !== undefined && repairable(f) && !done.has(id) ? f : undefined;
   };
 
-  // 0. outside — mọi món AI (cả gợi ý, thảm), trừ thang.
+  // 0. outside — mọi món AI (cả gợi ý, thảm), trừ thang và cột.
   for (const f of current()) {
-    if (classOf(f) !== 'ai' || f.kind === 'stair' || done.has(f.id) || !outsideAllRooms(f, graph.rooms)) continue;
+    if (classOf(f) !== 'ai' || isStructuralFurniture(f) || done.has(f.id) || !outsideAllRooms(f, graph.rooms)) continue;
     const targets = graph.rooms
       .filter((r) => r.levelId === f.levelId && r.outline.length >= 3 && fitsRoom(f, r))
       .map((room) => ({ room, d: distToRoom(room, f.centre) }))

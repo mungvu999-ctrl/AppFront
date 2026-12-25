@@ -1018,7 +1018,7 @@ const isOpenLiving = (room: Room): boolean => {
 };
 
 /** Món đứng trên sàn được tính vào mật độ: không thảm, không treo/đặt trên món khác. */
-const standsOnFloor = (f: Furniture): boolean => !isRug(f) && (f.liftMm ?? 0) <= 0;
+const standsOnFloor = (f: Furniture): boolean => f.kind !== 'column' && !isRug(f) && (f.liftMm ?? 0) <= 0;
 
 // Chữ ký J10 nhận phong cách; luật bày đồ hiện chưa phụ thuộc nó (mô hình chọn theo phong cách ở toPascal).
 // eslint-disable-next-line @typescript-eslint/no-unused-vars

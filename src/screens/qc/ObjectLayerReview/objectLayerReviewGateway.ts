@@ -394,7 +394,7 @@ const SUBTYPE_BY_FURNITURE_KIND: Readonly<Record<FurnitureKind, ObjectSubtype>> 
   shower: 'otherFurniture',
   wardrobe: 'otherFurniture',
   kitchenCabinet: 'otherFurniture',
-  stair: 'otherFurniture',
+  stair: 'otherFurniture', column: 'otherFurniture',
   other: 'otherFurniture',
 };
 

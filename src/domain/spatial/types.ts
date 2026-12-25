@@ -183,18 +183,26 @@ export interface Opening extends ReviewMetadata {
 /** Track-door variants refining `swing: 'sliding'`. */
 export type DoorStyle = 'pocket' | 'folding';
 
-/** Furniture grouped by purpose. */
-export type FurnitureKind =
-  | 'table'
-  | 'chair'
-  | 'bed'
-  | 'wardrobe'
-  | 'kitchenCabinet'
-  | 'sanitaryFixture'
-  | 'washingMachine'
-  | 'shower'
-  | 'stair'
-  | 'other';
+/** Furniture grouped by purpose, in the order the interface lists the kinds. */
+export const FURNITURE_KINDS = [
+  'table',
+  'chair',
+  'bed',
+  'wardrobe',
+  'kitchenCabinet',
+  'sanitaryFixture',
+  'washingMachine',
+  'shower',
+  'stair',
+  'column',
+  'other',
+] as const;
+
+export type FurnitureKind = (typeof FURNITURE_KINDS)[number];
+
+/** Stairs and columns are structure: layout rules, auto-furnishing and scene repair never move, swap or drop them. */
+export const isStructuralFurniture = ({ kind }: { readonly kind: FurnitureKind }): boolean =>
+  kind === 'stair' || kind === 'column';
 
 /** A furniture item placed on the plan. */
 export interface Furniture extends ReviewMetadata {
@@ -214,8 +222,9 @@ export interface Furniture extends ReviewMetadata {
    * Finer-grained piece than `kind` (the login-house vocabulary); absent = pick from `kind`.
    * On `kind: 'stair'` it may instead be a `StairVariant` (AppBack M1-01): carried through read → write untouched so a
    * save never drops it, even though this branch always builds a straight stair.
+   * On `kind: 'column'` it may only be a `ColumnVariant`; absent = a square or rectangular column.
    */
-  variant?: FurnitureVariant | StairVariant;
+  variant?: FurnitureVariant | StairVariant | ColumnVariant;
   /** Height of the piece; absent = the model's own height. */
   heightMm?: Millimetres;
   /** Height of the piece's base above the floor (mirror, wall cabinet); absent = on the floor. */
@@ -269,6 +278,11 @@ export type FurnitureVariant = (typeof FURNITURE_VARIANTS)[number];
 export const STAIR_VARIANTS = ['straight', 'curved', 'spiral'] as const;
 
 export type StairVariant = (typeof STAIR_VARIANTS)[number];
+
+/** Column kinds on the wire (`kind: 'column'` only; COT-01). */
+export const COLUMN_VARIANTS = ['roundColumn'] as const;
+
+export type ColumnVariant = (typeof COLUMN_VARIANTS)[number];
 
 export const isFurnitureVariant = (value: string): value is FurnitureVariant =>
   (FURNITURE_VARIANTS as readonly string[]).includes(value);

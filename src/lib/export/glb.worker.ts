@@ -276,7 +276,7 @@ function rotatedFootprint(item: Furniture): readonly [PlanPoint, PlanPoint, Plan
 function furniturePart(item: Furniture, level: ExportLevel): ExportPart {
   const [c0, c1, c2, c3] = rotatedFootprint(item);
   const baseM = metresOf(level.elevationMm);
-  const topM = metresOf(level.elevationMm + FURNITURE_STAND_IN_HEIGHT_MM);
+  const topM = metresOf(level.elevationMm + (item.kind === 'column' ? level.heightMm : FURNITURE_STAND_IN_HEIGHT_MM));
   const at = (corner: PlanPoint, heightM: number): V3 => [
     metresOf(corner.x),
     heightM,

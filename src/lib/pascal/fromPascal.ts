@@ -132,6 +132,7 @@ const KIND_OF_NODE_TYPE: Readonly<Record<PascalNodeType, EntityKind | null>> = {
   // Thang dựng từ đồ nội thất `stair`; đoạn thang `sseg_<id đồ>` mang cùng id nên sửa nó = sửa món đồ.
   stair: 'furniture',
   'stair-segment': 'furniture',
+  column: 'furniture',
   roof: 'roof',
   'roof-segment': 'roof',
   dormer: null,
@@ -270,7 +271,7 @@ const READ_ONLY_KEYS = ['variant', 'heightMm', 'liftMm', 'finish', 'edited', 'cl
 const NODE_SIZED_KEYS: ReadonlySet<string> = new Set(['heightMm', 'liftMm']);
 
 const isSizedNode = (node: PascalNode | undefined): boolean =>
-  node?.type === 'item' && node.metadata?.appfront?.fields !== undefined;
+  (node?.type === 'item' || node?.type === 'column') && node.metadata?.appfront?.fields !== undefined;
 
 const carriedFrom = (before: object, after: object, sized = false): Readonly<Record<string, unknown>> => {
   const was = before as Readonly<Record<string, unknown>>;
@@ -278,7 +279,10 @@ const carriedFrom = (before: object, after: object, sized = false): Readonly<Rec
 
   return Object.fromEntries(
     READ_ONLY_KEYS.filter(
-      (key) => now[key] === undefined && was[key] !== undefined && !(sized && NODE_SIZED_KEYS.has(key)),
+      (key) =>
+        now[key] === undefined && was[key] !== undefined &&
+        // Cột mang cả kiểu trên node (tròn ↔ vuông): vắng `variant` nghĩa là vừa đổi về vuông.
+        !(sized && (NODE_SIZED_KEYS.has(key) || (key === 'variant' && now['kind'] === 'column'))),
     ).map((key) => [
       key,
       was[key],

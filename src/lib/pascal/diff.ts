@@ -73,6 +73,7 @@ const DEPTH_OF_TYPE: Readonly<Record<PascalNodeType, number>> = {
   ceiling: 3,
   'structural-grid': 3,
   stair: 3,
+  column: 3,
   door: 4,
   window: 4,
   'stair-segment': 4,

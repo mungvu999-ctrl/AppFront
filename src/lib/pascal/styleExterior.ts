@@ -9,7 +9,7 @@
 
 import type { Opening, Room, Wall } from '@/domain/spatial/types';
 import { millimetres, millimetresToMetres } from '@/domain/units/types';
-import { isFenceHighWall, isParapetWall } from '@/domain/walls/parapet';
+import { isFenceHighWall, isParapetWall, LOW_WALL_MAX_MM } from '@/domain/walls/parapet';
 
 import { toPascalId } from './ids';
 import { loggiaOpenSpansOf } from './loggiaRailing';
@@ -76,6 +76,31 @@ export const facadeRoomsOf = (walls: readonly Wall[], rooms: readonly Room[]): r
       : room,
   );
 
+type SideUsage = Room['usage'] | 'yard';
+
+/** Công năng phòng ở hai phía tường (`yard` = sân lát gỗ); mảng rỗng = ngoài nhà. */
+const sideUsagesOf = (
+  wall: Pick<Wall, 'levelId' | 'centreline' | 'thicknessMm'>,
+  rooms: readonly Room[],
+): readonly [front: readonly SideUsage[], back: readonly SideUsage[]] => {
+  const { start, end } = wall.centreline;
+  const length = Math.hypot(end.x - start.x, end.y - start.y);
+  const reach = wall.thicknessMm / 2 + 80;
+  const usagesAt = (sign: number): SideUsage[] => {
+    const p = {
+      x: (start.x + end.x) / 2 - ((end.y - start.y) / length) * reach * sign,
+      y: (start.y + end.y) / 2 + ((end.x - start.x) / length) * reach * sign,
+    };
+    return rooms.filter((room) => room.levelId === wall.levelId && insideOutline(p, room.outline)).map((room) => (room.finish === 'decking' ? 'yard' : room.usage));
+  };
+  return [usagesAt(1), usagesAt(-1)];
+};
+const indoor = (usages: readonly SideUsage[]): boolean => usages.some((usage) => usage !== 'loggia' && usage !== 'yard');
+
+/** Tường thấp: lan can, vách kính thấp, hay rào sân cao tới 2 m có cả hai phía ngoài nhà (vách lửng trong nhà thì không). */
+export const isLowWall = (wall: Wall, rooms: readonly Room[]): boolean =>
+  wall.heightMm <= LOW_WALL_MAX_MM || (isFenceHighWall(wall) && !sideUsagesOf(wall, rooms).some(indoor));
+
 /**
  * Mặt tường nhìn ra lô gia (vách giữa phòng và lô gia) sơn như tường ngoài: dưới hiên vẫn là mặt tiền vôi vàng.
  * `wallSidesOf` coi lô gia là trong nhà nên tường ấy không có mặt ngoài; ở đây đặt mặt phía lô gia là `exterior`
@@ -97,16 +122,7 @@ export const withLoggiaFacade = (
   const fence = isFenceHighWall(wall);
 
   if (!(length > 0) || (!fence && (style.exterior === undefined || node.crown === undefined))) return node;
-  const reach = wall.thicknessMm / 2 + 80;
-  const usagesAt = (sign: number): (Room['usage'] | 'yard')[] => {
-    const p = {
-      x: (start.x + end.x) / 2 - ((end.y - start.y) / length) * reach * sign,
-      y: (start.y + end.y) / 2 + ((end.x - start.x) / length) * reach * sign,
-    };
-    return rooms.filter((room) => room.levelId === wall.levelId && insideOutline(p, room.outline)).map((room) => (room.finish === 'decking' ? 'yard' : room.usage));
-  };
-  const [front, back] = [usagesAt(1), usagesAt(-1)];
-  const indoor = (usages: typeof front): boolean => usages.some((usage) => usage !== 'loggia' && usage !== 'yard');
+  const [front, back] = sideUsagesOf(wall, rooms);
   if (fence && !indoor(front) && !indoor(back)) {
     const bare: { -readonly [K in keyof PascalWallNode]: PascalWallNode[K] } = repaint(node, ['interior', 'exterior'], style.wall.exterior);
     delete bare.crown;

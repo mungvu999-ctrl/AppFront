@@ -54,7 +54,7 @@ import type {
   WallKind,
   WallPaint,
 } from '@/domain/spatial/types';
-import { FURNITURE_VARIANTS, STAIR_VARIANTS } from '@/domain/spatial/types';
+import { FURNITURE_KINDS, FURNITURE_VARIANTS, STAIR_VARIANTS } from '@/domain/spatial/types';
 import {
   degrees as asDegrees,
   metres,
@@ -67,12 +67,14 @@ import {
 } from '@/domain/units/types';
 import { AUTHORED_BY_HAND, toPointMm } from '@/lib/commands/business/shared';
 
+import { columnShapeOf, type PascalColumnNode } from './columns';
 import { isServerModel, modelSrcOf, namedFolderOf, serverKindOf, serverModelPath } from './furnitureCatalog';
 import { appFrontIdOf, bodyOfPascalId, BUILDING_NODE_ID, toPascalId } from './ids';
 import { LIBRARY_MATERIAL_IDS } from './libraryMaterialIds';
 import { libRoles2BaseIdOf } from './libraryRoles2';
 import { REAL_BACK_SHIFT_FIELD, REAL_FIT_FIELD, realFitModelIdOf, USER_EXACT_SUFFIX, USER_SEEN_SUFFIX } from './itemFit';
 import { worldBoxOf } from './orientDetected';
+import { nodeTypeLabel } from './nodeTypeLabels';
 import { roofOf } from './roofs';
 import { DRESSING_OFF_MAX } from './sceneLayer';
 import { drapeSavedSrc } from './sceneDressingDrape';
@@ -125,32 +127,6 @@ export type PascalIdBook = Map<PascalNodeId, string>;
 export const CEILING_FIXTURE_KIND = 'đồ gắn trần';
 export const CEILING_FIXTURE_REASON = 'Đồ gắn trần chưa lưu được trong bản này. Hãy đặt đèn, quạt lên sàn hoặc tường.';
 
-/**
- * A2-13/Y-16: câu từ chối người dùng đọc không còn "Pascal", "node" hay tên loại tiếng Anh —
- * tên thường của loại đối tượng; loại lạ thì "Đối tượng này".
- */
-const NODE_TYPE_LABELS: Readonly<Record<string, string>> = {
-  block: 'Khối',
-  cabinet: 'Tủ',
-  column: 'Cột',
-  'construction-dimension': 'Đường kích thước',
-  'curtain-wall': 'Vách kính',
-  door: 'Cửa đi',
-  elevator: 'Thang máy',
-  fence: 'Hàng rào',
-  guide: 'Ảnh tham chiếu',
-  'imported-mesh': 'Mô hình nhập',
-  item: 'Nội thất',
-  measurement: 'Số đo',
-  scan: 'Bản quét',
-  shelf: 'Kệ',
-  skylight: 'Cửa sổ mái',
-  'solar-panel': 'Tấm pin mặt trời',
-  spawn: 'Điểm bắt đầu đi bộ',
-  unit: 'Căn hộ',
-  window: 'Cửa sổ',
-};
-const nodeTypeLabel = (type: string): string => NODE_TYPE_LABELS[type] ?? 'Đối tượng này';
 const lower = (label: string): string => label.charAt(0).toLowerCase() + label.slice(1);
 
 /** Số chữ số thập phân giữ lại của một góc, đủ để `độ → radian → độ` khép lại. */
@@ -447,7 +423,7 @@ const isUserExact = (item: PascalItemNode): boolean =>
   isUserSeen(item) && (fieldsOf(item)[ADOPTED_FIT_FIELD] === true || !isUnscaled(item.scale) || Math.abs(item.scale[1] - 1) >= SCALE_EPSILON);
 
 /** Khe đã sơn khác khe phong cách cho (≤ 8, chỉ tham chiếu ghi được), hoặc `null`. */
-const itemSlotsFieldOf = (item: PascalItemNode): Readonly<Record<string, MaterialRef>> | null => {
+const itemSlotsFieldOf = (item: PascalItemNode | PascalColumnNode): Readonly<Record<string, MaterialRef>> | null => {
   const styleSlots = fieldsOf(item)['styleSlots'];
   const base = (typeof styleSlots === 'object' && styleSlots !== null ? styleSlots : {}) as Fields;
   // Sơn từ tấm viền ("cả món một màu", xem `OUTLINE_PAINT_SLOT`): còn nguyên thì giữ một khoá, sơn lại từng khe thì bỏ khoá.
@@ -555,18 +531,6 @@ const ROOM_USAGES: readonly RoomUsage[] = [
   'stairwell',
   'utility',
   'loggia',
-  'other',
-];
-const FURNITURE_KINDS: readonly FurnitureKind[] = [
-  'table',
-  'chair',
-  'bed',
-  'wardrobe',
-  'kitchenCabinet',
-  'sanitaryFixture',
-  'washingMachine',
-  'shower',
-  'stair',
   'other',
 ];
 const SWING_DIRECTIONS: readonly SwingDirection[] = ['left', 'right', 'double', 'sliding', 'fixed'];
@@ -1131,6 +1095,32 @@ const collectLevelChildren = (
           rotationDeg: placed.rotationDeg,
           ...(roomId !== null && isIdOfKind('room', roomId) ? { roomId } : {}),
           ...(variant === null ? {} : { variant }),
+        });
+        break;
+      }
+
+      case 'column': {
+        const fields = fieldsOf(child);
+        const [min, max, roomId] = [readCorner(fields, 'min'), readCorner(fields, 'max'), readString(fields, 'roomId')];
+        const shape = columnShapeOf(child, min !== null && max !== null ? { min, max } : null, millimetresOf);
+
+        if (shape === null) {
+          collector.skip(child.id, 'cột', 'Cột chưa vẽ thêm được trong bản này nên không được lưu.');
+          break;
+        }
+
+        const knownId = appFrontIdOf('furniture', child.id);
+        const slots = itemSlotsFieldOf(child);
+
+        collector.furniture.push({
+          ...reviewOf(child, knownId !== null),
+          id: knownId ?? collector.mint('furniture', child.id),
+          levelId,
+          ...shape,
+          boundingBox: wholeBox(shape.boundingBox),
+          rotationDeg: planDegreesOf(child.rotation),
+          ...(roomId !== null && isIdOfKind('room', roomId) ? { roomId } : {}),
+          ...(slots === null ? {} : { slots }),
         });
         break;
       }
