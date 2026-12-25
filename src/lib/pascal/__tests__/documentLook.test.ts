@@ -226,11 +226,18 @@ describe('mái theo hồ sơ (roofs.ts)', () => {
 
   it('ngói mang màu hồ sơ + vân, không lưu thành màu người dùng sơn', () => {
     const nodes = roofNodesOf(roof, 'level_L-1', style) as readonly PascalNode[];
-    expect(nodes[0]).toMatchObject({ topMaterial: { id: 'mat_document_roof', properties: { color: tintOf('#6b6a6f', 1.7) }, texture: { url: '/material/tint/roof_512.webp' } }, wallMaterial: { id: 'mat_document_wall' } });
+    expect(nodes[0]).toMatchObject({ topMaterial: { id: 'mat_document_roof', properties: { color: tintOf('#6b6a6f', 1.7) }, texture: { url: '/material/tint/roof_512.webp' } }, edgeMaterial: { id: 'mat_document_wall' }, wallMaterial: { id: 'mat_document_trim' } });
     expect(nodes[0]).not.toHaveProperty('topMaterialPreset');
     expect(saved(nodes)[0]).not.toHaveProperty('topMaterial');
-    expect(saved(nodes)[0]).not.toHaveProperty('wallMaterial');
-    expect(saved(nodes)[0]).not.toHaveProperty('metadata.appfrontDefaults');
+    expect(saved(nodes)[0]).toEqual({ ...roof.nodes[0], id: 'roof_RF-1' });
+  });
+
+  it('hồ sơ không ghi màu tường: đầu hồi mang màu tường ngoài của phong cách, không lưu', () => {
+    for (const own of [BASE, styleWithDocumentLook(BASE, NOTHING)]) {
+      const nodes = roofNodesOf(roof, 'level_L-1', own) as readonly PascalNode[];
+      expect(nodes[0]).toMatchObject({ edgeMaterial: { id: own.wall.exterior.replace('scene:', '') }, wallMaterialPreset: 'library:preset-softwhite' });
+      expect(saved(nodes)[0]).toEqual({ ...roof.nodes[0], id: 'roof_RF-1' });
+    }
   });
 
   it('người dùng sơn màu khác thì lưu', () => {

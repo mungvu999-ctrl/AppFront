@@ -18,8 +18,10 @@ import {
 } from '@/domain/spatial/__fixtures__/sampleBuilding';
 import type { Roof, SpatialGraph } from '@/domain/spatial/types';
 import { fixtureF1 } from '@/lib/pascal/__fixtures__';
+import { styleWithDocumentLook } from '@/lib/pascal/documentLook';
 import { floorDisplayTransformsOf } from '@/lib/pascal/floorAlignment';
 import { createPascalEditCommand } from '@/lib/pascal/fromPascal';
+import { SCENE_STYLES, type SceneStyle } from '@/lib/pascal/sceneStyles';
 import { toPascalScene } from '@/lib/pascal/toPascal';
 import { toSpatialGraph } from '@/lib/pascal/toSpatial';
 import type { PascalScene } from '@/lib/pascal/types';
@@ -58,10 +60,10 @@ const graphWith = (nodes: readonly Blob[]): SpatialGraph =>
   }).graph;
 
 /** Nạp cảnh vào kho Pascal thật (chạy `migrateNodes`) rồi trả cảnh đang sống. */
-const loaded = (graph: SpatialGraph): PascalScene => {
+const loaded = (graph: SpatialGraph, style?: SceneStyle): PascalScene => {
   vi.stubGlobal('requestAnimationFrame', () => 0);
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
-  const built = toPascalScene(graph).scene;
+  const built = toPascalScene(graph, style === undefined ? {} : { style }).scene;
 
   useScene.getState().setScene(built.nodes as never, built.rootNodeIds as never);
 
@@ -99,6 +101,12 @@ describe.each(golden)('mái BE dựng: $name', ({ nodes, outlineMm, ridgeHeightM
       ).toEqual([]);
     },
   );
+
+  it('màu tường, ngói theo hồ sơ: nạp rồi đọc ngược vẫn y nguyên', () => {
+    const graph = graphWith(nodes);
+    const style = styleWithDocumentLook(SCENE_STYLES['am-ap'], { source: 'both', wallColor: '#8a5a3a', roofColor: '#6b6a6f', woodSlats: false, shutters: false });
+    expect(toSpatialGraph(loaded(graph, style)).graph.roofs).toEqual(graph.roofs);
+  });
 
   it('chiều cao đỉnh BE tính khớp getActiveRoofHeight của Pascal', () => {
     expect(segments.map((segment) => getActiveRoofHeight(segment as never) * 1000)).toEqual(

@@ -206,3 +206,19 @@ describe('tường rào, tường lan can thấp', () => {
     expect(rails([edge])).toBe(2);
   });
 });
+
+describe('trần sân thượng (KHUNG-01)', () => {
+  const FLAT = [segment(1, { roofType: 'flat', width: 10, depth: 7, pitch: 40, wallHeight: 3.3 })];
+  const terrace = (id: string, levelId: string) => roomOf(id, levelId, 'loggia');
+  it.each([
+    ['lộ thiên', [], [], false],
+    ['có tầng trên che', [], [roomOf('R-ROOM0000021', UPPER)], undefined],
+    ['có mái che', FLAT, [], undefined],
+  ])('%s', (_name, roofs, upper, visible) => {
+    const graph = { ...graphOf(roofs), rooms: [terrace('R-ROOM0000011', LEVEL), ...upper] } as unknown as SpatialGraph;
+    const { scene } = toPascalScene(graph);
+    const ceiling = scene.nodes['ceiling_R-ROOM0000011'] as PascalCeilingNode;
+    expect(ceiling.children).toHaveLength(1);
+    expect([ceiling.visible, scene.nodes[ceiling.children[0]!]?.visible]).toEqual([visible, visible]);
+  });
+});
