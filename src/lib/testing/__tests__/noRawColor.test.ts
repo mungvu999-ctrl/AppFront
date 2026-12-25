@@ -40,6 +40,9 @@ const COLOUR_FIXTURE_FILES: readonly string[] = [
   'src/lib/pascal/__tests__/documentLook.test.ts',
   'src/pascal-page/__tests__/roofGolden.test.ts',
   'src/pascal-page/bridge/__tests__/bridge.test.ts',
+  // GEMINI-01: the design concept's `look` carries the same colours.
+  'src/api/schemas/__tests__/designConcept.test.ts',
+  'src/lib/pascal/__tests__/sceneConcept.test.ts',
 ];
 
 /**

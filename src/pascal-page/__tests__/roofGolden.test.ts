@@ -104,7 +104,7 @@ describe.each(golden)('mái BE dựng: $name', ({ nodes, outlineMm, ridgeHeightM
 
   it('màu tường, ngói theo hồ sơ: nạp rồi đọc ngược vẫn y nguyên', () => {
     const graph = graphWith(nodes);
-    const style = styleWithDocumentLook(SCENE_STYLES['am-ap'], { source: 'both', wallColor: '#8a5a3a', roofColor: '#6b6a6f', woodSlats: false, shutters: false });
+    const style = styleWithDocumentLook(SCENE_STYLES['am-ap'], { wallColor: '#8a5a3a', roofColor: '#6b6a6f', woodSlats: false, shutters: false });
     expect(toSpatialGraph(loaded(graph, style)).graph.roofs).toEqual(graph.roofs);
   });
 

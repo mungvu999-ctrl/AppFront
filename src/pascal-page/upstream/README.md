@@ -88,3 +88,8 @@ SketchUp UX:
     (`3500`, `3,5`, `350cm`) and Enter commits the segment at that exact length along the cursor direction; a chip
     beside the cursor names the snap (Đầu tường / Trung điểm / Giao điểm / Trên tường / Thẳng hàng).
     `components/canvas-help.tsx` shows `ToolHint` (next step of the armed tool) where the Delete banner sits.
+
+GEMINI-01:
+
+17. "Tạo ảnh đẹp" (`BottomDock`, bottom right while walking, the folded "…" menu): vendor capture of the current view, then
+    `../ScenePhotoDialog.tsx`; `page.tsx` hands that capture to `../scenePhoto.ts` instead of downloading it.

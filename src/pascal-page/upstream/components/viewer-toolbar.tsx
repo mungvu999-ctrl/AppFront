@@ -83,8 +83,10 @@ import { useSceneLayers } from '../lib/scene-layers'
 import { barLayoutVars, type DockFit, dockLayout, toolsShift } from '../lib/dock-fit'
 import { CanvasHelpButton } from './canvas-help'
 import { fitModel, fitRoom, viewedFrame } from '../lib/view-frame'
-import { isSeparateUnits } from '../../bridge'
-import { QUICK_SHOT_REQUEST_ID } from '../../realism/snapshot'
+import { currentProjectSceneStyle, isSeparateUnits, postPascalNotice } from '../../bridge'
+import { QUICK_SHOT_REQUEST_ID, reencodeImage } from '../../realism/snapshot'
+import { captureView, PHOTO_MAX_EDGE, photoPromptOf, type RoomFootprint, roomNameAt } from '../../scenePhoto'
+import { ScenePhotoDialog } from '../../ScenePhotoDialog'
 import { editor3dHref, ROUTES } from '@/routes/paths'
 import { Tooltip, TooltipContent, TooltipTrigger } from './toolbar-tooltip'
 import { pickWalkRoom, walkStartPose } from './walk-start'
@@ -1031,7 +1033,7 @@ function TopViewWalkButtons() {
  * AppFront edit (UX-R1 K38/K49): the rotate pair lives in this "Góc nhìn" menu.
  * HIG-A: with `projectId` (dock too narrow even as icons) the rest of the dock folds in here too.
  */
-function MoreCameraMenu({ projectId }: { projectId?: string }) {
+function MoreCameraMenu({ projectId, photo }: { projectId?: string; photo?: ScenePhoto | null }) {
   const is2dOnly = useEditor((state) => state.viewMode === '2d')
   const walkReady = useSceneDrawn()
   return (
@@ -1077,6 +1079,12 @@ function MoreCameraMenu({ projectId }: { projectId?: string }) {
                 <Camera className="h-4 w-4" />
                 <span>Ảnh</span>
               </DropdownMenuItem>
+              {photo ? (
+                <DropdownMenuItem disabled={photo.busy} onSelect={photo.take}>
+                  <Sparkles className="h-4 w-4" />
+                  <span>Tạo ảnh đẹp</span>
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem onSelect={() => void copyEditorLink(projectId).catch(() => undefined)}>
                 <Send className="h-4 w-4" />
                 <span>Chép liên kết trang 3D</span>
@@ -1299,6 +1307,79 @@ function SnapshotButton({ projectId }: { projectId: string }) {
   )
 }
 
+/** Rooms on screen with their outline and floor height, to name the one the camera stands in. */
+function roomFootprints(): RoomFootprint[] {
+  const { nodes } = useScene.getState()
+  const { levelMode } = useViewer.getState()
+  const zones = nodes as unknown as Record<string, { parentId: string; polygon: RoomFootprint['polygon'] }>
+  return viewedRooms().map(({ id, name }) => {
+    const { parentId, polygon } = zones[id]!
+    return { name, polygon, floorY: getLevelPresentationY(parentId, nodes, levelMode) }
+  })
+}
+
+type ScenePhoto = { busy: boolean; take: () => void }
+
+/** GEMINI-01 "Tạo ảnh đẹp": shoot the current view, then open the dialog. `photo` is null when the project may not use it. */
+function useScenePhotoButton(projectId: string, projectName: string | undefined): { photo: ScenePhoto | null; dialog: ReactNode } {
+  const is2dOnly = useEditor((state) => state.viewMode === '2d')
+  const source = currentProjectSceneStyle()?.scenePhoto
+  const [busy, setBusy] = useState(false)
+  const [shot, setShot] = useState<{ image: Blob; prompt: string } | null>(null)
+  if (source === undefined) return { photo: null, dialog: null }
+  const shoot = async () => {
+    setBusy(true)
+    try {
+      const { blob, position } = await captureView(emitter, projectId)
+      const image = await reencodeImage(blob, 'image/jpeg', PHOTO_MAX_EDGE)
+      setShot({ image, prompt: photoPromptOf(roomNameAt(position, roomFootprints()), source.styleLabel) })
+      // The walk listens for keys before any dialog does (Esc, Space), so it ends once its view is taken.
+      if (useEditor.getState().isFirstPersonMode) exitWalkthrough()
+    } catch {
+      postPascalNotice('Không chụp được ảnh. Thử lại sau giây lát.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return {
+    photo: is2dOnly
+      ? null
+      : {
+          busy,
+          take: () => {
+            if (!busy) void shoot()
+          },
+        },
+    dialog: shot ? (
+      <ScenePhotoDialog
+        image={shot.image}
+        initialPrompt={shot.prompt}
+        onClose={() => setShot(null)}
+        projectId={projectId}
+        projectName={projectName}
+      />
+    ) : null,
+  }
+}
+
+function ScenePhotoButton({ photo }: { photo: ScenePhoto }) {
+  return (
+    <ToolbarTooltip label={photo.busy ? 'Đang chụp góc nhìn…' : 'Chụp góc đang nhìn rồi nhờ AI làm thành ảnh đẹp'}>
+      <button
+        aria-busy={photo.busy}
+        aria-disabled={photo.busy}
+        aria-label="Tạo ảnh đẹp"
+        className={cn(TOOLBAR_BTN, 'w-auto min-w-8 gap-1.5 px-2 aria-disabled:opacity-40')}
+        onClick={photo.take}
+        type="button"
+      >
+        <Sparkles className="h-3.5 w-3.5 shrink-0" />
+        <span className={`font-medium text-[13px] ${LABEL_CAMERA}`}>Tạo ảnh đẹp</span>
+      </button>
+    </ToolbarTooltip>
+  )
+}
+
 const MENU_DETAIL = 'text-muted-foreground text-xs leading-4 whitespace-normal'
 
 /**
@@ -1363,14 +1444,35 @@ function useFitRoomFromLabels() {
  * home" group (Phòng ▾, Nhìn từ trên, Đi bộ, Xem toàn bộ, …) right of it. Hidden in Xem trước / Đi bộ.
  * Editor3D đợt 2: + "Ảnh" and "Gửi người nhà"; it also hosts the room-label listener (always mounted).
  */
-export function BottomDock({ projectId, readOnly = false }: { projectId: string; readOnly?: boolean }) {
+export function BottomDock({
+  projectId,
+  projectName,
+  readOnly = false,
+}: {
+  projectId: string
+  projectName?: string | undefined
+  readOnly?: boolean
+}) {
   const edges = useActionMenuEdges()
   const { fit, undoCompact } = useDockFit()
   useFitRoomFromLabels()
   const walking = useEditor((state) => state.isFirstPersonMode)
   const preview = useEditor((state) => state.isPreviewMode)
-  if (walking) return createPortal(<WalkExitButton />, document.body)
-  if (preview) return null
+  const { photo, dialog } = useScenePhotoButton(projectId, projectName)
+  if (walking) {
+    return createPortal(
+      <>
+        <WalkExitButton />
+        {photo ? (
+          <div className={cn(TOOLBAR_CONTAINER, 'fixed right-4 bottom-4 z-50')}>
+            <ScenePhotoButton photo={photo} />
+          </div>
+        ) : null}
+      </>,
+      document.body,
+    )
+  }
+  if (preview) return dialog
   const leftStyle = edges ? { right: window.innerWidth - edges.left + DOCK_GAP } : { right: 'calc(50% + 72px)' }
   const rightStyle = edges ? { left: edges.right + DOCK_GAP } : { left: 'calc(50% + 72px)' }
   // In <body> like the Radix menus: inside the page, a press would also reach the scene's pointer source
@@ -1391,7 +1493,7 @@ export function BottomDock({ projectId, readOnly = false }: { projectId: string;
         >
           <RoomJumpMenu />
           {fit === 2 ? (
-            <MoreCameraMenu projectId={projectId} />
+            <MoreCameraMenu photo={photo} projectId={projectId} />
           ) : (
             <>
               <TopViewWalkButtons />
@@ -1399,11 +1501,13 @@ export function BottomDock({ projectId, readOnly = false }: { projectId: string;
               <MoreCameraMenu />
               <div className="my-1.5 w-px bg-[var(--pa-border)]" />
               <SnapshotButton projectId={projectId} />
+              {photo ? <ScenePhotoButton photo={photo} /> : null}
               <SendFamilyMenu projectId={projectId} />
             </>
           )}
         </div>
       </div>
+      {dialog}
     </>,
     document.body,
   )

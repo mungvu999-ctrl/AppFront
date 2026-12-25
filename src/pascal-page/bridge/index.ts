@@ -312,12 +312,14 @@ export function usePascalProjectBridge(
     [push],
   );
   const showAlert = useCallback((alert: string) => push('alert', alert), [push]);
+  // Câu của trang (chụp ảnh hỏng…) lặp lại được: lần hỏng thứ hai cũng phải báo.
   useEffect(() => {
-    noticeSink = onNotice;
+    const post = (message: string) => push('info', message);
+    noticeSink = post;
     return () => {
-      if (noticeSink === onNotice) noticeSink = null;
+      if (noticeSink === post) noticeSink = null;
     };
-  }, [onNotice]);
+  }, [push]);
   const dismissNotice = useCallback((id: number) => setNotices((current) => current.filter((item) => item.id !== id)), []);
 
   // C4/A2-07: hỏi trước khi "Tải lại tầng" bỏ phần sửa chưa lưu.
