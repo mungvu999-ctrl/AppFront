@@ -1688,7 +1688,8 @@ export const toPascalScene = (
   const layoutShown = new Map<string, Furniture>();
   const layoutRepairs: SceneRepair[] = [];
 
-  const stairLinks = stairLinksOf(graph);
+  const floorTransforms = floorDisplayTransformsOf(graph, stackShifts);
+  const stairLinks = stairLinksOf(graph, floorTransforms);
 
   for (const furniture of furnitureToBuild) {
     /* Gợi ý của máy chưa được nhận thì chưa vào cảnh 3D (B3, C6): chỉ một viền mỏng trên sàn,
@@ -2224,7 +2225,7 @@ export const toPascalScene = (
     [...SCENE_MATERIALS, ...SCENE_STYLE_MATERIALS, ...(style.materials ?? [])].map((material) => [material.id, material]),
   );
   /* Báo cáo 2.8.2: tầng căn được theo lưới trục chung thì xoay + dời khi HIỂN THỊ; lượt về gỡ ra. */
-  applyFloorTransforms(nodes, floorDisplayTransformsOf(graph, stackShifts), (levelId) => toPascalId('level', levelId));
+  applyFloorTransforms(nodes, floorTransforms, (levelId) => toPascalId('level', levelId));
   cutAtticWalls(nodes, style);
   openTerraceCeilings(nodes);
   openVoidFloors(nodes);

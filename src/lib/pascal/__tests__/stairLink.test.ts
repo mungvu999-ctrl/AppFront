@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 
+import type { FloorTransform } from '@/domain/axes/alignFloors';
 import { createSampleBuilding } from '@/domain/spatial/__fixtures__/sampleBuilding';
 import type { Furniture, Room, SpatialGraph } from '@/domain/spatial/types';
 
@@ -216,5 +217,24 @@ describe('chuỗi thang xuyên tầng, hộp dò nhầm', () => {
     expect(isStrayStair(lone, undefined, houseOf(1, [lone]))).toBe(false);
     expect(isStrayStair({ ...lone, reviewed: true }, undefined, houseOf(2, [lone]))).toBe(false);
     expect(isStrayStair(lone, { arrival: true }, houseOf(2, [lone]))).toBe(false);
+  });
+
+  it('hai tờ lệch nhau (KHUNG-02): so ở toạ độ chung, hộp trả về theo toạ độ riêng của tầng dưới', () => {
+    const [dx, dy] = [1435, -2400];
+    const shifted = boxOf(FULL.min.x - dx, FULL.min.y - dy, FULL.max.x - dx, FULL.max.y - dy);
+    const house = houseOf(2, [at('a', 'L0', CUT), at('b', 'L1', shifted)]);
+    const shift = { rotationDeg: 0, translationMm: { x: dx, y: dy }, scale: 1 } as unknown as FloorTransform;
+    expect(stairLinksOf(house).get('a')?.box).toBeUndefined();
+    const links = stairLinksOf(house, new Map([['L1', shift]]));
+    expect(links.get('a')?.box).toEqual(FULL);
+    expect(links.get('b')).toEqual({ arrival: true });
+  });
+
+  it('hộp khoanh trọn thang (KHUNG-02): chiếu nghỉ nằm trong hộp dù ngoài đầu xa còn sàn', () => {
+    const stair = at('a', 'L0', boxOf(1000, 1000, 3200, 4800), { centre: { x: 2100, y: 2900 } } as Partial<Furniture>);
+    const outline = [{ x: 500, y: 500 }, { x: 3700, y: 500 }, { x: 3700, y: 9000 }, { x: 500, y: 9000 }];
+    const rooms = [{ outline }] as unknown as Room[];
+    const [node, ...segments] = stairNodesOf(stair, 'level_L0', 3600, 'library:x', () => ({ confidence: 1, source: 'ai', reviewed: false }), {}, rooms);
+    expect(footprintOf(node, segments)).toEqual(stair.boundingBox);
   });
 });

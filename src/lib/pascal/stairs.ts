@@ -4,8 +4,8 @@
  * - Thang của tầng dưới nối lên tầng kế (`toLevelId`) và cắt lỗ sàn tầng ấy (`slabOpeningMode: 'destination'`, do
  *   `stair-opening-sync` của Pascal tính). Hộp thang trùng chỗ trên mặt bằng tầng trên là CHÍNH thang ấy nhìn từ trên:
  *   lấy hộp đó làm hình (tầng dưới chỉ vẽ thang tới nét cắt), và ở tầng trên cùng thì không dựng thêm thang thứ hai.
- * - Hộp có cạnh ngắn ≥ 1,6 m là thang hai vế đổi chiều (chữ U): vế đi, chiếu nghỉ suốt bề ngang, vế về. Bộ dò chỉ
- *   khoanh phần BẬC, nên chiếu nghỉ đặt ra ngoài đầu hộp khi phía ấy còn sàn của một phòng, không thì nằm trong hộp.
+ * - Hộp có cạnh ngắn ≥ 1,6 m là thang hai vế đổi chiều (chữ U): vế đi, chiếu nghỉ suốt bề ngang, vế về. Hộp khoanh
+ *   trọn thang thì chiếu nghỉ là phần cuối hộp; hộp cũ chỉ khoanh phần BẬC thì chiếu nghỉ đặt ra ngoài khi còn sàn.
  * - Chân thang và chiều rẽ: hộp của chính thang ở tầng dưới là VẾ ĐI (vẽ tới nét cắt) — nó nằm đầu nào, nửa nào của
  *   hộp tầng trên thì chân thang ở đầu ấy, vế đi ở nửa ấy. Không có hộp tầng trên: chân thang ở đầu trông ra sàn trống.
  *
@@ -14,9 +14,11 @@
  * (`vendor/pascal/packages/core/src/systems/stair/stair-footprint.ts`).
  */
 
+import type { FloorTransform } from '@/domain/axes/alignFloors';
 import type { Furniture, Room, SpatialGraph } from '@/domain/spatial/types';
 import { FURNITURE_KIND_LABELS } from '@/lib/commands/business/shared';
 
+import { boxBetweenFloors } from './floorAlignment';
 import { toPascalId } from './ids';
 import { isPlausibleStair } from './structureFixes';
 import { insideOutline } from './swingDirection';
@@ -32,6 +34,8 @@ const STAIR_SIDE_MATERIAL = 'library:concrete-plaster';
 const STAIR_BOTH_RAILS_M = 1.2;
 /** Cạnh ngắn hộp từ chừng này (m) là hai vế đặt cạnh nhau (vế hẹp nhất 0,8 m): thang nhà ở một vế không rộng tới vậy. */
 const U_MIN_SHORT_M = 1.6;
+/** Mặt bậc sâu ít nhất chừng này (m) sau khi trừ chiếu nghỉ thì hộp là cả thang, không chỉ phần bậc. */
+const MIN_GOING_M = 0.15;
 /** Điểm thử "trước chân thang có sàn trống": cách đầu hộp chừng này (m). */
 const FOOT_PROBE_M = 0.6;
 /** Hai hộp thang ở hai tầng liền nhau chồng nhau từ chừng này (phần của hộp nhỏ hơn) là một thang. */
@@ -91,10 +95,14 @@ export const isStrayStair = (stair: Furniture, link: StairLink | undefined, grap
  * đi vẽ tới nét cắt ở tầng dưới (can01: 0,89 × 1,35 m) ngắn hơn cỡ thang nhưng ô thang tầng trên của nó thì đủ. Duyệt
  * từ trên xuống để hộp đầy đủ của tầng trên cùng truyền cho mọi tầng dưới (nhà 5 tầng: tầng nào cũng vẽ tới nét cắt).
  * Tầng đã có thang ghép được thì hộp máy dò không ghép được là dò nhầm.
- * shortcut: so hộp theo toạ độ riêng của từng tầng, bỏ qua độ dời chồng tầng (cỡ 0,2 m) — lỗ sàn lệch chừng ấy;
- * đổi sang toạ độ chung khi có căn dời tầng lớn hơn nửa bề rộng vế.
+ * `transforms` (`floorDisplayTransformsOf`): mỗi tầng một tờ, hai tờ lệch nhau tới vài mét, nên hộp được so ở toạ độ
+ * chung rồi `box` trả về toạ độ riêng của tầng dưới.
  */
-export const stairLinksOf = (graph: SpatialGraph): ReadonlyMap<string, StairLink> => {
+export const stairLinksOf = (
+  graph: SpatialGraph,
+  transforms: ReadonlyMap<string, FloorTransform> = new Map(),
+): ReadonlyMap<string, StairLink> => {
+  const boxOn = (box: Box, from: string, to: string): Box => boxBetweenFloors(box, transforms.get(from), transforms.get(to));
   const levels = [...graph.levels].sort((a, b) => a.elevationMm - b.elevationMm);
   const usageOf = new Map<string, Room['usage']>(graph.rooms.map((room) => [room.id, room.usage]));
   const stairsOf = (levelId: string): Furniture[] =>
@@ -108,14 +116,18 @@ export const stairLinksOf = (graph: SpatialGraph): ReadonlyMap<string, StairLink
     const [level, next] = [levels[index], levels[index + 1]];
     if (level === undefined || next === undefined) continue;
     const above = stairsOf(next.id)
-      .map((stair) => ({ stair, box: links.get(stair.id)?.box ?? stair.boundingBox }))
+      .map((stair) => ({
+        stair,
+        own: boxOn(stair.boundingBox, next.id, level.id),
+        box: boxOn(links.get(stair.id)?.box ?? stair.boundingBox, next.id, level.id),
+      }))
       .filter(({ box }) => isPlausibleStair({ boundingBox: box }));
     const climb = next.elevationMm - level.elevationMm;
     const riseMm = Number.isFinite(climb) && climb > 0 ? climb : level.heightMm;
     const pairs = stairsOf(level.id).map((stair) => {
       const [same] = above
         .filter((u) => u.stair.rotationDeg === stair.rotationDeg)
-        .map((u) => ({ ...u, share: overlapShare(stair.boundingBox, u.stair.boundingBox), gap: gapOf(stair.boundingBox, u.stair.boundingBox) }))
+        .map((u) => ({ ...u, share: overlapShare(stair.boundingBox, u.own), gap: gapOf(stair.boundingBox, u.own) }))
         .filter(({ share, gap }) => share >= PAIR_MIN_OVERLAP || (gap <= PAIR_MAX_GAP_MM && shortSideOf(stair.boundingBox) >= PAIR_MIN_SHORT_MM))
         .sort((a, b) => b.share - a.share || a.gap - b.gap);
       return { stair, same };
@@ -170,11 +182,13 @@ export const stairNodesOf = (
   const stepCount = Math.max(3, Math.round(rise / STAIR_RISER_M));
   const turning = short >= U_MIN_SHORT_M;
   const flight = turning ? short / 2 : short;
-  // Chiếu nghỉ: ngoài đầu xa của hộp khi ở đó còn sàn (hộp chỉ khoanh bậc), không thì chiếm phần cuối hộp.
-  const outside = turning && open(flipped ? -1 : 1);
+  // Chiếu nghỉ: hộp đủ dài cho cả bậc lẫn chiếu nghỉ thì nó là phần cuối hộp (máy chủ từ KHUNG-02 khoanh trọn thang).
+  // Hộp chỉ khoanh bậc (dự án cũ) thì chiếu nghỉ ở ngoài đầu xa khi ở đó còn sàn.
+  const first = turning ? Math.ceil(stepCount / 2) : stepCount;
+  const drawnWhole = long - flight >= (first - 1) * MIN_GOING_M;
+  const outside = turning && !drawnWhole && open(flipped ? -1 : 1);
   const landing = !turning ? 0 : outside ? flight : Math.min(flight, long / 3);
   const run = outside ? long : long - landing;
-  const first = turning ? Math.ceil(stepCount / 2) : stepCount;
   const firstRise = (rise * first) / stepCount;
   // +x cục bộ = bên trái người đi lên. Vế đi ở nửa nào của hộp tầng trên thì rẽ sang nửa kia; không rõ thì rẽ trái.
   const ownAcross = own === null ? 0 : own.x * Math.cos(rotation) - own.y * Math.sin(rotation);
