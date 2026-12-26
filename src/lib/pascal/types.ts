@@ -40,8 +40,10 @@
 
 import type { DataSource } from '@/domain/spatial/types';
 
+import type { PascalColumnNode } from './columns';
 import type { PascalDormerNode, PascalFenceNode, PascalRoofSegmentNode, PascalWallTrim } from './typesExterior';
 
+export type { PascalColumnNode } from './columns';
 export type { PascalDormerNode, PascalFenceNode, PascalRoofSegmentNode, PascalWallTrim, PascalWallTrimProfile, RoofShellHole } from './typesExterior';
 
 /** Id một node trong cảnh Pascal, ví dụ `wall_W-WALL0010`. */
@@ -423,7 +425,8 @@ export type PascalNode =
   | PascalRoofNode
   | PascalRoofSegmentNode
   | PascalDormerNode
-  | PascalFenceNode;
+  | PascalFenceNode
+  | PascalColumnNode;
 
 /** Loại node AppFront viết ra, đọc từ chính hợp trên. */
 export type PascalNodeType = PascalNode['type'];

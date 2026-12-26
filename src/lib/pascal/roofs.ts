@@ -51,6 +51,16 @@ const PLAIN_FASCIA = 'library:preset-softwhite';
 const paints = (node: Blob, role: 'top' | 'edge' | 'wall'): boolean =>
   ['material', 'materialPreset', `${role}Material`, `${role}MaterialPreset`].some((key) => node[key] !== undefined);
 
+/** Vật liệu cảnh mà phong cách trỏ tới; đi vào node mái nguyên khối vì `*MaterialPreset` của Pascal chỉ tra thư viện. */
+const ownMaterialOf = (style: SceneStyle, ref: string | null) =>
+  [...SCENE_STYLE_MATERIALS, ...(style.materials ?? [])].find((material) => `scene:${material.id}` === ref);
+
+/** Cả tấm mái phẳng suy ra (`canopy.ts`) mang màu phào, diềm của phong cách. */
+export const flatRoofPaintOf = (style: SceneStyle): Blob => {
+  const trim = ownMaterialOf(style, exteriorOf(style).trim);
+  return trim === undefined ? { materialPreset: PLAIN_FASCIA } : { material: { id: trim.id, ...trim.material } };
+};
+
 /**
  * Node mái chưa sơn nhận ngói `roofTop` của phong cách, ghi tên khoá vào `appfrontDefaults`. Vật liệu của cảnh (của
  * phong cách, hay theo hồ sơ: `style.materials`, MAU-01) đi vào nguyên khối vì `*MaterialPreset` của Pascal chỉ tra
@@ -58,8 +68,7 @@ const paints = (node: Blob, role: 'top' | 'edge' | 'wall'): boolean =>
  */
 const withStyleRoof = (roof: Blob, style: SceneStyle): Blob => {
   const { roofTop, trim } = exteriorOf(style);
-  const own = (ref: string | null) => [...SCENE_STYLE_MATERIALS, ...(style.materials ?? [])].find((material) => `scene:${material.id}` === ref);
-  const [top, wall, fascia] = [own(roofTop), own(style.wall.exterior), own(trim)];
+  const [top, wall, fascia] = [roofTop, style.wall.exterior, trim].map((ref) => ownMaterialOf(style, ref));
   const paint: Blob = {
     ...(roofTop === null || paints(roof, 'top') ? {} : top === undefined ? { topMaterialPreset: roofTop } : { topMaterial: { id: top.id, ...top.material } }),
     ...(wall === undefined || paints(roof, 'edge') || paints(roof, 'wall')

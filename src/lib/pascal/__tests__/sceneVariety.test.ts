@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { FURNITURE_VARIANTS } from '@/domain/spatial/types';
+import { FURNITURE_VARIANTS, isStructuralFurniture } from '@/domain/spatial/types';
 import type { Furniture, FurnitureKind, FurnitureVariant, RoomUsage } from '@/domain/spatial/types';
 import { degrees, millimetres } from '@/domain/units/types';
 
@@ -95,9 +95,10 @@ describe('sceneVariety (J7)', () => {
     expect(modelFolderOf(item('D1', 'chair', 450, 450), withPrefer({}))).toBe('dining-chair');
   });
 
-  it("variant 'wc' → toilet; stair → null", () => {
+  it("variant 'wc' → toilet; stair, column → null", () => {
     expect(modelFolderOf(item('W1', 'sanitaryFixture', 400, 700, { variant: 'wc' }), AM_AP)).toBe('toilet');
     expect(modelFolderOf(item('S1', 'stair', 1000, 3000), AM_AP)).toBeNull();
+    expect(modelFolderOf(item('C1', 'column', 300, 300), AM_AP)).toBeNull();
   });
 
   it('variant: phong cách chỉ đổi khi mô hình cùng vai trò có chi phí cỡ trong 10 % mẫu vừa nhất (C3)', () => {
@@ -112,8 +113,8 @@ describe('sceneVariety (J7)', () => {
   });
 
   // Kỳ vọng chép từ `furnitureModelOf` (toPascal.ts @31c7c66f, đang được U09 sửa nên không
-  // import): chỉ `null` khi loại 'stair' và không có mô hình variant.
-  const todayHasModel = (f: Item): boolean => (f.variant !== undefined && VARIANT_MODEL[f.variant] != null) || f.kind !== 'stair';
+  // import): chỉ `null` khi loại 'stair'/'column' và không có mô hình variant.
+  const todayHasModel = (f: Item): boolean => (f.variant !== undefined && VARIANT_MODEL[f.variant] != null) || !isStructuralFurniture(f);
 
   it('không bao giờ null ở chỗ furnitureModelOf hôm nay có mô hình', () => {
     // Hộp điển hình cho từng loại; mọi variant (kể cả sconce/bench/vase không có mô hình).
@@ -128,6 +129,7 @@ describe('sceneVariety (J7)', () => {
       shower: [[900, 900], [800, 1200]],
       other: [[2000, 1500, 20], [2000, 2000, 20], [900, 2100], [400, 400], [800, 900]],
       stair: [[1000, 3000]],
+      column: [[300, 300]],
     };
     const usages: readonly (RoomUsage | undefined)[] = ['livingRoom', 'bedroom', 'kitchen', 'bathroom', undefined];
     const cases: Item[] = [];

@@ -296,7 +296,7 @@ const FURNITURE_KIND_LABELS: Readonly<Record<FurnitureKind, string>> = {
   sanitaryFixture: 'Thiết bị vệ sinh',
   washingMachine: 'Máy giặt',
   shower: 'Buồng tắm đứng',
-  stair: 'Thang',
+  stair: 'Thang', column: 'Cột',
   other: 'Đồ nội thất khác',
 };
 
@@ -318,7 +318,7 @@ const FURNITURE_ICON_CODES: Readonly<Record<FurnitureKind, ViewIconCode>> = {
   sanitaryFixture: 'furnitureSanitaryFixture',
   washingMachine: 'furnitureKitchenCabinet',
   shower: 'furnitureSanitaryFixture',
-  stair: 'furnitureStair',
+  stair: 'furnitureStair', column: 'furnitureOther',
   other: 'furnitureOther',
 };
 

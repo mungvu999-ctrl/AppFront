@@ -16,10 +16,9 @@ import type {
   Roof,
   Room,
   Segment,
-  StairVariant,
   Wall,
 } from '@/domain/spatial/types';
-import { FURNITURE_VARIANTS, isFurnitureVariant, STAIR_VARIANTS } from '@/domain/spatial/types';
+import { COLUMN_VARIANTS, FURNITURE_KINDS, FURNITURE_VARIANTS, isFurnitureVariant, STAIR_VARIANTS } from '@/domain/spatial/types';
 import { millimetresPerPixel } from '@/domain/units/scale';
 
 import { isoInstantSchema } from './common';
@@ -362,7 +361,11 @@ export const RoomSchema: z.ZodType<Room, z.ZodTypeDef, unknown> = z
  */
 export const WIRE_STAIR_VARIANTS = STAIR_VARIANTS;
 
-const isStairVariant = (value: string): value is StairVariant => (STAIR_VARIANTS as readonly string[]).includes(value);
+/** Kiểu riêng của thang và của cột (`roundColumn`, COT-01) chỉ hợp lệ trên đúng loại của nó. */
+const isVariantOfKind = (kind: Furniture['kind'], variant: string): boolean =>
+  isFurnitureVariant(variant) ||
+  (kind === 'stair' && (STAIR_VARIANTS as readonly string[]).includes(variant)) ||
+  (kind === 'column' && (COLUMN_VARIANTS as readonly string[]).includes(variant));
 
 export const FurnitureSchema: z.ZodType<Furniture, z.ZodTypeDef, unknown> = z
   .object({
@@ -370,22 +373,11 @@ export const FurnitureSchema: z.ZodType<Furniture, z.ZodTypeDef, unknown> = z
     boundingBox: boundingBoxSchema,
     centre: pointSchema,
     id: furnitureIdSchema,
-    kind: z.enum([
-      'table',
-      'chair',
-      'bed',
-      'wardrobe',
-      'kitchenCabinet',
-      'sanitaryFixture',
-      'washingMachine',
-      'shower',
-      'stair',
-      'other',
-    ]),
+    kind: z.enum(FURNITURE_KINDS),
     levelId: levelIdSchema,
     roomId: roomIdSchema.optional(),
     rotationDeg: degreesSchema,
-    variant: z.union([z.enum(FURNITURE_VARIANTS), z.enum(WIRE_STAIR_VARIANTS)]).optional(),
+    variant: z.enum([...FURNITURE_VARIANTS, ...WIRE_STAIR_VARIANTS, ...COLUMN_VARIANTS]).optional(),
     heightMm: positiveMillimetresSchema.optional(),
     liftMm: nonNegativeMillimetresSchema.optional(),
     model: furnitureModelSchema.optional(),
@@ -396,7 +388,7 @@ export const FurnitureSchema: z.ZodType<Furniture, z.ZodTypeDef, unknown> = z
   .refine(humanOnlyReview)
   .refine(
     (wireFurniture) =>
-      wireFurniture.variant === undefined || wireFurniture.kind === 'stair' || isFurnitureVariant(wireFurniture.variant),
+      wireFurniture.variant === undefined || isVariantOfKind(wireFurniture.kind, wireFurniture.variant),
     { path: ['variant'] },
   )
   /* Liệt kê tường minh: trường nào quên chép ở đây sẽ bị bỏ rơi mà không báo. */
@@ -412,10 +404,7 @@ export const FurnitureSchema: z.ZodType<Furniture, z.ZodTypeDef, unknown> = z
     ...(wireFurniture.roomId !== undefined ? { roomId: wireFurniture.roomId } : {}),
     rotationDeg: wireFurniture.rotationDeg,
     source: wireFurniture.source,
-    ...(wireFurniture.variant !== undefined &&
-    (isFurnitureVariant(wireFurniture.variant) || (wireFurniture.kind === 'stair' && isStairVariant(wireFurniture.variant)))
-      ? { variant: wireFurniture.variant }
-      : {}),
+    ...(wireFurniture.variant !== undefined ? { variant: wireFurniture.variant } : {}),
     ...(wireFurniture.heightMm !== undefined ? { heightMm: wireFurniture.heightMm } : {}),
     ...(wireFurniture.liftMm !== undefined ? { liftMm: wireFurniture.liftMm } : {}),
     ...(wireFurniture.model !== undefined ? { model: wireFurniture.model } : {}),

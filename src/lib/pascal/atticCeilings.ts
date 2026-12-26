@@ -17,6 +17,20 @@ const areaOf = (outline: readonly PascalPoint2[]): number =>
   Math.abs(outline.reduce((sum, [x, z], i) => sum + x * outline[(i + 1) % outline.length]![1] - outline[(i + 1) % outline.length]![0] * z, 0)) / 2;
 
 /**
+ * Trên một điểm mặt bằng (m, hệ cảnh đã khớp tầng) của tầng `level` không có phòng tầng cao hơn, cũng không có mái. Mái của
+ * chính tầng ấy thấp hơn `fromM` tại điểm xét (mái phụ sát chân cột) không tính là che.
+ */
+export const openSkyOf = (nodes: Readonly<Record<string, PascalNode>>, level: PascalLevelNode, fromM = -Infinity): ((point: PascalPoint2) => boolean) => {
+  const all = Object.values(nodes);
+  const above = new Set(all.filter((other) => other.type === 'level' && other.level > level.level).map((other) => other.id));
+  const upper = all.filter((node): node is PascalZoneNode => node.type === 'zone' && above.has(node.parentId ?? ''));
+  const own = rawPatchesOf(nodes, level.id);
+  const patches = [...above].flatMap((id) => rawPatchesOf(nodes, id));
+
+  return ([x, y]) => undersideAt([...patches, ...own.filter(({ plane }) => yOn(plane, [x, y]) >= fromM)], [x, y]) === Infinity && !upper.some(({ polygon }) => insideOutline({ x, y }, polygon.map(([px, py]) => ({ x: px, y: py }))));
+};
+
+/**
  * KHUNG-01 — sân thượng, sân phơi lộ thiên không có trần: phòng `loggia` mà ngay trên nó không có phòng tầng cao hơn, cũng
  * không có mái, thì ẩn trần và đèn. Ban công, lô gia nằm dưới tầng trên hay dưới mái giữ trần như cũ.
  * shortcut: chỉ xét một điểm giữa phòng; sân bị che một phần cần trần đúng phần che thì cắt đa giác theo phòng tầng trên.
@@ -28,16 +42,13 @@ export const openTerraceCeilings = (nodes: Record<string, PascalNode>): void => 
   for (const level of levels) {
     const terraces = zones.filter((zone) => zone.parentId === level.id && zone.metadata?.appfront?.fields?.['usage'] === 'loggia');
     if (terraces.length === 0) continue;
-    const above = new Set(levels.filter((other) => other.level > level.level).map((other) => other.id));
-    const upper = zones.filter((zone) => above.has(zone.parentId ?? ''));
-    const patches = [level.id, ...above].flatMap((id) => rawPatchesOf(nodes, id));
+    const openSky = openSkyOf(nodes, level);
 
     for (const zone of terraces) {
       const id = zone.id.replace(/^zone_/, 'ceiling_');
       const ceiling = nodes[id];
       if (ceiling?.type !== 'ceiling') continue;
-      const [x, y] = interiorPointOf(ceiling.polygon);
-      if (undersideAt(patches, [x, y]) < Infinity || upper.some(({ polygon }) => insideOutline({ x, y }, polygon.map(([px, py]) => ({ x: px, y: py }))))) continue;
+      if (!openSky(interiorPointOf(ceiling.polygon))) continue;
       for (const hidden of [id, ...ceiling.children]) nodes[hidden] = { ...nodes[hidden]!, visible: false };
     }
   }

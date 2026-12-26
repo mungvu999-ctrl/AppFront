@@ -43,6 +43,7 @@ import type {
   SwingDirection,
   Wall as GraphWall,
 } from '@/domain/spatial/types';
+import { FURNITURE_KINDS } from '@/domain/spatial/types';
 import { compareNearly, nearlyEqualLength, nearlyEqualPoint } from '@/domain/units/compare';
 import { distanceBetween } from '@/domain/units/snap';
 import { degrees, millimetres, normaliseDegrees } from '@/domain/units/types';
@@ -60,7 +61,6 @@ import {
   formatLengthMm,
   formatPoint,
   FURNITURE_KIND_LABELS,
-  FURNITURE_KINDS,
   idIsTaken,
   isFinitePoint,
   levelOfWall,

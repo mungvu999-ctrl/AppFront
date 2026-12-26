@@ -87,6 +87,11 @@ describe('[U17] camera cảnh 3D trang chia sẻ', () => {
     expect(Math.min(...heights)).toBeCloseTo(0);
   });
 
+  it('cột (COT-01) cao bằng tầng', () => {
+    const column = { id: 'F-4', levelId: 'L-1', kind: 'column', centre: { x: 0, y: 0 }, boundingBox: { min: { x: -150, y: -150 }, max: { x: 150, y: 150 } }, rotationDeg: 0 };
+    expect(furnitureBoxes({ ...graph, furniture: [column] } as unknown as SpatialGraph, 'L-1')[0]?.heightMm).toBe(3000);
+  });
+
   it('[UX-11][UX-23] nhãn phòng: tên theo công năng + diện tích, ghi "(tạm)" khi chưa đặt tỷ lệ', () => {
     const [first] = roomLabels(graph, 'L-1', true);
     expect(first?.name).toBe('Phòng ngủ');

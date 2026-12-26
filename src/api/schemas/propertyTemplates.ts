@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { FURNITURE_KINDS } from '@/domain/spatial/types';
+
 import { isoInstantSchema } from './common';
 
 /**
@@ -115,20 +117,7 @@ const furnitureTemplateSchema = z
     /** Không có `boundingBox`: hộp bao gắn với một chỗ đặt cụ thể, không với một mẫu. */
     fields: z
       .object({
-        kind: z
-          .enum([
-            'table',
-            'chair',
-            'bed',
-            'wardrobe',
-            'kitchenCabinet',
-            'sanitaryFixture',
-            'washingMachine',
-            'shower',
-            'stair',
-            'other',
-          ])
-          .optional(),
+        kind: z.enum(FURNITURE_KINDS).optional(),
         rotationDeg: z.number().min(0).lt(360).optional(),
       })
       .strict(),

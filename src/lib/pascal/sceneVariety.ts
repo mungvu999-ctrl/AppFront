@@ -8,7 +8,7 @@
  * phòng khách; variant không có mô hình (`VARIANT_MODEL[v] === null`) đi đường hình hộp.
  */
 
-import type { Furniture, RoomUsage } from '@/domain/spatial/types';
+import { isStructuralFurniture, type Furniture, type RoomUsage } from '@/domain/spatial/types';
 import { degrees, millimetres, millimetresToMetres } from '@/domain/units/types';
 
 import { CATALOG_MODELS, isServerModel, serverAttributionOf, VARIANT_MODEL } from './furnitureCatalog';
@@ -134,7 +134,7 @@ export const isThinSink = (f: Pick<Furniture, 'variant'> & Partial<Pick<Furnitur
  * bếp `hob` mỏng là mặt bếp `hob-sf` (bếp liền lò `stove` cao 0,85–1,09 m co đều về 20 mm thì biến mất).
  */
 const variantModelOf = (f: Shaped) => {
-  if (f.variant === undefined) return null;
+  if (f.variant === undefined || f.kind === 'column') return null;
   if (f.variant === 'table' && f.heightMm !== undefined && f.heightMm < COFFEE_TABLE_MAX_MM) return { folder: 'coffee-table' };
   if (isThinHob(f)) return { folder: 'hob-sf' };
   return VARIANT_MODEL[f.variant] ?? null;
@@ -167,8 +167,8 @@ const shapeRoleOf = (f: Shaped, usage?: RoomUsage): FurnitureRole => {
   const h = f.heightMm === undefined ? undefined : metresOf(f.heightMm);
 
   switch (f.kind) {
-    case 'stair':
-      return 'stair';
+    case 'stair': case 'column':
+      return 'stair'; // kết cấu: không có mẫu
     case 'bed':
       return short < 1.2 ? 'singleBed' : 'doubleBed';
     case 'wardrobe':
@@ -345,7 +345,7 @@ export const woodToneOf = (
   harmonySuspended = true;
   try {
     for (const { f, usage } of items) {
-      if (isGenerated(f) || f.kind === 'stair') continue;
+      if (isGenerated(f) || isStructuralFurniture(f)) continue;
       const folder = f.model === undefined ? modelFolderOf(f, style, usage) : (SAVED_FOLDER.exec(f.model.src)?.[1] ?? null);
       const t = folder === null ? undefined : LIBRARY.models[folder]?.t;
       if (t === 'l' || t === 'd') count[t] += 1;
@@ -597,7 +597,7 @@ const registerHarmonyRooms = (
   HARMONY_ROOMS.clear();
   HARMONY_LOG.clear();
   const byRoom = new Map<string, Placed[]>();
-  for (const f of items) if (f.roomId !== undefined && f.kind !== 'stair') byRoom.set(f.roomId, [...(byRoom.get(f.roomId) ?? []), f]);
+  for (const f of items) if (f.roomId !== undefined && !isStructuralFurniture(f)) byRoom.set(f.roomId, [...(byRoom.get(f.roomId) ?? []), f]);
   for (const [roomId, list] of byRoom) {
     const usage = usageOf(list[0] as Placed);
     const roleOfItem = (f: Placed): FurnitureRole => roles.get(f.id) ?? roleOf(f, usage);

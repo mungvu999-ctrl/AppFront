@@ -1258,6 +1258,7 @@ describe('danh sách dựng từ đồ thị (B-V6-13)', () => {
     ['wardrobe', 'otherFurniture'],
     ['kitchenCabinet', 'otherFurniture'],
     ['stair', 'otherFurniture'],
+    ['column', 'otherFurniture'],
     ['other', 'otherFurniture'],
   ])('nội thất kind %s không có dòng mẫu hiện ra với loại con %s — không bị ẩn', (kind, subtype) => {
     const objects = objectsOf(sampleGraphWith(freeFurniture(kind)), OBJECT_LAYER_SAMPLE_LEVEL);

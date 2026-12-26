@@ -125,7 +125,7 @@ const FURNITURE_KIND_LABELS: Readonly<Record<FurnitureKind, string>> = {
   sanitaryFixture: 'Thiết bị vệ sinh',
   washingMachine: 'Máy giặt',
   shower: 'Buồng tắm đứng',
-  stair: 'Cầu thang',
+  stair: 'Cầu thang', column: 'Cột',
   other: 'Đồ nội thất khác',
 };
 
