@@ -539,6 +539,36 @@ describe('usePascalProjectBridge', () => {
     expect(currentProjectSceneStyle()?.documentLook?.on).toBe(false);
   });
 
+  it('GEMINI-01 — concept có `look`: mặt ngoài theo AI dù công tắc hồ sơ bật hay tắt; `photoEnabled` mở nút ảnh', async () => {
+    const documentLook = { source: 'both', wallColor: '#111111', woodSlats: false, shutters: false };
+    const look = { wallColor: '#e3c9ac', woodColor: '#966841', woodSlats: false, shutters: false, frame: 'dark' };
+    const concept = doneConcept();
+    conceptApi.read = {
+      ok: true,
+      data: { ...concept.data, photoEnabled: true, active: { ...concept.data.active, result: { ...concept.data.active.result, look } } },
+    };
+    const wallColour = async (useDocumentLook: boolean) => {
+      settingsApi.read = { ok: true, data: { ...wireSettings, useDocumentLook, documentLook } };
+      const { result, unmount } = renderHook(() => usePascalProjectBridge('p1'));
+      await waitFor(() => expect(result.current.status).toBe('ready'));
+      vi.mocked(standardSceneOf).mockClear();
+      await act(() => result.current.onLoad());
+      const style = vi.mocked(standardSceneOf).mock.calls[0]?.[1]?.style;
+      unmount();
+      return style?.materials?.find((material) => material.id === 'mat_document_wall')?.material.properties.color;
+    };
+    expect(await wallColour(true)).toBe('#e3c9ac');
+    expect(await wallColour(false)).toBe('#e3c9ac');
+    expect(currentProjectSceneStyle()?.scenePhoto).toEqual({ styleLabel: 'Japandi' });
+    // Công tắc hồ sơ không đổi được gì lúc này: khoá ở "bật".
+    expect(currentProjectSceneStyle()?.documentLook).toEqual({ on: true });
+
+    // Concept cũ không có `look`: như trước, theo hồ sơ; máy chủ cũ không báo `photoEnabled`: không có nút ảnh.
+    conceptApi.read = concept;
+    expect(await wallColour(true)).toBe('#111111');
+    expect(currentProjectSceneStyle()?.scenePhoto).toBeUndefined();
+  });
+
   it('savePascalNow: Ctrl+S cho Pascal rồi đợi đúng lượt onSave ấy (ném khi bị từ chối)', async () => {
     const { result } = renderHook(() => usePascalProjectBridge('p1'));
     await waitFor(() => expect(result.current.status).toBe('ready'));

@@ -150,6 +150,8 @@ export const ENDPOINTS = {
   },
   /** N47, N48 — AI chọn phong cách nội thất: đọc trạng thái (GET), chọn kiểu / quay về đề xuất (POST). */
   designConcept: (projectId: string): string => `${PROJECTS_ROOT}/${projectId}/design-concept`,
+  /** GEMINI-01 — "Tạo ảnh đẹp": gửi ảnh chụp góc nhìn 3D, nhận về byte ảnh (POST). */
+  scenePhoto: (projectId: string): string => `${PROJECTS_ROOT}/${projectId}/scene-photo`,
   /** Mức 3 — đề xuất số tầng, cốt, chiều cao cho cả nhà (GET, chỉ đọc; tính năng tắt → `enabled: false`, client đổi thành `null`; 404 là lỗi thường, L4-N04). */
   houseProposal: (projectId: string): string => `${PROJECTS_ROOT}/${projectId}/house-proposal`,
   /** N54–N61 (K-32a) — bộ hồ sơ nhiều bản vẽ; mọi đường dưới `/projects/{projectId}/drawing-sets`. */

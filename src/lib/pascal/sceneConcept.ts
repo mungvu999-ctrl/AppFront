@@ -3,6 +3,7 @@ import type { DesignAddition, DesignConceptState } from '@/api/schemas/designCon
 import { getSessionSnapshot } from '@/lib/auth/state';
 
 import { sceneStyleFromConcept } from './designStyles';
+import { styleWithDocumentLook } from './documentLook';
 import { absenceOf } from './serverLibrary';
 import { SCENE_STYLES, type SceneStyle } from './sceneStyles';
 
@@ -46,8 +47,10 @@ export interface SceneConcept {
 /** Kết quả đọc → tuỳ chọn cảnh. Concept đã xong thắng mọi phong cách khác; chưa xong/hỏng → không áp. */
 export const sceneConceptOf = ({ state, failure }: ConceptRead): SceneConcept => {
   const concept = state?.active?.status === 'done' ? state.active.result : undefined;
+  const inner = concept === undefined ? undefined : sceneStyleFromConcept(concept, SCENE_STYLES[concept.baseStyle], state?.active?.styleId);
   return {
-    style: concept === undefined ? undefined : sceneStyleFromConcept(concept, SCENE_STYLES[concept.baseStyle], state?.active?.styleId),
+    // GEMINI-01: AI đã phối mặt ngoài thì phủ ở đây, để mọi viewer cùng nhận.
+    style: inner === undefined || concept?.look === undefined ? inner : styleWithDocumentLook(inner, concept.look),
     additions: concept?.additions ?? [],
     // QA-28/32: 3D hiện đúng đồ của 2D — không tự bày phòng trống (bộ mẫu 4 tầng: 21 món lưu → 153 món dựng khi bật).
     // Concept AI đã xong vẫn thêm đồ AI bổ sung (`additions`), là thứ người dùng tự chọn chạy.

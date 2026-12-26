@@ -72,7 +72,7 @@ const refOf = (material: PascalSceneMaterial): string => `scene:${material.id}`;
 
 /** Lan can theo loại đọc được; kính = `null` như mặc định, không đọc được thì giữ của phong cách. */
 const railingOf = (
-  look: DocumentLook,
+  look: Pick<DocumentLook, 'railing'>,
   refs: { readonly trim: string; readonly wood: string; readonly iron: string },
   own: SceneExterior['railing'],
 ): SceneExterior['railing'] => {
@@ -86,10 +86,10 @@ const railingOf = (
 };
 
 /**
- * Phong cách với mặt ngoài theo hồ sơ. Cửa chớp: hồ sơ cửa gỗ (Đông Dương) thì cả cánh là chớp; cửa nhôm kính
- * khung đen thì chớp là tấm gỗ hai bên ô (`facade.ts`), cũng là cách dựng lam gỗ.
+ * Phong cách với mặt ngoài theo hồ sơ, hoặc theo AI phối (`look` của concept, GEMINI-01).
+ * Cửa chớp: hồ sơ cửa gỗ (Đông Dương) thì cả cánh là chớp; cửa nhôm kính khung đen thì chớp là tấm gỗ hai bên ô (`facade.ts`), cũng là cách dựng lam gỗ.
  */
-export const styleWithDocumentLook = (style: SceneStyle, look: DocumentLook): SceneStyle => {
+export const styleWithDocumentLook = (style: SceneStyle, look: Omit<DocumentLook, 'source'>): SceneStyle => {
   const own = exteriorOf(style);
   const materials: PascalSceneMaterial[] = [];
   const add = (...args: Parameters<typeof materialOf>): string => {

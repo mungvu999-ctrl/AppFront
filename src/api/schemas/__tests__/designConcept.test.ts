@@ -59,6 +59,23 @@ describe('DesignConcept (N47/N48)', () => {
     ).toBe(true);
   });
 
+  it('GEMINI-01 — `look`: đủ màu tường, gỗ, khung; vắng được; `source`/`style` và màu sai dạng bị từ chối', () => {
+    const look = { wallColor: '#e3c9ac', woodColor: '#966841', woodSlats: true, shutters: false, frame: 'dark' };
+    const parse = (value: unknown) => DesignConceptSchema.safeParse({ ...done, result: { ...done.result, look: value } });
+    expect(parse(look).data?.result?.look).toEqual(look);
+    expect(parse({ ...look, wallMaterial: 'stone', roofColor: '#6b6a6f', baseColor: '#45474a', baseMaterial: 'stone', railing: 'iron' }).success).toBe(true);
+    expect(parse(undefined).success).toBe(true);
+    expect(parse({ ...look, wallColor: undefined }).success).toBe(false);
+    expect(parse({ ...look, wallColor: '#E3C9AC' }).success).toBe(false);
+    expect(parse({ ...look, source: 'image' }).success).toBe(false);
+    expect(parse({ ...look, style: 'go-am' }).success).toBe(false);
+  });
+
+  it('GEMINI-01 — state: `photoEnabled` vắng được (máy chủ cũ)', () => {
+    expect(DesignConceptStateSchema.parse({ enabled: true }).photoEnabled).toBeUndefined();
+    expect(DesignConceptStateSchema.parse({ enabled: true, photoEnabled: true }).photoEnabled).toBe(true);
+  });
+
   it('state: active và suggestedStyleId vắng được', () => {
     expect(DesignConceptStateSchema.parse({ enabled: false })).toEqual({ enabled: false });
     expect(DesignConceptStateSchema.parse({ enabled: true, suggestedStyleId: 'rustic', active: done }).active?.id).toBe(

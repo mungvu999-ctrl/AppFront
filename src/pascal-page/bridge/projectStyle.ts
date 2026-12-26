@@ -22,6 +22,8 @@ export interface ProjectSceneStyle {
     readonly suggested?: SceneStyleId;
     readonly save?: (on: boolean) => Promise<void>;
   };
+  /** GEMINI-01 — nút "Tạo ảnh đẹp": có khi N47 báo `photoEnabled` và người dùng có quyền của N48. `styleLabel` cho câu mô tả. */
+  readonly scenePhoto?: { readonly styleLabel: string };
 }
 
 /** Concept AI của dự án lúc mở trang + hai lối gọi (ném khi hỏng). */
@@ -66,7 +68,9 @@ export const projectStyleOf = (input: StyleInput): { readonly style: SceneStyle;
   const on = look !== undefined && settings?.useDocumentLook !== false;
   // Chưa ai chọn phong cách thì theo gợi ý của hồ sơ; màu mặt ngoài của hồ sơ đè lên phong cách nào cũng vậy.
   const inner = conceptStyle ?? readSceneStyle(() => localStorage, { id: projectId, style: settings?.sceneStyle ?? look?.style });
-  const style = on ? styleWithDocumentLook(inner, look) : inner;
+  // GEMINI-01: AI đã phối mặt ngoài thì `conceptStyle` mang sẵn `look` (`sceneConceptOf`), trong đó đã giữ màu hồ sơ ghi rõ.
+  const byAi = conceptState?.active?.result?.look !== undefined;
+  const style = on && !byAi ? styleWithDocumentLook(inner, look) : inner;
   // Gửi đủ thân như màn Cài đặt, đúng `revision` vừa đọc; 409 thì ném, thẻ báo lỗi.
   const save =
     settings === null || !canEdit
@@ -87,12 +91,14 @@ export const projectStyleOf = (input: StyleInput): { readonly style: SceneStyle;
         ? {}
         : {
             documentLook: {
-              on,
+              on: on || byAi,
               ...(look.style === undefined ? {} : { suggested: look.style }),
-              ...(save === undefined ? {} : { save: (next: boolean) => save({ useDocumentLook: next }) }),
+              // AI luôn giữ màu hồ sơ ghi rõ, nên lúc ấy công tắc khoá ở "bật".
+              ...(save === undefined || byAi ? {} : { save: (next: boolean) => save({ useDocumentLook: next }) }),
             },
           }),
       ...(conceptState?.enabled === true && canEdit ? { designConcept: conceptActions(input, conceptState) } : {}),
+      ...(conceptState?.photoEnabled === true && canEdit ? { scenePhoto: { styleLabel: style.label } } : {}),
     },
   };
 };

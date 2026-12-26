@@ -223,24 +223,32 @@ export function quickShotFileName(projectName: string | null | undefined): strin
   return `${fileBase(projectName)}-3d.png`
 }
 
-/** Vendor chụp ra webp; nút "Ảnh" hứa PNG — vẽ lại qua canvas 2D (ảnh đã PNG thì giữ nguyên). */
-async function asPng(blob: Blob): Promise<Blob> {
-  if (blob.type === 'image/png') return blob
+/** Tên tệp của ảnh AI tạo (GEMINI-01). */
+export function aiPhotoFileName(projectName: string | null | undefined, type: string): string {
+  return `${fileBase(projectName)}-anh-dep.${type === 'image/png' ? 'png' : 'jpg'}`
+}
+
+/** Vẽ lại ảnh chụp (vendor ra webp) qua canvas 2D thành `type`; cạnh dài quá `maxEdge` thì thu nhỏ. */
+export async function reencodeImage(blob: Blob, type: 'image/png' | 'image/jpeg', maxEdge = Infinity): Promise<Blob> {
   const bitmap = await createImageBitmap(blob)
+  const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
-  canvas.width = bitmap.width
-  canvas.height = bitmap.height
-  canvas.getContext('2d')?.drawImage(bitmap, 0, 0)
+  canvas.width = Math.round(bitmap.width * scale)
+  canvas.height = Math.round(bitmap.height * scale)
+  canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
   return new Promise((resolve, reject) =>
-    canvas.toBlob((png) => (png ? resolve(png) : reject(new Error('PNG encode failed'))), 'image/png'),
+    canvas.toBlob((image) => (image ? resolve(image) : reject(new Error(`${type} encode failed`))), type, 0.9),
   )
 }
+
+/** Nút "Ảnh" hứa PNG (ảnh đã PNG thì giữ nguyên). */
+const asPng = async (blob: Blob): Promise<Blob> => (blob.type === 'image/png' ? blob : reencodeImage(blob, 'image/png'))
 
 /** Thời gian chờ trước khi thu hồi URL tải về (không phải chuyển động). */
 const REVOKE_DOWNLOAD_URL_MS = 10_000
 
-function saveBlob(blob: Blob, name: string): void {
+export function saveBlob(blob: Blob, name: string): void {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url

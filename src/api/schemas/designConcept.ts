@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { FURNITURE_KINDS, FURNITURE_VARIANTS } from '@/domain/spatial/types';
 
 import { isoInstantSchema } from './common';
+import { DocumentLookSchema } from './documentLook';
 import { materialRefSchema } from './spatial';
 
 /**
@@ -78,6 +79,13 @@ export const DesignAdditionSchema = z
 
 export type DesignAddition = z.infer<typeof DesignAdditionSchema>;
 
+/** GEMINI-01 — mặt ngoài AI phối: hình của `documentLook` (N5), màu tường, gỗ và khung luôn có. */
+const DesignLookSchema = DocumentLookSchema.omit({ source: true, style: true }).required({
+  wallColor: true,
+  woodColor: true,
+  frame: true,
+});
+
 export const DesignResultSchema = z
   .object({
     nameVi: z.string(),
@@ -89,6 +97,8 @@ export const DesignResultSchema = z
     floor: z.record(z.enum(FLOOR_FINISHES), materialRefSchema),
     models: z.record(z.enum(DESIGN_MODEL_ROLES), z.string().min(1)),
     additions: z.array(DesignAdditionSchema),
+    /** Vắng ở concept cũ, hoặc khi riêng lượt phối mặt ngoài hỏng. */
+    look: DesignLookSchema.optional(),
   })
   .strict();
 
@@ -125,6 +135,8 @@ export type DesignConcept = z.infer<typeof DesignConceptSchema>;
 export const DesignConceptStateSchema = z
   .object({
     enabled: z.boolean(),
+    /** GEMINI-01 — nút "Tạo ảnh đẹp"; vắng (máy chủ cũ) = tắt. */
+    photoEnabled: z.boolean().optional(),
     suggestedStyleId: z.enum(DESIGN_STYLE_IDS).optional(),
     active: DesignConceptSchema.optional(),
   })

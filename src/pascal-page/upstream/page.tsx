@@ -41,6 +41,7 @@ import { type ComponentProps, type ReactNode, useCallback, useEffect, useRef } f
 import { isSeparateUnits, postPascalNotice } from '../bridge'
 import { downloadSnapshot } from '../realism/snapshot'
 import { ScaleBanner, ScaleEmptyNotice } from '../scaleBanner'
+import { takePhotoShot } from '../scenePhoto'
 import { SmallScreenHint } from '../SmallScreenHint'
 import { BuildTab } from './components/build-tab'
 import { CanvasHelp, MeasureClearButton } from './components/canvas-help'
@@ -458,6 +459,7 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
         // F2: không có API lưu snapshot -> nút chụp tải ảnh về máy (trước đây báo "Snapshot storage is unavailable").
         // Overlay chỉ đóng khi nghe `snapshot:saved` — không phát thì nút chụp khoá mãi.
         onThumbnailCapture={(blob, camera) => {
+          if (takePhotoShot(blob, camera)) return // GEMINI-01: ảnh của "Tạo ảnh đẹp", không tải về máy
           // BUG-09: nói ra kết quả — trước đây bấm "Ảnh" không có phản hồi nào.
           downloadSnapshot(blob, projectName, camera.requestId).then(
             (name) => postPascalNotice(`Đã lưu ảnh ${name}`),
@@ -476,7 +478,7 @@ export default function Home({ projectId, onLoad, onSave, readOnly, backCard, vi
       />
       <PreviewHeader projectName={projectName} />
       <CanvasHelp banner={<ScaleBanner projectId={projectId} readOnly={readOnly} />} />
-      <BottomDock projectId={projectId} readOnly={readOnly} />
+      <BottomDock projectId={projectId} projectName={projectName} readOnly={readOnly} />
       {/* AppFront edit (Codex P1): every floor lacks a scale -> empty scene, say why mid-screen. */}
       <ScaleEmptyNotice projectId={projectId} readOnly={readOnly} />
       <MeasureClearButton />
