@@ -59,6 +59,17 @@ describe('checkDrawingSetBatch — giới hạn cả bộ (K-32a §3)', () => {
     expect(!fake.ok && fake.reason).toEqual({ kind: 'typeMismatch', extension: '.jpg' });
     expect(jpeg.ok).toBe(true);
   });
+
+  it.each([
+    ['a.jpg', PNG_HEADER, 'PNG', '.jpg'],
+    ['a.png', [0xff, 0xd8, 0xff, 0xe0], 'JPEG', '.png'],
+    ['a.png', [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31], 'PDF', '.png'],
+    ['a.pdf', PNG_HEADER, 'PNG', '.pdf'],
+  ])('NO-1192: %s chứa byte %s bị từ chối và nói đúng loại thật', async (name, bytes, actual, extension) => {
+    const measured = await measureDrawingSetFile(new File([new Uint8Array(bytes)], name));
+
+    expect(!measured.ok && measured.reason).toEqual({ kind: 'typeMismatch', actual, extension });
+  });
 });
 
 const wire = (status: number, code: string): HttpError => ({ code, kind: 'http', raw: {}, requestId: 'r', retryable: status >= 500, status });

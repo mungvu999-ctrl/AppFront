@@ -37,6 +37,9 @@
  */
 
 import { bytesToBinaryString, readBlobBytes, sliceIntoChunks } from './chunk';
+import { FORMAT_BY_EXTENSION, sniffFormat, type SniffedFormat, type UploadCandidate } from './sniff';
+
+export type { UploadCandidate } from './sniff';
 
 /**
  * The largest file the upload accepts: 100 MiB.
@@ -96,7 +99,9 @@ export type UploadRejection =
       readonly kind: 'unreadable';
       readonly extension: string;
     }
-  | { readonly kind: 'empty' } | { readonly kind: 'typeMismatch'; readonly extension: string }; // 0 bytes; raster bytes not PNG/JPEG (only measureDrawingSetFile reports it). BUG-35/56
+  | { readonly kind: 'empty' } // 0 bytes. BUG-35
+  /** `actual`: what the bytes really are (NO-1192); absent = not PNG/JPEG, only from measureDrawingSetFile (BUG-56). */
+  | { readonly kind: 'typeMismatch'; readonly extension: string; readonly actual?: SniffedFormat };
 
 /** A file the upload will take. */
 export interface UploadAccepted {
@@ -116,18 +121,6 @@ export interface UploadRejected {
 
 /** The answer {@link validateUploadFile} gives. */
 export type UploadValidation = UploadAccepted | UploadRejected;
-
-/**
- * The least a candidate has to be: a name, a size, and sliceable bytes.
- *
- * `File` satisfies it. Naming the shape rather than demanding `File` is what
- * lets a test hand in three bytes without building one.
- */
-export interface UploadCandidate {
-  readonly name: string;
-  readonly size: number;
-  slice: (start?: number, end?: number) => Blob;
-}
 
 /** How sure {@link guessFloorFromFileName} is. */
 export type FloorGuessConfidence = 'high' | 'medium' | 'low';
@@ -237,7 +230,7 @@ const FLOOR_PATTERNS: readonly FloorPattern[] = [
 /**
  * Decide whether a file may be uploaded.
  *
- * Order: empty, size, format, then (PDF only) page count — cheapest first; only the last reads bytes.
+ * Order: empty, size, format, first bytes against the extension, then (PDF only) page count — cheapest first.
  * @example
  * const check = await validateUploadFile(file);
  * if (!check.ok && check.reason.kind === 'tooLarge') showTooLarge(check.reason);
@@ -268,6 +261,12 @@ export async function validateUploadFile(file: UploadCandidate): Promise<UploadV
         kind: 'unsupportedFormat',
       },
     };
+  }
+
+  const actual = await sniffFormat(file);
+
+  if (actual !== null && actual !== FORMAT_BY_EXTENSION[extension]) {
+    return { ok: false, reason: { actual, extension, kind: 'typeMismatch' } };
   }
 
   const branch = BRANCH_BY_EXTENSION[extension];

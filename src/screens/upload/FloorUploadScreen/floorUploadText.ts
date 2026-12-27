@@ -11,6 +11,7 @@ import { formatNumber } from '@/lib/format/number';
 import { hashBlobSha256Hex } from '@/lib/upload';
 import type { UploadRejection } from '@/lib/upload';
 
+import { typeMismatchText } from '../typeMismatchText';
 import { CAD_NOT_SUPPORTED_SENTENCE } from './floorUploadGateway';
 import type { FloorUploadReplaceConfirmModel } from './floorUploadFloorTypes';
 
@@ -78,7 +79,7 @@ export function rejectionSentence(reason: UploadRejection): string {
     case 'unreadable':
       return `Không đọc được nội dung tệp ${reason.extension === '' ? 'này' : reason.extension}.`;
     case 'empty': return 'Tệp rỗng (0 B). Hãy chọn tệp khác.';
-    case 'typeMismatch': return `Nội dung tệp không phải ảnh PNG hay JPEG thật dù đuôi là ${reason.extension}. Hãy chọn tệp khác.`;
+    case 'typeMismatch': return `Tệp này có ${typeMismatchText(reason)}.${reason.actual === undefined ? ' Hãy chọn tệp khác.' : ''}`;
   }
 }
 
