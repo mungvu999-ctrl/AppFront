@@ -111,7 +111,9 @@ const raised = (wall: PascalWallNode, raw: readonly RoofPatch[], upper: readonly
   });
   // Mái phẳng nằm sát đỉnh tường cũng là mái che nó, dù thấp hơn `top` vài cm: mái cao hơn nữa không kéo tường lên.
   const covers = from(wall.height - LOW_M);
-  const risesAt = (at: number, off: number): number => (carriesFloor(wall, upper, at) ? Infinity : undersideAt(covers, onWall(wall, at, off)));
+  // Góc nhà nằm ngay ngoài đa giác phòng tầng trên: đỡ tầng trên hay không là theo thân tường sát trong góc.
+  const corner = Math.min(wall.thickness, length / 2);
+  const risesAt = (at: number, off: number): number => (carriesFloor(wall, upper, Math.min(length - corner, Math.max(corner, at))) ? Infinity : undersideAt(covers, onWall(wall, at, off)));
 
   const reach = length + 2 * (half + CORNER_M);
   const count = Math.ceil(reach / SAMPLE_M);
@@ -123,13 +125,12 @@ const raised = (wall: PascalWallNode, raw: readonly RoofPatch[], upper: readonly
     const at = (i * reach) / count - half - CORNER_M;
     return { at, y: topAt(at) };
   });
-  // Bỏ hai đầu nằm trong góc nhà; mẩu tường ngắn thì luôn chừa ở giữa một khoảng đủ chứa mẫu.
-  const corner = Math.min(wall.thickness, length / 2 - SAMPLE_M);
-  const inner = Math.max(-Infinity, ...samples.filter(({ at }) => at >= corner && at <= length - corner).map(({ y }) => y ?? -Infinity));
-  if (inner - top < GAP_M) return null;
   // Đỉnh thân lấy đúng chỗ mái cao nhất trên cả tường, kể cả hai đầu và nóc nằm giữa hai mẫu; chỗ mái thấp hơn đã có `roofCut` cắt.
   const covering = from(top);
-  const roofTop = Math.max(inner, ...covering.flatMap(({ plane, outline }) => onBody(wall, outline).map((p) => yOn(plane, p))));
+  const roofTop = Math.max(-Infinity, ...covering.flatMap(({ plane, outline }) => onBody(wall, outline).map((p) => yOn(plane, p))));
+  // Không mẫu nào trên thân hở lên mái (có tấm thấp hơn che hết, hay đang đỡ tầng trên) thì nối lên cũng bị cắt trọn.
+  const open = samples.some(({ at, y }) => y !== null && at >= -half && at <= length + half);
+  if (!open || roofTop - top < GAP_M) return null;
 
   /** Mép mái giữa một mẫu có mái và một mẫu không, lùi `LAP_M` vào phía có mái: hở dù nửa mm là chừa một màng tường cao tới `roofTop`. */
   const edgeOf = (roofed: number, bare: number): number =>

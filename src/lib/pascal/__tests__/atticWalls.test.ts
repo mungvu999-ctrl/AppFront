@@ -275,13 +275,14 @@ describe('khe giữa đỉnh tường và mái dốc (DIEU-TRA-2712)', () => {
     expect(wall.roofTop).toBeGreaterThan(AT_WALL);
   });
 
-  it.each([100, 200, 300, 400, 600, 3000].flatMap((mm) => [[mm, 1], [mm, -1]] as const))('tường dài %i mm dưới mái dốc 45° dọc tường (hướng %i): đỉnh sát mái suốt chiều dài', (mm, way) => {
-    const slope = [segment(1, { roofType: 'shed', width: 8, depth: 11, pitch: 45, wallHeight: 0, rotation: (way * Math.PI) / 2 })];
+  // `drop`: hạ cả mái; 3,95 m thì mặt dưới mái chỉ cao hơn đỉnh tường (3,55 m) ở ngay đầu cao rồi chìm xuống dưới tường.
+  it.each([...[100, 200, 300, 400, 600, 3000].flatMap((mm) => [[mm, 1, 0], [mm, -1, 0]] as const), [3000, 1, 3.95], [3000, -1, 3.95]] as const)('tường dài %i mm dưới mái dốc 45° dọc tường (hướng %i, hạ %f m): đỉnh sát mái suốt chiều dài', (mm, way, drop) => {
+    const slope = [segment(1, { roofType: 'shed', width: 8, depth: 11, pitch: 45, wallHeight: 0, position: [0, -drop, 0], rotation: (way * Math.PI) / 2 })];
     const graph = graphOf(slope);
-    const start = way > 0 ? 3000 : 7000 - mm;
+    const start = way > 0 ? 3000 : 7000 - mm; // đầu cao luôn cách mép thấp 7,5 m
     const wall = wallIn(toPascalScene({ ...graph, walls: [wallOf(SOUTH, [start, 0], [start + mm, 0])], openings: [] } as SpatialGraph).scene, SOUTH);
     // Mặt dưới mái thật: thấp nhất ở mép 5,5 m cách tim nhà, dốc lên 1:1 theo trục tường.
-    const under = (x: number): number => (way > 0 ? 10.5 - x : x + 0.5);
+    const under = (x: number): number => (way > 0 ? 10.5 - x : x + 0.5) - drop;
     for (const t of [0, 0.25, 0.5, 0.75, 1]) {
       const x = (start + mm * t) / 1000;
       expect(Math.min(wall.roofTop ?? wall.height, cutAt(wall, x, 0))).toBeCloseTo(under(x), 3);
