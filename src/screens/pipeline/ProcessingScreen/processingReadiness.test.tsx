@@ -128,6 +128,7 @@ describe('deriveProcessingGate — readiness', () => {
       ['MULTIPLE_PLANS', GEOMETRY_CHECK_SENTENCE.MULTIPLE_PLANS],
       ['NEW_CHECK', REVIEW_REASON_SENTENCE.geometrySuspect],
     ]);
+    expect(GEOMETRY_CHECK_SENTENCE.NO_ROOMS).toMatch(/chưa có phòng nào/u);
     expect(GEOMETRY_CHECK_SENTENCE.MULTIPLE_PLANS).toMatch(/^Tờ có nhiều mặt bằng: hãy cắt từng căn/u);
     expect(gate.title).toBe('Còn 3 việc cần xem lại');
   });

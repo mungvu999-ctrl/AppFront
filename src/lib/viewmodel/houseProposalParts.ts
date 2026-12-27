@@ -81,11 +81,23 @@ function orderConflictText({ reason, textStoreyNo }: HouseQuestionInput): string
  */
 export const HOUSE_QUESTIONS: ReadonlyMap<string, { scope: HouseQuestionScope; text: string | ((question: HouseQuestionInput) => string) }> = new Map(
   Object.entries({
-  STOREY_UNSURE: { scope: 'row', text: 'Tầng: máy chưa chắc đây là tầng nào. Xem tên tầng ghi dưới bản vẽ.' },
+  STOREY_UNSURE: {
+    scope: 'row',
+    text: ({ reason }) =>
+      reason === 'manyStoreys'
+        ? 'Tầng: tên bản vẽ ghi nhiều tầng, máy chỉ đề xuất một tầng. Kiểm tra tầng này và thêm các tầng còn lại.'
+        : 'Tầng: máy chưa chắc đây là tầng nào. Xem tên tầng ghi dưới bản vẽ.',
+  },
   STOREY_CONFLICT: { scope: 'row', text: 'Tầng: chữ trên bản vẽ chỉ về hai tầng khác nhau. Xem tên tầng và chọn tầng đúng.' },
   ORDER_TEXT_CONFLICT: { scope: 'row', text: orderConflictText },
   NOT_A_PLAN: { scope: 'row', text: 'Bản vẽ: có vẻ không phải mặt bằng. Xem đã gắn đúng bản vẽ cho tầng này chưa.' },
-  NO_TEXT: { scope: 'row', text: 'Bản vẽ: máy không đọc được chữ. Xem bản vẽ có rõ không, tải bản rõ hơn nếu cần.' },
+  NO_TEXT: {
+    scope: 'row',
+    text: ({ reason }) =>
+      reason === 'notRead'
+        ? 'Bản vẽ: máy chưa đọc được trang này. Bản vẽ không có lỗi; bạn có thể tự chọn loại hình và tầng.'
+        : 'Bản vẽ: máy không đọc được chữ. Xem bản vẽ có rõ không, tải bản rõ hơn nếu cần.',
+  },
   LEVEL_MISSING: { scope: 'elevation', text: 'Cao độ: bản vẽ không ghi cốt tầng này. Xem cốt ở mặt cắt hoặc mặt đứng.' },
   HEIGHT_ASSUMED: {
     scope: 'height',

@@ -204,6 +204,17 @@ describe('câu hỏi theo ô', () => {
     }
   });
 
+  it('tên ghi nhiều tầng và trang máy chưa đọc có câu riêng; lý do vắng hay lạ dùng câu cũ', () => {
+    const textOf = (code: string, reason?: string) => questionsOf([{ code, reason }]).questionsFor.row[0];
+
+    expect(textOf('STOREY_UNSURE', 'manyStoreys')).toMatch(/ghi nhiều tầng/u);
+    expect(textOf('NO_TEXT', 'notRead')).toMatch(/máy chưa đọc được trang này/u);
+    for (const code of ['STOREY_UNSURE', 'NO_TEXT']) {
+      expect(textOf(code)).toMatch(/máy chưa chắc|máy không đọc được chữ/u);
+      expect(textOf(code, 'lạ')).toBe(textOf(code));
+    }
+  });
+
   it('ORDER_TEXT_CONFLICT: câu theo lý do; lý do vắng hoặc lạ như tên không có số', () => {
     const textOf = (question: { code: string; reason?: string; textStoreyNo?: number }) => questionsOf([question]).questionsFor.row[0];
     const titleNo = 'Thứ tự: tên trên bản vẽ ghi tầng 3, khác vị trí của tầng này trong dự án. Máy giữ thứ tự của dự án. Xem lại thứ tự các tầng hoặc bản vẽ đã gắn.';

@@ -58,7 +58,7 @@ const optionalConfidence = z.number().min(0).max(1).optional().catch(undefined);
 const confidence = z.number().min(0).max(1).catch(0);
 const optionalText = z.string().optional().catch(undefined);
 
-/** `reason` ("title" | "level") và `textStoreyNo` chỉ có ở `ORDER_TEXT_CONFLICT`; lý do lạ do viewmodel xử lý. */
+/** `reason`: "title" | "level" (`ORDER_TEXT_CONFLICT`, kèm `textStoreyNo`), "manyStoreys" (`STOREY_UNSURE`), "notRead" (`NO_TEXT`); lý do lạ do viewmodel xử lý. */
 export const HouseQuestionSchema = z.object({
   code: z.string(),
   reason: optionalText,

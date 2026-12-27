@@ -90,6 +90,7 @@ export const GEOMETRY_CHECK_SENTENCE: Readonly<Record<string, string>> = {
   OPEN_ENVELOPE: 'Tường bao ngoài chưa khép kín, mô hình 3D sẽ bị hở: hãy nối các đoạn tường ngoài ở Duyệt tầng.',
   WALL_FRAGMENTS: 'Tường bị vỡ thành nhiều mảnh ngắn: hãy gộp hoặc vẽ lại các đoạn tường ở Duyệt tầng.',
   MULTIPLE_PLANS: 'Tờ có nhiều mặt bằng: hãy cắt từng căn thành một bản vẽ riêng rồi xử lý lại.',
+  NO_ROOMS: 'Tầng có tường nhưng chưa có phòng nào: hãy nối kín các đoạn tường hoặc vẽ phòng ở Duyệt tầng.',
   ROOMS_WITHOUT_DOOR: 'Có phòng không có cửa vào: hãy thêm cửa còn thiếu ở Duyệt tầng.',
   ROOM_USAGE_UNKNOWN: 'Nhiều phòng chưa rõ công năng: hãy đặt tên phòng ở bước Phòng.',
   ROTATED_PLAN: 'Bản vẽ có vẻ bị xoay, chữ đọc theo chiều dọc: hãy xoay ảnh cho chữ đọc xuôi rồi tải lại.',
