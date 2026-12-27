@@ -14,7 +14,7 @@ import {
 } from 'react-router-dom';
 
 import { ScreenMain } from '@/components/shell/ScreenMain';
-import { flushAutosaves } from '@/hooks/useAutosave';
+import { flushAutosaves } from '@/hooks/mountedAutosaves';
 import { useShortcut } from '@/hooks/useShortcut';
 import {
   buildGlobalShortcuts,
@@ -204,7 +204,7 @@ const REDO_SHORTCUT = globalShortcut('global.redo', (): void => {
  * Ctrl+S — xả bộ tự lưu đang gắn thay vì đợi hết 800 ms.
  *
  * Cùng lý do hai phím trên đứng ở cấp module: `flushAutosaves` đọc sổ engine
- * dùng chung của `hooks/useAutosave.ts`, không đọc gì từ `UndoShortcuts`.
+ * dùng chung của `hooks/mountedAutosaves.ts`, không đọc gì từ `UndoShortcuts`.
  */
 const SAVE_SHORTCUT = globalShortcut('global.save', (): void => {
   void flushAutosaves();
@@ -255,7 +255,7 @@ const SAVE_SHORTCUT = globalShortcut('global.save', (): void => {
  *
  * **Ctrl+S nay ĐÃ nối** (lỗ hổng #7). Vỏ không dựng bộ tự lưu của riêng nó —
  * nó không biết dự án nào đang mở — mà gọi `flushAutosaves()`
- * (`hooks/useAutosave.ts`), thứ xả mọi engine `createAutosave` đang gắn. Một
+ * (`hooks/mountedAutosaves.ts`), thứ xả mọi engine `createAutosave` đang gắn. Một
  * màn không sửa gì thì không có engine nào để xả và phím không làm gì, đúng như
  * `saveNow` của một bộ tự lưu sạch. Và **không** có nút Lưu nào mọc lên theo
  * (A7): đây là lối tắt của bộ đếm 800 ms, không phải một nút mới.

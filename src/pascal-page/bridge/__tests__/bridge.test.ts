@@ -98,6 +98,9 @@ const saver = vi.hoisted(() => ({
   blocked: null as string | null,
   saveNow: { calls: 0 },
   reloaded: [] as string[],
+  /** Khác `null` = lượt đọc lại tầng treo tới khi nó về; `cancelled` = câu hỏi lại sau lượt đọc trả gì. */
+  reloadGate: null as Promise<void> | null,
+  cancelled: [] as (boolean | undefined)[],
 }));
 
 vi.mock('@/hooks/useSession', async () => {
@@ -152,9 +155,10 @@ vi.mock('@/hooks/useAutosave', () => ({
     label: saver.state === 'saved' ? 'Đã lưu lúc 10:00' : null,
     saveBlock: saver.blocked === null ? null : { kind: 'reload', message: saver.blocked, confirm: null },
     isFloorBlocked: (floorId: string) => saver.blocked !== null && floorId === 'L-1',
-    reloadFloor: (floorId: string) => {
+    reloadFloor: async (floorId: string, cancelled?: () => boolean) => {
       saver.reloaded.push(floorId);
-      return Promise.resolve();
+      await saver.reloadGate;
+      saver.cancelled.push(cancelled?.());
     },
   }),
 }));
@@ -286,6 +290,8 @@ describe('usePascalProjectBridge', () => {
     saver.blocked = null;
     saver.saveNow.calls = 0;
     saver.reloaded = [];
+    saver.reloadGate = null;
+    saver.cancelled = [];
     /* eslint-disable-next-line local/no-direct-set -- đưa kho về rỗng giữa các bài */
     useStore.setState({ spatial: null, userRoles: [] });
   });
@@ -740,8 +746,8 @@ describe('usePascalProjectBridge', () => {
       return event.defaultPrevented;
     };
     /** Đổi tên một tầng trong 3D khi máy chủ từ chối PATCH; các lượt lưu sau không còn gì để ghi. */
-    const renameRefused = async (status: number) => {
-      const { result, unmount } = renderHook(() => usePascalProjectBridge('p1', () => undefined));
+    const renameRefused = async (status: number, applyScene: () => void = () => undefined) => {
+      const { result, unmount } = renderHook(() => usePascalProjectBridge('p1', applyScene, () => empty as never));
       await waitFor(() => expect(result.current.status).toBe('ready'));
       const level = normalizeSpatial(createSampleBuilding()).byId[sampleLevelId(1)];
       commit.command = { changes: [{ kind: 'level', before: level, after: { ...level, name: 'Tầng trệt' } }] };
@@ -782,6 +788,34 @@ describe('usePascalProjectBridge', () => {
       expect(leavePage()).toBe(false);
       await act(() => result.current.onSave(empty));
       expect(floorApi.bodies).toHaveLength(1);
+      unmount();
+    });
+
+    it.each([true, false])('đọc lại tầng về chậm, có sửa mới trong lúc chờ (%s): có thì không dựng đè lên sửa ấy', async (edited) => {
+      const applyScene = vi.fn();
+      let arrive: () => void = () => undefined;
+      saver.reloadGate = new Promise((resolve) => (arrive = resolve));
+      const { unmount } = await renameRefused(403, applyScene);
+      expect(saver.reloaded).toEqual([sampleLevelId(1)]);
+
+      commit.pending = edited;
+      await act(async () => arrive());
+
+      expect(saver.cancelled).toEqual([edited]);
+      expect(applyScene).toHaveBeenCalledTimes(edited ? 0 : 1);
+      commit.pending = false;
+      unmount();
+    });
+
+    it('sửa làm và lưu xong trong lúc đọc lại tầng: bản đọc cũ hơn không được áp', async () => {
+      let arrive: () => void = () => undefined;
+      saver.reloadGate = new Promise((resolve) => (arrive = resolve));
+      const { unmount } = await renameRefused(403);
+
+      act(() => useStore.getState().updateFloorMeta(sampleLevelId(1), { revision: 9 }));
+      await act(async () => arrive());
+
+      expect(saver.cancelled).toEqual([true]);
       unmount();
     });
 

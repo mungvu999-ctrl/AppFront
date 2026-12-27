@@ -519,8 +519,13 @@ export function usePascalProjectBridge(
   useEffect(() => {
     floorPatchDropped.current = ({ floorId, body }) => {
       showAlert(floorChangeDroppedOf(body.name));
-      if (useStore.getState().unsavedFloorIds.includes(floorId) || pendingEdit.current()) return;
-      void reloadFloor(floorId).then(rebuildFromStore, () => undefined);
+      // Hỏi lại sau lượt đọc: sửa làm trong lúc chờ mà bị dựng đè là mất, không PUT không lời báo.
+      const edited = () => useStore.getState().unsavedFloorIds.includes(floorId) || pendingEdit.current();
+      if (edited()) return;
+      // Sửa đã kịp LƯU XONG trong lúc chờ: bản đọc về cũ hơn kho, cũng không được áp.
+      const revisionOf = () => useStore.getState().floorMeta[floorId]?.revision;
+      const revision = revisionOf();
+      void reloadFloor(floorId, () => edited() || revisionOf() !== revision).then(() => { if (!edited()) rebuildFromStore(); }, () => undefined);
     };
   }, [rebuildFromStore, reloadFloor, showAlert]);
 

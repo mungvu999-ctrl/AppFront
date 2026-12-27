@@ -1,5 +1,5 @@
 /**
- * Ống nặng nạp lười. `useAutosave.ts` nằm trong chunk vào (router nhập `flushAutosaves`), còn
+ * Ống nặng nạp lười. `useAutosave.ts` nằm trong chunk của mọi màn có dự án, còn
  * `spatialLayerSave` kéo theo zod và schema — nhập tĩnh là +19 KiB gzip cho chunk vào.
  */
 const loadPipes = () =>

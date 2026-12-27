@@ -610,6 +610,23 @@ describe('useFloorLayerAutosave', () => {
     expect(leavePage()).toBe(!heals);
   });
 
+  it('reloadFloor bị huỷ vì có sửa mới trong lúc đọc → giữ sửa ấy và vẫn gửi', async () => {
+    const { client, writeLayer } = spyClient();
+
+    loadSample();
+    const { result } = renderHook(() => useFloorLayerAutosave({ apiClient: client, floorId: FLOOR_A, projectId: PROJECT }));
+
+    await tick();
+    act(() => editFloor(FLOOR_A));
+    const edited = useStore.getState().spatial;
+
+    await act(() => result.current.reloadFloor(FLOOR_A, () => useStore.getState().unsavedFloorIds.includes(FLOOR_A)));
+
+    expect(useStore.getState().spatial).toBe(edited);
+    await tick(800);
+    expect(writeLayer).toHaveBeenCalledTimes(1);
+  });
+
   it('another user → the old saver is disposed without a PUT', async () => {
     const { client, writeLayer } = spyClient();
 
