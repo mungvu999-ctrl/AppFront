@@ -208,7 +208,7 @@ describe('câu hỏi theo ô', () => {
     const textOf = (code: string, reason?: string) => questionsOf([{ code, reason }]).questionsFor.row[0];
 
     expect(textOf('STOREY_UNSURE', 'manyStoreys')).toMatch(/ghi nhiều tầng/u);
-    expect(textOf('NO_TEXT', 'notRead')).toMatch(/máy chưa đọc được trang này/u);
+    expect(textOf('NO_TEXT', 'notRead')).toMatch(/máy chưa đọc trang này/u);
     for (const code of ['STOREY_UNSURE', 'NO_TEXT']) {
       expect(textOf(code)).toMatch(/máy chưa chắc|máy không đọc được chữ/u);
       expect(textOf(code, 'lạ')).toBe(textOf(code));

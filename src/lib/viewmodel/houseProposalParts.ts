@@ -95,7 +95,7 @@ export const HOUSE_QUESTIONS: ReadonlyMap<string, { scope: HouseQuestionScope; t
     scope: 'row',
     text: ({ reason }) =>
       reason === 'notRead'
-        ? 'Bản vẽ: máy chưa đọc được trang này. Bản vẽ không có lỗi; bạn có thể tự chọn loại hình và tầng.'
+        ? 'Bản vẽ: máy chưa đọc trang này. Bạn có thể tự chọn loại hình và tầng.'
         : 'Bản vẽ: máy không đọc được chữ. Xem bản vẽ có rõ không, tải bản rõ hơn nếu cần.',
   },
   LEVEL_MISSING: { scope: 'elevation', text: 'Cao độ: bản vẽ không ghi cốt tầng này. Xem cốt ở mặt cắt hoặc mặt đứng.' },
