@@ -41,12 +41,12 @@ import { sceneRepairStore } from '../sceneRepairStore';
 import { scaleStatusOf } from '../useScaleStatus';
 import { resolveBackHref } from './backHref';
 import { createDerivedHistory, recordDerived, restoreDerived, touchedTargetFor } from './derivedHistory';
-import { useFloorPatches, worstSaveState } from './floorPatches';
+import { type FloorPatch, useFloorPatches, worstSaveState } from './floorPatches';
 import { markNotBuilt, markSections, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
 import { projectStyleOf, type ProjectSceneStyle } from './projectStyle';
 import { loadStackShifts, type StackShifts } from './stackShifts';
 import type { PascalBridge, PascalConfirm, PascalNotice, PascalSaveStatus, PascalSceneGraph } from './types';
-import { BRIDGE_EMPTY_ERROR, BRIDGE_LOAD_ERROR, BRIDGE_NOT_FOUND_ERROR, BRIDGE_OFFLINE, BRIDGE_SAVE_BLOCKED, BRIDGE_SAVE_FAILED, BRIDGE_SESSION_ERROR, MASS_DELETE_TITLE, RELOAD_CONFIRM_BODY, RELOAD_CONFIRM_TITLE, SESSION_LOST, SESSION_LOST_UNSAVED, loginHrefOf, massDeleteBodyOf, unsavedNoticeOf } from './messages';
+import { BRIDGE_EMPTY_ERROR, BRIDGE_LOAD_ERROR, BRIDGE_NOT_FOUND_ERROR, BRIDGE_OFFLINE, BRIDGE_SAVE_BLOCKED, BRIDGE_SAVE_FAILED, BRIDGE_SESSION_ERROR, MASS_DELETE_TITLE, RELOAD_CONFIRM_BODY, RELOAD_CONFIRM_TITLE, SESSION_LOST, SESSION_LOST_UNSAVED, floorChangeDroppedOf, loginHrefOf, massDeleteBodyOf, unsavedNoticeOf } from './messages';
 
 export { LAST_APP_PATH_KEY, rememberAppPath, RETURN_TO_PARAM } from './backHref';
 export type { PascalBridge, PascalConfirm, PascalNotice, PascalSaveStatus, PascalSceneGraph } from './types';
@@ -288,7 +288,8 @@ export function usePascalProjectBridge(
     ...(load.client === undefined ? {} : { apiClient: load.client }),
   });
   /* QA-34: trường tầng (cao độ nền, chiều cao, tên) mà lượt sửa 3D đã đổi, chờ PATCH ở `onSave`. */
-  const { discard: discardFloorPatch, flush: flushFloorPatches, onCommitted, state: floorPatchState } = useFloorPatches(projectId, load.client);
+  const floorPatchDropped = useRef<(patch: FloorPatch) => void>(() => undefined);
+  const { discard: discardFloorPatch, flush: flushFloorPatches, onCommitted, state: floorPatchState } = useFloorPatches(projectId, load.client, floorPatchDropped);
   const engineState = worstSaveState(useSyncExternalStore(autosave.subscribe, autosave.getState, autosave.getState), floorPatchState);
 
   const noticedMessages = useRef(new Set<string>());
@@ -513,6 +514,15 @@ export function usePascalProjectBridge(
       rebaseLoaded(rebuilt);
     });
   }), [editorScene, rebaseLoaded, rebaseOnRebuilt, revertToStore]);
+
+  /* Trường tầng bị bỏ hẳn (403/404…): báo, rồi đưa tầng về bản máy chủ như "Tải lại tầng" — trừ khi còn sửa khác chưa lưu. */
+  useEffect(() => {
+    floorPatchDropped.current = ({ floorId, body }) => {
+      showAlert(floorChangeDroppedOf(body.name));
+      if (useStore.getState().unsavedFloorIds.includes(floorId) || pendingEdit.current()) return;
+      void reloadFloor(floorId).then(rebuildFromStore, () => undefined);
+    };
+  }, [rebuildFromStore, reloadFloor, showAlert]);
 
   /* "Hiện dữ liệu gốc" (chip lỗi đặt đồ) bật/tắt sửa cảnh: dựng lại từ kho, như lượt nhận gợi ý — đổi hiển thị không
      phải lượt sửa, không được ghi vị trí nào về máy chủ. */

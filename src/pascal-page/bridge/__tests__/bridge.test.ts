@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createSampleBuilding, sampleLevelId } from '@/domain/spatial/__fixtures__/sampleBuilding';
 import { normalizeSpatial } from '@/domain/spatial/normalize';
@@ -10,6 +10,7 @@ import { standardSceneOf } from '@/lib/pascal/sceneStandard';
 import type { PascalScene } from '@/lib/pascal/types';
 import type * as SceneStandard from '@/lib/pascal/sceneStandard';
 import type * as AuthSession from '@/lib/auth/session';
+import { setAnonymousSession, setAuthenticatedSession, setUnknownSession } from '@/lib/auth/state';
 import { LIBRARY_FALLBACK_NOTICE } from '@/lib/pascal/serverLibrary';
 import { sceneTrace } from '@/pascal-page/createProbe';
 import { sceneRepairStore } from '@/pascal-page/sceneRepairStore';
@@ -27,6 +28,7 @@ import {
   CONCEPT_FALLBACK_NOTICE,
   currentProjectSceneStyle,
   drawnFloorIds,
+  floorChangeDroppedOf,
   isSeparateUnits,
   loginHrefOf,
   markNotBuilt,
@@ -727,6 +729,10 @@ describe('usePascalProjectBridge', () => {
 
   describe('NO-1181 — trường tầng chờ PATCH', () => {
     const empty = { nodes: {}, rootNodeIds: [] };
+    afterEach(() => {
+      vi.useRealTimers();
+      setUnknownSession();
+    });
     const refused = (status: number) => ({ code: 'X', kind: 'http', raw: { code: 'X' }, requestId: 'r', retryable: status >= 500, status });
     const leavePage = (): boolean => {
       const event = new Event('beforeunload', { cancelable: true });
@@ -735,19 +741,24 @@ describe('usePascalProjectBridge', () => {
     };
     /** Đổi tên một tầng trong 3D khi máy chủ từ chối PATCH; các lượt lưu sau không còn gì để ghi. */
     const renameRefused = async (status: number) => {
-      const { result, unmount } = renderHook(() => usePascalProjectBridge('p1'));
+      const { result, unmount } = renderHook(() => usePascalProjectBridge('p1', () => undefined));
       await waitFor(() => expect(result.current.status).toBe('ready'));
       const level = normalizeSpatial(createSampleBuilding()).byId[sampleLevelId(1)];
       commit.command = { changes: [{ kind: 'level', before: level, after: { ...level, name: 'Tầng trệt' } }] };
       floorApi.error = refused(status);
-      await act(() => expect(result.current.onSave(empty)).rejects.toThrow(BRIDGE_SAVE_FAILED));
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      await act(() =>
+        status >= 500 ? expect(result.current.onSave(empty)).rejects.toThrow(BRIDGE_SAVE_FAILED) : result.current.onSave(empty),
+      );
       commit.command = null;
       commit.ok = false;
       return { result, unmount };
     };
 
     it('PATCH hỏng: thẻ báo thất bại, rời trang bị hỏi; lượt lưu sau không có gì để ghi vẫn gửi lại', async () => {
-      const { result, unmount } = await renameRefused(403);
+      const { result, unmount } = await renameRefused(500);
+      expect(result.current.save?.state).toBe('saving'); // engine đang hẹn gửi lại, chưa phải "đã lưu"
+      await act(() => vi.advanceTimersByTimeAsync(65_000));
       expect(result.current.save).toMatchObject({ state: 'failed', label: null });
       expect(leavePage()).toBe(true);
       await act(() => expect(result.current.onSave(empty)).rejects.toThrow(BRIDGE_SAVE_FAILED));
@@ -763,8 +774,37 @@ describe('usePascalProjectBridge', () => {
       unmount();
     });
 
+    it.each([403, 404])('máy chủ từ chối hẳn (%s): báo, bỏ thay đổi của tầng ấy, nạp lại tầng; lượt lưu sau chạy bình thường', async (status) => {
+      const { result, unmount } = await renameRefused(status);
+      expect(textsOf(result.current)).toEqual([floorChangeDroppedOf('Tầng trệt')]);
+      expect(saver.reloaded).toEqual([sampleLevelId(1)]);
+      expect(result.current.save?.state).toBe('saved');
+      expect(leavePage()).toBe(false);
+      await act(() => result.current.onSave(empty));
+      expect(floorApi.bodies).toHaveLength(1);
+      unmount();
+    });
+
+    it('sửa của A không bao giờ gửi bằng phiên khác: hết phiên thì giữ, B vào thì bỏ và báo', async () => {
+      const signIn = (id: string) => act(() => setAuthenticatedSession({ accessToken: id, expiresAt: Date.now() + 3_600_000, roles: [], user: { id } }));
+      signIn('A');
+      const { result, unmount } = await renameRefused(500);
+      floorApi.error = null;
+      floorApi.bodies = [];
+      act(() => setAnonymousSession({ refreshFailed: false }));
+      await act(() => expect(result.current.onSave(empty)).rejects.toThrow(BRIDGE_SAVE_FAILED));
+      expect(leavePage()).toBe(true);
+
+      signIn('B');
+      await act(() => result.current.onSave(empty));
+      expect(floorApi.bodies).toEqual([]);
+      expect(textsOf(result.current)).toEqual([floorChangeDroppedOf('Tầng trệt')]);
+      expect(leavePage()).toBe(false);
+      unmount();
+    });
+
     it('lượt lưu bị từ chối hay lớp tầng đang hỏng vẫn gửi trường tầng đang chờ', async () => {
-      const { result, unmount } = await renameRefused(403);
+      const { result, unmount } = await renameRefused(500);
       floorApi.bodies = [];
       commit.reason = 'Tường phải nằm trong tầng.';
       await act(() => expect(result.current.onSave(empty)).rejects.toThrow(commit.reason ?? ''));

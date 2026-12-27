@@ -4,10 +4,11 @@
  * floor's own fields live on `PATCH …/floors/:id/spatial` (#34, what Duyệt tầng uses). The editor said "Đã lưu" and a
  * reload brought the old height back. The bridge now PATCHes the floors a command changed before it reports saved.
  */
-import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
+import { type MutableRefObject, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 
 import type { ApiClient, FloorWriteBody } from '@/api/client';
 import { isEntityOfKind } from '@/domain/spatial/normalize';
+import { getSessionSnapshot } from '@/lib/auth/state';
 import { guardBeforeUnload } from '@/lib/autosave/beforeUnload';
 import { createAutosave, isTransientAutosaveError, type AutosaveState } from '@/lib/autosave/createAutosave';
 import type { Command } from '@/lib/commands/types';
@@ -18,9 +19,13 @@ import { BRIDGE_OFFLINE, BRIDGE_SAVE_FAILED } from './messages';
 
 export interface FloorPatch {
   readonly floorId: string;
+  /** Who made the edit: it is never sent under another session. */
+  readonly userId: string;
   /** Only what the 3D page edits: no `drawings` (a PATCH with `[]` would drop them) and no `order` (reorder has its own call). */
   readonly body: Pick<FloorWriteBody, 'name' | 'elevationMm' | 'heightMm'>;
 }
+
+const currentUserId = (): string => getSessionSnapshot().user?.id ?? '';
 
 /** Floor fields to send for the updated levels of `command`, merged into `queue` (a later edit of a floor wins). */
 export function queueFloorPatches(queue: Map<string, FloorPatch>, command: Command): void {
@@ -36,22 +41,42 @@ export function queueFloorPatches(queue: Map<string, FloorPatch>, command: Comma
     const { name, elevationMm, heightMm } = floorWriteBodyOf(after);
     queue.set(String(after.id), {
       floorId: String(after.id),
+      userId: currentUserId(),
       body: { name, elevationMm, heightMm },
     });
   }
 }
 
-/** Sends the queue in order. A patch leaves the queue only once the server took it and no newer edit replaced it. */
-async function sendFloorPatches(client: ApiClient | undefined, projectId: string, queue: Map<string, FloorPatch>): Promise<void> {
+/** Same rule as the layer saver: any 5xx may go away on its own. */
+const isTransient = (error: unknown): boolean => isTransientAutosaveError(error) || (readWireError(error)?.status ?? 0) >= 500;
+
+/**
+ * Sends the queue in order. A patch leaves the queue once the server took it, unless a newer edit replaced it. One that
+ * can never be sent (the server refused it for good, or another user signed in) leaves through `onDropped`, so it does
+ * not hold back the other floors. A signed-out session keeps it: the same user may come back.
+ */
+async function sendFloorPatches(
+  client: ApiClient | undefined,
+  projectId: string,
+  queue: Map<string, FloorPatch>,
+  onDropped: (patch: FloorPatch) => void,
+): Promise<void> {
   let failure: unknown = null;
   for (const patch of [...queue.values()]) {
+    const user = currentUserId();
+    const foreign = user !== patch.userId;
     try {
-      if (client === undefined) throw new Error(BRIDGE_SAVE_FAILED);
+      if (client === undefined || foreign) throw new Error(BRIDGE_SAVE_FAILED);
       const result = await client.spatial.patchFloor({ projectId, floorId: patch.floorId, body: patch.body });
       if (!result.ok) throw result.error;
       if (queue.get(patch.floorId) === patch) queue.delete(patch.floorId);
     } catch (error) {
-      failure ??= error;
+      const dropped = foreign ? user !== '' : !isTransient(error) && readWireError(error)?.status !== 401;
+      if (!dropped) failure ??= error;
+      else if (queue.get(patch.floorId) === patch) {
+        queue.delete(patch.floorId);
+        onDropped(patch);
+      }
     }
   }
   if (failure !== null) throw failure;
@@ -66,7 +91,11 @@ export const worstSaveState = (a: AutosaveState, b: AutosaveState): AutosaveStat
  * NO-1181: the floor PATCHes waiting to be sent, on the shared autosave engine (retry, offline). They count as unsaved
  * until the server takes them, so a save with nothing else to write still sends them.
  */
-export function useFloorPatches(projectId: string, client: ApiClient | undefined) {
+export function useFloorPatches(
+  projectId: string,
+  client: ApiClient | undefined,
+  onDropped: MutableRefObject<(patch: FloorPatch) => void>,
+) {
   const clientRef = useRef(client);
   clientRef.current = client;
   const { engine, queue } = useMemo(() => {
@@ -75,12 +104,11 @@ export function useFloorPatches(projectId: string, client: ApiClient | undefined
       queue: waiting,
       engine: createAutosave<true>({
         getChanges: () => (waiting.size > 0 ? true : undefined),
-        // Same rule as the layer saver: any 5xx may go away on its own.
-        isTransientError: (error) => isTransientAutosaveError(error) || (readWireError(error)?.status ?? 0) >= 500,
-        save: () => sendFloorPatches(clientRef.current, projectId, waiting),
+        isTransientError: isTransient,
+        save: () => sendFloorPatches(clientRef.current, projectId, waiting, (patch) => onDropped.current(patch)),
       }),
     };
-  }, [projectId]);
+  }, [onDropped, projectId]);
   const state = useSyncExternalStore(engine.subscribe, engine.getState, engine.getState);
 
   useEffect(
