@@ -40,7 +40,6 @@ import type {
   Wall,
 } from '@/domain/spatial/types';
 import { degrees, degreesToRadians, millimetres, millimetresToMetres } from '@/domain/units/types';
-import { isGlassWall } from '@/domain/walls/glass';
 import { isParapetWall } from '@/domain/walls/parapet';
 import { FURNITURE_KIND_LABELS, WALL_KIND_LABELS } from '@/lib/commands/business/shared';
 import { applyBuildx } from '@/pascal-page/realism/buildx';
@@ -66,7 +65,7 @@ import {
 import { bodyOfPascalId, BUILDING_NODE_ID, SITE_NODE_ID, toPascalId } from './ids';
 import { expandKitchenRuns, isKitchenRunHost, KITCHEN_RUN_ID_PREFIX } from './kitchenRuns';
 import { libRoles2Apply, libRoles2LampOf } from './libraryRoles2';
-import { loggiaOpenSpansOf } from './loggiaRailing';
+import { isLoggiaRailing, isPorchAtGrade, loggiaOpenSpansOf } from './loggiaRailing';
 import { isAutoFaced, orientDetectedFurniture } from './orientDetected';
 import { roofNodesOf } from './roofs';
 import { insideOutline, swingDirectionOf } from './swingDirection';
@@ -490,35 +489,6 @@ const wallSidesOf = (
   return { frontSide: front ? 'interior' : 'exterior', backSide: back ? 'interior' : 'exterior' };
 };
 
-/**
- * Lan can lô gia: tường bao thẳng, không ô mở, một phía là phòng `loggia`, phía kia ngoài căn (không
- * phòng nào). Dò như `wallSidesOf`. Người dùng đã chọn tường kính thì giữ tường kính cao đủ tầng.
- */
-export const isLoggiaRailing = (
-  wall: Wall,
-  rooms: readonly Room[],
-  hasOpenings: boolean,
-  parapetToo = false,
-): boolean => {
-  if ((wall.kind !== 'envelope' && !(parapetToo && isParapetWall(wall))) || hasOpenings || wall.curveOffsetMm || isGlassWall(wall))
-    return false;
-  const { start, end } = wall.centreline;
-  const length = Math.hypot(end.x - start.x, end.y - start.y);
-  if (!(length > 0)) return false;
-  const normal = { x: -(end.y - start.y) / length, y: (end.x - start.x) / length };
-  const reach = wall.thicknessMm / 2 + 80;
-  const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
-  const roomsAt = (sign: number): Room[] => {
-    const p = { x: mid.x + normal.x * reach * sign, y: mid.y + normal.y * reach * sign };
-    return rooms.filter((r) => r.levelId === wall.levelId && insideOutline(p, r.outline));
-  };
-  const [front, back] = [roomsAt(1), roomsAt(-1)];
-  const loggia = (side: Room[]): boolean => side.some((r) => r.usage === 'loggia');
-  return (loggia(front) && back.length === 0) || (loggia(back) && front.length === 0);
-};
-
-/** Sàn cao hơn mặt đất chưa tới mức này (mm) thì mép hiên chỉ là bậc thềm, không phải chỗ ngã. */
-const GRADE_DROP_MM = 1000;
 /** Bề dày tấm lan can ở mép không có tường để lấy số. */
 const OPEN_RAILING_THICKNESS_MM = 100;
 
@@ -1582,11 +1552,6 @@ export const toPascalScene = (
   /* Mép lô gia máy chủ cố ý để hở (không có tường): cùng kiểu lan can với tường bao lô gia ở trên. Ô thông tầng trên tầng
      thấp nhất không có sàn (`openVoidFloors`): mép hở nào cũng có lan can, kể cả mép giáp lối đi. */
   const lowestMm = Math.min(...graph.levels.map((level) => level.elevationMm));
-  /* Hiên tầng trệt bước thẳng ra sân: không có gì để ngã nên không dựng lan can, trừ khi hồ sơ ghi loại lan can.
-     shortcut: một mặt bằng không có mái có thể là căn hộ trên cao nên vẫn giữ lan can; cần đúng hơn thì hồ sơ phải ghi loại nhà. */
-  const isHouse = graph.levels.length > 1 || (graph.roofs ?? []).length > 0;
-  const atGrade = (levelId: string): boolean =>
-    isHouse && exteriorOf(style).railing === null && graph.levels.some((level) => level.id === levelId && level.elevationMm < GRADE_DROP_MM);
   for (const room of builtRooms) {
     const levelNodeId = levelNodeIdOf.get(room.levelId);
     const levelHeightMm = levelHeightMmOf.get(room.levelId);
@@ -1600,7 +1565,7 @@ export const toPascalScene = (
         addArcade(edge, levelNodeId, levelHeightMm);
         continue;
       }
-      if (!isVoid && atGrade(room.levelId)) continue;
+      if (!isVoid && exteriorOf(style).railing === null && isPorchAtGrade(room, graph)) continue;
       addRailing(
         {
           anchor: `${room.id}-${key}`,

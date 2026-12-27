@@ -7,9 +7,9 @@ import { createSampleBuilding } from '@/domain/spatial/__fixtures__/sampleBuildi
 import type { Room, SpatialGraph, Wall } from '@/domain/spatial/types';
 
 import { styleWithDocumentLook } from '../documentLook';
-import { loggiaOpenSpansOf } from '../loggiaRailing';
+import { isLoggiaRailing, loggiaOpenSpansOf } from '../loggiaRailing';
 import { sceneStyleOf } from '../sceneStyles';
-import { isLoggiaRailing, toPascalScene } from '../toPascal';
+import { toPascalScene } from '../toPascal';
 
 type Xy = readonly [number, number];
 

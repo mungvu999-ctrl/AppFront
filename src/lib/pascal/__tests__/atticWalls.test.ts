@@ -200,8 +200,10 @@ describe('tường rào, tường lan can thấp', () => {
 
   it('mép lô gia đã có tường lan can thấp thì không đặt thêm lan can trùng lên', () => {
     const loggia = { ...roomOf('R-ROOM0000012', LEVEL, 'loggia'), outline: [{ x: 0, y: -1500 }, { x: 4000, y: -1500 }, { x: 4000, y: -100 }, { x: 0, y: -100 }] };
+    // Sàn cao 3 m: hiên sát đất của nhà nhiều tầng không dựng lan can (DIEU-TRA-2712).
+    const raised = (graph: SpatialGraph): SpatialGraph => ({ ...graph, levels: graph.levels.map((level) => ({ ...level, elevationMm: level.elevationMm + 3000 })) }) as SpatialGraph;
     const rails = (walls: readonly Wall[]) =>
-      Object.keys(toPascalScene(graphOf([], { rooms: [loggia], walls })).scene.nodes).filter((id) => /railing/i.test(id)).length;
+      Object.keys(toPascalScene(raised(graphOf([], { rooms: [loggia], walls }))).scene.nodes).filter((id) => /railing/i.test(id)).length;
     const edge = wallOf(PARAPET, [0, -1500], [4000, -1500], low);
     expect(rails([])).toBe(3);
     expect(rails([edge])).toBe(2);
