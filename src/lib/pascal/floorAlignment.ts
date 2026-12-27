@@ -53,12 +53,14 @@ export const stackShiftsOf = (
  * Các tầng nhà thật. Dòng mặt cắt cũng là một `level` trống ở cao độ 0, xếp sau tầng trên cùng: tính nó là tầng thì thang
  * tầng 1 nối vào nó thay vì tầng 2. Hai tầng nhà không chồng khoảng không của nhau, nên tầng trống có quá nửa chiều cao
  * nằm trong các tầng có nội dung (cộng lại) thì bị bỏ (nửa: chừa sai số cao độ của tầng chưa có bản vẽ).
+ * Nền nâng cao thì phần chồng ít hơn, nên tầng trống xếp sau mà không cao hơn một tầng có nội dung cũng bị bỏ.
  */
 export const storeysOf = (graph: SpatialGraph): SpatialGraph['levels'] => {
   const filled = new Set<string>([...graph.walls, ...graph.rooms, ...graph.furniture].map((item) => item.levelId));
   const drawn = graph.levels.filter((level) => filled.has(level.id));
-  return graph.levels.filter(({ id, elevationMm: base, heightMm }) =>
-    filled.has(id) || drawn.reduce((sum, d) => sum + Math.max(0, Math.min(base + heightMm, d.elevationMm + d.heightMm) - Math.max(base, d.elevationMm)), 0) <= heightMm / 2);
+  return graph.levels.filter(({ id, order, elevationMm: base, heightMm }) =>
+    filled.has(id) || (!drawn.some((d) => d.order < order && d.elevationMm >= base) &&
+    drawn.reduce((sum, d) => sum + Math.max(0, Math.min(base + heightMm, d.elevationMm + d.heightMm) - Math.max(base, d.elevationMm)), 0) <= heightMm / 2));
 };
 
 const isIdentity = ({ rotationDeg, translationMm }: FloorTransform): boolean =>

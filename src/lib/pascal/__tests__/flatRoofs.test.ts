@@ -87,9 +87,10 @@ describe('mái bằng của tum', () => {
     expect(slabsOf(toPascalScene(house()).scene)).toEqual([[-150, 4150, -150, 3150, 3300]]);
   });
 
-  it('bộ hồ sơ có tờ mặt cắt (dòng tầng trống ở cao độ 0, xếp cuối): tum vẫn có mái', () => {
-    const base = house();
-    const section = { ...base.levels[0]!, id: 'L-SECTION001', order: 9 } as SpatialGraph['levels'][number];
+  it.each([0, 1800])('bộ hồ sơ có tờ mặt cắt (dòng tầng trống ở cao độ 0, xếp cuối), nền nhà ở +%i: tum vẫn có mái', (raise) => {
+    const flat = house();
+    const base = { ...flat, levels: flat.levels.map((level) => ({ ...level, elevationMm: level.elevationMm + raise })) } as SpatialGraph;
+    const section = { ...base.levels[0]!, id: 'L-SECTION001', order: 9, elevationMm: 0, heightMm: 3000 } as SpatialGraph['levels'][number];
     expect(slabsOf(toPascalScene({ ...base, levels: [...base.levels, section] }).scene)).toEqual(slabsOf(toPascalScene(base).scene));
   });
 

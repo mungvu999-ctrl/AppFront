@@ -1565,7 +1565,7 @@ export const toPascalScene = (
         addArcade(edge, levelNodeId, levelHeightMm);
         continue;
       }
-      if (!isVoid && exteriorOf(style).railing === null && isPorchAtGrade(room, graph)) continue;
+      if (!isVoid && exteriorOf(style).railing === null && isPorchAtGrade(room, { ...graph, levels: levelsUp })) continue;
       addRailing(
         {
           anchor: `${room.id}-${key}`,
