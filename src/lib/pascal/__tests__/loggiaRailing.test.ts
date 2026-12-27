@@ -3,12 +3,13 @@
 import { describe, expect, it } from 'vitest';
 
 import type { DocumentLook } from '@/api/schemas/documentLook';
-import type { Room, Wall } from '@/domain/spatial/types';
+import { createSampleBuilding } from '@/domain/spatial/__fixtures__/sampleBuilding';
+import type { Room, SpatialGraph, Wall } from '@/domain/spatial/types';
 
 import { styleWithDocumentLook } from '../documentLook';
 import { loggiaOpenSpansOf } from '../loggiaRailing';
 import { sceneStyleOf } from '../sceneStyles';
-import { isLoggiaRailing } from '../toPascal';
+import { isLoggiaRailing, toPascalScene } from '../toPascal';
 
 type Xy = readonly [number, number];
 
@@ -89,5 +90,30 @@ describe('tường lan can thấp theo loại lan can hồ sơ ghi', () => {
     const base = sceneStyleOf(undefined);
     expect(styleWithDocumentLook(base, { railing: 'glass' } as DocumentLook).exterior?.railingRead).toBe(true);
     expect(styleWithDocumentLook(base, {} as DocumentLook).exterior?.railingRead).toBe(false);
+  });
+});
+
+describe('hiên hở ở tầng trệt', () => {
+  /** Hiên 4 × 2 m không tường ở mỗi tầng, các tầng cao `elevations` mm. */
+  const railsOf = (elevations: readonly number[], roofs: SpatialGraph['roofs'] = []): string[] => {
+    const sample = createSampleBuilding();
+    const levels = elevations.map((elevationMm, i) => ({ ...sample.levels[i]!, elevationMm }));
+    const porch = (levelId: string, i: number) => ({ ...box('loggia', 0, 0, 4000, 2000), id: `R-HIEN00000${i}`, levelId, name: 'Hiên', wallIds: [] }) as unknown as Room;
+    const graph = { ...sample, levels, rooms: levels.map((level, i) => porch(level.id, i)), walls: [], openings: [], furniture: [], roofs } as SpatialGraph;
+    const { nodes } = toPascalScene(graph).scene;
+    const lowest = Object.values(nodes).filter((node) => node.id.includes('DRESS-railing-')).map((node) => String(node.parentId).slice('level_'.length));
+    return levels.filter((level) => lowest.includes(level.id)).map((level) => String(level.elevationMm));
+  };
+  const ROOF = [{ id: 'RF-ROOF000001', levelId: 'L-LEVEL000001', nodes: [] }] as unknown as SpatialGraph['roofs'];
+
+  it.each([
+    ['nhà hai tầng: trệt không, tầng trên có', [0, 3300], [], ['3300']],
+    ['trệt kê bậc thềm 450 mm: vẫn không', [450, 3750], [], ['3750']],
+    ['có tầng hầm: hầm và trệt đều không', [-3000, 0, 3300], [], ['3300']],
+    ['sàn thấp nhất cao hẳn trên đất (nhà sàn): có', [2200, 5500], [], ['2200', '5500']],
+    ['nhà một tầng có mái: không', [0], ROOF, []],
+    ['một mặt bằng không mái (căn hộ): giữ', [0], [], ['0']],
+  ] as const)('%s', (_, elevations, roofs, expected) => {
+    expect(railsOf(elevations, roofs)).toEqual(expected);
   });
 });

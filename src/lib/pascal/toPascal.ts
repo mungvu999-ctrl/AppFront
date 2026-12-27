@@ -517,6 +517,8 @@ export const isLoggiaRailing = (
   return (loggia(front) && back.length === 0) || (loggia(back) && front.length === 0);
 };
 
+/** Sàn cao hơn mặt đất chưa tới mức này (mm) thì mép hiên chỉ là bậc thềm, không phải chỗ ngã. */
+const GRADE_DROP_MM = 1000;
 /** Bề dày tấm lan can ở mép không có tường để lấy số. */
 const OPEN_RAILING_THICKNESS_MM = 100;
 
@@ -1580,6 +1582,11 @@ export const toPascalScene = (
   /* Mép lô gia máy chủ cố ý để hở (không có tường): cùng kiểu lan can với tường bao lô gia ở trên. Ô thông tầng trên tầng
      thấp nhất không có sàn (`openVoidFloors`): mép hở nào cũng có lan can, kể cả mép giáp lối đi. */
   const lowestMm = Math.min(...graph.levels.map((level) => level.elevationMm));
+  /* Hiên tầng trệt bước thẳng ra sân: không có gì để ngã nên không dựng lan can, trừ khi hồ sơ ghi loại lan can.
+     shortcut: một mặt bằng không có mái có thể là căn hộ trên cao nên vẫn giữ lan can; cần đúng hơn thì hồ sơ phải ghi loại nhà. */
+  const isHouse = graph.levels.length > 1 || (graph.roofs ?? []).length > 0;
+  const atGrade = (levelId: string): boolean =>
+    isHouse && exteriorOf(style).railing === null && graph.levels.some((level) => level.id === levelId && level.elevationMm < GRADE_DROP_MM);
   for (const room of builtRooms) {
     const levelNodeId = levelNodeIdOf.get(room.levelId);
     const levelHeightMm = levelHeightMmOf.get(room.levelId);
@@ -1593,6 +1600,7 @@ export const toPascalScene = (
         addArcade(edge, levelNodeId, levelHeightMm);
         continue;
       }
+      if (!isVoid && atGrade(room.levelId)) continue;
       addRailing(
         {
           anchor: `${room.id}-${key}`,
