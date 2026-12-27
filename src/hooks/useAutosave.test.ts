@@ -14,12 +14,14 @@ import { commit, replaceFloorLayer } from '@/store/commit';
 
 import {
   __resetFloorLayerSavers,
-  FLOOR_LAYER_SAVED_CHANNEL,
+  DEPARTED_SAVE_FAILED,
   flushAutosaves,
   useAutosave,
   useAutosaveFlush,
   useFloorLayerAutosave,
 } from './useAutosave';
+import { FLOOR_LAYER_SAVED_CHANNEL } from './floorLayerPeers';
+import { appNotificationBus } from './useNotifications';
 
 const setSpatial = (value: ReturnType<typeof normalizeSpatial> | null): void => {
   /* eslint-disable-next-line local/no-direct-set -- dựng cảnh giữa hai lần
@@ -476,6 +478,73 @@ describe('useFloorLayerAutosave', () => {
     // Kho đã là dự án khác: lượt lưu của dự án cũ không chạm nó.
     expect(useStore.getState().spatialProjectId).toBe('project-2');
     expect(useStore.getState().floorMeta[FLOOR_A]).toEqual({ revision: 0 });
+  });
+
+  /** Sửa tầng A rồi sang dự án khác, mọi lượt PUT bị từ chối bằng `status`. */
+  const leaveWhileFailing = async (status: 403 | 500) => {
+    const { client, writeLayer } = spyClient();
+    const code = status === 500 ? 'INTERNAL' : 'FORBIDDEN';
+
+    writeLayer.mockResolvedValue({
+      error: { code, kind: 'http', raw: { code }, requestId: 'r-1', retryable: status === 500, status },
+      ok: false,
+    });
+    loadSample();
+    const { rerender } = renderHook(
+      ({ projectId }) => useFloorLayerAutosave({ apiClient: client, floorId: FLOOR_A, projectId }),
+      { initialProps: { projectId: PROJECT } },
+    );
+
+    await tick();
+    act(() => editFloor(FLOOR_A));
+    act(() => loadSample('project-2'));
+    rerender({ projectId: 'project-2' });
+    await tick();
+
+    return { writeLayer };
+  };
+
+  const leavePage = (): boolean => {
+    const event = new Event('beforeunload', { cancelable: true });
+
+    window.dispatchEvent(event);
+
+    return event.defaultPrevented;
+  };
+
+  it('rời dự án mà lượt gửi cuối hỏng tạm → vẫn cảnh báo rời trang, thử lại tới khi gửi được', async () => {
+    const { writeLayer } = await leaveWhileFailing(500);
+
+    expect(writeLayer).toHaveBeenCalledTimes(1);
+    expect(leavePage()).toBe(true);
+
+    writeLayer.mockClear();
+    writeLayer.mockResolvedValue({ data: { layer: undefined, revision: 1 }, ok: true } as never);
+    await tick(RETRY_SCHEDULE_MS[0]);
+
+    expect(writeLayer).toHaveBeenCalledTimes(1);
+    expect(writeLayer.mock.calls[0]?.[0]).toMatchObject({ floorId: FLOOR_A, projectId: PROJECT });
+    expect(leavePage()).toBe(false);
+    expect(useStore.getState().floorMeta[FLOOR_A]).toEqual({ revision: 0 });
+  });
+
+  it('rời dự án mà lượt gửi cuối hỏng hẳn → báo người dùng, không bỏ sửa trong im lặng', async () => {
+    const publish = vi.spyOn(appNotificationBus, 'publish');
+
+    await leaveWhileFailing(403);
+
+    expect(publish).toHaveBeenCalledWith(expect.objectContaining({ title: DEPARTED_SAVE_FAILED }));
+    expect(leavePage()).toBe(false);
+  });
+
+  it('rời dự án, đang chờ thử lại thì người khác đăng nhập → không gửi sửa của người cũ', async () => {
+    const { writeLayer } = await leaveWhileFailing(500);
+
+    writeLayer.mockClear();
+    signIn('user-b');
+    await tick(RETRY_SCHEDULE_MS[0]);
+
+    expect(writeLayer).not.toHaveBeenCalled();
   });
 
   it('another user → the old saver is disposed without a PUT', async () => {

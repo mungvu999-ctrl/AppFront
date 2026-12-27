@@ -12,6 +12,8 @@ import { queryClient } from '@/lib/query/queryClient';
 
 import { createAutosave, isTransientAutosaveError, type Autosave, type AutosaveEngine } from '../lib/autosave/createAutosave';
 import { formatClockTime } from '../lib/format/datetime';
+import { announceSaved, closePeerChannel, notifyPeers, peer, peerListeners, type PeerSaved } from './floorLayerPeers';
+import { getPipes, pipes, type Pipes } from './floorLayerPipes';
 import { appNotificationBus } from './useNotifications';
 import type { RootState } from '../store';
 import { useStore } from '../store';
@@ -218,43 +220,6 @@ export function useAutosaveFlush(onSave: (data: RootState['spatial']) => Promise
 
 type SpatialClient = Pick<ApiClient, 'spatial'>;
 
-/**
- * Ống nặng nạp lười. File này nằm trong chunk vào (router nhập `flushAutosaves`), còn
- * `spatialLayerSave` kéo theo zod và schema — nhập tĩnh là +19 KiB gzip cho chunk vào.
- */
-const loadPipes = () =>
-  Promise.all([
-    import('@/lib/autosave/spatialLayerSave'),
-    import('@/store/commit'),
-    import('@/lib/query/invalidation'),
-  ]).then(([save, commitModule, invalidation]) => ({
-    applyInvalidation: invalidation.applyInvalidation,
-    changedDimensionLevelIds: save.changedDimensionLevelIds,
-    changedLevelIds: save.changedLevelIds,
-    classifyLayerSaveError: save.classifyLayerSaveError,
-    dimensionsOf: save.dimensionsOf,
-    createFloorLayerSaver: save.createFloorLayerSaver,
-    applyFloorLayerRead: commitModule.applyFloorLayerRead,
-    replaceFloorLayer: commitModule.replaceFloorLayer,
-    spatialLayerOf: save.spatialLayerOf,
-  }));
-
-type Pipes = Awaited<ReturnType<typeof loadPipes>>;
-
-let pipes: Pipes | null = null;
-let pipesLoading: Promise<Pipes> | null = null;
-
-const getPipes = (): Promise<Pipes> =>
-  pipes
-    ? Promise.resolve(pipes)
-    : (pipesLoading ??= loadPipes().then(
-        (loaded) => (pipes = loaded),
-        (error: unknown) => {
-          pipesLoading = null;
-          throw error;
-        },
-      ));
-
 interface SaverBook {
   readonly userId: string;
   readonly projectId: string;
@@ -262,6 +227,8 @@ interface SaverBook {
   readonly reloadErrors: Map<string, string>;
   readonly listeners: Set<() => void>;
   readonly stops: Array<() => void>;
+  /** Còn sửa chưa gửi, kể cả sửa xảy ra trước khi ống gắn. */
+  readonly hasPending: () => boolean;
   /**
    * Mốc so cho những sửa xảy ra trước khi ống nạp xong: đồ thị lúc mở sổ, dời theo mỗi lượt
    * nạp máy chủ (NO-359 — không thì lượt nạp ấy bị tính là sửa, sinh một PUT thừa).
@@ -282,43 +249,12 @@ let book: SaverBook | null = null;
 
 const RELOAD_FAILED = 'Không tải lại được tầng này. Thử lại sau.';
 const SAVE_UNAVAILABLE = 'Không lưu được thay đổi của tầng này.';
+/** Toast khi rời dự án mà lượt gửi phần sửa cuối của nó hỏng hẳn. */
+export const DEPARTED_SAVE_FAILED = 'Thay đổi cuối ở dự án vừa rời chưa lưu được. Mở lại dự án đó để kiểm tra.';
 /** Toast sau "Tải lại" ở dải xung đột: sửa cục bộ (vd. duyệt tường) đã bị bỏ — `vi.json` `floorLayerSave.reloadDiscarded`. */
 export const FLOOR_LAYER_RELOAD_DISCARDED = 'Đã tải lại bản mới nhất của tầng; các thay đổi chưa lưu đã bị bỏ.';
 /** Toast khi quay lại tab mà tầng đã được sửa ở nơi khác (U14): kho nạp bản mới, không đợi 409. */
 export const FLOOR_LAYER_UPDATED_ELSEWHERE = 'Tầng này vừa được sửa ở nơi khác. Đã cập nhật bản mới nhất.';
-
-/**
- * UX-43: tab lưu xong một tầng thì báo các tab khác cùng trình duyệt — tab cũ đọc bản mới ngay,
- * không đợi người dùng sửa rồi mới gặp 409 (focus/visibilitychange không phải lúc nào cũng có).
- */
-export const FLOOR_LAYER_SAVED_CHANNEL = 'floor-layer-saved';
-
-interface PeerSaved {
-  floorId?: string;
-  projectId?: string;
-}
-
-/** Một kênh cho cả tab, gửi và nghe chung: kênh không tự nhận tin của chính nó, nên tab không tự đọc lại. */
-let peerChannel: BroadcastChannel | null | undefined;
-const peerListeners = new Set<(saved: PeerSaved) => void>();
-
-const peer = (): BroadcastChannel | null => {
-  if (peerChannel === undefined) {
-    peerChannel = typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(FLOOR_LAYER_SAVED_CHANNEL);
-
-    if (peerChannel) {
-      peerChannel.onmessage = (event: MessageEvent<PeerSaved | null>) => {
-        peerListeners.forEach((listener) => listener(event.data ?? {}));
-      };
-    }
-  }
-
-  return peerChannel;
-};
-
-const announceSaved = (projectId: string, floorId: string): void => {
-  peer()?.postMessage({ floorId, projectId });
-};
 
 const bump = (target: SaverBook): void => {
   target.version += 1;
@@ -347,12 +283,21 @@ const attachSaver = (target: SaverBook, loaded: Pipes): void => {
 
   const { opened, projectId } = target;
   const owns = (): boolean => useStore.getState().spatialProjectId === projectId;
-  /** Kho của dự án này: kho sống khi còn sở hữu, không thì bản nhớ lúc rời. */
-  const source = (): Pick<RootState, 'spatial' | 'floorMeta'> | null => (owns() ? useStore.getState() : target.departed);
+  /** Kho của dự án này: bản nhớ lúc rời, chưa rời thì kho sống khi còn sở hữu. */
+  const source = (): Pick<RootState, 'spatial' | 'floorMeta'> | null => target.departed ?? (owns() ? useStore.getState() : null);
 
   target.saver = loaded.createFloorLayerSaver(projectId, {
     onSaved(floorId, result, { redirtied, scaleSent }) {
-      if (target.disposed || !owns()) {
+      if (target.disposed) {
+        return;
+      }
+
+      if (target !== book || !owns()) {
+        // Sổ đã rời: không chạm kho của dự án đang mở, chỉ báo để ai đang đọc tầng này nạp bản mới.
+        loaded.applyInvalidation(queryClient, 'persistSpatialLayer', { floorId, projectId });
+        announceSaved(projectId, floorId);
+        notifyPeers({ floorId, projectId });
+
         return;
       }
 
@@ -389,6 +334,10 @@ const attachSaver = (target: SaverBook, loaded: Pipes): void => {
     writeLayer: async (input) => (await spatialApiOf(target)).spatial.writeLayer(input),
   });
   target.saver.subscribe((unsavedFloorIds) => {
+    if (target !== book) {
+      return;
+    }
+
     useStore.getState().setUnsavedFloorIds(unsavedFloorIds);
     // UX-40: đã gửi hết thì dải mất mạng không còn thao tác nào chờ.
     if (unsavedFloorIds.length === 0) {
@@ -397,24 +346,63 @@ const attachSaver = (target: SaverBook, loaded: Pipes): void => {
     bump(target);
   });
 
-  const { spatial } = useStore.getState();
+  const spatial = source()?.spatial;
 
-  if (opened && spatial && opened !== spatial && owns()) {
+  if (opened && spatial && opened !== spatial) {
     markChanged(target, loaded.changedLevelIds(opened, spatial), loaded.changedDimensionLevelIds(opened, spatial));
   }
 };
 
-const closeBook = (target: SaverBook, flush: boolean): void => {
-  if (flush) {
-    void target.saver?.flush().catch(() => undefined);
-  }
+/** Sổ đã rời mà lượt xả cuối chưa xong — còn thử lại và còn canh lúc rời trang. */
+const departing = new Set<SaverBook>();
 
+const disposeBook = (target: SaverBook): void => {
   target.disposed = true;
   target.saver?.dispose();
   target.stops.forEach((stop) => stop());
   mountedAutosaves.delete(target.engine);
-  useStore.getState().setUnsavedFloorIds([]);
+  departing.delete(target);
+};
+
+const isSameUser = (target: SaverBook): boolean => (getSessionSnapshot().user?.id ?? '') === target.userId;
+
+/**
+ * Đóng sổ đang sống. `flush`: engine của nó gửi nốt và thử lại theo lịch thường; chỉ huỷ sổ khi đã
+ * gửi hết, hay khi hỏng hẳn — lúc ấy báo người dùng, không bỏ sửa trong im lặng.
+ */
+const closeBook = (target: SaverBook, flush: boolean): void => {
+  const state = useStore.getState();
+
+  if (state.spatialProjectId === target.projectId) {
+    target.departed ??= { floorMeta: state.floorMeta, spatial: state.spatial };
+  }
+
+  book = null;
+  state.setUnsavedFloorIds([]);
   clearPendingEdits();
+
+  if (!flush) {
+    disposeBook(target);
+    return;
+  }
+
+  const settle = (): void => {
+    const failed = target.engine.getState() === 'failed';
+
+    if (target.disposed || (!failed && (target.engine.getState() !== 'saved' || target.hasPending()))) {
+      return;
+    }
+
+    disposeBook(target);
+
+    if (failed && isSameUser(target)) {
+      appNotificationBus.publish({ description: '', title: DEPARTED_SAVE_FAILED, type: 'floor-layer-departed' });
+    }
+  };
+
+  departing.add(target);
+  target.stops.push(target.engine.subscribe(settle));
+  void target.engine.saveNow().then(settle);
 };
 
 /** Saver của cặp `userId:projectId` hiện tại; đổi khoá thì đóng saver cũ (cùng người: xả trước). */
@@ -431,13 +419,14 @@ function openBook(projectId: string): SaverBook {
 
   const opened = useStore.getState().spatial;
   /** Ống chưa gắn mà kho đã khác lúc mở sổ: có sửa chờ, dù saver chưa biết. */
-  const pendingBeforeAttach = (): boolean => created.saver === null && useStore.getState().spatial !== created.opened;
+  const pendingBeforeAttach = (): boolean =>
+    created.saver === null && (created.departed ?? useStore.getState()).spatial !== created.opened;
   const created: SaverBook = {
     api: null,
     departed: null,
     disposed: false,
     engine: createAutosave<true>({
-      getChanges: () => (created.saver?.hasDirty() || pendingBeforeAttach() ? true : undefined),
+      getChanges: () => (created.hasPending() ? true : undefined),
       // Cùng luật với saver: lỗi saver giữ thân để gửi lại (mọi 5xx, `aborted`) thì engine cũng hẹn
       // lại, không thì chấm đỏ đứng im tới lượt sửa sau dù thân đang chờ.
       isTransientError: (error) =>
@@ -445,6 +434,11 @@ function openBook(projectId: string): SaverBook {
       // Nit-1: `import()` của ống hỏng thì lượt lưu ném (engine thử lại, rồi "Lưu thất bại"),
       // và mỗi lượt sau nạp lại ống — không im lặng bỏ sửa.
       save: async () => {
+        // Sổ đã rời thử lại sau khi người khác đăng nhập: không gửi sửa của người cũ bằng phiên mới.
+        if (created !== book && !isSameUser(created)) {
+          throw new Error(SAVE_UNAVAILABLE);
+        }
+
         if (created.saver === null) {
           attachSaver(created, await getPipes());
         }
@@ -452,6 +446,7 @@ function openBook(projectId: string): SaverBook {
         await created.saver?.flush();
       },
     }),
+    hasPending: () => created.saver?.hasDirty() === true || pendingBeforeAttach(),
     listeners: new Set(),
     opened,
     projectId,
@@ -465,6 +460,10 @@ function openBook(projectId: string): SaverBook {
   mountedAutosaves.add(created.engine);
   created.stops.push(
     useStore.subscribe((state, previous) => {
+      if (created !== book) {
+        return;
+      }
+
       if (state.spatialProjectId === projectId) {
         created.departed = null;
       } else if (previous.spatialProjectId === projectId) {
@@ -506,8 +505,9 @@ function openBook(projectId: string): SaverBook {
       // Tầng bị khối `reload` không bao giờ lưu được nữa, và dải báo đã nói tải lại là bỏ sửa — hộp
       // hỏi rời trang của trình duyệt cho nó chỉ chặn F5/"Tải lại" (U15).
       hasUnsavedChanges: () =>
-        useStore.getState().unsavedFloorIds.some((id) => created.saver?.getBlock(id)?.kind !== 'reload') ||
-        pendingBeforeAttach(),
+        created === book
+          ? useStore.getState().unsavedFloorIds.some((id) => created.saver?.getBlock(id)?.kind !== 'reload') || pendingBeforeAttach()
+          : created.hasPending(),
       sendBeacon: () => void created.engine.saveNow().catch(() => undefined), // SAV-001: PUT lớp là `keepalive`
     }),
   );
@@ -528,12 +528,11 @@ function openBook(projectId: string): SaverBook {
 
 /** Đóng saver đang sống, không xả — chỉ cho `beforeEach` của test. */
 export function __resetFloorLayerSavers(): void {
-  peerChannel?.close();
-  peerChannel = undefined;
+  closePeerChannel();
   if (book) {
     closeBook(book, false);
-    book = null;
   }
+  departing.forEach(disposeBook);
 }
 
 export interface FloorLayerSaveConfirm {
@@ -612,7 +611,12 @@ export function useFloorLayerAutosave({
       return floorId !== undefined && engine.getState() === 'failed' && unsaved.length > 0 && !unsaved.includes(floorId);
     };
 
-    return { ...engine, getState: () => (foreignFailure() ? 'saved' : engine.getState()) };
+    return {
+      ...engine,
+      getState: () => (foreignFailure() ? 'saved' : engine.getState()),
+      // Sổ đã rời vẫn chạy engine để gửi nốt: vẽ lại màn cũ lúc ấy là mở lại sổ cũ, đóng sổ mới.
+      subscribe: (listener) => engine.subscribe((state) => current === book && listener(state)),
+    };
   }, [current, floorId]);
 
   const label = useEngineLabel(autosave);
@@ -623,7 +627,7 @@ export function useFloorLayerAutosave({
       const [loaded, api] = await Promise.all([getPipes(), spatialApiOf(current)]);
       const read = await api.spatial.readLayer({ floorId: target, projectId: current.projectId });
 
-      if (current.disposed) {
+      if (current !== book) {
         return;
       }
 
@@ -663,7 +667,7 @@ export function useFloorLayerAutosave({
       const state = useStore.getState();
 
       return (
-        current.disposed ||
+        current !== book ||
         state.spatialProjectId !== current.projectId ||
         state.unsavedFloorIds.includes(floorId) ||
         state.floorMeta[floorId]?.revision !== revision

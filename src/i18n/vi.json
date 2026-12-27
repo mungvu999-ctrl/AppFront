@@ -81,6 +81,7 @@
     "unknown": "Không lưu được thay đổi của tầng này.",
     "reloadFailed": "Không tải lại được tầng này. Thử lại sau.",
     "reloadDiscarded": "Đã tải lại bản mới nhất của tầng; các thay đổi chưa lưu đã bị bỏ.",
+    "departedFailed": "Thay đổi cuối ở dự án vừa rời chưa lưu được. Mở lại dự án đó để kiểm tra.",
     "scaleRedirtied": "Tỷ lệ tầng này vừa đổi trong lúc bạn sửa. Tải lại để sửa trên số đo mới."
   },
   "provisionalScale": {
