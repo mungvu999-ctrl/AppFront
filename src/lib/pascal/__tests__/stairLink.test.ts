@@ -106,8 +106,10 @@ describe('thang nối tầng (STAIR-U)', () => {
     expect(scene.nodes[`stair_${upper.id}`]?.visible).toBe(false);
   });
 
-  it.each([0, 450])('dòng mặt cắt và tầng trệt trống ở cao độ 0 không chen vào giữa hai tầng nhà, nền tầng 1 ở +%i', (base) => {
+  it.each([0, 450, 'giữa tờ'] as const)('dòng mặt cắt và tầng trệt trống ở cao độ 0 không chen vào giữa hai tầng nhà, nền tầng 1 ở %s', (at) => {
     const { graph, lower } = twoStoreys();
+    // 'giữa tờ': có hầm, sàn tầng trên rơi đúng giữa tờ mặt cắt cao 3 m nên mỗi tầng chỉ phủ một nửa tờ.
+    const base = at === 'giữa tờ' ? 1500 - graph.levels[1]!.elevationMm : at;
     const house = { ...graph, levels: graph.levels.map((level) => ({ ...level, elevationMm: level.elevationMm + base })) } as SpatialGraph;
     const extra = (id: string, order: number) => ({ ...graph.levels[0]!, id, order, elevationMm: 0, heightMm: 3000 }) as SpatialGraph['levels'][number];
     const withSection = { ...house, levels: [extra('L-EMPTY00001', -1), ...house.levels, extra('L-SECTION001', 9)] };

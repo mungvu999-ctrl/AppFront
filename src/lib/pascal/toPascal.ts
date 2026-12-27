@@ -1551,7 +1551,7 @@ export const toPascalScene = (
 
   /* Mép lô gia máy chủ cố ý để hở (không có tường): cùng kiểu lan can với tường bao lô gia ở trên. Ô thông tầng trên tầng
      thấp nhất không có sàn (`openVoidFloors`): mép hở nào cũng có lan can, kể cả mép giáp lối đi. */
-  const lowestMm = Math.min(...graph.levels.map((level) => level.elevationMm));
+  const lowestMm = levelsUp[0]?.elevationMm ?? 0;
   for (const room of builtRooms) {
     const levelNodeId = levelNodeIdOf.get(room.levelId);
     const levelHeightMm = levelHeightMmOf.get(room.levelId);
