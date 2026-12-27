@@ -13,6 +13,8 @@ import { formatNumber } from '@/lib/format/number';
 import type { DrawingSetBatchIssue } from '@/lib/upload/drawingSetUpload';
 import { PICKER_UPLOAD_EXTENSIONS, readExtension, type UploadRejection } from '@/lib/upload/validate';
 
+import { typeMismatchText } from '../typeMismatchText';
+
 const count = (value: number): string => formatNumber(value, { fractionDigits: 0 });
 
 /** Điều người duyệt cần làm tiếp sau một lỗi: `disabled` = ẩn mọi thao tác; `stale` = đã tải lại bản mới. */
@@ -131,7 +133,7 @@ export function rejectionSentence(fileName: string, reason: UploadRejection): st
     case 'empty':
       return `${fileName}: tệp rỗng (0 B). Hãy bỏ tệp này hoặc chọn tệp khác.`;
     case 'typeMismatch':
-      return `${fileName}: nội dung không phải ảnh PNG hay JPEG thật dù đuôi là ${reason.extension}. Hãy bỏ tệp này.`;
+      return `${fileName}: ${typeMismatchText(reason)}.${reason.actual === undefined ? ' Hãy bỏ tệp này.' : ''}`;
   }
 }
 
