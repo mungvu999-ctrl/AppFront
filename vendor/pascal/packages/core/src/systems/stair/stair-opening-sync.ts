@@ -35,7 +35,7 @@ type AxisAlignedRect = {
 const CURVED_STAIR_SLAB_OPENING_RATIO = 0.8
 const STRAIGHT_STAIR_TARGET_THRESHOLD_MIN = 0.35
 const STAIR_SLAB_OPENING_TIGHTENING = 0
-/** Clear height (m) a walker needs below the surface; less than this anywhere before the last flight opens the whole well. */
+/** Clear height (m) a walker needs below the floor the stair reaches; less than this anywhere before the last flight opens the whole well. */
 export const STAIR_WELL_HEADROOM = 2.1
 
 function clamp(value: number, min: number, max: number) {
@@ -461,6 +461,7 @@ function getSpiralOpeningPolygon(stair: StairNode, offset: number = 0): Point2D[
 /**
  * A turning stair passes under the surface twice: its earlier flight and its landings lie beside the last
  * flight, so opening only the last flight leaves a floor at chest height above the landing.
+ * Measured to the stair's own top, not to each surface, so the slab and the ceiling below it always agree.
  * shortcut: opens the full well, not just the steps short of headroom; slice the first flight if a floor over its foot is ever wanted.
  */
 function needsWholeWell(layouts: StraightStairLayout[], targetElevation: number) {
@@ -471,7 +472,7 @@ function needsWholeWell(layouts: StraightStairLayout[], targetElevation: number)
     earlier.some(
       ({ transform }) => Math.abs(transform.rotation - last.transform.rotation) > 1e-6,
     ) &&
-    earlier.some(({ topElevation }) => targetElevation - topElevation < STAIR_WELL_HEADROOM)
+    earlier.some(({ topElevation }) => last.topElevation - topElevation < STAIR_WELL_HEADROOM - 1e-6)
   )
 }
 

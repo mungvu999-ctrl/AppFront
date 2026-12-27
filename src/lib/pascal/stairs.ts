@@ -53,10 +53,10 @@ const PAIR_MIN_SHORT_MM = 600;
 const NO_STAIR_USAGES: ReadonlySet<Room['usage']> = new Set(['bathroom', 'loggia']);
 
 /**
- * Chiếu nghỉ cách sàn trên ít hơn chừng này (m) thì Pascal cắt sàn hết ô thang (`STAIR_WELL_HEADROOM` của
- * `stair-opening-sync.ts`, 2,1 m tính tới mặt sàn dày 0,05). Bài kiểm chạy `syncAutoStairOpenings` giữ hai số khớp nhau.
+ * Chiếu nghỉ cách sàn trên ít hơn chừng này (m) thì Pascal cắt sàn và trần hết ô thang: chính là `STAIR_WELL_HEADROOM`
+ * của `stair-opening-sync.ts` (tệp này không được import vendor lúc chạy; bài kiểm giữ hai số bằng nhau).
  */
-const WELL_HEADROOM_M = 2.05;
+export const WELL_HEADROOM_M = 2.1;
 
 /** Cách nối một thang với tầng trên (`stairLinksOf`). */
 export interface StairLink {
@@ -303,7 +303,7 @@ export const stairWellOf = (
 ): Point[] | null => {
   const [first, landing, across] = segments;
   if (link?.to === undefined || first === undefined || landing === undefined || across === undefined) return null;
-  if (link.to.riseMm / 1000 - first.height >= WELL_HEADROOM_M) return null;
+  if (link.to.riseMm / 1000 - first.height >= WELL_HEADROOM_M - 1e-6) return null;
   const half = (across.attachmentSide === 'left' ? 1 : -1) * (first.width / 2);
   const far = first.length + landing.length;
   const [cos, sin] = [Math.cos(stair.rotation), Math.sin(stair.rotation)];
