@@ -106,13 +106,23 @@ describe('thang nối tầng (STAIR-U)', () => {
     expect(scene.nodes[`stair_${upper.id}`]?.visible).toBe(false);
   });
 
-  it('dòng mặt cắt và tầng trệt trống (cùng cao độ 0) không chen vào giữa hai tầng nhà', () => {
+  it.each([0, 450])('dòng mặt cắt và tầng trệt trống ở cao độ 0 không chen vào giữa hai tầng nhà, nền tầng 1 ở +%i', (base) => {
     const { graph, lower } = twoStoreys();
-    const extra = (id: string, order: number) => ({ ...graph.levels[0]!, id, order }) as SpatialGraph['levels'][number];
-    const withSection = { ...graph, levels: [extra('L-EMPTY00001', -1), ...graph.levels, extra('L-SECTION001', 9)] };
-    const [before, after] = [nodesOf(graph, lower.id), nodesOf(withSection, lower.id)];
+    const house = { ...graph, levels: graph.levels.map((level) => ({ ...level, elevationMm: level.elevationMm + base })) } as SpatialGraph;
+    const extra = (id: string, order: number) => ({ ...graph.levels[0]!, id, order, elevationMm: 0, heightMm: 3000 }) as SpatialGraph['levels'][number];
+    const withSection = { ...house, levels: [extra('L-EMPTY00001', -1), ...house.levels, extra('L-SECTION001', 9)] };
+    const [before, after] = [nodesOf(house, lower.id), nodesOf(withSection, lower.id)];
+    expect(before.stair.toLevelId).toBeTruthy();
     expect(after.stair).toEqual(before.stair);
     expect(after.segments).toEqual(before.segments);
+  });
+
+  it('tầng giữa chưa có bản vẽ vẫn là một tầng: thang không nhảy qua nó', () => {
+    const { graph, lower } = twoStoreys();
+    const [ground, upper] = [graph.levels[0]!, graph.levels[1]!];
+    const middle = { ...upper, id: 'L-MIDDLE0001', order: 1 } as typeof upper;
+    const levels = [ground, middle, { ...upper, order: 2, elevationMm: upper.elevationMm * 2 }] as SpatialGraph['levels'];
+    expect(nodesOf({ ...graph, levels }, lower.id).stair.toLevelId).toBe('level_L-MIDDLE0001');
   });
 
   it('đi về ra đúng hai món đồ gốc; dời node thì món đồ dời theo, cỡ hộp giữ nguyên', () => {

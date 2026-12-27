@@ -49,6 +49,18 @@ export const stackShiftsOf = (
   return covered;
 };
 
+/**
+ * Các tầng nhà thật. Dòng mặt cắt cũng là một `level` trống ở cao độ 0, xếp sau tầng trên cùng: tính nó là tầng thì thang
+ * tầng 1 nối vào nó thay vì tầng 2. Hai tầng nhà không chồng khoảng không của nhau, nên tầng trống có quá nửa chiều cao
+ * nằm trong một tầng có nội dung thì bị bỏ (nửa: chừa sai số cao độ của tầng chưa có bản vẽ).
+ */
+export const storeysOf = (graph: SpatialGraph): SpatialGraph['levels'] => {
+  const filled = new Set<string>([...graph.walls, ...graph.rooms, ...graph.furniture].map((item) => item.levelId));
+  const drawn = graph.levels.filter((level) => filled.has(level.id));
+  return graph.levels.filter(({ id, elevationMm: base, heightMm }) =>
+    filled.has(id) || !drawn.some((d) => Math.min(base + heightMm, d.elevationMm + d.heightMm) - Math.max(base, d.elevationMm) > heightMm / 2));
+};
+
 const isIdentity = ({ rotationDeg, translationMm }: FloorTransform): boolean =>
   rotationDeg === 0 && translationMm.x === 0 && translationMm.y === 0;
 
