@@ -176,6 +176,8 @@ export interface PascalWallNode extends PascalNodeCommon {
   readonly chairRail?: PascalWallTrim & { readonly offsetY: number };
   /** Phần thân tường bị mái cắt bỏ (`atticWalls.ts`): mỗi đa giác lồi là một mảng mặt dưới mái, hệ tầng (m). */
   readonly roofCut?: readonly (readonly PascalVec3[])[];
+  /** Tường ngoài hở dưới mái dốc được dựng cao tới mức này (m, hệ tầng) rồi mới cắt theo `roofCut`; `height` giữ nguyên. */
+  readonly roofTop?: number;
 }
 
 /**

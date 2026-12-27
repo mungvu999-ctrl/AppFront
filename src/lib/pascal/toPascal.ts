@@ -49,7 +49,7 @@ import { EXTERIOR_SKIRTING, isDetailsEnabled } from '@/pascal-page/realism/detai
 import { designAdditionsOf } from './designStyles';
 import { ARCADE_COLUMN_MM, ARCADE_END_GAP_MM, arcadeArchOf, arcadeBaysOf, isArcadePier, isArcadeWall } from './arcade';
 import { openTerraceCeilings } from './atticCeilings';
-import { cutAtticWalls } from './atticWalls';
+import { closeRoofGaps, cutAtticWalls } from './atticWalls';
 import { isVoidRoom, openVoidFloors } from './voidFloors';
 import { addCanopies } from './canopy';
 import { COLUMN_FOOT_M, columnNodeOf, lowerRailColumns } from './columns';
@@ -2274,6 +2274,7 @@ export const toPascalScene = (
   addFlatRoofs(nodes, style, adopt);
   openVoidFloors(nodes);
   dressFacade(nodes, style, groundLevelId && levelNodeIdOf.get(groundLevelId), adopt);
+  closeRoofGaps(nodes);
   applyBuildx(nodes); // M5 làn 3c — thử nghiệm `?buildx=trim|win` (mặc định không đổi gì)
 
   const generatedByRule: Record<string, number> = {};
