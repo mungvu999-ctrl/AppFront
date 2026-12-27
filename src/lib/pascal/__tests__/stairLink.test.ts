@@ -106,6 +106,15 @@ describe('thang nối tầng (STAIR-U)', () => {
     expect(scene.nodes[`stair_${upper.id}`]?.visible).toBe(false);
   });
 
+  it('dòng mặt cắt và tầng trệt trống (cùng cao độ 0) không chen vào giữa hai tầng nhà', () => {
+    const { graph, lower } = twoStoreys();
+    const extra = (id: string, order: number) => ({ ...graph.levels[0]!, id, order }) as SpatialGraph['levels'][number];
+    const withSection = { ...graph, levels: [extra('L-EMPTY00001', -1), ...graph.levels, extra('L-SECTION001', 9)] };
+    const [before, after] = [nodesOf(graph, lower.id), nodesOf(withSection, lower.id)];
+    expect(after.stair).toEqual(before.stair);
+    expect(after.segments).toEqual(before.segments);
+  });
+
   it('đi về ra đúng hai món đồ gốc; dời node thì món đồ dời theo, cỡ hộp giữ nguyên', () => {
     const { graph, lower, upper } = twoStoreys();
     const { scene, stair } = nodesOf(graph, lower.id);

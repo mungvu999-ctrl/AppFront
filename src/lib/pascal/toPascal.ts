@@ -93,7 +93,7 @@ import {
 } from './sceneDressing';
 import { exteriorOf, SCENE_STYLE_MATERIALS, sceneStyleOf, type SceneStyle } from './sceneStyles';
 import { facadeRoomsOf, railingFenceOf, windowLookOf, withLoggiaFacade, withStyleTrim } from './styleExterior';
-import { clearStairWell, isStrayStair, stairGuardSpansOf, stairLinksOf, stairNodesOf, stairWellOf, type StairWell } from './stairs';
+import { clearStairWell, isStrayStair, stairGuardSpansOf, stairLinksOf, stairNodesOf, stairWellOf, storeysOf, type StairWell } from './stairs';
 import { dressingOf, hostTopMm } from './sceneDressingRules';
 import { furnishEmptyRooms } from './sceneFurnish';
 import {
@@ -1322,7 +1322,8 @@ export const toPascalScene = (
   /* Tường trôi ngoài nhà: node vẫn có (thiếu = lượt lưu đọc thành xoá) nhưng ẩn, và không vào
      `builtWalls` để không ảnh hưởng bày đồ, cửa, khung bóng. */
   const orphanWalls = orphanWallIds(graph);
-  const levelsUp = [...graph.levels].sort((a, b) => a.elevationMm - b.elevationMm);
+  const house: SpatialGraph = { ...graph, levels: [...storeysOf(graph)] };
+  const levelsUp = [...house.levels].sort((a, b) => a.elevationMm - b.elevationMm);
   const groundLevelId = levelsUp[0]?.id;
   /** Tầng ngang mặt đất: thấp nhất không kể tầng hầm (`groundLevelId` là tầng thấp nhất, kể cả hầm). */
   const gradeLevelId = levelsUp.find((level) => level.elevationMm >= 0)?.id;
@@ -1669,7 +1670,7 @@ export const toPascalScene = (
   const layoutRepairs: SceneRepair[] = [];
 
   const floorTransforms = floorDisplayTransformsOf(graph, stackShifts);
-  const stairLinks = stairLinksOf(graph, floorTransforms);
+  const stairLinks = stairLinksOf(house, floorTransforms);
   const stairWells: StairWell[] = [];
 
   for (const furniture of furnitureToBuild) {
@@ -1746,7 +1747,7 @@ export const toPascalScene = (
       /* V5 — ký hiệu dò nhầm (0,25 × 0,84 m) không dựng cột thang, nhưng node vẫn phải có:
          thiếu node là lượt lưu đọc thành xoá. Ẩn đi; lượt về không đọc `visible`. Hộp "thang tới" của tầng trên
          cùng (STAIR-U) cũng ẩn: thang ấy đã dựng từ tầng dưới. */
-      const shown = isPlausibleStair({ boundingBox: link?.box ?? furniture.boundingBox }) && link?.arrival !== true && !isStrayStair(furniture, link, graph);
+      const shown = isPlausibleStair({ boundingBox: link?.box ?? furniture.boundingBox }) && link?.arrival !== true && !isStrayStair(furniture, link, house);
       nodes[stair.id] = shown ? stair : { ...stair, visible: false };
       for (const segment of segments) nodes[segment.id] = segment;
       adopt(levelNodeId, stair.id);
@@ -2244,7 +2245,7 @@ export const toPascalScene = (
   openTerraceCeilings(nodes);
   lowerRailColumns(nodes, graph, facadeRooms);
   addCanopies(nodes, style, adopt);
-  addFlatRoofs(nodes, style, adopt);
+  addFlatRoofs(nodes, style, adopt, new Set(house.levels.map((level) => toPascalId('level', level.id))));
   openVoidFloors(nodes);
   dressFacade(nodes, style, groundLevelId && levelNodeIdOf.get(groundLevelId), adopt);
   closeRoofGaps(nodes);

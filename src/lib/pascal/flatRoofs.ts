@@ -132,9 +132,9 @@ const candidatesOf = (nodes: Readonly<Record<string, PascalNode>>, levels: reado
   });
 };
 
-/** Thêm mái bằng tại chỗ trên `nodes`; chạy trên cảnh đã khớp tầng, sau `addCanopies`. */
-export const addFlatRoofs = (nodes: Record<string, PascalNode>, style: SceneStyle, adopt: (parent: PascalNodeId, child: PascalNodeId) => void): void => {
-  const levels = Object.values(nodes).filter((node): node is PascalLevelNode => node.type === 'level').sort((a, b) => a.level - b.level);
+/** Thêm mái bằng tại chỗ trên `nodes` (`storeys`: tầng nhà thật, không kể dòng mặt cắt); chạy trên cảnh đã khớp tầng, sau `addCanopies`. */
+export const addFlatRoofs = (nodes: Record<string, PascalNode>, style: SceneStyle, adopt: (parent: PascalNodeId, child: PascalNodeId) => void, storeys: ReadonlySet<PascalNodeId>): void => {
+  const levels = Object.values(nodes).filter((node): node is PascalLevelNode => node.type === 'level' && storeys.has(node.id)).sort((a, b) => a.level - b.level);
   const top = levels.at(-1);
   if (top === undefined || levels.length < 2) return;
   const walls = Object.values(nodes).filter(

@@ -91,6 +91,16 @@ const gapOf = (a: Box, b: Box): number =>
     Math.max(0, a.min.y - b.max.y, b.min.y - a.max.y),
   );
 
+/**
+ * Các tầng nhà thật. Dòng mặt cắt cũng là một `level` trống ở cao độ 0, xếp sau tầng trên cùng: tính nó là tầng thì thang
+ * tầng 1 nối vào nó thay vì tầng 2. Hai tầng nhà không cùng cao độ, nên tầng trống trùng cao độ với tầng có nội dung bị bỏ.
+ */
+export const storeysOf = (graph: SpatialGraph): readonly SpatialGraph['levels'][number][] => {
+  const filled = new Set<string>([...graph.walls, ...graph.rooms, ...graph.furniture].map((item) => item.levelId));
+  const taken = new Set(graph.levels.filter((level) => filled.has(level.id)).map((level) => level.elevationMm));
+  return graph.levels.filter((level) => filled.has(level.id) || !taken.has(level.elevationMm));
+};
+
 /** Hộp máy dò mà chưa ai duyệt: được phép coi là dò nhầm. */
 const isUnreviewed = (f: Furniture): boolean => f.source === 'ai' && !f.reviewed;
 
