@@ -162,7 +162,7 @@ export const LAYER_SAVE_MESSAGES = {
 } as const;
 
 /**
- * 409 và 422 `baseVersion` → tải lại (R6); lỗi tạm → thử lại; còn lại → khối.
+ * 409 và 422 `baseVersion` → tải lại (R6); lỗi tạm hay 401 (phiên hết, thân không sai) → thử lại; còn lại → khối.
  *
  * Tạm gồm mọi 5xx và lượt bị cắt giữa chừng (`aborted`), không chỉ 502/503/504: máy chủ sập
  * hay mạng đứt không nói gì về thân gửi, còn khối thì bày "Tải lại tầng" — nút BỎ sửa của
@@ -177,7 +177,7 @@ export function classifyLayerSaveError(error: unknown): LayerSaveErrorClass {
 
   const aborted = typeof error === 'object' && error !== null && 'kind' in error && error.kind === 'aborted';
 
-  return isTransientWireError(error) || (wire?.status ?? 0) >= 500 || aborted ? 'temporary' : 'blocked';
+  return isTransientWireError(error) || wire?.status === 401 || (wire?.status ?? 0) >= 500 || aborted ? 'temporary' : 'blocked';
 }
 
 /** `raw` của lỗi 422 tại chỗ (`issues` của zod): có lỗi ở `rooms.<n>.name` — phòng chưa đặt tên. */

@@ -1,19 +1,29 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 
-import type { ApiClient } from '@/api/client';
 import type { ScaleEvidence } from '@/api/schemas/spatialLayer';
 
 export type { ScaleEvidence };
-import type { FloorLayerSaver } from '@/lib/autosave/spatialLayerSave';
-import { getSessionSnapshot } from '@/lib/auth/state';
+import { getSessionSnapshot, subscribeSession } from '@/lib/auth/state';
 import { guardBeforeUnload } from '@/lib/autosave/beforeUnload';
 import { clearPendingEdits, notePendingEdit } from '@/lib/autosave/pendingEdits';
 import { queryClient } from '@/lib/query/queryClient';
 
-import { createAutosave, isTransientAutosaveError, type Autosave, type AutosaveEngine } from '../lib/autosave/createAutosave';
-import { formatClockTime } from '../lib/format/datetime';
+import { createAutosave, isTransientAutosaveError, type Autosave } from '../lib/autosave/createAutosave';
+import {
+  DEPARTED_SAVE_FAILED,
+  DEPARTED_STILL_SENDING,
+  FLOOR_LAYER_RELOAD_DISCARDED,
+  FLOOR_LAYER_UPDATED_ELSEWHERE,
+  isSameUser,
+  isSignedOut,
+  RELOAD_FAILED,
+  SAVE_UNAVAILABLE,
+  type SaverBook,
+  type SpatialClient,
+} from './floorLayerBook';
 import { announceSaved, closePeerChannel, notifyPeers, peer, peerListeners, type PeerSaved } from './floorLayerPeers';
 import { getPipes, pipes, type Pipes } from './floorLayerPipes';
+import { useEngineLabel } from './useEngineLabel';
 import { appNotificationBus } from './useNotifications';
 import type { RootState } from '../store';
 import { useStore } from '../store';
@@ -163,33 +173,6 @@ function useAutosaveHandle(onSave: (data: RootState['spatial']) => Promise<void>
   return { flush: autosave.saveNow, label };
 }
 
-/** `null` → "Đã lưu lúc HH:mm" | "Lưu thất bại"; `dirty`/`saving`/`offline` giữ nhãn đang hiện. */
-function useEngineLabel(autosave: Autosave): string | null {
-  const state = useSyncExternalStore(autosave.subscribe, autosave.getState, autosave.getState);
-  const [label, setLabel] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (state === 'saved') {
-      const lastSavedAt = autosave.getLastSavedAt();
-
-      // Chưa lưu lần nào mà về 'saved' (engine `reset()` sau tải lại — BUG-415): bỏ nhãn lỗi cũ.
-      setLabel(lastSavedAt === undefined ? null : `Đã lưu lúc ${formatClockTime(new Date(lastSavedAt))}`);
-
-      return;
-    }
-
-    if (state === 'failed') {
-      setLabel('Lưu thất bại');
-    }
-
-    // 'dirty' | 'saving' | 'offline': sticky — the label already on screen
-    // stays put, exactly as it did while the old hand-rolled timer counted
-    // down (it only ever wrote a new label from inside its own callback).
-  }, [state, autosave]);
-
-  return label;
-}
-
 /**
  * Invariant A7's autosave: waits for 800 ms of silence after the last store
  * change, then calls `onSave` with the current `state.spatial`. Signature and
@@ -218,43 +201,7 @@ export function useAutosaveFlush(onSave: (data: RootState['spatial']) => Promise
 /* Sổ saver lớp tầng (F-04x-1 bước 5): MỘT bộ lưu cho mỗi người–dự án.         */
 /* -------------------------------------------------------------------------- */
 
-type SpatialClient = Pick<ApiClient, 'spatial'>;
-
-interface SaverBook {
-  readonly userId: string;
-  readonly projectId: string;
-  readonly engine: AutosaveEngine;
-  readonly reloadErrors: Map<string, string>;
-  readonly listeners: Set<() => void>;
-  readonly stops: Array<() => void>;
-  /** Còn sửa chưa gửi, kể cả sửa xảy ra trước khi ống gắn. */
-  readonly hasPending: () => boolean;
-  /**
-   * Mốc so cho những sửa xảy ra trước khi ống nạp xong: đồ thị lúc mở sổ, dời theo mỗi lượt
-   * nạp máy chủ (NO-359 — không thì lượt nạp ấy bị tính là sửa, sinh một PUT thừa).
-   */
-  opened: RootState['spatial'];
-  saver: FloorLayerSaver | null;
-  api: SpatialClient | null;
-  /**
-   * Bản cuối của dự án này khi kho đã rời sang dự án khác (cổng nạp ghi kho TRƯỚC khi hook
-   * khoá mới gắn) — lượt xả lúc đóng sổ đọc lớp và revision từ đây (review F-04x-1 P2-1).
-   */
-  departed: Pick<RootState, 'spatial' | 'floorMeta'> | null;
-  version: number;
-  disposed: boolean;
-}
-
 let book: SaverBook | null = null;
-
-const RELOAD_FAILED = 'Không tải lại được tầng này. Thử lại sau.';
-const SAVE_UNAVAILABLE = 'Không lưu được thay đổi của tầng này.';
-/** Toast khi rời dự án mà lượt gửi phần sửa cuối của nó hỏng hẳn. */
-export const DEPARTED_SAVE_FAILED = 'Thay đổi cuối ở dự án vừa rời chưa lưu được. Mở lại dự án đó để kiểm tra.';
-/** Toast sau "Tải lại" ở dải xung đột: sửa cục bộ (vd. duyệt tường) đã bị bỏ — `vi.json` `floorLayerSave.reloadDiscarded`. */
-export const FLOOR_LAYER_RELOAD_DISCARDED = 'Đã tải lại bản mới nhất của tầng; các thay đổi chưa lưu đã bị bỏ.';
-/** Toast khi quay lại tab mà tầng đã được sửa ở nơi khác (U14): kho nạp bản mới, không đợi 409. */
-export const FLOOR_LAYER_UPDATED_ELSEWHERE = 'Tầng này vừa được sửa ở nơi khác. Đã cập nhật bản mới nhất.';
 
 const bump = (target: SaverBook): void => {
   target.version += 1;
@@ -364,11 +311,29 @@ const disposeBook = (target: SaverBook): void => {
   departing.delete(target);
 };
 
-const isSameUser = (target: SaverBook): boolean => (getSessionSnapshot().user?.id ?? '') === target.userId;
+const warnUnsaved = (title: string): void => appNotificationBus.publish({ description: '', title, type: 'floor-layer-departed' });
+
+/** Phiên đổi: hết phiên thì báo và giữ sửa, đúng người ấy vào lại thì gửi tiếp, người khác vào thì bỏ sổ đã rời. */
+const onSessionChange = (target: SaverBook): void => {
+  if (isSignedOut(target)) {
+    if (!target.warned && target.hasPending()) {
+      target.warned = true;
+      warnUnsaved(DEPARTED_SAVE_FAILED);
+    }
+  } else if (!isSameUser(target)) {
+    if (target !== book) {
+      disposeBook(target);
+    }
+  } else if (target.hasPending()) {
+    target.warned = false;
+    void target.engine.saveNow();
+  }
+};
 
 /**
  * Đóng sổ đang sống. `flush`: engine của nó gửi nốt và thử lại theo lịch thường; chỉ huỷ sổ khi đã
- * gửi hết, hay khi hỏng hẳn — lúc ấy báo người dùng, không bỏ sửa trong im lặng.
+ * gửi hết, hay khi hỏng hẳn (kể cả tầng đã bị khối từ trước) — lúc ấy báo người dùng, không bỏ sửa trong im lặng.
+ * Hết phiên không phải hỏng hẳn: sổ chờ {@link onSessionChange}.
  */
 const closeBook = (target: SaverBook, flush: boolean): void => {
   const state = useStore.getState();
@@ -387,16 +352,23 @@ const closeBook = (target: SaverBook, flush: boolean): void => {
   }
 
   const settle = (): void => {
-    const failed = target.engine.getState() === 'failed';
+    const state = target.engine.getState();
 
-    if (target.disposed || (!failed && (target.engine.getState() !== 'saved' || target.hasPending()))) {
+    if (state === 'failed' && isSignedOut(target) && target.hasPending()) {
+      onSessionChange(target);
       return;
     }
 
+    if (target.disposed || (state !== 'failed' && (state !== 'saved' || target.hasPending()))) {
+      return;
+    }
+
+    const lost = state === 'failed' || (target.saver?.blockedFloorIds().length ?? 0) > 0;
+
     disposeBook(target);
 
-    if (failed && isSameUser(target)) {
-      appNotificationBus.publish({ description: '', title: DEPARTED_SAVE_FAILED, type: 'floor-layer-departed' });
+    if (lost) {
+      warnUnsaved(DEPARTED_SAVE_FAILED);
     }
   };
 
@@ -409,12 +381,12 @@ const closeBook = (target: SaverBook, flush: boolean): void => {
 function openBook(projectId: string): SaverBook {
   const userId = getSessionSnapshot().user?.id ?? '';
 
-  if (book?.userId === userId && book.projectId === projectId) {
+  if (book?.projectId === projectId && (isSameUser(book) || isSignedOut(book))) {
     return book;
   }
 
   if (book) {
-    closeBook(book, book.userId === userId);
+    closeBook(book, isSameUser(book) || isSignedOut(book));
   }
 
   const opened = useStore.getState().spatial;
@@ -430,12 +402,12 @@ function openBook(projectId: string): SaverBook {
       // Cùng luật với saver: lỗi saver giữ thân để gửi lại (mọi 5xx, `aborted`) thì engine cũng hẹn
       // lại, không thì chấm đỏ đứng im tới lượt sửa sau dù thân đang chờ.
       isTransientError: (error) =>
-        isTransientAutosaveError(error) || pipes?.classifyLayerSaveError(error) === 'temporary',
+        isSameUser(created) && (isTransientAutosaveError(error) || pipes?.classifyLayerSaveError(error) === 'temporary'),
       // Nit-1: `import()` của ống hỏng thì lượt lưu ném (engine thử lại, rồi "Lưu thất bại"),
       // và mỗi lượt sau nạp lại ống — không im lặng bỏ sửa.
       save: async () => {
-        // Sổ đã rời thử lại sau khi người khác đăng nhập: không gửi sửa của người cũ bằng phiên mới.
-        if (created !== book && !isSameUser(created)) {
+        // Thử lại sau khi hết phiên hay người khác đăng nhập: không gửi sửa của người cũ bằng phiên khác.
+        if (!isSameUser(created)) {
           throw new Error(SAVE_UNAVAILABLE);
         }
 
@@ -455,10 +427,12 @@ function openBook(projectId: string): SaverBook {
     stops: [],
     userId,
     version: 0,
+    warned: false,
   };
 
   mountedAutosaves.add(created.engine);
   created.stops.push(
+    subscribeSession(() => onSessionChange(created)),
     useStore.subscribe((state, previous) => {
       if (created !== book) {
         return;
@@ -524,6 +498,25 @@ function openBook(projectId: string): SaverBook {
   }
 
   return created;
+}
+
+/**
+ * Gọi trước khi đọc đồ thị của một dự án: gửi nốt phần sửa còn chờ của lần mở trước, để bản đọc về đã có nó.
+ * Vẫn chưa gửi được thì báo; sổ cũ thử lại tiếp và lượt gửi được sẽ làm đồ thị nạp lại.
+ */
+export async function flushDepartedEdits(projectId: string): Promise<void> {
+  // Đã rời dự án mà chưa màn nào mở sổ mới: chốt bản lúc rời, không thì đồ thị sắp nạp đè lên phần sửa.
+  if (book?.projectId === projectId && book.departed && book.hasPending()) {
+    closeBook(book, true);
+  }
+
+  const waiting = [...departing].filter((target) => target.projectId === projectId);
+
+  await Promise.all(waiting.map((target) => target.engine.saveNow()));
+
+  if (waiting.some((target) => !target.disposed)) {
+    warnUnsaved(DEPARTED_STILL_SENDING);
+  }
 }
 
 /** Đóng saver đang sống, không xả — chỉ cho `beforeEach` của test. */

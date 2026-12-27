@@ -7,19 +7,20 @@ import { CLEAN_BUILDING_SCENARIO } from '@/lib/testing/fixtures';
 import type { LevelId, Wall, WallId } from '@/domain/spatial/types';
 import { __resetMockLayerState, createMockApiClient, simulateRemoteLayerEdit } from '@/api/__mocks__/client';
 import { createSampleBuilding } from '@/domain/spatial/__fixtures__/sampleBuilding';
-import { setAuthenticatedSession } from '@/lib/auth/state';
+import { setAnonymousSession, setAuthenticatedSession } from '@/lib/auth/state';
 import { LAYER_SAVE_MESSAGES, spatialLayerOf } from '@/lib/autosave/spatialLayerSave';
 import { useStore } from '@/store';
 import { commit, replaceFloorLayer } from '@/store/commit';
 
 import {
   __resetFloorLayerSavers,
-  DEPARTED_SAVE_FAILED,
   flushAutosaves,
+  flushDepartedEdits,
   useAutosave,
   useAutosaveFlush,
   useFloorLayerAutosave,
 } from './useAutosave';
+import { DEPARTED_SAVE_FAILED, DEPARTED_STILL_SENDING } from './floorLayerBook';
 import { FLOOR_LAYER_SAVED_CHANNEL } from './floorLayerPeers';
 import { appNotificationBus } from './useNotifications';
 
@@ -545,6 +546,68 @@ describe('useFloorLayerAutosave', () => {
     await tick(RETRY_SCHEDULE_MS[0]);
 
     expect(writeLayer).not.toHaveBeenCalled();
+  });
+
+  it('hết phiên trong lúc chờ thử lại → báo và giữ sửa; đúng người ấy đăng nhập lại thì gửi', async () => {
+    const publish = vi.spyOn(appNotificationBus, 'publish');
+    const { writeLayer } = await leaveWhileFailing(500);
+
+    publish.mockClear();
+    writeLayer.mockClear();
+    writeLayer.mockResolvedValue({ data: { layer: undefined, revision: 1 }, ok: true } as never);
+    act(() => setAnonymousSession({ refreshFailed: false }));
+    await tick(RETRY_SCHEDULE_MS[0]);
+
+    expect(publish.mock.calls.map(([input]) => input.title)).toEqual([DEPARTED_SAVE_FAILED]);
+    expect(writeLayer).not.toHaveBeenCalled();
+    expect(leavePage()).toBe(true);
+
+    act(() => signIn('user-a'));
+    await tick();
+
+    expect(writeLayer).toHaveBeenCalledTimes(1);
+    expect(leavePage()).toBe(false);
+  });
+
+  it('tầng đã bị khối (403) từ trước rồi mới rời dự án → vẫn báo chưa lưu được', async () => {
+    const { client, writeLayer } = spyClient();
+
+    writeLayer.mockResolvedValue({
+      error: { code: 'FORBIDDEN', kind: 'http', raw: { code: 'FORBIDDEN' }, requestId: 'r-1', retryable: false, status: 403 },
+      ok: false,
+    });
+    loadSample();
+    const { rerender } = renderHook(
+      ({ projectId }) => useFloorLayerAutosave({ apiClient: client, floorId: FLOOR_A, projectId }),
+      { initialProps: { projectId: PROJECT } },
+    );
+
+    await tick();
+    act(() => editFloor(FLOOR_A));
+    await tick(800);
+    const publish = vi.spyOn(appNotificationBus, 'publish');
+
+    act(() => loadSample('project-2'));
+    rerender({ projectId: 'project-2' });
+    await tick();
+
+    expect(publish.mock.calls.map(([input]) => input.title)).toEqual([DEPARTED_SAVE_FAILED]);
+  });
+
+  it.each([true, false])('mở lại dự án: gửi nốt phần sửa trước khi đọc đồ thị; chưa gửi được thì báo (gửi được: %s)', async (heals) => {
+    const { writeLayer } = await leaveWhileFailing(500);
+    const publish = vi.spyOn(appNotificationBus, 'publish');
+
+    publish.mockClear();
+    writeLayer.mockClear();
+    if (heals) {
+      writeLayer.mockResolvedValue({ data: { layer: undefined, revision: 1 }, ok: true } as never);
+    }
+    await flushDepartedEdits(PROJECT);
+
+    expect(writeLayer.mock.calls[0]?.[0]).toMatchObject({ floorId: FLOOR_A, projectId: PROJECT });
+    expect(publish.mock.calls.map(([input]) => input.title)).toEqual(heals ? [] : [DEPARTED_STILL_SENDING]);
+    expect(leavePage()).toBe(!heals);
   });
 
   it('another user → the old saver is disposed without a PUT', async () => {

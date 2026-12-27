@@ -890,6 +890,7 @@ describe('classifyLayerSaveError', () => {
     [httpError(404, { code: 'NOT_FOUND', requestId: 'r', resource: 'floor' }), 'blocked'],
     [httpError(503, { code: 'DEPENDENCY_UNAVAILABLE', requestId: 'r' }), 'temporary'],
     [httpError(500, { code: 'INTERNAL', requestId: 'r' }), 'temporary'],
+    [{ code: 'UNAUTHENTICATED', kind: 'auth', raw: undefined, requestId: 'r', retryable: false, status: 401 }, 'temporary'],
     [{ kind: 'aborted', raw: undefined, requestId: 'r', retryable: false }, 'temporary'],
     [TIMEOUT, 'temporary'],
     [{ kind: 'network', raw: undefined, requestId: 'r', retryable: true }, 'temporary'],
