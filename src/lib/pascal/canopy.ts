@@ -17,9 +17,9 @@ import type { SceneStyle } from './sceneStyles';
 import { insideOutline } from './swingDirection';
 import type { PascalLevelNode, PascalNode, PascalNodeId, PascalPoint2 } from './types';
 
-type Outline = readonly PascalPoint2[];
+export type Outline = readonly PascalPoint2[];
 /** Hình chữ nhật mặt bằng (m), theo trục toạ độ. */
-interface Box {
+export interface Box {
   readonly min: PascalPoint2;
   readonly max: PascalPoint2;
 }
@@ -72,11 +72,11 @@ const planOf = (nodes: readonly PascalNode[], levelId: PascalNodeId): Outline[] 
     return length > 0 ? [[onWall(node, 0, half), onWall(node, length, half), onWall(node, length, -half), onWall(node, 0, -half)]] : [];
   });
 
-interface Side {
+export interface Side {
   readonly axis: 0 | 1;
   readonly end: 'min' | 'max';
 }
-const SIDES: readonly Side[] = [{ axis: 0, end: 'min' }, { axis: 0, end: 'max' }, { axis: 1, end: 'min' }, { axis: 1, end: 'max' }];
+export const SIDES: readonly Side[] = [{ axis: 0, end: 'min' }, { axis: 0, end: 'max' }, { axis: 1, end: 'min' }, { axis: 1, end: 'max' }];
 
 /** Khoảng trống (m) từ một cạnh hộp thẳng ra tới mặt nhà, `Infinity` khi phía ấy không có nhà. */
 const clearanceOf = (box: Box, { axis, end }: Side, plan: readonly Outline[]): number => {
@@ -91,7 +91,7 @@ const clearanceOf = (box: Box, { axis, end }: Side, plan: readonly Outline[]): n
   );
 };
 
-const pushed = (box: Box, { axis, end }: Side, by: number): Box => {
+export const pushed = (box: Box, { axis, end }: Side, by: number): Box => {
   const corner: [number, number] = [...box[end]];
   corner[axis] += end === 'max' ? by : -by;
   return { ...box, [end]: corner };
@@ -108,16 +108,15 @@ const reachHouse = (box: Box, single: boolean, plan: readonly Outline[]): Box =>
   return first !== undefined && first.clear <= REACH_M ? pushed(box, first.side, first.clear) : box;
 };
 
-/** Phần của hộp nằm ngoài mọi đa giác `taken`, chia thành các chữ nhật rời nhau (nhà xiên trục thì gần đúng theo ô). */
-const remainderOf = (box: Box, taken: readonly Outline[]): Box[] => {
+/** Phần của hộp thoả `keep`, chia thành các chữ nhật rời nhau theo lưới đỉnh của `outlines` (nhà xiên trục thì gần đúng theo ô). */
+export const tilesOf = (box: Box, outlines: readonly Outline[], keep: (p: PascalPoint2) => boolean): Box[] => {
   const linesOf = (k: 0 | 1): number[] => {
-    const inner = taken.flatMap((outline) => outline.map((p) => p[k])).filter((v) => v > box.min[k] + GRID_M && v < box.max[k] - GRID_M);
+    const inner = outlines.flatMap((outline) => outline.map((p) => p[k])).filter((v) => v > box.min[k] + GRID_M && v < box.max[k] - GRID_M);
     return [box.min[k], ...inner.sort((a, b) => a - b), box.max[k]].filter((v, i, all) => i === 0 || v - all[i - 1]! > GRID_M);
   };
   const [xs, zs] = [linesOf(0), linesOf(1)];
-  const outlines = taken.map((outline) => outline.map(([x, y]) => ({ x, y })));
   const free = xs.slice(1).map((x, i) =>
-    zs.slice(1).map((z, k) => !outlines.some((outline) => insideOutline({ x: (x + xs[i]!) / 2, y: (z + zs[k]!) / 2 }, outline))),
+    zs.slice(1).map((z, k) => keep([(x + xs[i]!) / 2, (z + zs[k]!) / 2])),
   );
   const pieces: Box[] = [];
 
@@ -132,15 +131,21 @@ const remainderOf = (box: Box, taken: readonly Outline[]): Box[] => {
   return pieces;
 };
 
-const areaOf = ({ min, max }: Box): number => (max[0] - min[0]) * (max[1] - min[1]);
+/** Phần của hộp nằm ngoài mọi đa giác `taken`. */
+const remainderOf = (box: Box, taken: readonly Outline[]): Box[] => {
+  const outlines = taken.map((outline) => outline.map(([x, y]) => ({ x, y })));
+  return tilesOf(box, taken, ([x, y]) => !outlines.some((outline) => insideOutline({ x, y }, outline)));
+};
+
+export const areaOf = ({ min, max }: Box): number => (max[0] - min[0]) * (max[1] - min[1]);
 
 /**
  * Một tấm mái phẳng, mặt dưới ở `bottomM` trên sàn tầng. Mỗi chữ nhật một node mái: nhiều mặt mái phẳng trong một mái gặp
  * mái khác cùng tầng thì Pascal gộp bằng CSG mặt trùng nhau, có thể treo trang (`flat-roof-union.ts`).
  */
-const canopyNodes = (key: string, levelId: PascalNodeId, bottomM: number, { min, max }: Box, style: SceneStyle): PascalNode[] => {
+export const flatRoofNodes = (key: string, name: string, levelId: PascalNodeId, bottomM: number, { min, max }: Box, style: SceneStyle): PascalNode[] => {
   const roofId = toPascalId('roof', key);
-  const common = { object: 'node', name: 'Mái che', rotation: 0, metadata: { generated: 'part' } } as const;
+  const common = { object: 'node', name, rotation: 0, metadata: { generated: 'part' } } as const;
   // Khai đủ trường hình học vì `setScene` không áp mặc định zod.
   const segment = {
     ...common,
@@ -202,7 +207,7 @@ export const addCanopies = (
       if (pieces.reduce((sum, piece) => sum + areaOf(piece), 0) < MIN_AREA_M2) continue;
       pieces.forEach((piece, i) => {
         const key = `${GENERATED_DRESS_PREFIX}canopy-${bodyOfPascalId(group[0]!.node.id)}-${i}`;
-        for (const node of canopyNodes(key, level.id, level.height, piece, style)) nodes[node.id] = node;
+        for (const node of flatRoofNodes(key, 'Mái che', level.id, level.height, piece, style)) nodes[node.id] = node;
         adopt(level.id, toPascalId('roof', key));
       });
     }

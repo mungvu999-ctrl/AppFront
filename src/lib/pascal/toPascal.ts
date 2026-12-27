@@ -32,6 +32,7 @@ import type {
   FurnitureKind,
   Level,
   Opening,
+  Point,
   Room,
   RoomUsage,
   Segment,
@@ -39,7 +40,6 @@ import type {
   Wall,
 } from '@/domain/spatial/types';
 import { degrees, degreesToRadians, millimetres, millimetresToMetres } from '@/domain/units/types';
-import { isGlassWall } from '@/domain/walls/glass';
 import { isParapetWall } from '@/domain/walls/parapet';
 import { FURNITURE_KIND_LABELS, WALL_KIND_LABELS } from '@/lib/commands/business/shared';
 import { applyBuildx } from '@/pascal-page/realism/buildx';
@@ -48,12 +48,13 @@ import { EXTERIOR_SKIRTING, isDetailsEnabled } from '@/pascal-page/realism/detai
 import { designAdditionsOf } from './designStyles';
 import { ARCADE_COLUMN_MM, ARCADE_END_GAP_MM, arcadeArchOf, arcadeBaysOf, isArcadePier, isArcadeWall } from './arcade';
 import { openTerraceCeilings } from './atticCeilings';
-import { cutAtticWalls } from './atticWalls';
+import { closeRoofGaps, cutAtticWalls } from './atticWalls';
 import { isVoidRoom, openVoidFloors } from './voidFloors';
 import { addCanopies } from './canopy';
 import { COLUMN_FOOT_M, columnNodeOf, lowerRailColumns } from './columns';
 import { dressFacade } from './facade';
-import { applyFloorTransforms, floorDisplayTransformsOf, type StackShift } from './floorAlignment';
+import { addFlatRoofs } from './flatRoofs';
+import { applyFloorTransforms, floorDisplayTransformsOf, pointBetweenFloors, type StackShift } from './floorAlignment';
 import {
   CATALOG_MODELS,
   VARIANT_MODEL,
@@ -64,7 +65,7 @@ import {
 import { bodyOfPascalId, BUILDING_NODE_ID, SITE_NODE_ID, toPascalId } from './ids';
 import { expandKitchenRuns, isKitchenRunHost, KITCHEN_RUN_ID_PREFIX } from './kitchenRuns';
 import { libRoles2Apply, libRoles2LampOf } from './libraryRoles2';
-import { loggiaOpenSpansOf } from './loggiaRailing';
+import { isLoggiaRailing, isPorchAtGrade, loggiaOpenSpansOf } from './loggiaRailing';
 import { isAutoFaced, orientDetectedFurniture } from './orientDetected';
 import { roofNodesOf } from './roofs';
 import { insideOutline, swingDirectionOf } from './swingDirection';
@@ -92,7 +93,7 @@ import {
 } from './sceneDressing';
 import { exteriorOf, SCENE_STYLE_MATERIALS, sceneStyleOf, type SceneStyle } from './sceneStyles';
 import { facadeRoomsOf, railingFenceOf, windowLookOf, withLoggiaFacade, withStyleTrim } from './styleExterior';
-import { isStrayStair, stairLinksOf, stairNodesOf } from './stairs';
+import { clearStairWell, isStrayStair, stairGuardSpansOf, stairLinksOf, stairNodesOf, stairWellOf, type StairWell } from './stairs';
 import { dressingOf, hostTopMm } from './sceneDressingRules';
 import { furnishEmptyRooms } from './sceneFurnish';
 import {
@@ -486,33 +487,6 @@ const wallSidesOf = (
   const back = inside(-1);
   if (front === back) return {};
   return { frontSide: front ? 'interior' : 'exterior', backSide: back ? 'interior' : 'exterior' };
-};
-
-/**
- * Lan can lô gia: tường bao thẳng, không ô mở, một phía là phòng `loggia`, phía kia ngoài căn (không
- * phòng nào). Dò như `wallSidesOf`. Người dùng đã chọn tường kính thì giữ tường kính cao đủ tầng.
- */
-export const isLoggiaRailing = (
-  wall: Wall,
-  rooms: readonly Room[],
-  hasOpenings: boolean,
-  parapetToo = false,
-): boolean => {
-  if ((wall.kind !== 'envelope' && !(parapetToo && isParapetWall(wall))) || hasOpenings || wall.curveOffsetMm || isGlassWall(wall))
-    return false;
-  const { start, end } = wall.centreline;
-  const length = Math.hypot(end.x - start.x, end.y - start.y);
-  if (!(length > 0)) return false;
-  const normal = { x: -(end.y - start.y) / length, y: (end.x - start.x) / length };
-  const reach = wall.thicknessMm / 2 + 80;
-  const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
-  const roomsAt = (sign: number): Room[] => {
-    const p = { x: mid.x + normal.x * reach * sign, y: mid.y + normal.y * reach * sign };
-    return rooms.filter((r) => r.levelId === wall.levelId && insideOutline(p, r.outline));
-  };
-  const [front, back] = [roomsAt(1), roomsAt(-1)];
-  const loggia = (side: Room[]): boolean => side.some((r) => r.usage === 'loggia');
-  return (loggia(front) && back.length === 0) || (loggia(back) && front.length === 0);
 };
 
 /** Bề dày tấm lan can ở mép không có tường để lấy số. */
@@ -1591,6 +1565,7 @@ export const toPascalScene = (
         addArcade(edge, levelNodeId, levelHeightMm);
         continue;
       }
+      if (!isVoid && exteriorOf(style).railing === null && isPorchAtGrade(room, graph)) continue;
       addRailing(
         {
           anchor: `${room.id}-${key}`,
@@ -1695,6 +1670,7 @@ export const toPascalScene = (
 
   const floorTransforms = floorDisplayTransformsOf(graph, stackShifts);
   const stairLinks = stairLinksOf(graph, floorTransforms);
+  const stairWells: StairWell[] = [];
 
   for (const furniture of furnitureToBuild) {
     /* Gợi ý của máy chưa được nhận thì chưa vào cảnh 3D (B3, C6): chỉ một viền mỏng trên sàn,
@@ -1755,7 +1731,7 @@ export const toPascalScene = (
 
     if (furniture.kind === 'stair') {
       const link = stairLinks.get(furniture.id);
-      const [stair, ...segments] = stairNodesOf(
+      const built = stairNodesOf(
         furniture,
         levelNodeId,
         levelHeightMm,
@@ -1765,6 +1741,7 @@ export const toPascalScene = (
         graph.rooms.filter((room) => room.levelId === furniture.levelId),
         link?.to === undefined ? null : (levelNodeIdOf.get(link.to.levelId) ?? null),
       );
+      const [stair, ...segments] = built;
 
       /* V5 — ký hiệu dò nhầm (0,25 × 0,84 m) không dựng cột thang, nhưng node vẫn phải có:
          thiếu node là lượt lưu đọc thành xoá. Ẩn đi; lượt về không đọc `visible`. Hộp "thang tới" của tầng trên
@@ -1773,6 +1750,17 @@ export const toPascalScene = (
       nodes[stair.id] = shown ? stair : { ...stair, visible: false };
       for (const segment of segments) nodes[segment.id] = segment;
       adopt(levelNodeId, stair.id);
+      const well = stairWellOf(built, link);
+      const upperNodeId = link?.to === undefined ? undefined : levelNodeIdOf.get(link.to.levelId);
+      if (!shown || well === null || link?.to === undefined || upperNodeId === undefined) continue;
+      const upperId = link.to.levelId as Wall['levelId'];
+      const [from, to] = [floorTransforms.get(furniture.levelId), floorTransforms.get(upperId)];
+      const upperWell = well.map((point) => pointBetweenFloors(point, from, to)) as Point[];
+      stairWells.push({ levelNodeId, well, upperWell, upperFurniture: graph.furniture.filter((f) => f.levelId === upperId) });
+      for (const { key, start, end } of stairGuardSpansOf(upperWell, upperId, link.onward === true, builtWalls, graph.rooms)) {
+        const span = { anchor: `${furniture.id}-${key}`, levelId: upperId, start, end, thicknessMm: OPEN_RAILING_THICKNESS_MM };
+        addRailing(span, upperNodeId, levelHeightMmOf.get(upperId) ?? levelHeightMm, furniture.id);
+      }
       continue;
     }
 
@@ -2250,13 +2238,16 @@ export const toPascalScene = (
     [...SCENE_MATERIALS, ...SCENE_STYLE_MATERIALS, ...(style.materials ?? [])].map((material) => [material.id, material]),
   );
   /* Báo cáo 2.8.2: tầng căn được theo lưới trục chung thì xoay + dời khi HIỂN THỊ; lượt về gỡ ra. */
+  for (const well of stairWells) clearStairWell(nodes, well);
   applyFloorTransforms(nodes, floorTransforms, (levelId) => toPascalId('level', levelId));
   cutAtticWalls(nodes, style);
   openTerraceCeilings(nodes);
   lowerRailColumns(nodes, graph, facadeRooms);
   addCanopies(nodes, style, adopt);
+  addFlatRoofs(nodes, style, adopt);
   openVoidFloors(nodes);
   dressFacade(nodes, style, groundLevelId && levelNodeIdOf.get(groundLevelId), adopt);
+  closeRoofGaps(nodes);
   applyBuildx(nodes); // M5 làn 3c — thử nghiệm `?buildx=trim|win` (mặc định không đổi gì)
 
   const generatedByRule: Record<string, number> = {};

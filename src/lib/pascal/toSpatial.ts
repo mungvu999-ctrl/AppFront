@@ -69,6 +69,7 @@ import { AUTHORED_BY_HAND, toPointMm } from '@/lib/commands/business/shared';
 
 import { columnShapeOf, type PascalColumnNode } from './columns';
 import { isServerModel, modelSrcOf, namedFolderOf, serverKindOf, serverModelPath } from './furnitureCatalog';
+import { ROOF_IDS_FIELD } from './flatRoofs';
 import { appFrontIdOf, bodyOfPascalId, BUILDING_NODE_ID, toPascalId } from './ids';
 import { LIBRARY_MATERIAL_IDS } from './libraryMaterialIds';
 import { libRoles2BaseIdOf } from './libraryRoles2';
@@ -82,6 +83,7 @@ import {
   adoptedFurnitureIdOf,
   CEILING_DEFAULT,
   dressNodeIdOf,
+  FLAT_ROOF_PREFIX,
   MODEL_FOLDER_FIELD,
   ADOPTED_FIT_FIELD,
   SHOWN_SIZE_FIELD,
@@ -369,6 +371,8 @@ const dressingOffOf = (scene: PascalScene, fields: Fields, roomId: string, adopt
 
     return !isGeneratedLightId(nodeId) || scene.nodes[toPascalId('ceiling', roomId)] !== undefined;
   });
+  // Mái của bản vẽ từng che phòng vừa bị xoá: nhớ, không thì lượt mở sau `addFlatRoofs` lại dựng một tấm đúng chỗ ấy.
+  if (readStrings(fields, ROOF_IDS_FIELD).some((id) => scene.nodes[id] === undefined)) removed.push(`${FLAT_ROOF_PREFIX}${roomId}`);
   /* Trần lược đồ: tràn thì rơi mục "đã xoá" cũ nhất trước (món ấy có thể hiện lại) thay vì cả lượt lưu bị từ chối. Mục
      của cặp "đã nhận" (đồ thật `adoptedFurnitureIdOf` còn trong cảnh hoặc vừa nhận) giữ: rơi nó là nhân đôi món. */
   const all = [...new Set([...readStrings(fields, 'dressingOff'), ...removed])];
@@ -959,7 +963,7 @@ const collectLevelChildren = (
      * báo "bỏ qua" (toast đỏ) mỗi lần đo thì người dùng tưởng lưu hỏng. `PascalNode` không liệt kê
      * loại này nên so trên chuỗi.
      * ponytail: vạch đo không được lưu, tải lại trang là mất; cần giữ thì thêm chỗ chứa ở máy chủ.
-     * K19 — lan can và hiên vòm phong cách sinh ra (`fence_DRESS-…`, `wall_DRESS-arcade-…`), mái che suy ra (`roof_DRESS-canopy-…`) dựng lại mỗi lần nạp: cũng bỏ qua.
+     * K19 — lan can và hiên vòm phong cách sinh ra (`fence_DRESS-…`, `wall_DRESS-arcade-…`), mái suy ra (`roof_DRESS-canopy-…`, `roof_DRESS-flatRoof-…`) dựng lại mỗi lần nạp: cũng bỏ qua.
      */
     const styleExterior = (child.type === 'fence' || child.type === 'wall' || child.type === 'roof') && isGeneratedNodeId(child.id);
     if ((child.type as string) === 'measurement' || styleExterior) continue;

@@ -278,9 +278,11 @@ export const ADOPTED_FIT_FIELD = 'adoptedFit';
 /** Trường siêu dữ liệu của node món sinh: thư mục mẫu đang dựng (lượt về lưu khi món được nhận). */
 export const MODEL_FOLDER_FIELD = 'modelFolder';
 
+export const FLAT_ROOF_PREFIX = `${GENERATED_DRESS_PREFIX}flatRoof-`; // mái bằng suy ra cho phòng tầng trên cùng (`flatRoofs.ts`)
+
 /** Node của một id trong `dressIds`/`dressingOff`. */
 export const dressNodeIdOf = (dressId: string): PascalNodeId =>
-  toPascalId('item', dressId.startsWith(LIGHT_OFF_PREFIX) ? `${GENERATED_LIGHT_PREFIX}${dressId.slice(LIGHT_OFF_PREFIX.length)}` : dressId);
+  toPascalId(dressId.startsWith(FLAT_ROOF_PREFIX) ? 'roof' : 'item', dressId.startsWith(LIGHT_OFF_PREFIX) ? `${GENERATED_LIGHT_PREFIX}${dressId.slice(LIGHT_OFF_PREFIX.length)}` : dressId);
 
 const metresOf = (valueMm: number): number => millimetresToMetres(millimetres(valueMm));
 

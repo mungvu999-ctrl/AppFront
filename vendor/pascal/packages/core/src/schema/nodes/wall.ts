@@ -293,6 +293,9 @@ export const WallNode = BaseNode.extend({
   // AppFront: convex patches of the roof underside over this wall (level space, metres).
   // The wall body above each patch is cut away; derived on load, never saved.
   roofCut: z.array(z.array(z.tuple([z.number(), z.number(), z.number()]))).optional(),
+  // AppFront: the body is built up to this level-space height (metres) before `roofCut` trims it, so an
+  // outer wall reaches a sloped roof above its top. `height` keeps the authored value; derived on load, never saved.
+  roofTop: z.number().optional(),
   faceBands: WallFaceBandConfig.optional(),
   skirting: WallTrimConfig.optional(),
   crown: WallTrimConfig.optional(),

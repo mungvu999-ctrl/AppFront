@@ -15,14 +15,16 @@
  */
 
 import type { FloorTransform } from '@/domain/axes/alignFloors';
-import type { Furniture, Room, SpatialGraph } from '@/domain/spatial/types';
+import type { Furniture, Point, Room, SpatialGraph, Wall } from '@/domain/spatial/types';
 import { FURNITURE_KIND_LABELS } from '@/lib/commands/business/shared';
 
 import { boxBetweenFloors } from './floorAlignment';
 import { toPascalId } from './ids';
+import { loggiaOpenSpansOf, type RailingSpan } from './loggiaRailing';
 import { isPlausibleStair } from './structureFixes';
 import { insideOutline } from './swingDirection';
-import type { AppFrontOrigin, PascalNodeId, PascalStairNode, PascalStairSegmentNode } from './types';
+import type { AppFrontOrigin, PascalCeilingNode, PascalItemNode, PascalNode, PascalNodeId, PascalStairNode, PascalStairSegmentNode } from './types';
+import { isVoidRoom } from './voidFloors';
 
 type Box = Furniture['boundingBox'];
 
@@ -50,6 +52,12 @@ const PAIR_MIN_SHORT_MM = 600;
 /** Nan pergola, lam gỗ, gạch lát dốc hay bị dò thành thang; thang nhà không nằm trong các phòng này. */
 const NO_STAIR_USAGES: ReadonlySet<Room['usage']> = new Set(['bathroom', 'loggia']);
 
+/**
+ * Chiếu nghỉ cách sàn trên ít hơn chừng này (m) thì Pascal cắt sàn và trần hết ô thang: chính là `STAIR_WELL_HEADROOM`
+ * của `stair-opening-sync.ts` (tệp này không được import vendor lúc chạy; bài kiểm giữ hai số bằng nhau).
+ */
+export const WELL_HEADROOM_M = 2.1;
+
 /** Cách nối một thang với tầng trên (`stairLinksOf`). */
 export interface StairLink {
   /** Tầng thang đi tới và độ cao phải leo (mm). */
@@ -58,6 +66,10 @@ export interface StairLink {
   readonly box?: Box;
   /** Hộp trên mặt bằng tầng trên cùng của thang đã dựng từ tầng dưới: không dựng thang thứ hai lên mái. */
   readonly arrival?: true;
+  /** Có thang từ tầng dưới lên ngay dưới thang này: vế đi đứng trên lỗ sàn nên không được đặc tới sàn. */
+  readonly over?: true;
+  /** Thang đi tiếp lên từ đúng chỗ này ở tầng tới: mép lỗ phía chân vế đi là lối bước sang thang ấy. */
+  readonly onward?: true;
 }
 
 const areaOf = (b: Box): number => (b.max.x - b.min.x) * (b.max.y - b.min.y);
@@ -82,12 +94,18 @@ const gapOf = (a: Box, b: Box): number =>
 /** Hộp máy dò mà chưa ai duyệt: được phép coi là dò nhầm. */
 const isUnreviewed = (f: Furniture): boolean => f.source === 'ai' && !f.reviewed;
 
+/** Món nằm trong phòng không bao giờ có thang (`NO_STAIR_USAGES`). */
+const inNoStairRoom = (f: Furniture, graph: SpatialGraph): boolean => {
+  const usage = graph.rooms.find((room) => room.id === f.roomId)?.usage;
+  return usage !== undefined && NO_STAIR_USAGES.has(usage);
+};
+
 /**
  * Thang máy dò không nối được đi đâu (tầng trên cùng, trong WC, dưới pergola) thì không dựng: nó chọc lên mái. Nhà một
- * tầng, thang người dùng đặt hay đã duyệt thì vẫn dựng.
+ * tầng chỉ bỏ thang trong WC, lô gia (gạch lát, nan pergola dò nhầm); thang người dùng đặt hay đã duyệt thì vẫn dựng.
  */
 export const isStrayStair = (stair: Furniture, link: StairLink | undefined, graph: SpatialGraph): boolean =>
-  link === undefined && graph.levels.length > 1 && isUnreviewed(stair);
+  link === undefined && isUnreviewed(stair) && (graph.levels.length > 1 || inNoStairRoom(stair, graph));
 
 /**
  * Thang nào nối lên tầng nào. Mỗi thang thật (không phải gợi ý, đủ cỡ) của một tầng có tầng trên thì nối lên tầng kế;
@@ -104,13 +122,8 @@ export const stairLinksOf = (
 ): ReadonlyMap<string, StairLink> => {
   const boxOn = (box: Box, from: string, to: string): Box => boxBetweenFloors(box, transforms.get(from), transforms.get(to));
   const levels = [...graph.levels].sort((a, b) => a.elevationMm - b.elevationMm);
-  const usageOf = new Map<string, Room['usage']>(graph.rooms.map((room) => [room.id, room.usage]));
   const stairsOf = (levelId: string): Furniture[] =>
-    graph.furniture.filter((f) => {
-      if (f.kind !== 'stair' || f.levelId !== levelId || f.suggested === true) return false;
-      const usage = f.roomId === undefined ? undefined : usageOf.get(f.roomId);
-      return !isUnreviewed(f) || usage === undefined || !NO_STAIR_USAGES.has(usage);
-    });
+    graph.furniture.filter((f) => f.kind === 'stair' && f.levelId === levelId && f.suggested !== true && !(isUnreviewed(f) && inNoStairRoom(f, graph)));
   const links = new Map<string, StairLink>();
   for (let index = levels.length - 2; index >= 0; index -= 1) {
     const [level, next] = [levels[index], levels[index + 1]];
@@ -137,7 +150,10 @@ export const stairLinksOf = (
       if (same === undefined && paired && isUnreviewed(stair)) continue;
       const fuller = same !== undefined && areaOf(same.box) > areaOf(stair.boundingBox);
       if (!isPlausibleStair({ boundingBox: fuller ? same.box : stair.boundingBox })) continue;
-      links.set(stair.id, { to: { levelId: next.id, riseMm }, ...(fuller ? { box: same.box } : {}) });
+      const upper = same === undefined ? undefined : links.get(same.stair.id);
+      const onward = upper?.to !== undefined;
+      links.set(stair.id, { to: { levelId: next.id, riseMm }, ...(fuller ? { box: same.box } : {}), ...(onward ? { onward } : {}) });
+      if (same !== undefined && onward) links.set(same.stair.id, { ...upper, over: true });
       if (same !== undefined && levels[index + 2] === undefined) links.set(same.stair.id, { arrival: true });
     }
   }
@@ -222,10 +238,10 @@ export const stairNodesOf = (
     fillToFloor,
     thickness: 0.25,
   });
-  // Dưới chiếu nghỉ và vế về để trống (kho, lối đi): chỉ vế đi đặc tới sàn.
+  // Dưới chiếu nghỉ và vế về để trống (kho, lối đi): chỉ vế đi đặc tới sàn, trừ khi dưới nó là thang tầng dưới.
   const segments = turning
     ? [
-        segment('', 'stair', [flight, run, firstRise, first], 'front', true),
+        segment('', 'stair', [flight, run, firstRise, first], 'front', link.over !== true),
         segment('~nghi1', 'landing', [flight, landing, 0, 1], 'front', false),
         segment('~nghi2', 'landing', [landing, flight, 0, 1], turn, false),
         segment('~ve2', 'stair', [flight, run, rise - firstRise, stepCount - first], turn, false),
@@ -275,6 +291,81 @@ export const stairNodesOf = (
     },
     ...segments,
   ];
+};
+
+/**
+ * Mép ô thang hai vế (mm, toạ độ tầng dưới) khi Pascal mở sàn trên hết ô; `null`: thang thẳng, không nối tầng, hay tầng
+ * cao đủ chỗ đứng trên chiếu nghỉ. Cạnh 0: chân vế đi; cạnh 1: đầu vế về; rồi ba cạnh còn lại.
+ */
+export const stairWellOf = (
+  [stair, ...segments]: readonly [PascalStairNode, ...PascalStairSegmentNode[]],
+  link: StairLink | undefined,
+): Point[] | null => {
+  const [first, landing, across] = segments;
+  if (link?.to === undefined || first === undefined || landing === undefined || across === undefined) return null;
+  if (link.to.riseMm / 1000 - first.height >= WELL_HEADROOM_M - 1e-6) return null;
+  const half = (across.attachmentSide === 'left' ? 1 : -1) * (first.width / 2);
+  const far = first.length + landing.length;
+  const [cos, sin] = [Math.cos(stair.rotation), Math.sin(stair.rotation)];
+  const local = [[-half, 0], [half, 0], [3 * half, 0], [3 * half, far], [-half, far]] as const;
+  return local.map(([x, z]) => ({
+    x: (stair.position[0] + x * cos + z * sin) * 1000,
+    y: (stair.position[2] - x * sin + z * cos) * 1000,
+  })) as Point[];
+};
+
+/**
+ * Mép lỗ thang ở tầng tới cần lan can; `well`: `stairWellOf` ở toạ độ riêng của tầng tới. Chừa cạnh vế về (lối bước ra)
+ * và, nếu thang đi tiếp lên (`onward`), cạnh chân vế đi; mép có tường thì thôi. Ô thông tầng đã có lan can quanh cả ô.
+ */
+export const stairGuardSpansOf = (
+  well: readonly Point[],
+  levelId: Room['levelId'],
+  onward: boolean,
+  walls: readonly Wall[],
+  rooms: readonly Room[],
+): RailingSpan[] => {
+  const [corner, opposite] = [well[2]!, well[4]!];
+  const centre = { x: (corner.x + opposite.x) / 2, y: (corner.y + opposite.y) / 2 };
+  if (rooms.some((room) => room.levelId === levelId && isVoidRoom(room) && insideOutline(centre, room.outline))) return [];
+  const hole = { levelId, outline: well } as unknown as Room;
+  return loggiaOpenSpansOf(hole, walls, [hole]).filter(({ key }) => !key.startsWith('1-') && !(onward && key.startsWith('0-')));
+};
+
+/** Ô thang đã mở hết sàn, mm: `well` ở toạ độ riêng của tầng dưới (`levelNodeId`), `upperWell` của tầng tới. */
+export interface StairWell {
+  readonly levelNodeId: PascalNodeId;
+  readonly well: readonly Point[];
+  readonly upperWell: readonly Point[];
+  readonly upperFurniture: readonly Furniture[];
+}
+
+/** Món nằm (gần như) trọn trong ô: bốn góc của chân món thu còn 0,8 quanh tâm. */
+const sitsIn = ({ position, rotation, scale, asset }: PascalItemNode, well: readonly Point[]): boolean => {
+  const [hx, hz] = [0.4 * asset.dimensions[0] * scale[0], 0.4 * asset.dimensions[2] * scale[2]];
+  const [cos, sin] = [Math.cos(rotation[1]), Math.sin(rotation[1])];
+  return [[-hx, -hz], [hx, -hz], [hx, hz], [-hx, hz]].every(([x = 0, z = 0]) =>
+    insideOutline({ x: (position[0] + x * cos + z * sin) * 1000, y: (position[2] - x * sin + z * cos) * 1000 }, well),
+  );
+};
+
+/**
+ * Sàn, trần đã mở hết ô thang thì không gì còn đỡ đồ trong ô: ẩn đèn trần tầng dưới và món máy dò chưa duyệt của tầng
+ * tới nằm trọn trong ô (bậc thang dò nhầm thành tủ). Món đã duyệt hay người dùng đặt thì giữ.
+ */
+export const clearStairWell = (nodes: Record<string, PascalNode>, { levelNodeId, well, upperWell, upperFurniture }: StairWell): void => {
+  const lights = Object.values(nodes)
+    .filter((node): node is PascalCeilingNode => node.type === 'ceiling' && node.parentId === levelNodeId)
+    .flatMap((ceiling) => ceiling.children)
+    .filter((id) => {
+      const light = nodes[id];
+      return light?.type === 'item' && insideOutline({ x: light.position[0] * 1000, y: light.position[2] * 1000 }, well);
+    });
+  const mistaken = upperFurniture
+    .filter(isUnreviewed)
+    .map((f) => toPascalId('item', f.id))
+    .filter((id) => nodes[id]?.type === 'item' && sitsIn(nodes[id], upperWell));
+  for (const id of [...lights, ...mistaken]) nodes[id] = { ...nodes[id]!, visible: false };
 };
 
 /**

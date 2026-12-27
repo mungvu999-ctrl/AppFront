@@ -37,6 +37,17 @@ describe('generateExtrudedWall + roofCut', () => {
     expect(Math.max(...points.map(({ y }) => y))).toBeCloseTo(3, 2);
   });
 
+  it('`roofTop` dựng thân cao hơn `height` rồi cắt theo mái: khối kín tới sát mái, phần ngoài mái giữ đỉnh cũ', () => {
+    // Mái phẳng nghiêng cao dần 3 → 4 m trên nửa đầu; nửa sau không có mái, dải chặn ở đúng 3 m.
+    const slope: WallNode['roofCut'] = [
+      [[-0.3, 2.9, -1], [3, 4, -1], [3, 4, 1], [-0.3, 2.9, 1]],
+      [[3, 3, -1], [6.3, 3, -1], [6.3, 3, 1], [3, 3, 1]],
+    ];
+    const { points, volume } = build(wall({ roofCut: slope, roofTop: 4.02 }));
+    expect(volume).toBeCloseTo((3 * 3.5 + 3 * 3) * 0.2, 2);
+    for (const { x, y } of points) if (x > 3.01) expect(y).toBeLessThanOrEqual(3.003);
+  });
+
   it('tường bị mái thấp hơn chân nó phủ hết thì không còn thân, không ném lỗi', () => {
     const under: WallNode['roofCut'] = [[[-1, -0.1, -1], [7, -0.1, -1], [7, -0.1, 1], [-1, -0.1, 1]]];
     expect(build(wall({ roofCut: under })).volume).toBeCloseTo(0, 6);

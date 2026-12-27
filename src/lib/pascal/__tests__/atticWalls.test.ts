@@ -8,6 +8,7 @@ import { normalizeSpatial } from '@/domain/spatial/normalize';
 import type { Opening, Room, SpatialGraph, Wall } from '@/domain/spatial/types';
 
 import { createPascalEditCommand } from '../fromPascal';
+import { undersideAt, type Plane, type RoofPatch } from '../roofUnderside';
 import { toPascalScene } from '../toPascal';
 import { toSpatialGraph } from '../toSpatial';
 import type { PascalCeilingNode, PascalDormerNode, PascalItemNode, PascalNode, PascalRoofSegmentNode, PascalScene, PascalWallNode, PascalWindowNode } from '../types';
@@ -199,8 +200,10 @@ describe('tường rào, tường lan can thấp', () => {
 
   it('mép lô gia đã có tường lan can thấp thì không đặt thêm lan can trùng lên', () => {
     const loggia = { ...roomOf('R-ROOM0000012', LEVEL, 'loggia'), outline: [{ x: 0, y: -1500 }, { x: 4000, y: -1500 }, { x: 4000, y: -100 }, { x: 0, y: -100 }] };
+    // Sàn cao 3 m: hiên sát đất của nhà nhiều tầng không dựng lan can (DIEU-TRA-2712).
+    const raised = (graph: SpatialGraph): SpatialGraph => ({ ...graph, levels: graph.levels.map((level) => ({ ...level, elevationMm: level.elevationMm + 3000 })) }) as SpatialGraph;
     const rails = (walls: readonly Wall[]) =>
-      Object.keys(toPascalScene(graphOf([], { rooms: [loggia], walls })).scene.nodes).filter((id) => /railing/i.test(id)).length;
+      Object.keys(toPascalScene(raised(graphOf([], { rooms: [loggia], walls }))).scene.nodes).filter((id) => /railing/i.test(id)).length;
     const edge = wallOf(PARAPET, [0, -1500], [4000, -1500], low);
     expect(rails([])).toBe(3);
     expect(rails([edge])).toBe(2);
@@ -220,5 +223,80 @@ describe('trần sân thượng (KHUNG-01)', () => {
     const ceiling = scene.nodes['ceiling_R-ROOM0000011'] as PascalCeilingNode;
     expect(ceiling.children).toHaveLength(1);
     expect([ceiling.visible, scene.nodes[ceiling.children[0]!]?.visible]).toEqual([visible, visible]);
+  });
+});
+
+describe('khe giữa đỉnh tường và mái dốc (DIEU-TRA-2712)', () => {
+  /** Mái hông phủ diềm 0,5 m quanh nhà, mép diềm ngang đỉnh tường: ở tim tường mặt dưới mái cao hơn 0,5·tan 30°. */
+  const EAVES = [segment(1, { roofType: 'hip', width: 11, depth: 8, pitch: 30, wallHeight: 3.3 })];
+  const AT_WALL = 3.3 + 0.5 * Math.tan(Math.PI / 6);
+  /** Mặt dưới thấp nhất của các mảng cắt ngay trên điểm (x, z). */
+  const cutAt = (wall: PascalWallNode, x: number, z: number): number =>
+    undersideAt((wall.roofCut ?? []).map((patch) => ({ plane: planeOf(patch), outline: patch.map(([px, , pz]) => [px, pz] as const) }) as unknown as RoofPatch), [x, z]);
+  /** Mặt phẳng qua đa giác (Newell). */
+  const planeOf = (patch: readonly (readonly [number, number, number])[]): Plane => {
+    const [nx, ny, nz] = patch.reduce(([a, b, c], [x, y, z], i) => {
+      const [u, v, w] = patch[(i + 1) % patch.length]!;
+      return [a + (y - v) * (z + w), b + (z - w) * (x + u), c + (x - u) * (y + v)] as const;
+    }, [0, 0, 0] as readonly [number, number, number]);
+    const [x, y, z] = patch[0]!;
+    return [-nx / ny, -nz / ny, y + (nx * x + nz * z) / ny];
+  };
+
+  it('tường ngoài nối lên sát mặt dưới mái, lượt về đọc ra đúng tường như khi không có mái', () => {
+    const { scene } = toPascalScene(graphOf(EAVES));
+    for (const id of [SOUTH, EAST, NORTH, WEST]) {
+      expect(wallIn(scene, id).roofTop).toBeGreaterThan(AT_WALL);
+      expect(wallIn(scene, id).height).toBe(3.3);
+    }
+    expect(cutAt(wallIn(scene, SOUTH), 5, 0)).toBeCloseTo(AT_WALL, 6);
+    expect(toSpatialGraph(scene).graph.walls).toEqual(toSpatialGraph(toPascalScene(graphOf([])).scene).graph.walls);
+  });
+
+  it('chỗ không có mái thì đỉnh tường giữ nguyên', () => {
+    const half = [segment(1, { roofType: 'shed', width: 5, depth: 8, pitch: 20, position: [-2.5, 3.3, 0] })];
+    const wall = wallIn(toPascalScene(graphOf(half)).scene, SOUTH);
+    expect(wall.roofTop).toBeGreaterThan(3.5);
+    expect(cutAt(wall, 8, 0)).toBeCloseTo(3.36, 6);
+    // Dải chặn bắt đầu đúng ở mép mái, không khoét vào phần tường đã nối lên.
+    const caps = wall.roofCut!.filter((patch) => patch.every(([, y]) => Math.abs(y - 3.36) < 1e-9));
+    const edge = Math.max(...wall.roofCut!.filter((patch) => !caps.includes(patch)).flatMap((patch) => patch.map(([px]) => px)));
+    const beyond = caps.find((patch) => patch.some(([px]) => px > 8))!;
+    const begin = Math.min(...beyond.map(([px]) => px));
+    expect(begin).toBeCloseTo(edge, 2);
+    expect(begin).toBeLessThan(edge); // phải chồng nhau, hở là còn một màng tường cao tới `roofTop`
+  });
+
+  it.each([100, 300, 400, 600])('mẩu tường ngoài dài %i mm cũng nối lên mái', (mm) => {
+    const stub = wallOf('W-WALL0000017', [4000, 0], [4000 + mm, 0]);
+    const graph = graphOf(EAVES);
+    const walls = [wallOf(SOUTH, [0, 0], [4000, 0]), stub, wallOf('W-WALL0000018', [4000 + mm, 0], [10000, 0]), ...graph.walls.slice(1)];
+    const wall = wallIn(toPascalScene({ ...graph, walls, openings: [] } as SpatialGraph).scene, stub.id);
+    expect(wall.roofTop).toBeGreaterThan(AT_WALL);
+  });
+
+  // `drop`: hạ cả mái; 3,95 m thì mặt dưới mái chỉ cao hơn đỉnh tường (3,55 m) ở ngay đầu cao rồi chìm xuống dưới tường.
+  it.each([...[100, 200, 300, 400, 600, 3000].flatMap((mm) => [[mm, 1, 0], [mm, -1, 0]] as const), [3000, 1, 3.95], [3000, -1, 3.95]] as const)('tường dài %i mm dưới mái dốc 45° dọc tường (hướng %i, hạ %f m): đỉnh sát mái suốt chiều dài', (mm, way, drop) => {
+    const slope = [segment(1, { roofType: 'shed', width: 8, depth: 11, pitch: 45, wallHeight: 0, position: [0, -drop, 0], rotation: (way * Math.PI) / 2 })];
+    const graph = graphOf(slope);
+    const start = way > 0 ? 3000 : 7000 - mm; // đầu cao luôn cách mép thấp 7,5 m
+    const wall = wallIn(toPascalScene({ ...graph, walls: [wallOf(SOUTH, [start, 0], [start + mm, 0])], openings: [] } as SpatialGraph).scene, SOUTH);
+    // Mặt dưới mái thật: thấp nhất ở mép 5,5 m cách tim nhà, dốc lên 1:1 theo trục tường.
+    const under = (x: number): number => (way > 0 ? 10.5 - x : x + 0.5) - drop;
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const x = (start + mm * t) / 1000;
+      expect(Math.min(wall.roofTop ?? wall.height, cutAt(wall, x, 0))).toBeCloseTo(under(x), 3);
+    }
+  });
+
+  it('tường lửng, tường trong nhà, tường đỡ phòng tầng trên và mái bằng sát đỉnh tường: y nguyên', () => {
+    const parapet = wallOf('W-WALL0000015', [0, 2000], [0, 5000], { heightMm: 1100 });
+    const inner = wallOf('W-WALL0000016', [5000, 0], [5000, 7000], { kind: 'partition' });
+    const { scene } = toPascalScene(graphOf(EAVES, { walls: [parapet, inner] }));
+    for (const id of [parapet.id, inner.id]) expect(wallIn(scene, id).roofTop).toBeUndefined();
+    const carried = toPascalScene(graphOf(EAVES, { rooms: [roomOf('R-ROOM0000021', UPPER)] })).scene;
+    expect(wallIn(carried, SOUTH).roofTop).toBeUndefined();
+    const flat = toPascalScene(graphOf([segment(1, { roofType: 'flat', width: 11, depth: 8, position: [0, 3.3, 0] })])).scene;
+    expect(wallIn(flat, SOUTH).roofTop).toBeUndefined();
   });
 });

@@ -1358,7 +1358,9 @@ export function generateExtrudedWall(
   const effectiveWallHeight = topElevation - slabElevation
   const effectiveBaseElevation = Math.min(baseElevation, slabElevation)
   const localBottom = effectiveBaseElevation - slabElevation
-  const height = topElevation - effectiveBaseElevation
+  // AppFront: bands and trims keep the authored height; only the body grows toward the roof.
+  const bodyTop = Math.max(topElevation, wallNode.roofTop ?? topElevation)
+  const height = bodyTop - effectiveBaseElevation
   // A slab at or above the storey plane leaves a plane-bound wall with no
   // body — bail before ExtrudeGeometry sees a non-positive depth.
   if (height <= 1e-9) {
@@ -1535,7 +1537,7 @@ export function generateExtrudedWall(
 
   const cutoutBrushes = [
     ...baseProfileCutouts,
-    ...roofCutBrushes(wallNode, worldToLocal, slabElevation, topElevation),
+    ...roofCutBrushes(wallNode, worldToLocal, slabElevation, bodyTop),
     ...collectCutoutBrushes(wallNode, childrenNodes, thickness),
   ]
   if (cutoutBrushes.length === 0) {
