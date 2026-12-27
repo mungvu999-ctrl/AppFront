@@ -91,13 +91,15 @@ export const cutAtticWalls = (nodes: Record<string, PascalNode>, style: SceneSty
   }
 };
 
-/** Đa giác lồi có phủ lên thân tường (nới `beyond` ở hai đầu) không. */
-const overWall = (wall: PascalWallNode, outline: readonly PascalPoint2[], beyond = wall.thickness / 2): boolean => {
+/** Phần đa giác lồi phủ lên thân tường (nới `beyond` ở hai đầu); rỗng khi không phủ. */
+const onBody = (wall: PascalWallNode, outline: readonly PascalPoint2[], beyond = wall.thickness / 2): PascalPoint2[] => {
   const length = Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1]);
   const half = wall.thickness / 2;
   const body = [onWall(wall, -beyond, half), onWall(wall, length + beyond, half), onWall(wall, length + beyond, -half), onWall(wall, -beyond, -half)];
-  return insideOf(outline).reduce<PascalPoint2[]>((rest, side) => clip(rest, side), body).length >= 3;
+  const part = insideOf(outline).reduce<PascalPoint2[]>((rest, side) => clip(rest, side), body);
+  return part.length >= 3 ? part : [];
 };
+const overWall = (wall: PascalWallNode, outline: readonly PascalPoint2[], beyond?: number): boolean => onBody(wall, outline, beyond).length > 0;
 
 /** Tường ngoài nối lên mặt dưới mái thấp nhất trên đỉnh nó; `null` khi mái không hở. */
 const raised = (wall: PascalWallNode, raw: readonly RoofPatch[], upper: readonly PascalZoneNode[]): PascalWallNode | null => {
@@ -123,8 +125,11 @@ const raised = (wall: PascalWallNode, raw: readonly RoofPatch[], upper: readonly
   });
   // Bỏ hai đầu nằm trong góc nhà; mẩu tường ngắn thì luôn chừa ở giữa một khoảng đủ chứa mẫu.
   const corner = Math.min(wall.thickness, length / 2 - SAMPLE_M);
-  const roofTop = Math.max(-Infinity, ...samples.filter(({ at }) => at >= corner && at <= length - corner).map(({ y }) => y ?? -Infinity));
-  if (roofTop - top < GAP_M) return null;
+  const inner = Math.max(-Infinity, ...samples.filter(({ at }) => at >= corner && at <= length - corner).map(({ y }) => y ?? -Infinity));
+  if (inner - top < GAP_M) return null;
+  // Đỉnh thân lấy đúng chỗ mái cao nhất trên cả tường, kể cả hai đầu và nóc nằm giữa hai mẫu; chỗ mái thấp hơn đã có `roofCut` cắt.
+  const covering = from(top);
+  const roofTop = Math.max(inner, ...covering.flatMap(({ plane, outline }) => onBody(wall, outline).map((p) => yOn(plane, p))));
 
   /** Mép mái giữa một mẫu có mái và một mẫu không, lùi `LAP_M` vào phía có mái: hở dù nửa mm là chừa một màng tường cao tới `roofTop`. */
   const edgeOf = (roofed: number, bare: number): number =>
@@ -142,7 +147,7 @@ const raised = (wall: PascalWallNode, raw: readonly RoofPatch[], upper: readonly
       return [x, top, z];
     })];
   });
-  const patches = from(top).map(({ plane, outline }) => outline.map((p): PascalVec3 => [p[0], yOn(plane, p), p[1]]));
+  const patches = covering.map(({ plane, outline }) => outline.map((p): PascalVec3 => [p[0], yOn(plane, p), p[1]]));
   return { ...wall, roofTop: roofTop + CAP_M, roofCut: [...(wall.roofCut ?? []), ...patches, ...caps] };
 };
 

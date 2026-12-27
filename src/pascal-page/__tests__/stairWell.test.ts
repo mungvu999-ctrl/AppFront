@@ -53,11 +53,13 @@ const production = (riseMm: number) => {
   const updates = syncAutoStairOpenings(nodes);
   const whole = (id: string) => ((updates.find((u) => u.id === id)?.data.holes ?? []) as Ring[]).some((ring) => areaOf(ring) > 2.2 * 3.8 - 0.01);
   const ceiling = nodes['ceiling_R-ROOM0000000'] as CeilingNode;
+  const light = nodes[ceiling.children[0]!];
+  expect(light).toBeDefined();
   return {
     slab: whole('slab_R-ROOM0000001'),
     ceiling: whole(ceiling.id),
     rails: Object.keys(nodes).filter((id) => id.includes('railing-F-STAIR00001')).length,
-    lit: nodes[ceiling.children[0]!]?.visible !== false,
+    lit: light!.visible !== false,
   };
 };
 
