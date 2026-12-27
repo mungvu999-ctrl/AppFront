@@ -54,6 +54,7 @@ import { isVoidRoom, openVoidFloors } from './voidFloors';
 import { addCanopies } from './canopy';
 import { COLUMN_FOOT_M, columnNodeOf, lowerRailColumns } from './columns';
 import { dressFacade } from './facade';
+import { addFlatRoofs } from './flatRoofs';
 import { applyFloorTransforms, floorDisplayTransformsOf, pointBetweenFloors, type StackShift } from './floorAlignment';
 import {
   CATALOG_MODELS,
@@ -2270,6 +2271,7 @@ export const toPascalScene = (
   openTerraceCeilings(nodes);
   lowerRailColumns(nodes, graph, facadeRooms);
   addCanopies(nodes, style, adopt);
+  addFlatRoofs(nodes, style, adopt);
   openVoidFloors(nodes);
   dressFacade(nodes, style, groundLevelId && levelNodeIdOf.get(groundLevelId), adopt);
   applyBuildx(nodes); // M5 làn 3c — thử nghiệm `?buildx=trim|win` (mặc định không đổi gì)
