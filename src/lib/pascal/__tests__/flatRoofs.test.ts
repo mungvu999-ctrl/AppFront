@@ -53,6 +53,18 @@ const house = (patch: { hut?: object; hutWallMm?: number; roofs?: readonly objec
   } as unknown as SpatialGraph;
 };
 
+/** Nhà ba tầng: chỉ tầng trệt có mái, phòng tầng ba đứng trên tầng hai không mái. */
+const threeStoreys = (): SpatialGraph => {
+  const base = house();
+  const [mid, top] = [TOP, sampleLevelId(2)];
+  return {
+    ...base,
+    levels: createSampleBuilding().levels.slice(0, 3).map((level, i) => ({ ...level, heightMm: 3300, elevationMm: i * 3300 })),
+    walls: [...wallsOf(1, GROUND, HOUSE), ...wallsOf(2, mid, HUT_BOX), ...wallsOf(3, top, HUT_BOX)],
+    rooms: [room('R-ROOM0000011', GROUND, HOUSE), room('R-ROOM0000022', mid, HUT_BOX), room(HUT, top, HUT_BOX)],
+  } as unknown as SpatialGraph;
+};
+
 /** Các tấm sinh ra: [x đầu, x cuối, y đầu, y cuối, đáy], mm. */
 const slabsOf = ({ nodes }: PascalScene): number[][] =>
   Object.values(nodes).flatMap((node) => {
@@ -80,6 +92,8 @@ describe('mái bằng của tum', () => {
     ['sân thượng', house({ hut: { usage: 'loggia', name: 'Sân phơi' } })],
     ['giếng trời', house({ hut: { name: 'Giếng trời' } })],
     ['bản vẽ không có mái nào', house({ roofs: [] })],
+    ['sân trong lát decking, quây kín', house({ hut: { finish: 'decking' } })],
+    ['mái ở cách hai tầng, tầng giữa không có mái', threeStoreys()],
     ['mái của bản vẽ đã che', house({ roofs: [roof('RF-ROOF000001', GROUND, HOUSE), roof('RF-ROOF000002', TOP, HUT_BOX)] })],
   ])('không thêm: %s', (_, graph) => {
     expect(slabsOf(toPascalScene(graph).scene)).toEqual([]);

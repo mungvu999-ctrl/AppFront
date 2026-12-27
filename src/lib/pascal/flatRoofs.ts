@@ -96,16 +96,17 @@ const gridOf = (outline: Outline): PascalPoint2[] => {
 
 const fieldsOf = (zone: PascalZoneNode): Readonly<Record<string, unknown>> => zone.metadata?.appfront?.fields ?? {};
 const stringsOf = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
-/** Mái tầng dưới chạy ngay dưới phòng, và nằm hẳn dưới sàn tầng trên cùng (không phải mái dốc đang chụp cả tầng ấy). */
+/** Mái của tầng NGAY dưới chạy dưới phòng, và mọi mái tầng dưới nằm hẳn dưới sàn tầng trên cùng (không phải mái dốc đang chụp cả tầng ấy). */
 const sitsOnRoof = (points: readonly PascalPoint2[], nodes: Readonly<Record<string, PascalNode>>, below: readonly PascalLevelNode[], top: PascalLevelNode): boolean => {
   let floor = -top.baseElevation;
   const patches = [...below].reverse().flatMap((level) => {
     const base = floor - level.height;
     floor = base - level.baseElevation;
-    return rawPatchesOf(nodes, level.id).map(({ plane, outline }) => ({ outline, topAt: (p: PascalPoint2) => base + yOn(plane, p) }));
+    return rawPatchesOf(nodes, level.id).map(({ plane, outline }) => ({ level, outline, topAt: (p: PascalPoint2) => base + yOn(plane, p) }));
   });
-  const heights = points.map((p) => Math.max(-Infinity, ...patches.filter(({ outline }) => contains(outline, p)).map(({ topAt }) => topAt(p))));
-  return heights.filter((y) => y > -Infinity).length >= ON_ROOF * points.length && Math.max(...heights) <= PIERCE_M;
+  const under = points.map((p) => patches.filter(({ outline }) => contains(outline, p)));
+  const seated = under.filter((roofs) => roofs.some(({ level }) => level === below.at(-1)));
+  return seated.length >= ON_ROOF * points.length && under.every((roofs, i) => roofs.every(({ topAt }) => topAt(points[i]!) <= PIERCE_M));
 };
 
 /** Khai trên zone: tấm sinh ra (`dressIds`, xoá thì nhớ) và mái của bản vẽ đang che phòng. */
@@ -116,11 +117,12 @@ const declare = (nodes: Record<string, PascalNode>, zone: PascalZoneNode, dressI
   nodes[zone.id] = { ...zone, metadata: { ...zone.metadata, appfront: { ...origin, fields } } };
 };
 
-/** Phòng trong nhà của tầng trên cùng, kín bốn phía bằng tường cao hết tầng, đứng trên mái của tầng dưới. */
+/** Phòng trong nhà (không có trần là sân lát decking, `ceilingNodesOf`) của tầng trên cùng, kín bốn phía bằng tường cao hết tầng, đứng trên mái của tầng dưới. */
 const candidatesOf = (nodes: Readonly<Record<string, PascalNode>>, levels: readonly PascalLevelNode[], top: PascalLevelNode, walls: readonly PascalWallNode[]) => {
   const bodies = walls.map((wall) => bodyOf(wall, REACH_M));
   const rooms = Object.values(nodes).filter(
-    (node): node is PascalZoneNode => node.type === 'zone' && node.parentId === top.id && fieldsOf(node)['usage'] !== 'loggia' && !isVoidRoom(node),
+    (node): node is PascalZoneNode =>
+      node.type === 'zone' && node.parentId === top.id && fieldsOf(node)['usage'] !== 'loggia' && !isVoidRoom(node) && nodes[toPascalId('ceiling', bodyOfPascalId(node.id))] !== undefined,
   );
   return rooms.flatMap((zone) => {
     const rim = rimOf(zone.polygon);
