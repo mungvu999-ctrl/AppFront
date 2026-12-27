@@ -119,17 +119,18 @@ describe('deriveProcessingGate — readiness', () => {
       summary: {
         ...SAMPLE_SUMMARY,
         reviewReasons: ['scaleUnresolved', 'geometrySuspect'],
-        reviewChecks: ['MULTIPLE_PLANS', 'NEW_CHECK'],
+        reviewChecks: ['MULTIPLE_PLANS', 'NO_ROOMS', 'NEW_CHECK'],
       },
     });
 
     expect(gate.reviewRows?.map((row) => [row.key, row.sentence])).toEqual([
       ['scaleUnresolved', REVIEW_REASON_SENTENCE.scaleUnresolved],
       ['MULTIPLE_PLANS', GEOMETRY_CHECK_SENTENCE.MULTIPLE_PLANS],
+      ['NO_ROOMS', expect.stringMatching(/chưa có phòng nào/u)],
       ['NEW_CHECK', REVIEW_REASON_SENTENCE.geometrySuspect],
     ]);
     expect(GEOMETRY_CHECK_SENTENCE.MULTIPLE_PLANS).toMatch(/^Tờ có nhiều mặt bằng: hãy cắt từng căn/u);
-    expect(gate.title).toBe('Còn 3 việc cần xem lại');
+    expect(gate.title).toBe('Còn 4 việc cần xem lại');
   });
 
   it('R9: câu trạng thái + lý do thay câu cũ, giá trị là tên trạng thái; lối "Đặt tỷ lệ" vẫn đi trước', () => {
