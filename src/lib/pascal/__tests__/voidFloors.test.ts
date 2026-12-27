@@ -90,4 +90,22 @@ describe('ô thông tầng', () => {
     expect(railings(sceneOf(HALL, voidAt(box(0, 0, 4000, 3000)))).length).toBeGreaterThanOrEqual(4);
     expect(railings(sceneOf(voidAt(box(0, 0, 4000, 3000), LOWER)))).toHaveLength(0);
   });
+
+  it('dòng mặt cắt ở cao độ 0 không biến tầng thấp nhất ở +450 thành tầng trên', () => {
+    const ground = { ...createSampleBuilding().levels.find((level) => level.id === LOWER)!, elevationMm: 450 };
+    const levels = [ground, { ...ground, id: 'L-SECTION001', order: 9, elevationMm: 0, heightMm: 3000 }];
+    const rooms = [voidAt(box(0, 0, 4000, 3000), LOWER)];
+    const { scene } = toPascalScene({ ...createSampleBuilding(), levels, walls: [], openings: [], furniture: [], roofs: [], rooms } as unknown as SpatialGraph);
+    expect(railings(scene)).toHaveLength(0);
+  });
+
+  it('một mặt bằng không mái (có thể là căn hộ trên cao): thêm dòng mặt cắt vẫn giữ lan can lô gia', () => {
+    const ground = createSampleBuilding().levels.find((level) => level.id === LOWER)!;
+    const section = { ...ground, id: 'L-SECTION001', order: 9, elevationMm: 0, heightMm: 3000 };
+    const rooms = [{ ...voidAt(box(0, 0, 4000, 1500), LOWER, 'lô gia'), usage: 'loggia' }];
+    const count = (levels: unknown[]) =>
+      railings(toPascalScene({ ...createSampleBuilding(), levels, walls: [], openings: [], furniture: [], roofs: [], rooms } as unknown as SpatialGraph).scene).length;
+    expect(count([ground])).toBeGreaterThan(0);
+    expect(count([ground, section])).toBe(count([ground]));
+  });
 });
