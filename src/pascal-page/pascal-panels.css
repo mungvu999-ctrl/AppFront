@@ -183,7 +183,7 @@
   }
 }
 
-/* Hai nút "Thêm tầng" / "Thêm tầng hầm" chung một hàng 2 cột: bớt đệm để chữ không bị cắt ở thanh bên hẹp. */
+/* Nút trong hàng 2 cột: bớt đệm để chữ không bị cắt ở thanh bên hẹp. */
 .bg-sidebar .grid.grid-cols-2.gap-2 > button {
   padding-inline: 8px;
   gap: 6px;

@@ -25,7 +25,7 @@ import { CircleHelp } from 'lucide-react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { requestTour } from '../../tour/tourLogic'
-import { ACTION_BAR_SELECTOR, clampShift, clearOfShift, keptLabels, pollLayout, unionBox } from '../lib/clamp-shift'
+import { ACTION_BAR_SELECTOR, clampShift, clearOfShift, keptLabels, pollLayout } from '../lib/clamp-shift'
 import { ToolHint } from '../../draftAssist/DraftAssist'
 
 const OPEN_KEY = 'appfront-3d-help-open:v1'
@@ -79,19 +79,6 @@ section[aria-label="Camera controls hint"], section[aria-label="Gợi ý điều
  * 340px + 12px khe. Màn < 1280px thì cột 3D quá hẹp cho hai bảng cạnh nhau, nên ẩn bảng trợ giúp. */
 html:has(${PROPERTIES_PANEL}) ${SHORTCUT_PANEL} { right: calc(1rem + 352px) !important; }
 @media (max-width: 1279px) { html:has(${PROPERTIES_PANEL}) ${SHORTCUT_PANEL} { display: none !important; } }
-button[title="Thêm tầng phía trên"], button[title="Thêm tầng phía dưới"] {
-  width: 1.5rem !important; height: 1.5rem !important; /* ≥ 24px vùng bấm (WCAG 2.5.8) */
-  color: var(--foreground) !important;
-}
-/* "+" buttons stay 8px clear of the level card: "above" sits right of the card (above it is the top
- * bar), "below" 8px under it. */
-button[title="Thêm tầng phía trên"] {
-  top: 50% !important; left: 100% !important; bottom: auto !important; right: auto !important;
-  translate: 8px -50% !important;
-}
-button[title="Thêm tầng phía dưới"] {
-  translate: -50% calc(100% + 8px) !important;
-}
 button[title="Chiều cao tầng"] {
   color: var(--foreground) !important; opacity: 0.85; font-size: 11px !important;
 }
@@ -191,23 +178,12 @@ const KEY_HINTS: Array<[string, string]> = [
 
 /** Floating floor card (vendor `floating-level-selector`) the centred pill must not cover on narrow canvases. */
 const FLOOR_CARD = '.absolute.top-14.left-3.z-20'
-/** Its "+" add-level dots sit outside the card edge (G5-16 CSS above), so the card's own rect misses them. */
-const ADD_LEVEL = 'button[title="Thêm tầng phía trên"], button[title="Thêm tầng phía dưới"]'
-
-/** Floor card rect grown to cover its "+" dots (768 px: the scale banner covered the right-hand "+"). */
-function floorCardBox() {
-  const card = document.querySelector<HTMLElement>(FLOOR_CARD)
-  if (!card) return undefined
-  const dots = [...card.querySelectorAll<HTMLElement>(ADD_LEVEL)].map((dot) => dot.getBoundingClientRect())
-  return unionBox(card.getBoundingClientRect(), dots.filter((r) => r.width))
-}
-
 /** pascal-polish: nudge the pill right (or below) while it would overlap the floor card (same poll as above). */
 function useClearOfFloorCard(ref: { current: HTMLElement | null }) {
   useEffect(() => {
     const tick = () => {
       const el = ref.current
-      const card = floorCardBox()
+      const card = document.querySelector<HTMLElement>(FLOOR_CARD)?.getBoundingClientRect()
       if (el) {
         const prevX = Number(el.dataset.clearX ?? 0)
         const prevY = Number(el.dataset.clearY ?? 0)

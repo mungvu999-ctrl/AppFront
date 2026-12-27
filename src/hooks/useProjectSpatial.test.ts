@@ -219,4 +219,41 @@ describe('refreshProjectGraph dưới bộ lưu thật', () => {
     expect(writeLayer).toHaveBeenCalledTimes(1);
     expect(writeLayer.mock.calls[0]?.[0]).toMatchObject({ baseVersion: 3, floorId: first });
   });
+
+  it('rời dự án khi còn sửa chờ rồi mở lại: phần sửa được gửi TRƯỚC lượt đọc đồ thị', async () => {
+    const client = createMockApiClient();
+    const writeLayer = vi.spyOn(client.spatial, 'writeLayer');
+    const readGraph = vi.spyOn(client.spatial, 'readGraph');
+    const project = { created_at: '2026-01-01T00:00:00Z', id: PROJECT_ID, members: [], name: 'Dự án thử', updated_at: '2026-01-01T00:00:00Z' };
+    const settle = () =>
+      act(async () => {
+        await vi.dynamicImportSettled();
+        await vi.advanceTimersByTimeAsync(0);
+      });
+
+    hydrateProject({ document: base, project, roles: [] });
+    const editor = renderHook(() => useFloorLayerAutosave({ apiClient: client, floorId: first, projectId: PROJECT_ID }));
+    await settle();
+    const spatial = useStore.getState().spatial;
+    const wall = spatial?.byId[spatial.byLevel[first]?.find((id) => id.startsWith('W-')) ?? ''] as Wall;
+
+    act(() => {
+      commit({ changes: { thicknessMm: wall.thicknessMm + 1 }, id: wall.id, kind: 'wall', op: 'update' }, 'Đổi độ dày');
+    });
+    editor.unmount();
+    // Sang dự án khác, chưa màn nào ở đó mở sổ lưu.
+    act(() => hydrateProject({ document: base, project: { ...project, id: 'project-2' }, roles: [] }));
+
+    renderHook(() => useProjectSpatial({ api: client, projectId: PROJECT_ID }), {
+      wrapper: ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client: createTestQueryClient() }, children),
+    });
+    await settle();
+    await settle();
+
+    expect(writeLayer).toHaveBeenCalledTimes(1);
+    const sent = writeLayer.mock.calls[0]?.[0];
+    expect(sent).toMatchObject({ floorId: first, projectId: PROJECT_ID });
+    expect(sent?.body.layer?.walls.find(({ id }) => id === wall.id)?.thicknessMm).toBe(wall.thicknessMm + 1);
+    expect(readGraph.mock.invocationCallOrder[0]).toBeGreaterThan(writeLayer.mock.invocationCallOrder[0] ?? Infinity);
+  });
 });

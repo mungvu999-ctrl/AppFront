@@ -10,6 +10,8 @@ import { queryKeys } from '@/lib/query/queryKeys';
 import { createScreenErrorRecorder, type ScreenErrorReport } from '@/lib/screen-state/screenErrorBoundary';
 import { useStore } from '@/store';
 
+import { flushDepartedEdits } from './useAutosave';
+
 /**
  * Đường nạp kho của một dự án — B-V12-01, đổi sang #24 + N15 ở F-04x-2.
  *
@@ -125,6 +127,8 @@ export function useProjectSpatial({ api, projectId }: UseProjectSpatialOptions):
     enabled,
     queryFn: async ({ signal }): Promise<SpatialGraphDocument> => {
       const [{ readProjectGraph }, client] = await Promise.all([loadReaders(), loadClient(api)]);
+
+      await flushDepartedEdits(projectId ?? '');
 
       return readProjectGraph(client.spatial, { projectId: projectId ?? '', signal });
     },

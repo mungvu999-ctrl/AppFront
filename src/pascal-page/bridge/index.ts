@@ -41,12 +41,12 @@ import { sceneRepairStore } from '../sceneRepairStore';
 import { scaleStatusOf } from '../useScaleStatus';
 import { resolveBackHref } from './backHref';
 import { createDerivedHistory, recordDerived, restoreDerived, touchedTargetFor } from './derivedHistory';
-import { type FloorPatch, queueFloorPatches } from './floorPatches';
+import { type FloorPatch, useFloorPatches, worstSaveState } from './floorPatches';
 import { markNotBuilt, markSections, markUndrawn, undrawnFloors, withoutFloorContents } from './sceneFloors';
 import { projectStyleOf, type ProjectSceneStyle } from './projectStyle';
 import { loadStackShifts, type StackShifts } from './stackShifts';
 import type { PascalBridge, PascalConfirm, PascalNotice, PascalSaveStatus, PascalSceneGraph } from './types';
-import { BRIDGE_EMPTY_ERROR, BRIDGE_LOAD_ERROR, BRIDGE_NOT_FOUND_ERROR, BRIDGE_OFFLINE, BRIDGE_SAVE_BLOCKED, BRIDGE_SAVE_FAILED, BRIDGE_SESSION_ERROR, MASS_DELETE_TITLE, RELOAD_CONFIRM_BODY, RELOAD_CONFIRM_TITLE, SESSION_LOST, SESSION_LOST_UNSAVED, loginHrefOf, massDeleteBodyOf, unsavedNoticeOf } from './messages';
+import { BRIDGE_EMPTY_ERROR, BRIDGE_LOAD_ERROR, BRIDGE_NOT_FOUND_ERROR, BRIDGE_OFFLINE, BRIDGE_SAVE_BLOCKED, BRIDGE_SAVE_FAILED, BRIDGE_SESSION_ERROR, MASS_DELETE_TITLE, RELOAD_CONFIRM_BODY, RELOAD_CONFIRM_TITLE, SESSION_LOST, SESSION_LOST_UNSAVED, floorChangeDroppedOf, loginHrefOf, massDeleteBodyOf, unsavedNoticeOf } from './messages';
 
 export { LAST_APP_PATH_KEY, rememberAppPath, RETURN_TO_PARAM } from './backHref';
 export type { PascalBridge, PascalConfirm, PascalNotice, PascalSaveStatus, PascalSceneGraph } from './types';
@@ -287,7 +287,10 @@ export function usePascalProjectBridge(
     projectId,
     ...(load.client === undefined ? {} : { apiClient: load.client }),
   });
-  const engineState = useSyncExternalStore(autosave.subscribe, autosave.getState, autosave.getState);
+  /* QA-34: trường tầng (cao độ nền, chiều cao, tên) mà lượt sửa 3D đã đổi, chờ PATCH ở `onSave`. */
+  const floorPatchDropped = useRef<(patch: FloorPatch) => void>(() => undefined);
+  const { discard: discardFloorPatch, flush: flushFloorPatches, onCommitted, state: floorPatchState } = useFloorPatches(projectId, load.client, floorPatchDropped);
+  const engineState = worstSaveState(useSyncExternalStore(autosave.subscribe, autosave.getState, autosave.getState), floorPatchState);
 
   const noticedMessages = useRef(new Set<string>());
   /* Phần sửa chưa lưu được: đặt về như cũ ngay và báo mỗi lần — người dùng không được thấy thứ mở lại sẽ mất.
@@ -346,9 +349,6 @@ export function usePascalProjectBridge(
     },
     [showAlert],
   );
-  /* QA-34: trường tầng (cao độ nền, chiều cao, tên) mà lượt sửa 3D đã đổi, chờ PATCH ở `onSave`. */
-  const floorPatches = useRef(new Map<string, FloorPatch>());
-  const onCommitted = useCallback((command: Parameters<typeof queueFloorPatches>[1]) => queueFloorPatches(floorPatches.current, command), []);
   const { onSceneCommit, validateCommit, hasPendingEdit, confirmMassDelete, takeSuggestionAccepted, rebaseOnRebuilt } = usePascalEdits({
     spatial,
     loadedScene,
@@ -466,7 +466,10 @@ export function usePascalProjectBridge(
     const target = useStore.getState().unsavedFloorIds.find(isFloorBlocked);
     const reason = saveBlock?.message ?? null;
 
-    if (target !== undefined) await reloadFloor(target);
+    if (target !== undefined) {
+      await reloadFloor(target);
+      if (!isFloorBlocked(target)) discardFloorPatch(target);
+    }
     const restored = applyScene === undefined ? null : sceneFromStore('reload-floor');
     if (restored === null) {
       window.location.reload();
@@ -474,7 +477,7 @@ export function usePascalProjectBridge(
     }
     applyScene?.(restored);
     if (reason !== null) showAlert(reason);
-  }, [applyScene, isFloorBlocked, reloadFloor, saveBlock, sceneFromStore, showAlert]);
+  }, [applyScene, discardFloorPatch, isFloorBlocked, reloadFloor, saveBlock, sceneFromStore, showAlert]);
 
   /* Cảnh editor sau lượt nạp (sceneLoader) hay dựng lại: thành mốc của lượt sửa sau và bản dẫn xuất hiện hành. */
   const rebaseLoaded = useCallback((scene: PascalSceneGraph) => {
@@ -512,6 +515,20 @@ export function usePascalProjectBridge(
     });
   }), [editorScene, rebaseLoaded, rebaseOnRebuilt, revertToStore]);
 
+  /* Trường tầng bị bỏ hẳn (403/404…): báo, rồi đưa tầng về bản máy chủ như "Tải lại tầng" — trừ khi còn sửa khác chưa lưu. */
+  useEffect(() => {
+    floorPatchDropped.current = ({ floorId, body }) => {
+      showAlert(floorChangeDroppedOf(body.name));
+      // Hỏi lại sau lượt đọc: sửa làm trong lúc chờ mà bị dựng đè là mất, không PUT không lời báo.
+      const edited = () => useStore.getState().unsavedFloorIds.includes(floorId) || pendingEdit.current();
+      if (edited()) return;
+      // Sửa đã kịp LƯU XONG trong lúc chờ: bản đọc về cũ hơn kho, cũng không được áp.
+      const revisionOf = () => useStore.getState().floorMeta[floorId]?.revision;
+      const revision = revisionOf();
+      void reloadFloor(floorId, () => edited() || revisionOf() !== revision).then(() => { if (!edited()) rebuildFromStore(); }, () => undefined);
+    };
+  }, [rebuildFromStore, reloadFloor, showAlert]);
+
   /* "Hiện dữ liệu gốc" (chip lỗi đặt đồ) bật/tắt sửa cảnh: dựng lại từ kho, như lượt nhận gợi ý — đổi hiển thị không
      phải lượt sửa, không được ghi vị trí nào về máy chủ. */
   useEffect(() => {
@@ -543,11 +560,14 @@ export function usePascalProjectBridge(
              từ kho để 3D khớp dữ liệu thật thay vì giữ phần sửa ma. Lượt xoá nhiều đang chờ hộp hỏi
              thì giữ nguyên cảnh đã xoá: "Xoá" không phải đặt lại gì, "Huỷ" mới đặt về kho. */
           if (massDeleteRef.current?.reason !== rejection.current) revertToStore();
+          void flushFloorPatches();
           throw new Error(rejection.current);
         }
         // Hoàn tác chỉ chạm node dẫn xuất, hay chỉ đưa túi duyệt cũ về (không có gì để ghi): vẫn dựng lại cho cảnh khớp kho.
         if (!ok) {
           if (takeSuggestionAccepted() || restored) rebuildFromStore();
+          const unsent = await flushFloorPatches();
+          if (unsent !== null) throw new Error(unsent);
           return;
         }
         /* Dựng lại cảnh từ kho khi: vừa nhận món gợi ý (tấm viền thành mẫu thật; Ctrl+Z về cảnh còn tấm viền và
@@ -558,25 +578,15 @@ export function usePascalProjectBridge(
         /* Đợi đúng lượt PUT N16 rồi mới báo Pascal "đã lưu": lượt gửi hỏng hay tầng bị khối thì
            ném, để chỉ báo của editor không nói "đã lưu" khi máy chủ chưa nhận. */
         await autosave.saveNow().catch(() => undefined);
+        /* QA-34/35: lượt PUT lớp không mang trường tầng — PATCH tầng (#34) nữa rồi mới để editor nói "đã lưu". Gửi trước
+           các lượt ném dưới đây: lớp hỏng không được giữ chân trường tầng (NO-1181). */
+        const unsentFloors = await flushFloorPatches();
         if (useStore.getState().unsavedFloorIds.some(isFloorBlocked)) throw new Error(BRIDGE_SAVE_BLOCKED);
         if (autosave.getState() === 'failed') throw new Error(BRIDGE_SAVE_FAILED);
         /* Ngoại tuyến: PUT chưa đi, bản sửa chỉ nằm trong RAM. Ném để editor giữ cờ "chưa lưu" (không nói "đã lưu");
            tầng lưu của cầu tự thử lại mỗi 5 s và chip ở thẻ trên cùng báo `offline`, nên lỗi này chỉ là tín hiệu nội bộ. */
         if (autosave.getState() === 'offline') throw new Error(BRIDGE_OFFLINE);
-        /* QA-34/35: lượt PUT lớp không mang trường tầng — PATCH tầng (#34) rồi mới để editor nói "đã lưu"; hỏng thì giữ
-           lại hàng chờ cho lượt lưu sau và ném, chỉ báo không nói "đã lưu" khi máy chủ chưa nhận. */
-        const patches = [...floorPatches.current.values()];
-        floorPatches.current.clear();
-        const client = load.client;
-        const failed: FloorPatch[] = [];
-        for (const patch of patches) {
-          const result = client === undefined ? null : await client.spatial.patchFloor({ projectId, floorId: patch.floorId, body: patch.body });
-          if (result?.ok !== true) failed.push(patch);
-        }
-        if (failed.length > 0) {
-          for (const patch of failed) if (!floorPatches.current.has(patch.floorId)) floorPatches.current.set(patch.floorId, patch);
-          throw new Error(BRIDGE_SAVE_FAILED);
-        }
+        if (unsentFloors !== null) throw new Error(unsentFloors);
       });
       lastSave = pending;
       try {
@@ -585,7 +595,7 @@ export function usePascalProjectBridge(
         endSpan(saveSpan);
       }
     },
-    [autosave, isFloorBlocked, load.client, onSceneCommit, projectId, readOnly, rebuildFromStore, repairsStale, revertToStore, takeSuggestionAccepted, touchedTargetOf, validateCommit],
+    [autosave, flushFloorPatches, isFloorBlocked, onSceneCommit, readOnly, rebuildFromStore, repairsStale, revertToStore, takeSuggestionAccepted, touchedTargetOf, validateCommit],
   );
 
   /* Đã xác nhận xoá nhiều: mở cổng cho đúng các node ấy rồi lưu (bản sao nông để không trúng phán
@@ -640,7 +650,7 @@ export function usePascalProjectBridge(
             : engineState === 'saved'
               ? 'saved'
               : 'saving',
-    label: savedLabel,
+    label: floorPatchState === 'failed' ? null : savedLabel, // lớp đã lưu thì nhãn của nó là "Đã lưu lúc …"
     blockMessage: sessionLost ? (engineState === 'saved' ? SESSION_LOST : SESSION_LOST_UNSAVED) : (saveBlock?.message ?? null),
     onReloadFloor: () => {
       if (useStore.getState().unsavedFloorIds.length > 0) setAskReload(true);

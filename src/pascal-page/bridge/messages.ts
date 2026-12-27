@@ -9,6 +9,10 @@ export const BRIDGE_EMPTY_ERROR = 'Dự án chưa có mô hình để mở trong
 /** Câu khi lượt gửi N16 hỏng mà không có dải khối nào nêu lý do. */
 export const BRIDGE_SAVE_FAILED = 'Lưu thất bại. Kiểm tra mạng rồi sửa tiếp để thử lại.';
 
+/** Trường tầng không bao giờ gửi được nữa (máy chủ từ chối hẳn, người khác đăng nhập): đã rút khỏi hàng chờ. */
+export const floorChangeDroppedOf = (name: string): string =>
+  `Chưa lưu được tên, chiều cao, cao độ của tầng "${name}" nên thay đổi này đã bỏ. Tải lại trang để xem bản trên máy chủ.`;
+
 /** Mất mạng: bản sửa còn chờ trong bộ nhớ trang, cầu tự gửi khi có mạng — editor không được báo "đã lưu". */
 export const BRIDGE_OFFLINE = 'Đang ngoại tuyến, sẽ lưu khi có mạng.';
 

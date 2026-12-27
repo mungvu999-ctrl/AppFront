@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createSampleBuilding, sampleLevelId } from '@/domain/spatial/__fixtures__/sampleBuilding';
 import { normalizeSpatial } from '@/domain/spatial/normalize';
@@ -10,6 +10,7 @@ import { standardSceneOf } from '@/lib/pascal/sceneStandard';
 import type { PascalScene } from '@/lib/pascal/types';
 import type * as SceneStandard from '@/lib/pascal/sceneStandard';
 import type * as AuthSession from '@/lib/auth/session';
+import { setAnonymousSession, setAuthenticatedSession, setUnknownSession } from '@/lib/auth/state';
 import { LIBRARY_FALLBACK_NOTICE } from '@/lib/pascal/serverLibrary';
 import { sceneTrace } from '@/pascal-page/createProbe';
 import { sceneRepairStore } from '@/pascal-page/sceneRepairStore';
@@ -27,6 +28,7 @@ import {
   CONCEPT_FALLBACK_NOTICE,
   currentProjectSceneStyle,
   drawnFloorIds,
+  floorChangeDroppedOf,
   isSeparateUnits,
   loginHrefOf,
   markNotBuilt,
@@ -83,7 +85,11 @@ const commit = vi.hoisted(() => ({
   /** Khác `null` = cổng chặn lượt này là xoá nhiều (`validateCommit` gọi `onMassDelete`). */
   massDelete: null as string[] | null,
   confirmed: [] as (readonly string[])[],
+  /** Khác `null` = lượt này vào kho kèm lệnh ấy (`onCommitted`). */
+  command: null as unknown,
 }));
+/** PATCH tầng giả (NO-1181): `error` khác null = máy chủ từ chối. */
+const floorApi = vi.hoisted(() => ({ error: null as unknown, bodies: [] as unknown[] }));
 /** Phiên giả: `anonymous` = phiên đã hết giữa chừng (L3a-01). */
 const auth = vi.hoisted(() => ({ anonymous: false }));
 /** Bộ tự lưu tầng giả: trạng thái engine, tầng bị khối, câu khối. */
@@ -92,6 +98,9 @@ const saver = vi.hoisted(() => ({
   blocked: null as string | null,
   saveNow: { calls: 0 },
   reloaded: [] as string[],
+  /** Khác `null` = lượt đọc lại tầng treo tới khi nó về; `cancelled` = câu hỏi lại sau lượt đọc trả gì. */
+  reloadGate: null as Promise<void> | null,
+  cancelled: [] as (boolean | undefined)[],
 }));
 
 vi.mock('@/hooks/useSession', async () => {
@@ -114,6 +123,10 @@ vi.mock('@/api/appClient', async (importOriginal) => ({
               ? {}
               : { scaleStatus: 'unresolved', scaleSource, level: { scaleMillimetresPerPixel: 10 } },
         });
+      },
+      patchFloor: ({ body }: { body: unknown }) => {
+        floorApi.bodies.push(body);
+        return Promise.resolve(floorApi.error === null ? { ok: true, data: {} } : { ok: false, error: floorApi.error });
       },
     },
     designConcept: {
@@ -142,9 +155,10 @@ vi.mock('@/hooks/useAutosave', () => ({
     label: saver.state === 'saved' ? 'Đã lưu lúc 10:00' : null,
     saveBlock: saver.blocked === null ? null : { kind: 'reload', message: saver.blocked, confirm: null },
     isFloorBlocked: (floorId: string) => saver.blocked !== null && floorId === 'L-1',
-    reloadFloor: (floorId: string) => {
+    reloadFloor: async (floorId: string, cancelled?: () => boolean) => {
       saver.reloaded.push(floorId);
-      return Promise.resolve();
+      await saver.reloadGate;
+      saver.cancelled.push(cancelled?.());
     },
   }),
 }));
@@ -203,11 +217,13 @@ vi.mock('@/screens/viewer/PascalViewer/usePascalEdits', () => ({
     onMassDelete,
     onUnsaved,
     onNotice,
+    onCommitted,
   }: {
     onRejected: (reason: string) => void;
     onMassDelete: (request: { nodeIds: readonly string[]; reason: string }) => void;
     onUnsaved: (labels: readonly string[], restoredNodes: Readonly<Record<string, unknown>>) => void;
     onNotice: (message: string) => void;
+    onCommitted: (command: unknown) => void;
   }) => ({
     hasPendingEdit: () => commit.pending,
     validateCommit: () => {
@@ -222,6 +238,7 @@ vi.mock('@/screens/viewer/PascalViewer/usePascalEdits', () => ({
       // Như hook thật (V9): mọi lượt không bị từ chối đều gọi onUnsaved, kể cả danh sách rỗng.
       else onUnsaved(commit.unsaved, commit.restored);
       commit.notices.forEach(onNotice);
+      if (commit.command !== null) onCommitted(commit.command);
 
       return Promise.resolve(commit.ok);
     },
@@ -265,11 +282,16 @@ describe('usePascalProjectBridge', () => {
     commit.notices = [];
     commit.massDelete = null;
     commit.confirmed = [];
+    commit.command = null;
+    floorApi.error = null;
+    floorApi.bodies = [];
     auth.anonymous = false;
     saver.state = 'saved';
     saver.blocked = null;
     saver.saveNow.calls = 0;
     saver.reloaded = [];
+    saver.reloadGate = null;
+    saver.cancelled = [];
     /* eslint-disable-next-line local/no-direct-set -- đưa kho về rỗng giữa các bài */
     useStore.setState({ spatial: null, userRoles: [] });
   });
@@ -709,6 +731,128 @@ describe('usePascalProjectBridge', () => {
     });
 
     expect(back.ok ? null : back.error.code).toBe('PASCAL_NO_CHANGE');
+  });
+
+  describe('NO-1181 — trường tầng chờ PATCH', () => {
+    const empty = { nodes: {}, rootNodeIds: [] };
+    afterEach(() => {
+      vi.useRealTimers();
+      setUnknownSession();
+    });
+    const refused = (status: number) => ({ code: 'X', kind: 'http', raw: { code: 'X' }, requestId: 'r', retryable: status >= 500, status });
+    const leavePage = (): boolean => {
+      const event = new Event('beforeunload', { cancelable: true });
+      window.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    /** Đổi tên một tầng trong 3D khi máy chủ từ chối PATCH; các lượt lưu sau không còn gì để ghi. */
+    const renameRefused = async (status: number, applyScene: () => void = () => undefined) => {
+      const { result, unmount } = renderHook(() => usePascalProjectBridge('p1', applyScene, () => empty as never));
+      await waitFor(() => expect(result.current.status).toBe('ready'));
+      const level = normalizeSpatial(createSampleBuilding()).byId[sampleLevelId(1)];
+      commit.command = { changes: [{ kind: 'level', before: level, after: { ...level, name: 'Tầng trệt' } }] };
+      floorApi.error = refused(status);
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      await act(() =>
+        status >= 500 ? expect(result.current.onSave(empty)).rejects.toThrow(BRIDGE_SAVE_FAILED) : result.current.onSave(empty),
+      );
+      commit.command = null;
+      commit.ok = false;
+      return { result, unmount };
+    };
+
+    it('PATCH hỏng: thẻ báo thất bại, rời trang bị hỏi; lượt lưu sau không có gì để ghi vẫn gửi lại', async () => {
+      const { result, unmount } = await renameRefused(500);
+      expect(result.current.save?.state).toBe('saving'); // engine đang hẹn gửi lại, chưa phải "đã lưu"
+      await act(() => vi.advanceTimersByTimeAsync(65_000));
+      expect(result.current.save).toMatchObject({ state: 'failed', label: null });
+      expect(leavePage()).toBe(true);
+      await act(() => expect(result.current.onSave(empty)).rejects.toThrow(BRIDGE_SAVE_FAILED));
+
+      floorApi.error = null;
+      floorApi.bodies = [];
+      await act(() => result.current.onSave(empty));
+      expect(floorApi.bodies).toEqual([expect.objectContaining({ name: 'Tầng trệt' })]);
+      expect(result.current.save?.state).toBe('saved');
+      expect(leavePage()).toBe(false);
+      await act(() => result.current.onSave(empty));
+      expect(floorApi.bodies).toHaveLength(1);
+      unmount();
+    });
+
+    it.each([403, 404])('máy chủ từ chối hẳn (%s): báo, bỏ thay đổi của tầng ấy, nạp lại tầng; lượt lưu sau chạy bình thường', async (status) => {
+      const { result, unmount } = await renameRefused(status);
+      expect(textsOf(result.current)).toEqual([floorChangeDroppedOf('Tầng trệt')]);
+      expect(saver.reloaded).toEqual([sampleLevelId(1)]);
+      expect(result.current.save?.state).toBe('saved');
+      expect(leavePage()).toBe(false);
+      await act(() => result.current.onSave(empty));
+      expect(floorApi.bodies).toHaveLength(1);
+      unmount();
+    });
+
+    it.each([true, false])('đọc lại tầng về chậm, có sửa mới trong lúc chờ (%s): có thì không dựng đè lên sửa ấy', async (edited) => {
+      const applyScene = vi.fn();
+      let arrive: () => void = () => undefined;
+      saver.reloadGate = new Promise((resolve) => (arrive = resolve));
+      const { unmount } = await renameRefused(403, applyScene);
+      expect(saver.reloaded).toEqual([sampleLevelId(1)]);
+
+      commit.pending = edited;
+      await act(async () => arrive());
+
+      expect(saver.cancelled).toEqual([edited]);
+      expect(applyScene).toHaveBeenCalledTimes(edited ? 0 : 1);
+      commit.pending = false;
+      unmount();
+    });
+
+    it('sửa làm và lưu xong trong lúc đọc lại tầng: bản đọc cũ hơn không được áp', async () => {
+      let arrive: () => void = () => undefined;
+      saver.reloadGate = new Promise((resolve) => (arrive = resolve));
+      const { unmount } = await renameRefused(403);
+
+      act(() => useStore.getState().updateFloorMeta(sampleLevelId(1), { revision: 9 }));
+      await act(async () => arrive());
+
+      expect(saver.cancelled).toEqual([true]);
+      unmount();
+    });
+
+    it('sửa của A không bao giờ gửi bằng phiên khác: hết phiên thì giữ, B vào thì bỏ và báo', async () => {
+      const signIn = (id: string) => act(() => setAuthenticatedSession({ accessToken: id, expiresAt: Date.now() + 3_600_000, roles: [], user: { id } }));
+      signIn('A');
+      const { result, unmount } = await renameRefused(500);
+      floorApi.error = null;
+      floorApi.bodies = [];
+      act(() => setAnonymousSession({ refreshFailed: false }));
+      await act(() => expect(result.current.onSave(empty)).rejects.toThrow(BRIDGE_SAVE_FAILED));
+      expect(leavePage()).toBe(true);
+
+      signIn('B');
+      await act(() => result.current.onSave(empty));
+      expect(floorApi.bodies).toEqual([]);
+      expect(textsOf(result.current)).toEqual([floorChangeDroppedOf('Tầng trệt')]);
+      expect(leavePage()).toBe(false);
+      unmount();
+    });
+
+    it('lượt lưu bị từ chối hay lớp tầng đang hỏng vẫn gửi trường tầng đang chờ', async () => {
+      const { result, unmount } = await renameRefused(500);
+      floorApi.bodies = [];
+      commit.reason = 'Tường phải nằm trong tầng.';
+      await act(() => expect(result.current.onSave(empty)).rejects.toThrow(commit.reason ?? ''));
+      expect(floorApi.bodies).toHaveLength(1);
+
+      commit.reason = null;
+      commit.ok = true;
+      saver.state = 'failed';
+      floorApi.error = null;
+      await act(() => expect(result.current.onSave(empty)).rejects.toThrow(BRIDGE_SAVE_FAILED));
+      expect(floorApi.bodies).toHaveLength(2);
+      expect(leavePage()).toBe(false);
+      unmount();
+    });
   });
 
   it('vừa nhận món gợi ý: dựng lại cảnh từ kho ngay để tấm viền thành mẫu thật, một lần; cảnh editor sau đó thành mốc', async () => {

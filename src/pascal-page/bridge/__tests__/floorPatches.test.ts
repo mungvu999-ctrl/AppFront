@@ -75,8 +75,8 @@ describe('QA-34: cao độ nền sửa trong 3D', () => {
     const queue = new Map<string, FloorPatch>();
     queueFloorPatches(queue, command);
     expect([...queue.values()]).toEqual([
-      { floorId: T1, body: { name: 'Tầng 1', elevationMm: 300, heightMm: 3300 } },
-      { floorId: T2, body: { name: 'Tầng 2', elevationMm: 3600, heightMm: 3300 } },
+      { floorId: T1, userId: '', body: { name: 'Tầng 1', elevationMm: 300, heightMm: 3300 } },
+      { floorId: T2, userId: '', body: { name: 'Tầng 2', elevationMm: 3600, heightMm: 3300 } },
     ]);
   });
 

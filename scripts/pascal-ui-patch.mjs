@@ -45,10 +45,7 @@ export const UI_PATCHES = {
       'aria-label="Tuỳ chọn tầng" className="flex min-h-6 min-w-6 shrink-0 items-center justify-center text-muted-foreground/40 opacity-0 transition-all hover:text-foreground focus-visible:opacity-100 group-focus-within/level:opacity-100 group-hover/level:opacity-100"',
       1,
     ],
-    // UX-R1 K39/K46 (Codex P2): nút "+" chèn tầng nằm giữa ô (left-1/2), đè lên tên tầng. Có từ hai tầng
-    // thì danh sách mở cột riêng bên trái (`data-level-gutter`); nút chèn (`data-level-insert`) đứng
-    // trong cột đó — pascal-chrome.css xếp chỗ, chỉ hiện khi rê chuột/focus. Một tầng: không cột, vendor
-    // cũng không vẽ nút chèn. Chỉ thêm thuộc tính: lớp Tailwind mới không có trong style.css.
+    // Nhà nhiều tầng: danh sách tự cuộn (pascal-chrome.css neo ở `data-level-gutter`).
     [
       'className="flex flex-col gap-0.5 rounded-xl border border-border bg-background/90 p-1 shadow-2xl backdrop-blur-md"',
       "data-level-gutter={reversedLevels.length > 1 ? '' : undefined} className=\"flex flex-col gap-0.5 rounded-xl border border-border bg-background/90 p-1 shadow-2xl backdrop-blur-md\"",
@@ -61,7 +58,6 @@ export const UI_PATCHES = {
       'const reversedLevels = [...levels].filter((level) => (level.metadata as Record<string, unknown> | undefined)?.appfrontSection !== true).reverse()',
       1,
     ],
-    ['onClick={() => handleInsertBetween(sortedIndex - 1)}', 'data-level-insert="" onClick={() => handleInsertBetween(sortedIndex - 1)}', 1],
     // UX-R2 K36: tầng chưa có tỷ lệ bị cầu bỏ nội dung và gắn `metadata.appfrontNotBuilt` (bridge `markNotBuilt`).
     // Dòng của nó mờ đi và có nhãn "Chưa dựng" thay vì trông như mọi tầng khác. Kiểu ở pascal-chrome.css.
     [

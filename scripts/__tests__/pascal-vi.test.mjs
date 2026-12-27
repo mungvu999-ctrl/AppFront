@@ -85,12 +85,35 @@ describe('pascal-vi', () => {
     expect(presets.filter((l) => /Exterior|Interior|siding|drywall/.test(l))).toEqual([]);
   });
 
-  it('U37: người chỉ xem không thấy nút thêm tầng và không kéo đổi thứ tự tầng', () => {
+  it('NO-1178: không còn lối thêm, xoá, nhân bản, đổi thứ tự tầng; chỗ của chúng dẫn sang Quản lý tầng', () => {
+    const ui = 'editor/src/components/ui/';
+    const tr = (file) => applyTable(readFileSync(path.join(PACKAGES, file), 'utf8'), file, PASCAL_VI_TABLES[file]).replaceAll('\r\n', '\n');
+    const list = tr(`${ui}floating-level-selector.tsx`);
+    const site = tr(`${ui}sidebar/panels/site-panel/index.tsx`);
+    const tree = tr(`${ui}sidebar/panels/site-panel/building-tree-node.tsx`);
+    const settings = tr(`${ui}sidebar/panels/settings-panel/index.tsx`);
+    const commands = tr(`${ui}command-palette/editor-commands.tsx`);
+
+    expect(list).toContain('useSortable({ id: level.id, disabled: true })');
+    expect(list).not.toContain('!draggingLevelId && (');
+    expect(list.split('{false && (').length - 1).toBe(3);
+    for (const out of [site, tree]) expect(out).not.toContain('onClick={handleAddLevel}');
+    expect(settings).not.toContain('onClick={addFloor}');
+    expect(settings).toContain('hidden\n          onClick={addBasement}');
+    expect(settings).toContain('{false && (<SettingsSection\n          description="Xoá mọi phần khỏi cảnh này.');
+    expect(commands).not.toMatch(/createNode\(newLevel|editor\.level\.delete/);
+    for (const out of [list, site]) expect(out).toMatch(/disabled=\{!canDeleteLevel\}\n\s+hidden\n/);
+    for (const out of [list, site, tree, settings, commands]) {
+      expect(out).toContain("import { openFloorManager } from '@/pascal-page/openFloorManager'\n");
+      expect(out).toContain('Quản lý tầng');
+    }
+    // Cầu thang đặt ở tầng trên cùng không tự tạo tầng mới (lượt ấy sẽ bị từ chối cả cầu thang).
+    expect(tr('editor/src/components/tools/stair/stair-tool.tsx')).not.toContain('createMissing: true');
+  });
+
+  it('U37: người chỉ xem không đổi tên tầng, không thấy hàng nút tầng trong Cài đặt', () => {
     const file = 'editor/src/components/ui/floating-level-selector.tsx';
     const out = applyTable(readFileSync(path.join(PACKAGES, file), 'utf8'), file, PASCAL_VI_TABLES[file]);
-    expect(out).toContain('useSortable({ id: level.id, disabled: readOnly })');
-    expect(out.split('!draggingLevelId && !readOnly && (').length - 1).toBe(3);
-    expect(out).toContain("readOnly && 'hidden'");
     expect(out).toContain('if (!readOnly) setIsEditing(true)');
     const settings = 'editor/src/components/ui/sidebar/panels/settings-panel/index.tsx';
     const s = applyTable(readFileSync(path.join(PACKAGES, settings), 'utf8'), settings, PASCAL_VI_TABLES[settings]);
