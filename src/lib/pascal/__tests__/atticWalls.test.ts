@@ -258,6 +258,21 @@ describe('khe giữa đỉnh tường và mái dốc (DIEU-TRA-2712)', () => {
     const wall = wallIn(toPascalScene(graphOf(half)).scene, SOUTH);
     expect(wall.roofTop).toBeGreaterThan(3.5);
     expect(cutAt(wall, 8, 0)).toBeCloseTo(3.36, 6);
+    // Dải chặn bắt đầu đúng ở mép mái, không khoét vào phần tường đã nối lên.
+    const caps = wall.roofCut!.filter((patch) => patch.every(([, y]) => Math.abs(y - 3.36) < 1e-9));
+    const edge = Math.max(...wall.roofCut!.filter((patch) => !caps.includes(patch)).flatMap((patch) => patch.map(([px]) => px)));
+    const beyond = caps.find((patch) => patch.some(([px]) => px > 8))!;
+    const begin = Math.min(...beyond.map(([px]) => px));
+    expect(begin).toBeCloseTo(edge, 2);
+    expect(begin).toBeLessThan(edge); // phải chồng nhau, hở là còn một màng tường cao tới `roofTop`
+  });
+
+  it.each([100, 300, 400, 600])('mẩu tường ngoài dài %i mm cũng nối lên mái', (mm) => {
+    const stub = wallOf('W-WALL0000017', [4000, 0], [4000 + mm, 0]);
+    const graph = graphOf(EAVES);
+    const walls = [wallOf(SOUTH, [0, 0], [4000, 0]), stub, wallOf('W-WALL0000018', [4000 + mm, 0], [10000, 0]), ...graph.walls.slice(1)];
+    const wall = wallIn(toPascalScene({ ...graph, walls, openings: [] } as SpatialGraph).scene, stub.id);
+    expect(wall.roofTop).toBeGreaterThan(AT_WALL);
   });
 
   it('tường lửng, tường trong nhà, tường đỡ phòng tầng trên và mái bằng sát đỉnh tường: y nguyên', () => {

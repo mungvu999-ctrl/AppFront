@@ -28,6 +28,8 @@ const GAP_M = 0.03;
 const LOW_M = 0.1;
 /** Dải chặn chỗ không có mái chờm ra hai bên (m). */
 const CAP_M = 0.02;
+/** Dải chặn chồng lên mảng cắt theo mái ở mép mái (m). */
+const LAP_M = 0.002;
 /** Góc vát của tường còn chìa quá đầu trục chừng này (m) ngoài nửa bề dày. */
 const CORNER_M = 0.3;
 
@@ -111,19 +113,30 @@ const raised = (wall: PascalWallNode, raw: readonly RoofPatch[], upper: readonly
 
   const reach = length + 2 * (half + CORNER_M);
   const count = Math.ceil(reach / SAMPLE_M);
+  const topAt = (at: number): number | null => {
+    const heights = [half, 0, -half].map((off) => risesAt(at, off));
+    return heights.every((y) => y >= top && y < Infinity) ? Math.max(...heights) : null;
+  };
   const samples = Array.from({ length: count + 1 }, (_, i) => {
     const at = (i * reach) / count - half - CORNER_M;
-    const heights = [half, 0, -half].map((off) => risesAt(at, off));
-    return { at, y: heights.every((y) => y >= top && y < Infinity) ? Math.max(...heights) : null };
+    return { at, y: topAt(at) };
   });
-  const roofTop = Math.max(-Infinity, ...samples.filter(({ at }) => at >= wall.thickness && at <= length - wall.thickness).map(({ y }) => y ?? -Infinity));
+  // Bỏ hai đầu nằm trong góc nhà; mẩu tường ngắn thì luôn chừa ở giữa một khoảng đủ chứa mẫu.
+  const corner = Math.min(wall.thickness, length / 2 - SAMPLE_M);
+  const roofTop = Math.max(-Infinity, ...samples.filter(({ at }) => at >= corner && at <= length - corner).map(({ y }) => y ?? -Infinity));
   if (roofTop - top < GAP_M) return null;
+
+  /** Mép mái giữa một mẫu có mái và một mẫu không, lùi `LAP_M` vào phía có mái: hở dù nửa mm là chừa một màng tường cao tới `roofTop`. */
+  const edgeOf = (roofed: number, bare: number): number =>
+    Array.from({ length: 8 }).reduce<readonly [number, number]>(([a, b]) => (topAt((a + b) / 2) === null ? [a, (a + b) / 2] : [(a + b) / 2, b]), [roofed, bare])[0] + Math.sign(roofed - bare) * LAP_M;
 
   // Chỗ đỡ tầng trên hoặc không có mái phủ trọn bề dày: một dải ngang giữ đỉnh tường như cũ.
   const wide = half + CAP_M;
   const caps = samples.flatMap(({ at, y }, i) => {
     if (y !== null || (i > 0 && samples[i - 1]!.y === null)) return [];
-    const [begin, end] = [at - SAMPLE_M, (samples.slice(i).find((next) => next.y !== null)?.at ?? reach) + CAP_M];
+    const next = samples.findIndex((sample, k) => k > i && sample.y !== null);
+    const begin = i === 0 ? at - SAMPLE_M : edgeOf(samples[i - 1]!.at, at);
+    const end = next < 0 ? reach + CAP_M : edgeOf(samples[next]!.at, samples[next - 1]!.at);
     return [([[begin, wide], [end, wide], [end, -wide], [begin, -wide]] as const).map(([s, off]): PascalVec3 => {
       const [x, z] = onWall(wall, s, off);
       return [x, top, z];
