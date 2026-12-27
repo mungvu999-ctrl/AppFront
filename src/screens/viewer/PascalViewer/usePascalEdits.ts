@@ -66,6 +66,7 @@ import { useStore } from '@/store';
 import { applyRollbackPatches, commit } from '@/store/commit';
 
 import { commitOfScenes } from './commitOfScenes';
+import { FLOOR_LIST_BLOCKED, floorListChanged } from './floorListGuard';
 
 /**
  * Ai đang sửa, khi màn chưa có danh tính thật.
@@ -643,14 +644,13 @@ export function usePascalEdits({
 
       const removed = pascalCommit.removedNodeIds ?? [];
 
-      const blockedDeletes = blockedGeneratedDeletes(previous, scene, removed);
-      const blockedEdits = blockedGeneratedEdits(previous, scene, pascalCommit.changedNodeIds);
+      let reason: string | null = floorListChanged(previous, scene) ? FLOOR_LIST_BLOCKED : null;
 
-      const movedLights = movedCeilingLights(previous, scene, pascalCommit.changedNodeIds);
+      if (movedCeilingLights(previous, scene, pascalCommit.changedNodeIds).length > 0) reason ??= CEILING_LIGHT_MOVE_BLOCKED;
+      if (blockedGeneratedDeletes(previous, scene, removed).length > 0) reason ??= GENERATED_DELETE_BLOCKED;
+      if (blockedGeneratedEdits(previous, scene, pascalCommit.changedNodeIds).length > 0) reason ??= GENERATED_EDIT_BLOCKED;
 
-      if (blockedDeletes.length > 0 || blockedEdits.length > 0 || movedLights.length > 0) {
-        const reason =
-          movedLights.length > 0 ? CEILING_LIGHT_MOVE_BLOCKED : blockedDeletes.length > 0 ? GENERATED_DELETE_BLOCKED : GENERATED_EDIT_BLOCKED;
+      if (reason !== null) {
         const blocked: PascalEditResult = {
           ok: false,
           error: { type: 'pascal.edit', code: 'PASCAL_UNKNOWN_NODE', reasons: [reason] },

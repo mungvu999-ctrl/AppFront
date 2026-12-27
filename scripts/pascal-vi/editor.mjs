@@ -7,7 +7,7 @@
 export const EDITOR_VI = {
   'editor/src/components/ui/sidebar/panels/settings-panel/index.tsx': [
     ['uppercase">Floors</label>', 'uppercase">Các tầng</label>'],
-    ['\n          Add floor\n', '\n          Thêm tầng\n'],
+    ['\n          Add floor\n', '\n          Quản lý tầng\n'],
     ['\n          Add basement\n', '\n          Thêm tầng hầm\n'],
     ['>No floors yet<', '>Chưa có tầng nào<'],
     ["'Remove floor' : 'The ground floor cannot be removed'", "'Xoá tầng' : 'Không thể xoá tầng trệt'"],
@@ -104,7 +104,7 @@ export const EDITOR_VI = {
     ['title="Focused unit has zones here"', 'title="Căn hộ đang chọn có vùng ở tầng này"'],
     ['title="Level height"', 'title="Chiều cao tầng"'],
     ['label="Level height"', 'label="Chiều cao tầng"'],
-    ['\n                Duplicate level\n', '\n                Nhân bản tầng\n'],
+    ['\n                Duplicate level\n', '\n                Quản lý tầng\n'],
     ['\n                Duplicate with options...\n', '\n                Nhân bản có tuỳ chọn…\n'],
     ['\n                  Paste copied selection\n', '\n                  Dán phần đã sao chép\n'],
     ["'Delete level' : 'The ground level cannot be deleted'", "'Xoá tầng' : 'Không thể xoá tầng trệt'"],

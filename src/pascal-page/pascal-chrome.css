@@ -99,29 +99,6 @@
   color: var(--pa-accent);
   border-color: var(--pa-accent);
 }
-/* UX-R1 K39/K46: các nút "+" (thêm/chèn tầng) chỉ hiện khi rê chuột hoặc focus bàn phím. Nút chèn giữa
- * hai tầng đứng trong cột riêng bên trái danh sách (`data-level-gutter`/`data-level-insert`, vá ở
- * scripts/pascal-ui-patch.mjs), không đè tên, tay kéo hay chiều cao tầng. Dự án một tầng: không cột, không nút. */
-.absolute.top-14.left-3.z-20 button.rounded-full.h-4.w-4 {
-  opacity: 0;
-  transition: opacity 120ms var(--pa-ease);
-}
-.absolute.top-14.left-3.z-20 > .relative:hover > button.rounded-full.h-4.w-4,
-.absolute.top-14.left-3.z-20 [data-level-gutter]:hover [data-level-insert],
-.absolute.top-14.left-3.z-20 button.rounded-full.h-4.w-4:focus-visible {
-  opacity: 1;
-}
-.absolute.top-14.left-3.z-20 [data-level-gutter] {
-  padding-left: 30px;
-}
-/* Mép trái hàng nằm sau 30px đệm: -27px đặt nút 24px giữa cột; dọc vẫn ở ranh giữa hai hàng. */
-.absolute.top-14.left-3.z-20 [data-level-gutter] [data-level-insert] {
-  left: -27px;
-  translate: 0 50%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .absolute.top-14.left-3.z-20 button.rounded-full.h-4.w-4 { transition: none; }
-}
 /* UX-R2 K36: tầng chưa có tỷ lệ (cầu không dựng nội dung) — dòng mờ + nhãn "Chưa dựng" (vá ở
  * scripts/pascal-ui-patch.mjs), để bấm vào thấy cảnh trống thì đã biết trước vì sao. */
 [data-level-not-built] {
@@ -447,7 +424,7 @@ button[data-slot="button"]:has(> svg.lucide-volume-x) {
 html:has([data-appfront-panel-head="floating"]) .absolute.top-14.left-3.z-20 {
   top: calc(var(--appfront-head-bottom, 6rem) + 0.5rem);
 }
-/* Nhà nhiều tầng: danh sách tự cuộn trên hàng công cụ đáy (24 + 42 px, chừa 16 px cho nút "+"), tên dài thì cắt "…". */
+/* Nhà nhiều tầng: danh sách tự cuộn trên hàng công cụ đáy (24 + 42 px, chừa 16 px), tên dài thì cắt "…". */
 .absolute.top-14.left-3.z-20 [data-level-gutter] {
   max-width: 24rem;
   max-height: calc(100vh - var(--appfront-head-bottom, 6rem) - 0.5rem - 82px);

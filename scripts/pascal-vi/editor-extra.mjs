@@ -105,9 +105,8 @@ export const EDITOR_EXTRA_VI = {
     ["label: 'Material Paint'", "label: 'Sơn vật liệu'"],
     ["label: 'Sculpt Terrain'", "label: 'Tạo hình địa hình'"],
     ["label: 'Go to Level'", "label: 'Đi tới tầng'"],
-    ["label: 'Add Level'", "label: 'Thêm tầng'"],
+    ["label: 'Add Level'", "label: 'Quản lý tầng'"],
     ["label: 'Rename Level'", "label: 'Đổi tên tầng'"],
-    ["label: 'Delete Level'", "label: 'Xoá tầng'"],
     ["label: 'New unit'", "label: 'Căn hộ mới'"],
     ["label: `Focus unit: ${unit.name || 'Unit'}`", "label: `Tập trung vào căn hộ: ${unit.name || 'Căn hộ'}`"],
     ["label: 'Exit unit focus'", "label: 'Thoát tập trung căn hộ'"],
@@ -204,7 +203,7 @@ export const EDITOR_EXTRA_VI = {
   ],
 
   [`${UI}sidebar/panels/site-panel/building-tree-node.tsx`]: [
-    ['<TooltipContent side="right">Add new level</TooltipContent>', '<TooltipContent side="right">Thêm tầng mới</TooltipContent>'],
+    ['<TooltipContent side="right">Add new level</TooltipContent>', '<TooltipContent side="right">Quản lý tầng</TooltipContent>'],
   ],
 
   [`${UI}sidebar/panels/site-panel/unit-tree-node.tsx`]: [

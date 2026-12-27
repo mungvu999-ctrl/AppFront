@@ -20,6 +20,7 @@ import { toPascalScene } from '@/lib/pascal/toPascal';
 import type { PascalNode, PascalScene } from '@/lib/pascal/types';
 import { useStore } from '@/store';
 
+import { FLOOR_LIST_BLOCKED } from './floorListGuard';
 import {
   blockedGeneratedDeletes,
   blockedGeneratedEdits,
@@ -860,6 +861,48 @@ describe('usePascalEdits', () => {
 
     expect(useStore.getState().spatial).toBe(before);
     expect(onRejected).toHaveBeenCalledTimes(1);
+  });
+
+  describe('NO-1178 — danh sách tầng không sửa được từ 3D', () => {
+    const levels = Object.values(SCENE.nodes).flatMap((node) => (node.type === 'level' ? [node] : []));
+    const [first, second] = levels;
+    if (first === undefined || second === undefined) throw new Error('bộ mẫu phải có ít nhất hai tầng');
+    const withNodes = (nodes: Record<string, PascalNode>): PascalScene => ({ nodes: { ...SCENE.nodes, ...nodes }, rootNodeIds: SCENE.rootNodeIds });
+    const added = { ...first, id: 'level_moi', level: 99, children: [] };
+
+    it.each([
+      ['thêm', withNodes({ [added.id]: added })],
+      ['xoá', { nodes: Object.fromEntries(Object.entries(SCENE.nodes).filter(([id]) => id !== second.id)), rootNodeIds: SCENE.rootNodeIds }],
+      ['đổi thứ tự', withNodes({ [first.id]: { ...first, level: second.level }, [second.id]: { ...second, level: first.level } })],
+    ])('%s tầng: từ chối kèm câu chỉ sang Quản lý tầng, bản vẽ không đổi', async (_, scene) => {
+      const onRejected = vi.fn();
+      const onMassDelete = vi.fn();
+      const { result } = mount({ onRejected, onMassDelete });
+      const before = useStore.getState().spatial;
+
+      expect(result.current.validateCommit(scene)).toEqual({ ok: false, message: FLOOR_LIST_BLOCKED });
+      await act(async () => {
+        expect(await result.current.onSceneCommit(scene)).toBe(false);
+      });
+
+      expect(onRejected).toHaveBeenCalledWith(FLOOR_LIST_BLOCKED);
+      expect(onMassDelete).not.toHaveBeenCalled();
+      expect(useStore.getState().spatial).toBe(before);
+    });
+
+    it('đổi tên, chiều cao, cao độ nền của tầng vẫn vào bản vẽ', async () => {
+      const onRejected = vi.fn();
+      const { result } = mount({ onRejected });
+      const top = levels.reduce((a, b) => (b.level > a.level ? b : a));
+      const edited = { ...top, name: 'Tầng áp mái', height: top.height + 0.3, baseElevation: (top.baseElevation ?? 0) + 0.2 };
+
+      await act(async () => {
+        expect(await result.current.onSceneCommit(withNodes({ [top.id]: edited }))).toBe(true);
+      });
+
+      expect(onRejected).not.toHaveBeenCalled();
+      expect(Object.values(useStore.getState().spatial?.byId ?? {})).toContainEqual(expect.objectContaining({ name: 'Tầng áp mái' }));
+    });
   });
 
   it('23-A-026 — xoá hàng loạt: báo màn mở hộp xác nhận; xác nhận rồi thì đúng lượt xoá ấy được ghi', async () => {

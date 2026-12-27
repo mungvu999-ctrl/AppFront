@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { clampShift, clearOfShift, keptLabels, pollLayout, unionBox } from './clamp-shift'
+import { clampShift, clearOfShift, keptLabels, pollLayout } from './clamp-shift'
 
 describe('clampShift (G5-09)', () => {
   it('leaves a bar that fits alone', () => {
@@ -33,18 +33,6 @@ describe('clearOfShift (pascal-polish)', () => {
   it('leaves a pill that is already clear or on another row', () => {
     expect(clearOfShift({ left: 540, right: 900, top: 56, bottom: 88 }, card, 1440)).toEqual({ dx: 0, dy: 0 })
     expect(clearOfShift({ left: 330, right: 690, top: 120, bottom: 150 }, card, 1440)).toEqual({ dx: 0, dy: 0 })
-  })
-})
-
-describe('unionBox (pascal-polish)', () => {
-  it('grows the floor card over its outside "+" dot so the 768 px banner clears it too', () => {
-    const card = { left: 68, right: 200, top: 56, bottom: 94 }
-    const plus = { left: 208, right: 232, top: 63, bottom: 87 }
-    const grown = unionBox(card, [plus])
-    expect(grown).toEqual({ left: 68, right: 232, top: 56, bottom: 94 })
-    // banner at 768 px (left 212, right 596): the card alone misses the "+", the grown box does not
-    const banner = { left: 212, right: 596, top: 56, bottom: 88 }
-    expect(clearOfShift(banner, grown, 768)).toEqual({ dx: 32, dy: 0 })
   })
 })
 
