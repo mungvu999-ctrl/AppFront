@@ -94,12 +94,18 @@ const gapOf = (a: Box, b: Box): number =>
 /** Hộp máy dò mà chưa ai duyệt: được phép coi là dò nhầm. */
 const isUnreviewed = (f: Furniture): boolean => f.source === 'ai' && !f.reviewed;
 
+/** Món nằm trong phòng không bao giờ có thang (`NO_STAIR_USAGES`). */
+const inNoStairRoom = (f: Furniture, graph: SpatialGraph): boolean => {
+  const usage = graph.rooms.find((room) => room.id === f.roomId)?.usage;
+  return usage !== undefined && NO_STAIR_USAGES.has(usage);
+};
+
 /**
  * Thang máy dò không nối được đi đâu (tầng trên cùng, trong WC, dưới pergola) thì không dựng: nó chọc lên mái. Nhà một
- * tầng, thang người dùng đặt hay đã duyệt thì vẫn dựng.
+ * tầng chỉ bỏ thang trong WC, lô gia (gạch lát, nan pergola dò nhầm); thang người dùng đặt hay đã duyệt thì vẫn dựng.
  */
 export const isStrayStair = (stair: Furniture, link: StairLink | undefined, graph: SpatialGraph): boolean =>
-  link === undefined && graph.levels.length > 1 && isUnreviewed(stair);
+  link === undefined && isUnreviewed(stair) && (graph.levels.length > 1 || inNoStairRoom(stair, graph));
 
 /**
  * Thang nào nối lên tầng nào. Mỗi thang thật (không phải gợi ý, đủ cỡ) của một tầng có tầng trên thì nối lên tầng kế;
@@ -116,13 +122,8 @@ export const stairLinksOf = (
 ): ReadonlyMap<string, StairLink> => {
   const boxOn = (box: Box, from: string, to: string): Box => boxBetweenFloors(box, transforms.get(from), transforms.get(to));
   const levels = [...graph.levels].sort((a, b) => a.elevationMm - b.elevationMm);
-  const usageOf = new Map<string, Room['usage']>(graph.rooms.map((room) => [room.id, room.usage]));
   const stairsOf = (levelId: string): Furniture[] =>
-    graph.furniture.filter((f) => {
-      if (f.kind !== 'stair' || f.levelId !== levelId || f.suggested === true) return false;
-      const usage = f.roomId === undefined ? undefined : usageOf.get(f.roomId);
-      return !isUnreviewed(f) || usage === undefined || !NO_STAIR_USAGES.has(usage);
-    });
+    graph.furniture.filter((f) => f.kind === 'stair' && f.levelId === levelId && f.suggested !== true && !(isUnreviewed(f) && inNoStairRoom(f, graph)));
   const links = new Map<string, StairLink>();
   for (let index = levels.length - 2; index >= 0; index -= 1) {
     const [level, next] = [levels[index], levels[index + 1]];

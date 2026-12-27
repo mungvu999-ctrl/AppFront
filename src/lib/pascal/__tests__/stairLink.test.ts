@@ -259,6 +259,16 @@ describe('chuỗi thang xuyên tầng, hộp dò nhầm', () => {
     expect(isStrayStair(lone, { arrival: true }, houseOf(2, [lone]))).toBe(false);
   });
 
+  it.each([
+    ['bathroom', true],
+    ['loggia', true],
+    ['livingRoom', false],
+  ] as const)('nhà một tầng, hộp máy dò trong phòng %s: dò nhầm = %s; đã duyệt thì giữ', (usage, stray) => {
+    const lone = at('a', 'L0', FULL, { roomId: 'R' as Furniture['roomId'] } as Partial<Furniture>);
+    expect(isStrayStair(lone, undefined, houseOf(1, [lone], usage))).toBe(stray);
+    expect(isStrayStair({ ...lone, reviewed: true }, undefined, houseOf(1, [lone], usage))).toBe(false);
+  });
+
   it('hai tờ lệch nhau (KHUNG-02): so ở toạ độ chung, hộp trả về theo toạ độ riêng của tầng dưới', () => {
     const [dx, dy] = [1435, -2400];
     const shifted = boxOf(FULL.min.x - dx, FULL.min.y - dy, FULL.max.x - dx, FULL.max.y - dy);
