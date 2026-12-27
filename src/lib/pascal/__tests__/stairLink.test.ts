@@ -173,6 +173,46 @@ describe('thang nối tầng (STAIR-U)', () => {
   });
 });
 
+describe('mở hết ô thang hai vế', () => {
+  const threeStoreys = () => {
+    const full = createSampleBuilding();
+    const graph: SpatialGraph = { ...full, levels: full.levels.slice(0, 3) };
+    const box = boxOf(1000, 300, 3200, 4100);
+    const stairs = [0, 1, 2].map((level) => stairOn(graph, level, box));
+    return { graph: { ...graph, walls: [], openings: [] } as SpatialGraph, stairs };
+  };
+
+  it('thang chồng thang: vế đi đứng trên lỗ sàn không đặc tới sàn, tầng dưới cùng vẫn đặc', () => {
+    const { graph, stairs } = threeStoreys();
+    const fills = stairs.slice(0, 2).map((s) => nodesOf(graph, s.id).segments[0]?.fillToFloor);
+    expect(fills).toEqual([true, false]);
+  });
+
+  it('lan can theo mép lỗ mới ở tầng tới; chừa lối bước ra và lối bước sang thang đi tiếp', () => {
+    const { graph, stairs } = threeStoreys();
+    const { scene } = toPascalScene(graph);
+    const railsOf = (id: string) =>
+      Object.values(scene.nodes).filter((n) => n.id.startsWith(`item_DRESS-railing-${id}-`)).map((n) => [n.id.slice(-3), n.parentId]);
+    const level = (i: number) => `level_${graph.levels[i]?.id}`;
+    expect(railsOf(stairs[0]!.id)).toEqual(['2-0', '3-0', '4-0'].map((key) => [key, level(1)]));
+    expect(railsOf(stairs[1]!.id)).toEqual(['0-0', '2-0', '3-0', '4-0'].map((key) => [key, level(2)]));
+  });
+
+  it('đèn trần và "tủ" máy dò nằm trong ô thì ẩn (node vẫn còn để lưu); món đã duyệt giữ nguyên', () => {
+    const { graph } = threeStoreys();
+    const [ground, upper] = [graph.levels[0]!.id, graph.levels[1]!.id];
+    const spare = graph.furniture.find((f) => f.levelId === upper && f.kind !== 'stair')!;
+    const wardrobe = (id: string, patch: Partial<Furniture>) =>
+      ({ ...spare, id, kind: 'wardrobe', boundingBox: boxOf(1100, 400, 3100, 1000), centre: { x: 2100, y: 700 }, source: 'ai', reviewed: false, ...patch }) as Furniture;
+    const room = { ...graph.rooms.find((r) => r.levelId === ground)!, usage: 'living', outline: [{ x: 0, y: 0 }, { x: 4200, y: 0 }, { x: 4200, y: 4400 }, { x: 0, y: 4400 }] } as unknown as Room;
+    const { scene } = toPascalScene({ ...graph, rooms: [room], furniture: [...graph.furniture, wardrobe('F-NHAM', {}), wardrobe('F-THAT', { reviewed: true })] });
+    expect(scene.nodes['item_F-NHAM']?.visible).toBe(false);
+    expect(scene.nodes['item_F-THAT']?.visible).not.toBe(false);
+    const lights = Object.values(scene.nodes).filter((n) => n.id.startsWith('item_LIGHT-'));
+    expect(lights.map((n) => n.visible)).toEqual([false]);
+  });
+});
+
 describe('chuỗi thang xuyên tầng, hộp dò nhầm', () => {
   const at = (id: string, levelId: string, box: Furniture['boundingBox'], patch: Partial<Furniture> = {}): Furniture =>
     ({ id, levelId, kind: 'stair', source: 'ai', reviewed: false, rotationDeg: 0, boundingBox: box, ...patch }) as unknown as Furniture;

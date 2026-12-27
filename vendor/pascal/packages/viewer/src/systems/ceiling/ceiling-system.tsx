@@ -10,6 +10,7 @@ import {
 } from '@pascal-app/core'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
+import { buildSlabRegions } from '../slab/slab-system'
 import { mergeSurfaceHolePolygons } from '../surface-hole-geometry'
 
 type SceneNodes = ReturnType<typeof useScene.getState>['nodes']
@@ -130,13 +131,20 @@ export function generateCeilingGeometry(
 ): THREE.BufferGeometry {
   const polygon = ceilingNode.polygon
 
-  if (polygon.length < 3) {
-    // A degenerate ceiling (fewer than 3 points, e.g. mid-edit) still gets a
-    // non-empty position buffer — three zero-vertices forming one invisible
-    // triangle. An empty attribute (count 0) would leave WebGPU vertex buffer
-    // slot 0 unbound when this mesh (and its cloned grid overlay) is drawn,
-    // which the validator rejects ("slot 0 … was not set") and which poisons
-    // the whole command encoder.
+  // Persisted structural openings (stair/elevator/manual, merged to dissolve
+  // overlaps) plus transient recessed-fixture cutouts, all in ceiling-local
+  // [x, z] space. An opening that touches or crosses the edge is cut out of the
+  // contour: as a plain Shape hole it would triangulate outside the ceiling.
+  const holes = [...mergeSurfaceHolePolygons(ceilingNode.holes || []), ...extraHoles]
+  const regions = polygon.length < 3 ? [] : buildSlabRegions(polygon, holes)
+
+  if (regions.length === 0) {
+    // A degenerate ceiling (fewer than 3 points, e.g. mid-edit, or swallowed by
+    // its openings) still gets a non-empty position buffer — three zero-vertices
+    // forming one invisible triangle. An empty attribute (count 0) would leave
+    // WebGPU vertex buffer slot 0 unbound when this mesh (and its cloned grid
+    // overlay) is drawn, which the validator rejects ("slot 0 … was not set") and
+    // which poisons the whole command encoder.
     const degenerate = new THREE.BufferGeometry()
     degenerate.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3))
     degenerate.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(9), 3))
@@ -145,39 +153,15 @@ export function generateCeilingGeometry(
     return degenerate
   }
 
-  // Create shape from polygon
-  // Shape is in X-Y plane, we'll rotate to X-Z plane
-  const shape = new THREE.Shape()
-  const firstPt = polygon[0]!
-
-  // Negate Y (which becomes Z) to get correct orientation after rotation
-  shape.moveTo(firstPt[0], -firstPt[1])
-
-  for (let i = 1; i < polygon.length; i++) {
-    const pt = polygon[i]!
-    shape.lineTo(pt[0], -pt[1])
-  }
-  shape.closePath()
-
-  // Add holes to the shape: persisted structural openings (stair/elevator/
-  // manual, merged to dissolve overlaps) plus transient recessed-fixture
-  // cutouts. Both are in the same ceiling-local [x, z] space.
-  const holes = [...mergeSurfaceHolePolygons(ceilingNode.holes || []), ...extraHoles]
-  for (const holePolygon of holes) {
-    if (holePolygon.length < 3) continue
-
-    const holePath = new THREE.Path()
-    const holeFirstPt = holePolygon[0]!
-    holePath.moveTo(holeFirstPt[0], -holeFirstPt[1])
-
-    for (let i = 1; i < holePolygon.length; i++) {
-      const pt = holePolygon[i]!
-      holePath.lineTo(pt[0], -pt[1])
-    }
-    holePath.closePath()
-
-    shape.holes.push(holePath)
-  }
+  // Shapes are in X-Y plane, we'll rotate to X-Z plane. Negate Y (which becomes
+  // Z) to get correct orientation after rotation.
+  const toPath = (points: Array<[number, number]>) =>
+    points.map(([x, z]) => new THREE.Vector2(x, -z))
+  const shape = regions.map((region) => {
+    const outline = new THREE.Shape(toPath(region.contour))
+    outline.holes = region.holes.map((hole) => new THREE.Path(toPath(hole)))
+    return outline
+  })
 
   // Create flat shape geometry (no extrusion)
   const geometry = new THREE.ShapeGeometry(shape)

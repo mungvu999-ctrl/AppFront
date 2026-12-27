@@ -35,6 +35,8 @@ type AxisAlignedRect = {
 const CURVED_STAIR_SLAB_OPENING_RATIO = 0.8
 const STRAIGHT_STAIR_TARGET_THRESHOLD_MIN = 0.35
 const STAIR_SLAB_OPENING_TIGHTENING = 0
+/** Clear height (m) a walker needs below the surface; less than this anywhere before the last flight opens the whole well. */
+export const STAIR_WELL_HEADROOM = 2.1
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
@@ -456,6 +458,23 @@ function getSpiralOpeningPolygon(stair: StairNode, offset: number = 0): Point2D[
   })
 }
 
+/**
+ * A turning stair passes under the surface twice: its earlier flight and its landings lie beside the last
+ * flight, so opening only the last flight leaves a floor at chest height above the landing.
+ * shortcut: opens the full well, not just the steps short of headroom; slice the first flight if a floor over its foot is ever wanted.
+ */
+function needsWholeWell(layouts: StraightStairLayout[], targetElevation: number) {
+  const last = layouts[layouts.length - 1]
+  if (!last || targetElevation <= last.transform.position[1]) return false
+  const earlier = layouts.slice(0, -1)
+  return (
+    earlier.some(
+      ({ transform }) => Math.abs(transform.rotation - last.transform.rotation) > 1e-6,
+    ) &&
+    earlier.some(({ topElevation }) => targetElevation - topElevation < STAIR_WELL_HEADROOM)
+  )
+}
+
 function getStraightOpeningPolygonsForSurface(
   stair: StairNode,
   nodes: Record<string, AnyNode>,
@@ -469,12 +488,20 @@ function getStraightOpeningPolygonsForSurface(
   const targetThreshold = Math.max(riserHeight * 2, STRAIGHT_STAIR_TARGET_THRESHOLD_MIN)
   const openingOffset = Math.max(openingOffsetOverride ?? stair.openingOffset ?? 0, 0)
   const openingRects: AxisAlignedRect[] = []
+  const wholeWell = needsWholeWell(layouts, targetElevation)
 
   for (let index = 0; index < layouts.length; index += 1) {
     const layout = layouts[index]
     if (!layout) continue
 
     const { segment, transform } = layout
+    if (wholeWell) {
+      const rect = getAxisAlignedRectFromPolygon(
+        getStraightSegmentLocalSlicePolygon(layout, 0, segment.length),
+      )
+      if (rect) openingRects.push(expandRect(rect, openingOffset))
+      continue
+    }
     const segmentStartElevation = transform.position[1]
     const segmentTopElevation = layout.topElevation
 

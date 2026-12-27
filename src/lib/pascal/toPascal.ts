@@ -32,6 +32,7 @@ import type {
   FurnitureKind,
   Level,
   Opening,
+  Point,
   Room,
   RoomUsage,
   Segment,
@@ -53,7 +54,7 @@ import { isVoidRoom, openVoidFloors } from './voidFloors';
 import { addCanopies } from './canopy';
 import { COLUMN_FOOT_M, columnNodeOf, lowerRailColumns } from './columns';
 import { dressFacade } from './facade';
-import { applyFloorTransforms, floorDisplayTransformsOf, type StackShift } from './floorAlignment';
+import { applyFloorTransforms, floorDisplayTransformsOf, pointBetweenFloors, type StackShift } from './floorAlignment';
 import {
   CATALOG_MODELS,
   VARIANT_MODEL,
@@ -92,7 +93,7 @@ import {
 } from './sceneDressing';
 import { exteriorOf, SCENE_STYLE_MATERIALS, sceneStyleOf, type SceneStyle } from './sceneStyles';
 import { facadeRoomsOf, railingFenceOf, windowLookOf, withLoggiaFacade, withStyleTrim } from './styleExterior';
-import { isStrayStair, stairLinksOf, stairNodesOf } from './stairs';
+import { clearStairWell, isStrayStair, stairGuardSpansOf, stairLinksOf, stairNodesOf, stairWellOf, type StairWell } from './stairs';
 import { dressingOf, hostTopMm } from './sceneDressingRules';
 import { furnishEmptyRooms } from './sceneFurnish';
 import {
@@ -1695,6 +1696,7 @@ export const toPascalScene = (
 
   const floorTransforms = floorDisplayTransformsOf(graph, stackShifts);
   const stairLinks = stairLinksOf(graph, floorTransforms);
+  const stairWells: StairWell[] = [];
 
   for (const furniture of furnitureToBuild) {
     /* Gợi ý của máy chưa được nhận thì chưa vào cảnh 3D (B3, C6): chỉ một viền mỏng trên sàn,
@@ -1755,7 +1757,7 @@ export const toPascalScene = (
 
     if (furniture.kind === 'stair') {
       const link = stairLinks.get(furniture.id);
-      const [stair, ...segments] = stairNodesOf(
+      const built = stairNodesOf(
         furniture,
         levelNodeId,
         levelHeightMm,
@@ -1765,6 +1767,7 @@ export const toPascalScene = (
         graph.rooms.filter((room) => room.levelId === furniture.levelId),
         link?.to === undefined ? null : (levelNodeIdOf.get(link.to.levelId) ?? null),
       );
+      const [stair, ...segments] = built;
 
       /* V5 — ký hiệu dò nhầm (0,25 × 0,84 m) không dựng cột thang, nhưng node vẫn phải có:
          thiếu node là lượt lưu đọc thành xoá. Ẩn đi; lượt về không đọc `visible`. Hộp "thang tới" của tầng trên
@@ -1773,6 +1776,17 @@ export const toPascalScene = (
       nodes[stair.id] = shown ? stair : { ...stair, visible: false };
       for (const segment of segments) nodes[segment.id] = segment;
       adopt(levelNodeId, stair.id);
+      const well = stairWellOf(built, link);
+      const upperNodeId = link?.to === undefined ? undefined : levelNodeIdOf.get(link.to.levelId);
+      if (!shown || well === null || link?.to === undefined || upperNodeId === undefined) continue;
+      const upperId = link.to.levelId as Wall['levelId'];
+      const [from, to] = [floorTransforms.get(furniture.levelId), floorTransforms.get(upperId)];
+      const upperWell = well.map((point) => pointBetweenFloors(point, from, to)) as Point[];
+      stairWells.push({ levelNodeId, well, upperWell, upperFurniture: graph.furniture.filter((f) => f.levelId === upperId) });
+      for (const { key, start, end } of stairGuardSpansOf(upperWell, upperId, link.onward === true, builtWalls, graph.rooms)) {
+        const span = { anchor: `${furniture.id}-${key}`, levelId: upperId, start, end, thicknessMm: OPEN_RAILING_THICKNESS_MM };
+        addRailing(span, upperNodeId, levelHeightMmOf.get(upperId) ?? levelHeightMm, furniture.id);
+      }
       continue;
     }
 
@@ -2250,6 +2264,7 @@ export const toPascalScene = (
     [...SCENE_MATERIALS, ...SCENE_STYLE_MATERIALS, ...(style.materials ?? [])].map((material) => [material.id, material]),
   );
   /* Báo cáo 2.8.2: tầng căn được theo lưới trục chung thì xoay + dời khi HIỂN THỊ; lượt về gỡ ra. */
+  for (const well of stairWells) clearStairWell(nodes, well);
   applyFloorTransforms(nodes, floorTransforms, (levelId) => toPascalId('level', levelId));
   cutAtticWalls(nodes, style);
   openTerraceCeilings(nodes);

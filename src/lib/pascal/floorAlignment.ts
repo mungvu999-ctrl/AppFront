@@ -222,6 +222,16 @@ interface Corner {
   readonly y: number;
 }
 
+/** Một điểm (mm) ở toạ độ riêng của tầng căn bằng `from`, đưa sang toạ độ riêng của tầng căn bằng `to`. */
+export const pointBetweenFloors = (
+  { x, y }: Corner,
+  from: FloorTransform = IDENTITY_TRANSFORM,
+  to: FloorTransform = IDENTITY_TRANSFORM,
+): Corner => {
+  const [px, py] = inversePoint(forwardPoint([x / 1000, y / 1000], rigidOf(from)), rigidOf(to)) as readonly [number, number];
+  return { x: Math.round(px * 1000), y: Math.round(py * 1000) };
+};
+
 /** Hộp bao (mm) ở toạ độ riêng của tầng căn bằng `from`, đưa sang toạ độ riêng của tầng căn bằng `to`. */
 export const boxBetweenFloors = <T extends { readonly min: Corner; readonly max: Corner }>(
   box: T,
@@ -229,11 +239,8 @@ export const boxBetweenFloors = <T extends { readonly min: Corner; readonly max:
   to: FloorTransform = IDENTITY_TRANSFORM,
 ): T => {
   if (from === to) return box;
-  const [a, b] = [box.min, box.max].map(({ x, y }) =>
-    inversePoint(forwardPoint([x / 1000, y / 1000], rigidOf(from)), rigidOf(to)).map((m) => Math.round(m * 1000)),
-  ) as [number[], number[]];
-  const [ax = 0, ay = 0, bx = 0, by = 0] = [...a, ...b];
-  return { ...box, min: { x: Math.min(ax, bx), y: Math.min(ay, by) }, max: { x: Math.max(ax, bx), y: Math.max(ay, by) } };
+  const [a, b] = [pointBetweenFloors(box.min, from, to), pointBetweenFloors(box.max, from, to)];
+  return { ...box, min: { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y) }, max: { x: Math.max(a.x, b.x), y: Math.max(a.y, b.y) } };
 };
 
 const readRigid = (level: AnyNode): Rigid | null => {

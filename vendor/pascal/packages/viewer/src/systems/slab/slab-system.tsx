@@ -59,7 +59,8 @@ function affectsContour(contour: PolygonPoint2D[], hole: PolygonPoint2D[]) {
   )
 }
 
-function buildSlabRegions(contour: PolygonPoint2D[], holes: PolygonPoint2D[][]) {
+/** Shared with the ceiling: holes on or across the contour become part of it, the rest stay holes. */
+export function buildSlabRegions(contour: PolygonPoint2D[], holes: PolygonPoint2D[][]) {
   const containedHoles: PolygonPoint2D[][] = []
   const edgeCutouts: PolygonPoint2D[][] = []
 
